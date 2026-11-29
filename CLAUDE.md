@@ -46,7 +46,7 @@ interamente nella pipeline.
    kotlinx.serialization li legge identici.
 
    **Autore del lato nazionale (2026-10-16)**: la pipeline ha un campo unico `autore_retro` (+ `_livello`,
-   `_fonte`, `_nota`, branch `designer-lato-nazionale` della pipeline): il designer se una fonte ufficiale
+   `_fonte`, `_nota`, su `main` della pipeline dal 2026-11-29): il designer se una fonte ufficiale
    (BCE, Commissione, Gazzetta, Banka Slovenije) o Numista `designers` lo dichiara, altrimenti l'incisore
    Numista come livello "probabile". `disegnatore_retro_raw` e `incisore_retro_raw` restano i grezzi Numista.
    **Non si rifà l'export di `coins.json`** per averlo (annullerebbe le correzioni a mano delle 2026, della
@@ -61,7 +61,7 @@ interamente nella pipeline.
    leggono la CARTELLA della pipeline, qualunque branch sia in checkout: nessun push serve all'app.**
    `CoinJson.toEntity()` mostra come Designer l'`autore_retro` "certo", e il "probabile" solo se Numista non ha un designer suo (vedi sotto, "Designer incerto"); altrimenti il
    grezzo Numista (`Coin.disegnatoreRetroRaw` tiene il valore mostrato: nessuna migrazione Room). `export-regular-issues.ps1` fa lo stesso per i tagli
-   (`Get-DesignerInfo`). **Fonti nazionali (2026-10-18)**: la pipeline (commit d2da663, branch `designer-lato-nazionale`) ha importato dalle banche
+   (`Get-DesignerInfo`). **Fonti nazionali (2026-10-18)**: la pipeline (commit d2da663, su `main` dal 2026-11-29) ha importato dalle banche
    centrali/zecche/ministeri 58 commemorative e 89 tagli Regular (`autore_retro_fonte` = `banca_centrale`, URL e frase nella nota;
    ricerca e CSV in `C:\Users\mik16\EuroCoins-release\designers\`, `LEGGIMI.md`). Non si citano nell'app. Risultato:
    **525/613 commemorative con un nome (377 certi + 148 probabili)** e **287/303 tagli Regular (257 + 30 probabili)**; prima
@@ -396,7 +396,7 @@ nella card COLLECTION), così c'è un solo modo di registrare.
   resterebbero orfane; per questo ogni voce conserva anche anno/paese/tema di
   quando è stata salvata. Soluzione definitiva: un id stabile emesso dalla
   pipeline dati.
-- **Migrazioni Room esplicite** (DB versione 12 sul ramo `designer-nazionali`: `MIGRATION_11_12` aggiunge `coins.autoreRetroLivello`; la 11 mette la zecca
+- **Migrazioni Room esplicite** (DB versione 12: `MIGRATION_11_12` aggiunge `coins.autoreRetroLivello`; la 11 mette la zecca
   nella chiave, § Zecche tedesche), `CoinDatabase.kt`), mai
   `fallbackToDestructiveMigration`: distruggerebbe anche la collezione
   dell'utente. `MIGRATION_1_2` (tabella `collection_items`), `MIGRATION_2_3`
@@ -549,7 +549,7 @@ della sezione Collection), con 220 dp di spazio in fondo per la scheda del passo
   chiaro, font ingrandito, utente non collegato (la card account mostra l'invito invece dell'email), Skip e il tasto
   indietro a metà percorso.
 
-### Insights (ramo `insights-euro`, 2026-10-25, NON unito a `main`)
+### Insights (2026-10-25, unito a `main` il 2026-11-02)
 
 Pagina raggiunta dall'icona grafico accanto all'ingranaggio della Home (`ROUTE_INSIGHTS`, `ui/insights/`), con **tre
 schede a segmenti** (stessa grammatica di Years / Countries / All): **History** (si apre per prima: la storia, gli stati
@@ -1728,7 +1728,7 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
   eliminato non si riusa). Funzioni Pro future (più esemplari della stessa moneta, quantità, export
   CSV) non esistono ancora: se arrivano, lo stesso acquisto le sblocca (la card dice ancora solo
   "Remove all ads": **da aggiornare quando le zecche arrivano agli utenti**).
-- **Zecche tedesche A/D/F/G/J (Pro, ramo `german-mints`, 2026-10-11).** Prima funzione Pro oltre ai banner. Tre
+- **Zecche tedesche A/D/F/G/J (Pro, 2026-10-11, unite a `main` il 2026-10-15).** Prima funzione Pro oltre ai banner. Tre
   fasi concordate: (1) dati, (2) visualizzazione, (3) registrazione per lettera. **Fatte la 1 e la 2; la 3 NO**
   (chiede una migrazione di `collection_items`, backup v5, regole del Quick add; per le Regular basta `variety`,
   già nella chiave). Principi decisi: **i totali (barre, Home, "N coins") NON cambiano** (la lettera sarà un
@@ -1795,8 +1795,8 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
   - **Bug trovato e corretto di passaggio** in `export-regular-issues.ps1`: Germania 20 cent 2007 Standard
     mostrava 200.000 invece di 108.900.000 ("Doppione… tenuta la prima": due type Numista per lo stesso anno,
     lato comune vecchio e nuovo). Ora le righe con lo stesso (anno, qualità) si SOMMANO. Era l'unico caso.
-  - **FASE 3 — registrare la lettera in collezione: FATTA sul ramo `german-mints-phase3` (2026-10-12), NON unita a
-    `main`.** Passi 1-5 fatti e provati sul telefono, tema chiaro compreso e backup/ripristino su Drive vero
+  - **FASE 3 — registrare la lettera in collezione: FATTA (2026-10-12, unita a
+    `main` il 2026-10-15).** Passi 1-5 fatti e provati sul telefono, tema chiaro compreso e backup/ripristino su Drive vero
     (vedi sotto); **non provato**: il backup v5 dalla build di RELEASE (R8) installata. **Passi 2-5 (2026-10-12)**: riga **Mint** (`MintStrip`,
     chip a peso: "No mint" 2,2 e le lettere 1, non scorrevole, la J usciva di lato) nei pannelli delle commemorative
     (sotto il sottotitolo) e delle Regular (sotto la striscia degli anni); bozza per (zecca, finitura) / (anno,
@@ -1959,7 +1959,7 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
   guardando il feedback reale. Verificato sul telefono con gli ID di test: dopo la pausa e 6 monete sfogliate
   l'annuncio compare da solo, senza uscire dal dettaglio, e contatore e orario si azzerano. Non provato con
   gli ID veri (riempimento basso finché l'app non è pubblicata e collegata allo store in AdMob).
-- **AdMob: app e unità create il 2026-10-07** (app "Euro Coins", Android, "non ancora pubblicata"; stato "Richiede revisione" normale finché non è collegata allo store). Gli ID veri sono già in `local.properties` della cartella principale e del worktree (non versionati); sono identificativi pubblici, finiscono comunque nell'app. **Dopo la pubblicazione su Play**: in AdMob collegare l'app alla scheda dello store, così parte la revisione per gli annunci veri (di solito un paio di giorni; fino ad allora gli annunci veri sono limitati). Primo .aab con gli ID veri: `~/EuroCoins-release/euro-coins-1.0-vc1.aab` (versionCode 1, firmato con la chiave di upload, nessun ID di test dentro).
+- **AdMob: app e unità create il 2026-10-07** (app "Euro Coins", Android, "non ancora pubblicata"; stato "Richiede revisione" normale finché non è collegata allo store). Gli ID veri sono già in `local.properties` della cartella principale (non versionato); sono identificativi pubblici, finiscono comunque nell'app. **Dopo la pubblicazione su Play**: in AdMob collegare l'app alla scheda dello store, così parte la revisione per gli annunci veri (di solito un paio di giorni; fino ad allora gli annunci veri sono limitati). Primo .aab con gli ID veri: `~/EuroCoins-release/euro-coins-1.0-vc1.aab` (versionCode 1, firmato con la chiave di upload, nessun ID di test dentro).
 - **ID AdMob**: `local.properties` (non versionato) `admob.appId`, `admob.bannerUnitId`,
   `admob.interstitialUnitId`. **Debug usa SEMPRE gli ID di test pubblici di Google** (mai impressioni
   né clic veri durante lo sviluppo: rischio di sospensione dell'account AdMob); la release usa quelli
@@ -1995,10 +1995,10 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
 Costruire e pubblicare su Google Play. Stato al 2026-10-06. **Il lint NON è stato eseguito**
 (`lint-gradle` non è in cache offline): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 
-- **Versione**: `versionCode = 2`, `versionName = "1.0"` in `app/build.gradle.kts` (il 2 dal 2026-10-08: il telefono di prova ha
+- **Versione**: `versionCode = 3`, `versionName = "1.0"` in `app/build.gradle.kts` (3 dal 2026-11-02; il 2 dal 2026-10-08: il telefono di prova ha
   l'app con `versionCode` 2, e Android RIFIUTA di installare sopra una versione più bassa — `INSTALL_FAILED_VERSION_DOWNGRADE` — mentre
   disinstallare cancellerebbe la collezione; quindi `main` non deve scendere sotto il numero installato sul telefono). Ogni pacchetto
-  caricato su Play deve avere un `versionCode` PIÙ ALTO del precedente (il test interno ha il 1; il pacchetto del test chiuso è il 2, nel ramo `closed-test-vc2`).
+  caricato su Play deve avere un `versionCode` PIÙ ALTO del precedente (il test interno ha il 1; il pacchetto del test chiuso è il 2, conservato nel tag locale `archive/closed-test-vc2`; la prova da Play è il 3).
 - **R8** (`optimization { enable = true }` + `proguardFiles("proguard-rules.pro")`): codice, risorse e
   offuscamento. Le regole dell'app (`app/proguard-rules.pro`) tengono i serializzatori
   `kotlinx.serialization` delle classi `@Serializable` (`CoinJson`, `RegularIssueJson`, `BackupFile`, i blob
@@ -2404,6 +2404,16 @@ lingua da servire.
     da solo costruendo una copia pulita di `HEAD` (worktree) prima del push;
   - file di contesto come questo si modificano con un commit breve e mirato
     (`git commit CLAUDE.md`), perché tutte le chat lo aggiornano.
+- **Cartelle e rami: tenere in ordine** (pulizia del 2026-11-29, richiesta del proprietario, a cui davano
+  fastidio le cartelle in più in `Github`). Due repo e due sole cartelle: `euro-coins-app` (pubblica) e
+  `euro-coins-data-pipeline` (privata: chiave e dati grezzi Numista), entrambe su `main`; non unirle (una
+  delle due cambierebbe visibilità). **Un worktree o un ramo, una volta unito a `main`, si toglie** (worktree,
+  ramo locale e remoto), senza lasciare cartelle `euro-coins-app-<qualcosa>` accanto. Prima di togliere un
+  worktree: `git status` pulito e ramo contenuto in `main`; i suoi `local.properties`/`keystore.properties`
+  sono copie di quelli della cartella principale. `git worktree remove` su Windows fallisce con "Filename too
+  long" per le cartelle `build`: git lo sgancia comunque, i file si tolgono con `cmd /c rd /s /q
+  "\\?\<percorso assoluto>"`. Due rami con contenuto non in `main` sono conservati come tag SOLO LOCALI:
+  `archive/closed-test-vc2` (pacchetto del test chiuso, versionCode 2) e `archive/main-pre-squash`.
 
 ## Test
 
