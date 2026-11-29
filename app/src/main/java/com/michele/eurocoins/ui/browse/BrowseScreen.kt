@@ -26,9 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import com.michele.eurocoins.ui.theme.appBarColors
@@ -52,6 +49,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.Progress
+import com.michele.eurocoins.ui.components.ModeSelector
 import com.michele.eurocoins.ui.components.ChoiceSection
 import com.michele.eurocoins.ui.components.CollectionProgressBar
 import com.michele.eurocoins.ui.components.FilterSheet
@@ -113,7 +111,15 @@ fun BrowseScreen(
         ) {
             Column {
                 ModeSelector(
+                    modes = BrowseMode.entries,
                     selected = state.mode,
+                    label = { mode ->
+                        when (mode) {
+                            BrowseMode.YEARS -> "Years"
+                            BrowseMode.COUNTRIES -> "Countries"
+                            BrowseMode.ALL -> "All"
+                        }
+                    },
                     onSelected = viewModel::onModeChange,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -254,36 +260,6 @@ fun BrowseScreen(
                 )
             }
             BrowseMode.ALL -> Unit
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ModeSelector(
-    selected: BrowseMode,
-    onSelected: (BrowseMode) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val modes = BrowseMode.entries
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        modes.forEachIndexed { index, mode ->
-            SegmentedButton(
-                selected = selected == mode,
-                onClick = { onSelected(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                // Nessuna spunta: spostava l'etichetta fuori centro (come nei selettori di Impostazioni).
-                icon = {},
-                label = {
-                    Text(
-                        when (mode) {
-                            BrowseMode.YEARS -> "Years"
-                            BrowseMode.COUNTRIES -> "Countries"
-                            BrowseMode.ALL -> "All"
-                        },
-                    )
-                },
-            )
         }
     }
 }

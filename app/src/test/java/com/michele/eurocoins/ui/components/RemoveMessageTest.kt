@@ -11,9 +11,10 @@ import org.junit.Test
 class RemoveMessageTest {
     @Test
     fun commemorativeNamesTheSavedFinishes() {
-        assertEquals("This removes Standard for Yleisradio 100 years.", commemorativeRemovalMessage("Yleisradio 100 years", listOf(CoinQuality.STANDARD)))
-        assertEquals("This removes Standard and BU for X.", commemorativeRemovalMessage("X", listOf(CoinQuality.BU, CoinQuality.STANDARD)))
-        assertEquals("This removes Standard, BU and Proof for X.", commemorativeRemovalMessage("X", CoinQuality.entries))
+        fun finishes(vararg q: CoinQuality) = q.map { MintFinish(NO_MINT, it) }
+        assertEquals("This removes Standard for Yleisradio 100 years.", commemorativeRemovalMessageFor("Yleisradio 100 years", finishes(CoinQuality.STANDARD)))
+        assertEquals("This removes Standard and BU for X.", commemorativeRemovalMessageFor("X", finishes(CoinQuality.BU, CoinQuality.STANDARD)))
+        assertEquals("This removes Standard, BU and Proof for X.", commemorativeRemovalMessageFor("X", finishes(*CoinQuality.entries.toTypedArray())))
     }
 
     @Test

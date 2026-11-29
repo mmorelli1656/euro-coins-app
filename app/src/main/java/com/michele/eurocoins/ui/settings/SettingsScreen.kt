@@ -85,8 +85,6 @@ import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.ui.backup.BackupUiState
 import com.michele.eurocoins.ui.backup.BackupViewModel
 import com.michele.eurocoins.ui.backup.SettingsCard
-import com.michele.eurocoins.ui.browse.BrowseMode
-import com.michele.eurocoins.ui.regular.RegularBrowseMode
 import com.michele.eurocoins.ui.theme.PurpleFieldDark
 import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
 import com.michele.eurocoins.ui.theme.ThemeMode

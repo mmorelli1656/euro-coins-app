@@ -29,9 +29,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.BrokenImage
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.EuroSymbol
 import androidx.compose.material.icons.filled.Public
 
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -74,6 +70,9 @@ import com.michele.eurocoins.ui.components.CoinThumbnailRing
 import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.CollectionSheet
 import com.michele.eurocoins.ui.components.ListThumbnailSize
+import com.michele.eurocoins.ui.components.ListRowHeight
+import com.michele.eurocoins.ui.components.ListPlaceholderCircle
+import com.michele.eurocoins.ui.components.ListEuroPlaceholder
 import com.michele.eurocoins.ui.components.PrefetchThumbnails
 import com.michele.eurocoins.ui.components.rememberThumbnailPx
 import com.michele.eurocoins.ui.components.thumbnailRequest
@@ -187,21 +186,6 @@ fun CoinListContent(
         )
     }
 
-    // Anteprima ingrandita DISATTIVATA: il tocco sulla miniatura ora apre il dettaglio come il resto
-    // della riga. Per riattivarla: decommentare questo blocco e passare
-    // `onImageClick = { zoomed = coin }` a CoinRow. CoinImageDialog resta intatto.
-    // var zoomed by remember { mutableStateOf<Coin?>(null) }
-    // zoomed?.let { coin ->
-    //     CoinImageDialog(
-    //         coin = coin,
-    //         onDismiss = { zoomed = null },
-    //         onDetails = {
-    //             zoomed = null
-    //             onCoinClick(coin.id)
-    //         },
-    //     )
-    // }
-
     val filtering = state.query.isNotBlank() || state.options.isActive
     // Stato nuovo a ogni cambio d'ordinamento: con le chiavi stabili la lista
     // altrimenti "segue" la moneta ancorata nella nuova sequenza e salta.
@@ -216,7 +200,7 @@ fun CoinListContent(
         target = scrollTarget,
         listState = listState,
         ready = state.coins.isNotEmpty(),
-        rowHeight = RowHeight,
+        rowHeight = ListRowHeight,
         indexOf = { id -> state.coins.indexOfFirst { it.id == id }.let { if (it < 0) -1 else it + 1 } },
         highlight = highlight,
         onHandled = viewModel::consumeScrollTo,
@@ -267,15 +251,8 @@ fun CoinListContent(
 private const val IN_PROGRESS_YEAR = 2026
 private const val IN_PROGRESS_NOTE = "More coins and details are on the way."
 
-/** Lato della miniatura nell'elenco; il precaricamento (`PrefetchThumbnails`) usa la stessa misura. */
-private val ThumbnailSize = ListThumbnailSize
-
 /** Trasformazioni della miniatura, nello stesso ordine per la riga e per il precaricamento (stessa chiave di cache in memoria). */
 private val CoinThumbnailTransformations = listOf<coil3.transform.Transformation>(ThumbnailSharpen)
-private val PlaceholderSize = 62.dp
-
-/** Altezza FISSA della card: miniatura + 2 dp di margine sopra e sotto + 6 dp di respiro. */
-private val RowHeight = 80.dp
 
 /** Foto pubblicata dalla fonte (non placeholder e con URL): distinta dal caso "caricamento fallito a runtime". */
 private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
@@ -287,11 +264,8 @@ private fun CoinRow(
     // Vero per un attimo se la lista è scorsa da sola fino a questa riga (ritorno dal dettaglio a pagine).
     highlighted: Boolean = false,
     onClick: () -> Unit,
-    // Null = la miniatura non ha un tocco proprio e segue la riga (dettaglio).
-    onImageClick: (() -> Unit)? = null,
     onEditCollection: () -> Unit,
 ) {
-    val hasImage = coin.hasImage()
     // Una card per moneta (bianca, bordo da 1 dp, angoli 14 dp, 8 dp tra una e l'altra): senza
     // card le righe stavano direttamente sul fondo e l'elenco risultava piatto, a differenza
     // delle card di Years/Countries. Il tocco sulla card apre il dettaglio.
@@ -301,7 +275,7 @@ private fun CoinRow(
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
             // Altezza FISSA: le card non cambiano misura con la lunghezza del titolo (max 2 righe).
-            .height(RowHeight)
+            .height(ListRowHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outline, shape)
@@ -310,18 +284,16 @@ private fun CoinRow(
             .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Il tocco proprio (anteprima ingrandita) è disattivo salvo `onImageClick`: di default
-        // segue la riga e apre il dettaglio.
+        // La miniatura non ha un tocco proprio: segue la riga e apre il dettaglio.
         Box(
             modifier = Modifier
-                .size(ThumbnailSize)
-                .clip(CircleShape)
-                .then(if (hasImage && onImageClick != null) Modifier.clickable(onClick = onImageClick) else Modifier),
+                .size(ListThumbnailSize)
+                .clip(CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             CoinThumbnail(coin)
         }
-        // Altezza della card fissa ([RowHeight]): il testo (sottotitolo + titolo a 2 righe) è centrato e
+        // Altezza della card fissa ([ListRowHeight]): il testo (sottotitolo + titolo a 2 righe) è centrato e
         // sta con 2 dp di margine sopra e sotto.
         Column(
             modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 2.dp, bottom = 2.dp).weight(1f),
@@ -362,7 +334,7 @@ private fun CoinRow(
 private fun CoinThumbnail(coin: Coin) {
     Box(
         modifier = Modifier
-            .size(ThumbnailSize)
+            .size(ListThumbnailSize)
             .aspectRatio(1f)
             .clip(CircleShape),
         contentAlignment = Alignment.Center,
@@ -374,7 +346,7 @@ private fun CoinThumbnail(coin: Coin) {
         // realtà la cache su disco regge). La distinzione "non pubblicata / non caricata" resta
         // nel dettaglio, dove c'è il testo (vedi scripts/validate_image_links.py nella pipeline).
         if (!coin.hasImage()) {
-            EuroPlaceholder()
+            ListEuroPlaceholder()
         } else {
             val context = LocalContext.current
             // ThumbnailSharpen: riduce alla misura della miniatura e rende nitido (vedi la classe).
@@ -395,35 +367,10 @@ private fun CoinThumbnail(coin: Coin) {
                         SubcomposeAsyncImageContent()
                         CoinThumbnailRing()
                     }
-                    is AsyncImagePainter.State.Error -> EuroPlaceholder()
-                    else -> PlaceholderCircle()
+                    is AsyncImagePainter.State.Error -> ListEuroPlaceholder()
+                    else -> ListPlaceholderCircle()
                 }
             }
         }
-    }
-}
-
-// Cerchio lilla un po' più piccolo della foto (50 dp contro 52): le foto BCE hanno un margine bianco
-// attorno alla moneta, quindi a pari riquadro il lilla, pieno, sembrava più grande delle monete.
-@Composable
-private fun PlaceholderCircle(content: @Composable () -> Unit = {}) {
-    Box(
-        modifier = Modifier
-            .size(PlaceholderSize)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
-
-@Composable
-private fun EuroPlaceholder() {
-    PlaceholderCircle {
-        Icon(
-            imageVector = Icons.Filled.EuroSymbol,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(26.dp),
-        )
     }
 }

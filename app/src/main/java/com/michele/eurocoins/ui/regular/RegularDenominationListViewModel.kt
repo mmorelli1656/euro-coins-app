@@ -2,7 +2,6 @@ package com.michele.eurocoins.ui.regular
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.DenominationRow
 import com.michele.eurocoins.data.RegularCollectionEntry
 import com.michele.eurocoins.data.RegularCollectionItem

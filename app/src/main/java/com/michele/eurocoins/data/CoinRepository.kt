@@ -40,9 +40,6 @@ class CoinRepository(
     val coins: SharedFlow<List<Coin>> = combine(dao.observeAll(), hideMicrostates) { all, hide ->
         (if (hide) all.filterNot { it.isMicrostate } else all).inCatalogOrder()
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
-    val paesi: Flow<List<String>> = combine(dao.observePaesi(), hideMicrostates) { all, hide ->
-        if (hide) all.filterNot { it in MICROSTATE_PAESI } else all
-    }
 
     /** Tutte le voci di collezione dell'utente (una per moneta+qualità). */
     val collectionItems: SharedFlow<List<CollectionItem>> = collectionDao.observeAll()

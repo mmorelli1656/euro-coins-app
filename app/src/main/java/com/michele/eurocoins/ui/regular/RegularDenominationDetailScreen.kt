@@ -1,7 +1,5 @@
 package com.michele.eurocoins.ui.regular
 
-import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -9,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import com.michele.eurocoins.ui.components.EfsHint
 import com.michele.eurocoins.ui.components.EfsInfoDialog
-import com.michele.eurocoins.data.NO_YEAR
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.chipLabel
 import androidx.compose.material3.FilterChip
@@ -41,7 +38,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -119,7 +115,6 @@ import com.michele.eurocoins.data.anyPurchaseDate
 import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.PurchaseDateLine
 import com.michele.eurocoins.data.RegularIssueImage
-import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.displayCoinDescription
 import com.michele.eurocoins.data.designerCredit
 import com.michele.eurocoins.data.displayImageLicense
@@ -153,7 +148,6 @@ import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
 import com.michele.eurocoins.ui.theme.InkLight
 import com.michele.eurocoins.ui.theme.PurpleFieldLight
 import com.michele.eurocoins.ui.theme.appBarColors
-import com.michele.eurocoins.ui.theme.linkColor
 import java.text.NumberFormat
 import java.util.Locale
 

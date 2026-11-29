@@ -14,10 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.EuroSymbol
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +21,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -35,8 +30,6 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
-import coil3.request.ImageRequest
-import coil3.request.transformations
 import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.ui.components.CollectionControl
 import com.michele.eurocoins.ui.components.returnHighlight
@@ -45,21 +38,16 @@ import com.michele.eurocoins.ui.components.ThumbnailColorFilter
 import com.michele.eurocoins.ui.components.ThumbnailFilterQuality
 import com.michele.eurocoins.ui.components.ThumbnailSharpen
 import com.michele.eurocoins.ui.components.ListThumbnailSize
+import com.michele.eurocoins.ui.components.ListRowHeight
+import com.michele.eurocoins.ui.components.ListPlaceholderCircle
+import com.michele.eurocoins.ui.components.ListEuroPlaceholder
 import com.michele.eurocoins.ui.components.rememberThumbnailPx
 import com.michele.eurocoins.ui.components.thumbnailRequest
 import androidx.compose.runtime.remember
 import coil3.transform.Transformation
 
-private val ThumbnailSize = ListThumbnailSize
-
 /** Trasformazioni della miniatura, nello stesso ordine per la riga e per `PrefetchThumbnails` (stessa chiave di cache in memoria). */
 internal val RegularThumbnailTransformations = listOf<Transformation>(RegularIssueImageTrim, ThumbnailSharpen)
-
-/** Cerchio lilla un po' più piccolo della foto (62 dp contro 64): stesso motivo di `CoinListScreen`. */
-private val PlaceholderSize = 62.dp
-
-/** Stessa altezza di `CoinRow` in `CoinListScreen.kt`. */
-internal val RowHeight = 80.dp
 
 /**
  * Una card per taglio, altezza fissa 80 dp: stessa struttura di `CoinRow` in `CoinListScreen.kt`.
@@ -85,7 +73,7 @@ internal fun RegularCoinRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 3.dp)
-            .height(RowHeight)
+            .height(ListRowHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
             .border(1.dp, MaterialTheme.colorScheme.outline, shape)
@@ -94,7 +82,7 @@ internal fun RegularCoinRow(
             .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(ThumbnailSize).clip(CircleShape), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(ListThumbnailSize).clip(CircleShape), contentAlignment = Alignment.Center) {
             DenominationThumbnail(image)
         }
         Column(
@@ -125,7 +113,7 @@ internal fun RegularCoinRow(
 @Composable
 private fun DenominationThumbnail(image: RegularIssueImage) {
     if (image.urlImmagineFonte == null) {
-        DenominationPlaceholder()
+        ListEuroPlaceholder()
     } else {
         val context = LocalContext.current
         val sizePx = rememberThumbnailPx()
@@ -148,32 +136,9 @@ private fun DenominationThumbnail(image: RegularIssueImage) {
                     SubcomposeAsyncImageContent()
                     CoinThumbnailRing()
                 }
-                is AsyncImagePainter.State.Error -> DenominationPlaceholder()
-                else -> PlaceholderCircle()
+                is AsyncImagePainter.State.Error -> ListEuroPlaceholder()
+                else -> ListPlaceholderCircle()
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderCircle(content: @Composable () -> Unit = {}) {
-    Box(
-        modifier = Modifier
-            .size(PlaceholderSize)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.secondaryContainer),
-        contentAlignment = Alignment.Center,
-    ) { content() }
-}
-
-@Composable
-private fun DenominationPlaceholder() {
-    PlaceholderCircle {
-        Icon(
-            imageVector = Icons.Filled.EuroSymbol,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(26.dp),
-        )
     }
 }
