@@ -8,7 +8,6 @@ import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
 import com.michele.eurocoins.data.MintFinish
-import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.stableKey
 import kotlinx.coroutines.Dispatchers

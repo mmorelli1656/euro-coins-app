@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.michele.eurocoins.ui.components.PrefetchThumbnails
+import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
 import androidx.compose.material.icons.Icons
@@ -104,7 +105,7 @@ fun RegularDenominationListScreen(
                 target = scrollTarget,
                 listState = listState,
                 ready = state.rows.isNotEmpty(),
-                rowHeight = RowHeight,
+                rowHeight = ListRowHeight,
                 indexOf = { key -> state.rows.indexOfFirst { it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine } },
                 highlight = highlight,
                 onHandled = viewModel::consumeScrollTo,

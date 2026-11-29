@@ -31,7 +31,4 @@ abstract class CoinDao {
 
     @Query("SELECT * FROM coins WHERE id = :id")
     abstract suspend fun getById(id: Long): Coin?
-
-    @Query("SELECT DISTINCT paese FROM coins ORDER BY paese ASC")
-    abstract fun observePaesi(): Flow<List<String>>
 }

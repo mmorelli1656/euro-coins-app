@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.data.YearOption
+import com.michele.eurocoins.ui.components.ModeSelector
 import com.michele.eurocoins.ui.components.regularRemovalMessage
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.michele.eurocoins.ui.components.PrefetchThumbnails
+import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
 import androidx.compose.foundation.lazy.grid.items
@@ -27,9 +29,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -115,7 +114,15 @@ fun RegularIssuesScreen(
         ) {
             Column {
                 ModeSelector(
+                    modes = RegularBrowseMode.entries,
                     selected = state.mode,
+                    label = { mode ->
+                        when (mode) {
+                            RegularBrowseMode.COUNTRIES -> "Countries"
+                            RegularBrowseMode.DENOMINATIONS -> "Values"
+                            RegularBrowseMode.ALL -> "All"
+                        }
+                    },
                     onSelected = viewModel::onModeChange,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                 )
@@ -193,7 +200,7 @@ fun RegularIssuesScreen(
                                 target = scrollTarget,
                                 listState = listState,
                                 ready = state.all.isNotEmpty(),
-                                rowHeight = RowHeight,
+                                rowHeight = ListRowHeight,
                                 indexOf = { key ->
                                     state.all.indexOfFirst {
                                         it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine &&
@@ -395,36 +402,6 @@ fun RegularIssuesScreen(
             },
             onDismiss = { removing = null },
         )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ModeSelector(
-    selected: RegularBrowseMode,
-    onSelected: (RegularBrowseMode) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    val modes = RegularBrowseMode.entries
-    SingleChoiceSegmentedButtonRow(modifier = modifier) {
-        modes.forEachIndexed { index, mode ->
-            SegmentedButton(
-                selected = selected == mode,
-                onClick = { onSelected(mode) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
-                // Nessuna spunta: spostava l'etichetta fuori centro (come nei selettori di Impostazioni).
-                icon = {},
-                label = {
-                    Text(
-                        when (mode) {
-                            RegularBrowseMode.COUNTRIES -> "Countries"
-                            RegularBrowseMode.DENOMINATIONS -> "Values"
-                            RegularBrowseMode.ALL -> "All"
-                        },
-                    )
-                },
-            )
-        }
     }
 }
 

@@ -5,7 +5,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.NO_YEAR
@@ -43,20 +42,6 @@ fun RemoveConfirmDialog(message: String, onConfirm: () -> Unit, onDismiss: () ->
 
 /** Quante annate elencare nel testo prima di abbreviare con "…" (con 12 annate il testo sarebbe un muro). */
 private const val MAX_LISTED_YEARS = 6
-
-/** "Standard", "Standard and BU", "Standard, BU and Proof": le finiture salvate, nell'ordine di [CoinQuality]. */
-internal fun joinQualities(qualities: Collection<CoinQuality>): String {
-    val labels = CoinQuality.entries.filter { it in qualities }.map { it.label }
-    return when (labels.size) {
-        0 -> ""
-        1 -> labels[0]
-        else -> labels.dropLast(1).joinToString(", ") + " and " + labels.last()
-    }
-}
-
-/** Testo di conferma di una commemorativa: quali finiture si perdono. */
-internal fun commemorativeRemovalMessage(title: String, qualities: Collection<CoinQuality>): String =
-    "This removes ${joinQualities(qualities)} for $title."
 
 /**
  * Testo di conferma di un taglio Regular: quante annate si perdono e quali (la varietà EFS compare come "2002 EFS").
@@ -99,8 +84,8 @@ private fun joinLabels(labels: List<String>): String = when (labels.size) {
 }
 
 /**
- * Come [commemorativeRemovalMessage] per una moneta che può avere più zecche: la voce senza zecca si nomina con
- * la sola finitura, quelle con zecca con la lettera ("Standard (D)"). Senza zecche il testo è identico.
+ * Testo di conferma di una commemorativa: quali finiture si perdono. La voce senza zecca si nomina con la sola
+ * finitura, quelle con zecca con la lettera ("Standard (D)").
  */
 internal fun commemorativeRemovalMessageFor(title: String, finishes: Collection<MintFinish>): String {
     val labels = finishes.distinct()
