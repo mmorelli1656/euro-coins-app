@@ -1995,10 +1995,10 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
 Costruire e pubblicare su Google Play. Stato al 2026-10-06. **Il lint NON è stato eseguito**
 (`lint-gradle` non è in cache offline): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 
-- **Versione**: `versionCode = 3`, `versionName = "1.0"` in `app/build.gradle.kts` (3 dal 2026-11-02; il 2 dal 2026-10-08: il telefono di prova ha
+- **Versione**: `versionCode = 4`, `versionName = "1.0"` in `app/build.gradle.kts` (4 dal 2026-11-29, pulizia del codice; 3 dal 2026-11-02; il 2 dal 2026-10-08: il telefono di prova ha
   l'app con `versionCode` 2, e Android RIFIUTA di installare sopra una versione più bassa — `INSTALL_FAILED_VERSION_DOWNGRADE` — mentre
   disinstallare cancellerebbe la collezione; quindi `main` non deve scendere sotto il numero installato sul telefono). Ogni pacchetto
-  caricato su Play deve avere un `versionCode` PIÙ ALTO del precedente (il test interno ha il 1; il pacchetto del test chiuso è il 2, conservato nel tag locale `archive/closed-test-vc2`; la prova da Play è il 3).
+  caricato su Play deve avere un `versionCode` PIÙ ALTO del precedente (il test interno ha il 1; il pacchetto del test chiuso è il 2, conservato nel tag locale `archive/closed-test-vc2`; la prova da Play è il 3; il 4 (`euro-coins-1.0-vc4.aab`, pulizia del codice) è nel test interno dal 2026-11-29 ed è sul telefono del proprietario, installato da Play). **Il telefono ora ha l'app da Play, firmata da Google: una build locale (debug o release firmata a mano) NON si installa sopra** (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, e disinstallare cancella la collezione) e `run-as` non funziona (app non debuggable, niente copia del database): le prove sul telefono passano da un nuovo .aab caricato nel test interno.
 - **R8** (`optimization { enable = true }` + `proguardFiles("proguard-rules.pro")`): codice, risorse e
   offuscamento. Le regole dell'app (`app/proguard-rules.pro`) tengono i serializzatori
   `kotlinx.serialization` delle classi `@Serializable` (`CoinJson`, `RegularIssueJson`, `BackupFile`, i blob
