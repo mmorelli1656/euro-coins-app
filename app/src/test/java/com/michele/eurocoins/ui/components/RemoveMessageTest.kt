@@ -3,6 +3,7 @@ package com.michele.eurocoins.ui.components
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.NO_YEAR
 import com.michele.eurocoins.data.YearOption
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -87,5 +88,19 @@ class RemoveMessageTest {
             "This removes 2005 of 1 cent for Germany · Series 1.",
             regularRemovalMessage("1 cent", "Germany · Series 1", listOf(YearOption(2005)), mints = listOf(NO_MINT)),
         )
+    }
+
+    @Test
+    fun theEntryWithNoYearIsNotCountedAsAYear() {
+        // Prima: "This removes all 2 years of 1 euro for Bulgaria · Series 1: no year and 2026."
+        assertEquals(
+            "This removes 2026 of 1 euro for Bulgaria · Series 1.",
+            regularRemovalMessage("1 euro", "Bulgaria · Series 1", listOf(YearOption(NO_YEAR), YearOption(2026))),
+        )
+        assertEquals(
+            "This removes all 2 years of 1 euro for X: 2025 and 2026.",
+            regularRemovalMessage("1 euro", "X", listOf(YearOption(2026), YearOption(NO_YEAR), YearOption(2025))),
+        )
+        assertEquals("This removes 1 euro for X.", regularRemovalMessage("1 euro", "X", listOf(YearOption(NO_YEAR))))
     }
 }

@@ -55,10 +55,11 @@ internal fun regularRemovalMessage(
     /** Zecche con lettera tra le voci che si perdono (vuota = nessuna): si nominano in una frase a parte. */
     mints: Collection<String> = emptyList(),
 ): String {
-    // La sola voce senza anno (Simple mode) non ha annate da elencare: "This removes 2 euro for …".
-    val labels = years.distinct().takeUnless { list -> list.all { it.year == NO_YEAR } }.orEmpty()
+    // Si contano e si elencano solo gli anni veri: la voce senza anno (Simple mode) non è un anno e non ha dettagli da
+    // perdere. Prima entrava nel conto ("all 2 years … no year and 2026"). Da sola: "This removes 2 euro for …".
+    val labels = years.distinct().filter { it.year != NO_YEAR }
         .sortedWith(compareBy({ it.year }, { it.variety }))
-        .map { if (it.year == NO_YEAR) "no year" else if (it.variety.isEmpty()) "${it.year}" else "${it.year} ${it.variety}" }
+        .map { if (it.variety.isEmpty()) "${it.year}" else "${it.year} ${it.variety}" }
     val base = when {
         labels.isEmpty() -> "This removes $denomination for $where."
         labels.size == 1 -> "This removes ${labels[0]} of $denomination for $where."
