@@ -361,7 +361,7 @@ fun RegularIssuesScreen(
                 if (state.prefs.allOwnership == OwnershipFilter.OWNED) {
                     MultiChoiceSection(
                         title = "Owned quality",
-                        options = CoinQuality.entries,
+                        options = CoinQuality.FINISHES,
                         selected = state.prefs.allQualities,
                         label = { it.label },
                         onToggle = viewModel::toggleAllQuality,

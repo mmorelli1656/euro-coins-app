@@ -14,7 +14,9 @@ class RemoveMessageTest {
         fun finishes(vararg q: CoinQuality) = q.map { MintFinish(NO_MINT, it) }
         assertEquals("This removes Standard for Yleisradio 100 years.", commemorativeRemovalMessageFor("Yleisradio 100 years", finishes(CoinQuality.STANDARD)))
         assertEquals("This removes Standard and BU for X.", commemorativeRemovalMessageFor("X", finishes(CoinQuality.BU, CoinQuality.STANDARD)))
-        assertEquals("This removes Standard, BU and Proof for X.", commemorativeRemovalMessageFor("X", finishes(*CoinQuality.entries.toTypedArray())))
+        assertEquals("This removes Standard, BU and Proof for X.", commemorativeRemovalMessageFor("X", finishes(*CoinQuality.FINISHES.toTypedArray())))
+        // La sola voce della Simple mode non si elenca per nome.
+        assertEquals("This removes X from your collection.", commemorativeRemovalMessageFor("X", finishes(CoinQuality.NO_FINISH)))
     }
 
     @Test

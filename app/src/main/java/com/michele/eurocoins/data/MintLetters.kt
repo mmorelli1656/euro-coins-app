@@ -34,6 +34,7 @@ data class MintLetterShare(
         CoinQuality.STANDARD -> standard
         CoinQuality.BU -> bu
         CoinQuality.PROOF -> proof
+        CoinQuality.NO_FINISH -> null
     }
 }
 

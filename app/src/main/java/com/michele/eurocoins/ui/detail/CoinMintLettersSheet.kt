@@ -125,7 +125,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
             )
             Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                 HeaderCell("Mint", Modifier.width(MINT_COLUMN_WIDTH), center = false)
-                CoinQuality.entries.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
+                CoinQuality.FINISHES.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             shares.forEach { share ->
@@ -148,14 +148,14 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                             )
                         }
                     },
-                    values = CoinQuality.entries.map { format(share.mintageFor(it)) },
+                    values = CoinQuality.FINISHES.map { format(share.mintageFor(it)) },
                     bold = false,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
             }
             ValuesRow(
                 label = { Text("Total", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) },
-                values = CoinQuality.entries.map { format(total(it)) },
+                values = CoinQuality.FINISHES.map { format(total(it)) },
                 bold = true,
             )
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
@@ -191,7 +191,7 @@ private fun ValuesRow(label: @Composable () -> Unit, values: List<String>, bold:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(modifier = Modifier.width(MINT_COLUMN_WIDTH), verticalAlignment = Alignment.CenterVertically) { label() }
-        CoinQuality.entries.forEachIndexed { index, quality ->
+        CoinQuality.FINISHES.forEachIndexed { index, quality ->
             Text(
                 text = values[index],
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),

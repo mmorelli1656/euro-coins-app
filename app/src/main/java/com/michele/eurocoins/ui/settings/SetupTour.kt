@@ -36,7 +36,7 @@ import androidx.compose.ui.unit.dp
 
 /**
  * Primo avvio: la scheda di benvenuto sulla Home e il breve percorso nelle Impostazioni che evidenzia prima
- * l'accesso con Google (backup e ripristino) e poi Quick add. Scelto dopo mockup (2026-10-19): niente schermate
+ * l'accesso con Google (backup e ripristino) e poi Simple mode (era Quick add). Scelto dopo mockup (2026-10-19): niente schermate
  * finte da mantenere allineate a quelle vere, l'utente vede i controlli reali nel posto dove li ritroverà.
  *
  * Lo stato che si salva è solo "da fare / fatto": il passo in cui si è arrivati vive nella schermata. Toccare
@@ -193,13 +193,13 @@ fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
     }
 }
 
-/** Testi del passo Quick add: dicono cosa succede nello stato in cui l'interruttore è adesso. */
+/** Testi del passo Simple mode (era "Quick add"): dicono cosa succede nello stato in cui l'interruttore è adesso. */
 internal fun quickAddTourText(quickAdd: Boolean): String =
-    if (quickAdd) "Quick add is on: one tap marks a coin as owned."
-    else "Quick add is off: tapping a coin opens finish, year, price and date."
+    if (quickAdd) "Simple mode is on: one tap marks a coin as owned."
+    else "Simple mode is off: tapping a coin opens finish, year, price and date."
 
 internal const val TOUR_ACCOUNT_TEXT = "Sign in to back up your collection and restore it on a new phone."
 internal const val TOUR_QUICK_ADD_HINT = "You can change this any time in Settings."
 
-/** Altezza lasciata in fondo alle Impostazioni durante il percorso: più della scheda del passo (circa 190 dp con il testo di Quick add). */
+/** Altezza lasciata in fondo alle Impostazioni durante il percorso: più della scheda del passo (circa 190 dp con il testo di Simple mode). */
 internal val TourCardClearance = 220.dp

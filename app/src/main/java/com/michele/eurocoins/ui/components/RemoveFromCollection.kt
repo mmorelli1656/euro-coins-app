@@ -5,6 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.NO_YEAR
@@ -54,7 +55,7 @@ internal fun regularRemovalMessage(
     /** Zecche con lettera tra le voci che si perdono (vuota = nessuna): si nominano in una frase a parte. */
     mints: Collection<String> = emptyList(),
 ): String {
-    // La sola voce senza anno (Quick add) non ha annate da elencare: "This removes 2 euro for …".
+    // La sola voce senza anno (Simple mode) non ha annate da elencare: "This removes 2 euro for …".
     val labels = years.distinct().takeUnless { list -> list.all { it.year == NO_YEAR } }.orEmpty()
         .sortedWith(compareBy({ it.year }, { it.variety }))
         .map { if (it.year == NO_YEAR) "no year" else if (it.variety.isEmpty()) "${it.year}" else "${it.year} ${it.variety}" }
@@ -88,6 +89,10 @@ private fun joinLabels(labels: List<String>): String = when (labels.size) {
  * finitura, quelle con zecca con la lettera ("Standard (D)").
  */
 internal fun commemorativeRemovalMessageFor(title: String, finishes: Collection<MintFinish>): String {
+    // Solo la voce della Simple mode: "No finish" non è un nome da elencare ("This removes No finish for …").
+    if (finishes.isNotEmpty() && finishes.all { it.quality == CoinQuality.NO_FINISH && it.mint == NO_MINT }) {
+        return "This removes $title from your collection."
+    }
     val labels = finishes.distinct()
         .sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal }))
         .map { if (it.mint == NO_MINT) it.quality.label else "${it.quality.label} (${it.mint})" }

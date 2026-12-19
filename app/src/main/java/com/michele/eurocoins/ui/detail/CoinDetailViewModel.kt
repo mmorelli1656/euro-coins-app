@@ -47,6 +47,16 @@ class CoinDetailViewModel(
         val coin = _coin.value ?: return
         viewModelScope.launch { repository.saveCollection(coin, entries, editableMints) }
     }
+
+    /**
+     * Simple mode, pulsanti della card COLLECTION: "Add to collection" aggiunge la voce "No finish" e "Remove from
+     * collection" la toglie (lo stesso tocco della casella dell'elenco, vedi `quickTapFor`).
+     */
+    fun onQuickToggle() {
+        val coin = _coin.value ?: return
+        val current = items.value
+        viewModelScope.launch { repository.quickToggle(coin, current) }
+    }
 }
 
 /**

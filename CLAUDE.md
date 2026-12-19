@@ -457,6 +457,39 @@ nella card COLLECTION), così c'è un solo modo di registrare.
   v3. `PurchaseDatesTest`. Non ancora fatto: esemplari multipli, note libere, valuta diversa
   dall'euro (l'export CSV c'è dal 2026-12-19, Pro).
 
+### Simple mode (2026-12-19, prima "Quick add")
+
+**Diventata una modalità vera** (mockup approvato dal proprietario, ramo `simple-mode`). Prima il Quick add era "una modalità
+dettagliata ma nascosta" (parole del proprietario): il tocco salvava uno "Standard" inventato e dal dettaglio si potevano
+comunque aggiungere finitura, anno, prezzo e data. Ora:
+- **Nome e testi**: "Simple mode" / "Only track which coins you have", nota "One tap adds or removes a coin. Turn it off to add
+  finish, year, price and date."; percorso del primo avvio "Simple mode is on/off: …". La chiave salvata resta `quick_add`
+  (`UserSettings.quickAdd`, `LocalQuickAdd`): nessuna migrazione delle preferenze.
+- **Nuova qualità `CoinQuality.NO_FINISH` ("No finish")**, il pari di "No year" e "No mint": è ciò che salva il tocco (nelle
+  Regular insieme a `NO_YEAR`). Prima della costante nell'enum: l'ordinale cambia, ma Room e il backup salvano per NOME.
+  `CoinQuality.FINISHES` (Standard, BU, Proof) sostituisce `entries` ovunque si parli di finiture vere: colonne delle tirature,
+  filtri "Owned quality", tabelle per zecca, Shine di Statistics (che contava già solo le tre). Le voci "Standard" dei Quick add
+  di prima restano Standard (non si distinguono da uno Standard scelto) e restano "semplici" per il tocco (`isSimple`).
+- **Con la Simple mode il pannello non si apre MAI.** Dettaglio (commemorative e Regular): "Add to collection" aggiunge "No
+  finish"; una moneta con la sola voce "No finish" (`isOnlyNoFinish`/`isOnlyNoFinishRegular`) mostra "In your collection" e un
+  pulsante a contorno "Remove from collection" (`SimpleOwnedContent`); una con dettagli li mostra in SOLA LETTURA, senza "Edit
+  collection", con la nota "Turn off Simple mode to edit details." (`SIMPLE_MODE_DETAILS_NOTE`). Cornice comune
+  `OwnedCollectionFrame` (`CoinDetailScreen.kt`). Togliere dalla lista una moneta con dettagli chiede ancora conferma.
+- **Modalità dettagliata**: la riga "No finish" nella card COLLECTION non ha prezzo (niente trattino); nel pannello la card "No
+  finish" / "Added in Simple mode" compare PRIMA delle tre finiture SOLO se la moneta l'ha salvata (per quella zecca, e anno
+  nelle Regular), senza data né prezzo (`panelFinishes`); spuntare una finitura vera la spegne e viceversa
+  (`finishesExcludedBy`). Messaggio di rimozione con la sola "No finish": "This removes <titolo> from your collection."
+- **Backup v7** scritto SOLO se c'è almeno una voce "No finish" (`BackupFile.versionFor(…, hasNoFinish)`: 7 > 6 obiettivi > 5
+  zecche > 4); un'app più vecchia lo rifiuta come "più nuovo" (non conosce la qualità). Ripristino e stato del backup invariati.
+- **Verificato sul telefono (2026-12-19, build debug, tema scuro, commemorativa Croazia 2026 "City of Vukovar")**: card delle
+  Impostazioni; "Add to collection" → "In your collection" senza pannello; Simple mode spenta → riga "No finish" e pannello con la
+  card in cima; BU che spegne "No finish"; Simple mode riaccesa → BU in sola lettura con la nota; tocco sulla casella → conferma
+  "This removes BU for City of Vukovar." e rimozione; contatori Home tornati a 93 / 613 e 195 / 328. **Non verificati**: il
+  dettaglio Regular (stesso codice condiviso), tema chiaro, font ingrandito, il backup v7 con Drive vero.
+- **Il Pro non c'entra** (il proprietario ha messo da parte la divisione Free/Pro su prezzi e date).
+
+La sezione qui sotto è la storia del Quick add; dove contraddice quella sopra vale quella sopra.
+
 ### Quick add (2026-10-10)
 
 Impostazione GLOBALE (Impostazioni → sezione "Collection", interruttore "Quick add", spento di default,

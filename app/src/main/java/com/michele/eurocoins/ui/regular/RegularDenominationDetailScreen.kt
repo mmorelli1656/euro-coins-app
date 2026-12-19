@@ -103,6 +103,12 @@ import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLetterBadges
 import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.isOnlyNoFinishRegular
+import com.michele.eurocoins.ui.components.InfoNote
+import com.michele.eurocoins.ui.components.LocalQuickAdd
+import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
+import com.michele.eurocoins.ui.components.SimpleOwnedContent
+import com.michele.eurocoins.ui.detail.OwnedCollectionFrame
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.ui.components.MintLettersProPrompt
 import com.michele.eurocoins.ui.components.ProLockedRow
@@ -295,6 +301,7 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
                     sheetYear = year
                     showSheet = true
                 },
+                onQuickToggle = viewModel::onQuickToggle,
             )
             image.displayCoinDescription()?.let { NotesCard(it, scrollState, { viewport }) }
             DenominationCreditFooter(image)
@@ -374,7 +381,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
         SectionLabel("MINTAGES")
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
-            CoinQuality.entries.forEach { quality ->
+            CoinQuality.FINISHES.forEach { quality ->
                 val summary = remember(image, quality) { summarizeMintages(image.tirature, quality) }
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     ValueLabel(
@@ -527,7 +534,7 @@ private fun RegularMintageHistorySheet(
                 if (matrix == null) {
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                         MintageHeaderCell("Year", modifier = Modifier.weight(0.6f), center = false)
-                        CoinQuality.entries.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
+                        CoinQuality.FINISHES.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                     LazyColumn(modifier = Modifier.keepScrollInside().heightIn(max = 360.dp)) {
@@ -604,7 +611,7 @@ private fun MintLetterMatrix(
     quality: CoinQuality,
     onQuality: (CoinQuality) -> Unit,
 ) {
-    val qualities = CoinQuality.entries
+    val qualities = CoinQuality.FINISHES
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
         qualities.forEachIndexed { index, option ->
             SegmentedButton(
@@ -719,7 +726,7 @@ private fun MintageValuesRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(0.6f).padding(start = if (small) 8.dp else 0.dp),
         )
-        CoinQuality.entries.forEach { quality ->
+        CoinQuality.FINISHES.forEach { quality ->
             Text(
                 text = values[quality]?.let(numberFormat::format) ?: NO_VALUE,
                 style = base.copy(fontFeatureSettings = "tnum"),
@@ -796,7 +803,13 @@ private fun MintageHeaderCell(text: String, modifier: Modifier = Modifier, cente
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (YearOption?) -> Unit) {
+private fun RegularCollectionCard(
+    items: List<RegularCollectionItem>,
+    onEdit: (YearOption?) -> Unit,
+    onQuickToggle: () -> Unit,
+) {
+    // Simple mode: come nel dettaglio delle commemorative (CollectionCard), il pannello non si apre mai.
+    val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
             SectionLabel("COLLECTION")
@@ -808,7 +821,7 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
             Button(
-                onClick = { onEdit(null) },
+                onClick = { if (simpleMode) onQuickToggle() else onEdit(null) },
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -821,7 +834,10 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
 
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
-    val shape = RoundedCornerShape(14.dp)
+    if (simpleMode && items.isOnlyNoFinishRegular()) {
+        OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
+        return
+    }
     val accent = if (dark) PurpleFieldDark else PurpleFieldLight
     val inkColor = if (dark) PurpleFieldFocusDark else PurpleFieldFocusLight
     // Altezza delle righe uguale per TUTTI gli anni (se una sola data esiste in qualunque anno): cambiando
@@ -844,18 +860,7 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
     // Se l'anno scelto sparisce (tolto dal pannello) si torna al più recente invece di mostrare niente.
     val current = selected.takeIf { it in years } ?: years.first()
     val showYears = years.size > 1
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(2.dp, colors.primary, shape)
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("COLLECTION", modifier = Modifier.weight(1f))
-            OwnedBadge(dark)
-        }
+    OwnedCollectionFrame(dark) {
         // La riga di aiuto dell'EFS compare solo con la varietà scelta (anche se è l'unico anno, senza chip): la stessa
         // riga e la stessa spiegazione del pannello di collezione.
         var showVarietyInfo by remember { mutableStateOf(false) }
@@ -951,22 +956,30 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
                             // c'è su tutte le righe se almeno una ha la data ("No date" in grigio dove manca).
                             if (anyDate) PurchaseDateLine(item.purchasedOn)
                         }
-                        Text(
-                            text = cents?.let { "€${formatPrice(it)}" } ?: NO_VALUE,
-                            style = sansTitleMedium(),
-                            fontWeight = FontWeight.Bold,
-                            color = if (cents != null) inkColor else inkColor.copy(alpha = 0.7f),
-                        )
+                        // "No finish" non ha prezzo: niente trattino (come in CollectionCard).
+                        if (item.quality != CoinQuality.NO_FINISH) {
+                            Text(
+                                text = cents?.let { "€${formatPrice(it)}" } ?: NO_VALUE,
+                                style = sansTitleMedium(),
+                                fontWeight = FontWeight.Bold,
+                                color = if (cents != null) inkColor else inkColor.copy(alpha = 0.7f),
+                            )
+                        }
                     }
                 }
         }
-        TextButton(
-            onClick = { onEdit(current) },
-            modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
-        ) {
-            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Edit collection")
+        if (simpleMode) {
+            // Simple mode: i dettagli (anni compresi) si leggono e si sfogliano, ma non si modificano.
+            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+        } else {
+            TextButton(
+                onClick = { onEdit(current) },
+                modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
+            ) {
+                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Edit collection")
+            }
         }
     }
 }

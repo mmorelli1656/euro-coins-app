@@ -109,7 +109,7 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel,
     backupViewModel: BackupViewModel,
     billing: ProBilling,
-    /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Quick add). */
+    /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Simple mode). */
     tour: Boolean = false,
     onCatalogsClick: () -> Unit,
     onBack: () -> Unit,
@@ -184,21 +184,23 @@ fun SettingsScreen(
             TourSpotBox(collectionSpot) {
                 SettingsCard {
                     SwitchRow(
-                        title = "Quick add",
-                        subtitle = "Tap the box to add or remove a coin",
+                        // "Simple mode" e non più "Quick add" (2026-12-19, mockup approvato): è una modalità vera, il
+                        // pannello dei dettagli non si apre più. La chiave salvata resta `quick_add`.
+                        title = "Simple mode",
+                        subtitle = "Only track which coins you have",
                         checked = quickAdd,
                         onCheckedChange = settingsViewModel::setQuickAdd,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                    // Cosa succede con una moneta che ha dettagli: nominati uno per uno ("details" da solo non lo dice) e
-                    // dentro la card, perché spiega l'interruttore. "Its details" e non "the form": il pannello si chiama My collection.
+                    // Cosa cambia, dentro la card perché spiega l'interruttore; i dettagli nominati uno per uno ("details"
+                    // da solo non lo dice).
                     InfoNote(
                         text = buildAnnotatedString {
-                            append("A coin with ")
+                            append("One tap adds or removes a coin. Turn it off to add ")
                             withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)) {
-                                append("BU or Proof, a year, a price or a date")
+                                append("finish, year, price and date")
                             }
-                            append(" asks you to confirm before it's removed.")
+                            append(".")
                         },
                         verticalAlignment = Alignment.Top,
                     )
@@ -766,7 +768,7 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
 }
 
 /**
- * Riga "Export to CSV" (2026-12-19, mockup approvato): card a sé sotto quella di Quick add, come la riga di Catalogs.
+ * Riga "Export to CSV" (2026-12-19, mockup approvato): card a sé sotto quella di Simple mode, come la riga di Catalogs.
  * Con il Pro la freccia (apre il "Salva con nome"); senza, la pillola lilla "Pro" con il lucchetto e il tocco apre
  * l'invito. L'esito ("Saved 298 entries.") sta sotto la card, in rosso solo se il salvataggio è fallito.
  */

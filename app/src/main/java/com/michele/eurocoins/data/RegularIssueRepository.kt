@@ -114,7 +114,7 @@ class RegularIssueRepository(
      */
     suspend fun quickToggle(window: SeriesDenomination, items: List<RegularCollectionItem>) {
         val entries = when (quickTapForRegular(items)) {
-            QuickTap.ADD -> listOf(RegularCollectionEntry(anno = NO_YEAR, quality = CoinQuality.STANDARD, priceCents = null))
+            QuickTap.ADD -> listOf(RegularCollectionEntry(anno = NO_YEAR, quality = CoinQuality.NO_FINISH, priceCents = null))
             QuickTap.REMOVE -> emptyList()
             QuickTap.CONFIRM_REMOVE -> return
         }

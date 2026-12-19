@@ -85,4 +85,11 @@ class RegularDenominationDetailViewModel(
         val series = denomination.series
         viewModelScope.launch { repository.saveCollection(series.stableKey, taglio, series.paese, entries, window = denomination, editableMints = editableMints) }
     }
+
+    /** Simple mode, pulsanti della card COLLECTION: aggiunge la voce "No finish" senza anno o la toglie (`quickTapForRegular`). */
+    fun onQuickToggle() {
+        val state = uiState.value
+        val denomination = state.denomination ?: return
+        viewModelScope.launch { repository.quickToggle(denomination, state.items) }
+    }
 }

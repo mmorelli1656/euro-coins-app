@@ -69,6 +69,8 @@ import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
 import com.michele.eurocoins.data.MintFinish
+import com.michele.eurocoins.data.finishesExcludedBy
+import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.stableKey
@@ -83,6 +85,7 @@ private val CoinQuality.descriptor: String
         CoinQuality.STANDARD -> "Circulation"
         CoinQuality.BU -> "Uncirculated"
         CoinQuality.PROOF -> "Mirror finish"
+        CoinQuality.NO_FINISH -> "Added in Simple mode"
     }
 
 private val CardHeight = 64.dp
@@ -220,13 +223,19 @@ fun CollectionSheet(
             }
 
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoinQuality.entries.forEach { quality ->
+                // "No finish" (il tocco della Simple mode) compare solo se la moneta l'ha già salvata in questa zecca.
+                val hasNoFinish = items.any { it.mint == selectedMint && it.quality == CoinQuality.NO_FINISH }
+                panelFinishes(hasNoFinish).forEach { quality ->
                     val key = MintFinish(selectedMint, quality)
                     FinishCard(
                         quality = quality,
                         checked = checked[key] == true,
                         price = prices[key].orEmpty(),
-                        onCheckedChange = { checked[key] = it },
+                        onCheckedChange = {
+                            checked[key] = it
+                            // Una finitura vera sostituisce "No finish", e viceversa.
+                            if (it) finishesExcludedBy(quality).forEach { other -> checked[MintFinish(selectedMint, other)] = false }
+                        },
                         onPriceChange = { prices[key] = it },
                         date = dates[key],
                         onDateChange = { dates[key] = it },
@@ -339,17 +348,20 @@ fun FinishCard(
         }
         // Pulsante della data (tondo da 40 dp): solo con la finitura spuntata; senza, lo spazio resta riservato
         // così le scritte non cambiano larghezza a ogni tocco (stessa logica del campo prezzo, sempre presente).
-        if (checked) {
-            PurchaseDateButton(epochDay = date, onChange = onDateChange, finish = quality.label)
-        } else {
-            Spacer(Modifier.size(40.dp))
+        // "No finish" non ha né data né prezzo (mockup approvato): per registrarli si sceglie una finitura vera.
+        if (quality != CoinQuality.NO_FINISH) {
+            if (checked) {
+                PurchaseDateButton(epochDay = date, onChange = onDateChange, finish = quality.label)
+            } else {
+                Spacer(Modifier.size(40.dp))
+            }
+            PriceField(
+                value = price,
+                onValueChange = { onPriceChange(sanitizePrice(it)) },
+                enabled = checked,
+                description = "Price paid for ${quality.label} (€)",
+            )
         }
-        PriceField(
-            value = price,
-            onValueChange = { onPriceChange(sanitizePrice(it)) },
-            enabled = checked,
-            description = "Price paid for ${quality.label} (€)",
-        )
     }
 }
 

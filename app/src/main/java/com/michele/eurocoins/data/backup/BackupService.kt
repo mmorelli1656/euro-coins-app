@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionDao
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.Goal
@@ -50,6 +51,7 @@ class BackupService(
             schemaVersion = BackupFile.versionFor(
                 hasMints = items.any { it.mint != NO_MINT } || regularItems.any { it.mint != NO_MINT },
                 hasGoals = goals.isNotEmpty(),
+                hasNoFinish = items.any { it.quality == CoinQuality.NO_FINISH } || regularItems.any { it.quality == CoinQuality.NO_FINISH },
             ),
             exportedAt = System.currentTimeMillis(),
             items = items.map { it.toBackupItem() },

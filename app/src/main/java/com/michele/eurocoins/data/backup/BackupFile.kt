@@ -45,12 +45,14 @@ data class BackupFile(
 
     companion object {
         /**
+         * 7 = una voce ha la finitura "No finish" (`NO_FINISH`, il tocco della Simple mode); un'app più vecchia non la conosce e
+         * salterebbe quelle voci in silenzio (vedi `toItem`), quindi rifiuta il file come "più nuovo".
          * 6 = ci sono gli obiettivi personali (`goals`); un'app più vecchia li perderebbe in silenzio al prossimo backup, quindi rifiuta il
          * file come "più nuovo". 5 = le voci hanno una zecca (`mint`, vuota = non indicata: vedi `NO_MINT`); un'app più vecchia la
          * perderebbe in silenzio e confonderebbe due zecche della stessa moneta, quindi la rifiuta come "più
          * nuova". 4 = le voci Regular possono avere `anno` 0 ("anno non indicato", Quick add: vedi `NO_YEAR`).
          */
-        const val SCHEMA_VERSION = 6
+        const val SCHEMA_VERSION = 7
 
         /** L'ultima versione che non sa niente di zecche: la si scrive ancora quando nessuna voce ne ha una. */
         const val SCHEMA_VERSION_WITHOUT_MINTS = 4
@@ -58,12 +60,16 @@ data class BackupFile(
         /** La versione delle zecche, senza obiettivi. */
         const val SCHEMA_VERSION_WITH_MINTS = 5
 
+        /** La versione degli obiettivi, senza "No finish". */
+        const val SCHEMA_VERSION_WITH_GOALS = 6
+
         /**
-         * La versione da scrivere: 6 solo se c'è almeno un obiettivo, 5 solo se almeno una voce ha una zecca, altrimenti 4. Chi non
-         * usa le lettere né gli obiettivi non obbliga un secondo telefono ad aggiornare l'app per ripristinare il backup.
+         * La versione da scrivere: 7 solo se almeno una voce è "No finish", 6 solo se c'è almeno un obiettivo, 5 solo se almeno una
+         * voce ha una zecca, altrimenti 4. Chi non usa queste cose non obbliga un secondo telefono ad aggiornare l'app per ripristinare.
          */
-        fun versionFor(hasMints: Boolean, hasGoals: Boolean = false): Int = when {
-            hasGoals -> SCHEMA_VERSION
+        fun versionFor(hasMints: Boolean, hasGoals: Boolean = false, hasNoFinish: Boolean = false): Int = when {
+            hasNoFinish -> SCHEMA_VERSION
+            hasGoals -> SCHEMA_VERSION_WITH_GOALS
             hasMints -> SCHEMA_VERSION_WITH_MINTS
             else -> SCHEMA_VERSION_WITHOUT_MINTS
         }

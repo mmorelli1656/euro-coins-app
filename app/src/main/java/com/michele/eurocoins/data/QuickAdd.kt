@@ -27,29 +27,51 @@ enum class QuickTap {
 }
 
 /**
- * Tocco su una commemorativa: nulla → si aggiunge Standard; solo Standard senza zecca, prezzo né data → si
- * toglie; altrimenti si chiede conferma, perché togliere cancellerebbe ciò che l'utente ha scritto (una zecca
- * registrata è un dettaglio come il prezzo).
+ * Finitura di una voce "semplice", che si toglie senza conferma: [CoinQuality.NO_FINISH] (il tocco della Simple
+ * mode dal 2026-12-19) o Standard, quello che il tocco salvava prima: quelle voci restano Standard (non si
+ * distinguono da una Standard scelta nel pannello) e toglierle non perde niente di scritto a mano.
+ */
+private fun CoinQuality.isSimpleFinish(): Boolean = this == CoinQuality.NO_FINISH || this == CoinQuality.STANDARD
+
+/** Una voce commemorativa senza niente di scritto a mano: finitura semplice, senza zecca, prezzo né data. */
+fun CollectionItem.isSimple(): Boolean =
+    quality.isSimpleFinish() && mint == NO_MINT && priceCents == null && purchasedOn == null
+
+/** Come [CollectionItem.isSimple] per le Regular: in più senza anno né varietà. */
+fun RegularCollectionItem.isSimple(): Boolean =
+    anno == NO_YEAR && variety.isEmpty() && quality.isSimpleFinish() && mint == NO_MINT &&
+        priceCents == null && purchasedOn == null
+
+/**
+ * La moneta è stata segnata SOLO con il tocco della Simple mode ("No finish", e per le Regular senza anno): la card
+ * COLLECTION del dettaglio dice soltanto "In your collection", senza "No finish · No year". Una voce Standard (anche
+ * di un vecchio tocco) è un dettaglio e si mostra.
+ */
+fun List<CollectionItem>.isOnlyNoFinish(): Boolean = isNotEmpty() && all { it.quality == CoinQuality.NO_FINISH && it.isSimple() }
+
+/** Come [isOnlyNoFinish] per le voci di una riga Regular. */
+fun List<RegularCollectionItem>.isOnlyNoFinishRegular(): Boolean =
+    isNotEmpty() && all { it.quality == CoinQuality.NO_FINISH && it.isSimple() }
+
+/**
+ * Tocco su una commemorativa: nulla → si aggiunge "No finish" ([CoinQuality.NO_FINISH]); solo voci semplici
+ * ([CollectionItem.isSimple]) → si toglie; altrimenti si chiede conferma, perché togliere cancellerebbe ciò che
+ * l'utente ha scritto (una zecca registrata è un dettaglio come il prezzo).
  */
 fun quickTapFor(items: List<CollectionItem>): QuickTap = when {
     items.isEmpty() -> QuickTap.ADD
-    items.all {
-        it.quality == CoinQuality.STANDARD && it.mint == NO_MINT && it.priceCents == null && it.purchasedOn == null
-    } -> QuickTap.REMOVE
+    items.all { it.isSimple() } -> QuickTap.REMOVE
     else -> QuickTap.CONFIRM_REMOVE
 }
 
 /**
- * Come [quickTapFor] per una riga Regular: [items] sono quelle della riga ([rowItems]). La voce semplice è
- * Standard senza anno, zecca, prezzo né data; un anno vero, la varietà EFS, una zecca, un'altra finitura, un
- * prezzo o una data sono dettagli.
+ * Come [quickTapFor] per una riga Regular: [items] sono quelle della riga ([rowItems]). La voce semplice è senza
+ * finitura (o Standard) e senza anno, zecca, prezzo né data; un anno vero, la varietà EFS, una zecca, BU o Proof,
+ * un prezzo o una data sono dettagli.
  */
 fun quickTapForRegular(items: List<RegularCollectionItem>): QuickTap = when {
     items.isEmpty() -> QuickTap.ADD
-    items.all {
-        it.anno == NO_YEAR && it.quality == CoinQuality.STANDARD && it.variety.isEmpty() && it.mint == NO_MINT &&
-            it.priceCents == null && it.purchasedOn == null
-    } -> QuickTap.REMOVE
+    items.all { it.isSimple() } -> QuickTap.REMOVE
     else -> QuickTap.CONFIRM_REMOVE
 }
 
@@ -73,3 +95,18 @@ fun SeriesDenomination.rowItems(collection: List<RegularCollectionItem>): List<R
 
 /** Annate vere distinte tra [items] (la voce senza anno non è un anno: "Owned", non "0 years owned"). */
 fun ownedYearsOf(items: List<RegularCollectionItem>): Int = items.filter { it.anno != NO_YEAR }.map { it.anno }.distinct().size
+
+/**
+ * Le card del pannello di collezione per una zecca (e per le Regular un'annata): le tre finiture vere e, davanti,
+ * "No finish" solo se la moneta l'ha già salvata (mockup approvato: non è una scelta da offrire a chi registra nel
+ * pannello, è la voce del tocco della Simple mode che si ritrova qui).
+ */
+fun panelFinishes(hasNoFinish: Boolean): List<CoinQuality> =
+    if (hasNoFinish) listOf(CoinQuality.NO_FINISH) + CoinQuality.FINISHES else CoinQuality.FINISHES
+
+/**
+ * Le spunte da togliere quando si spunta [quality]: "No finish" e le finiture vere si escludono, perché non ha senso
+ * dire insieme "ce l'ho in BU" e "ce l'ho, finitura non indicata". Spuntare una finitura vera sostituisce "No finish".
+ */
+fun finishesExcludedBy(quality: CoinQuality): List<CoinQuality> =
+    if (quality == CoinQuality.NO_FINISH) CoinQuality.FINISHES else listOf(CoinQuality.NO_FINISH)

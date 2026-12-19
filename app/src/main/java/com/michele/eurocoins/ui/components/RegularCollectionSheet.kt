@@ -48,6 +48,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.finishesExcludedBy
+import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.canSaveCollection
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.CoinQuality
@@ -245,13 +247,26 @@ fun RegularCollectionSheet(
 
             Spacer(Modifier.height(8.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoinQuality.entries.forEach { quality ->
+                // "No finish" (il tocco della Simple mode) compare solo se il taglio l'ha già salvata in quest'annata e zecca.
+                val hasNoFinish = items.any {
+                    it.anno == selected.year && it.variety == selected.variety && it.mint == selectedMint &&
+                        it.quality == CoinQuality.NO_FINISH
+                }
+                panelFinishes(hasNoFinish).forEach { quality ->
                     val key = DraftKey(selected.year, selected.variety, selectedMint, quality)
                     FinishCard(
                         quality = quality,
                         checked = checked[key] == true,
                         price = prices[key].orEmpty(),
-                        onCheckedChange = { checked[key] = it },
+                        onCheckedChange = {
+                            checked[key] = it
+                            // Una finitura vera sostituisce "No finish", e viceversa.
+                            if (it) {
+                                finishesExcludedBy(quality).forEach { other ->
+                                    checked[DraftKey(selected.year, selected.variety, selectedMint, other)] = false
+                                }
+                            }
+                        },
                         onPriceChange = { prices[key] = it },
                         date = dates[key],
                         onDateChange = { dates[key] = it },
