@@ -50,7 +50,7 @@ class ProBilling(context: Context) {
 
     private var productDetails: ProductDetails? = null
 
-    private val _state = MutableStateFlow(ProState(isPro = storedPro()))
+    private val _state = MutableStateFlow(ProState(isPro = effectivePro(prefs.getBoolean(KEY_IS_PRO, false), debugMode())))
 
     val state: StateFlow<ProState> = _state.asStateFlow()
 
@@ -60,23 +60,25 @@ class ProBilling(context: Context) {
         .enableAutoServiceReconnection()
         .build()
 
-    /** Debug: una chiave a mano nelle preferenze (`debug_pro`) simula il Pro, per provare la UI senza Play Console. */
-    private fun storedPro(): Boolean =
-        (BuildConfig.DEBUG && prefs.getBoolean(KEY_DEBUG_PRO, false)) || prefs.getBoolean(KEY_IS_PRO, false)
-
-    /** Debug: l'interruttore "Simulate Pro" delle Impostazioni è acceso (sempre falso nelle build di release). */
-    val debugProSimulated: Boolean
-        get() = BuildConfig.DEBUG && prefs.getBoolean(KEY_DEBUG_PRO, false)
+    /**
+     * Debug: il selettore "Pro source" della sezione Developer (Play / Pro / Free, vedi [DebugProMode]); null nelle build
+     * di release, dove conta solo Play. Senza scelta salvata vale la vecchia chiave `debug_pro` (interruttore "Simulate
+     * Pro"): accesa = [DebugProMode.PRO], altrimenti [DebugProMode.PLAY].
+     */
+    fun debugMode(): DebugProMode? {
+        if (!BuildConfig.DEBUG) return null
+        val saved = prefs.getString(KEY_DEBUG_MODE, null)?.let { name -> DebugProMode.entries.firstOrNull { it.name == name } }
+        return saved ?: if (prefs.getBoolean(KEY_DEBUG_PRO, false)) DebugProMode.PRO else DebugProMode.PLAY
+    }
 
     /**
-     * Debug: accende o spegne il Pro simulato (la stessa chiave `debug_pro` di prima, ma da un interruttore invece che da
-     * `adb`) e riallinea subito lo stato, quindi le funzioni Pro si sbloccano o si bloccano senza riavviare. Non fa niente
-     * nelle build di release: `BuildConfig.DEBUG` è falso e R8 toglie il ramo.
+     * Debug: cambia la fonte del Pro e riallinea subito lo stato, quindi le funzioni Pro si sbloccano o si bloccano senza
+     * riavviare. Non fa niente nelle build di release: `BuildConfig.DEBUG` è falso e R8 toglie il ramo.
      */
-    fun setDebugProSimulated(value: Boolean) {
+    fun setDebugMode(mode: DebugProMode) {
         if (!BuildConfig.DEBUG) return
-        prefs.edit().putBoolean(KEY_DEBUG_PRO, value).apply()
-        _state.update { it.copy(isPro = value || prefs.getBoolean(KEY_IS_PRO, false)) }
+        prefs.edit().putString(KEY_DEBUG_MODE, mode.name).remove(KEY_DEBUG_PRO).apply()
+        _state.update { it.copy(isPro = effectivePro(prefs.getBoolean(KEY_IS_PRO, false), mode)) }
     }
 
     /** Riallinea prezzo e acquisti con Play: all'avvio, al ritorno nell'app e dal pulsante di ripristino. */
@@ -174,7 +176,7 @@ class ProBilling(context: Context) {
             .forEach { client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(it.purchaseToken).build()) }
         val pro = resolveCachedPro(previous = prefs.getBoolean(KEY_IS_PRO, false), ownership = ownership)
         prefs.edit().putBoolean(KEY_IS_PRO, pro).apply()
-        _state.update { it.copy(isPro = pro || (BuildConfig.DEBUG && prefs.getBoolean(KEY_DEBUG_PRO, false))) }
+        _state.update { it.copy(isPro = effectivePro(pro, debugMode())) }
         return ownership
     }
 
@@ -221,6 +223,7 @@ class ProBilling(context: Context) {
         const val PREFS_NAME = "pro"
         const val KEY_IS_PRO = "is_pro"
         const val KEY_DEBUG_PRO = "debug_pro"
+        const val KEY_DEBUG_MODE = "debug_pro_mode"
         const val UNAVAILABLE = "Google Play is unavailable. Try again later."
         const val PENDING_MESSAGE = "Payment pending. Pro unlocks when it completes."
     }

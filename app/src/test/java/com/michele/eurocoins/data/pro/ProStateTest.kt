@@ -48,4 +48,14 @@ class ProStateTest {
         assertEquals(false, resolveCachedPro(previous = true, ownership = Ownership.NONE))
         assertEquals(false, resolveCachedPro(previous = true, ownership = Ownership.PENDING))
     }
+
+    @Test
+    fun debugProSourceOverridesPlayOnlyWhenChosen() {
+        // Release (nessun override) e "Play": conta l'esito di Play.
+        assertEquals(true, effectivePro(playPro = true, mode = null))
+        assertEquals(false, effectivePro(playPro = false, mode = DebugProMode.PLAY))
+        // "Pro" sblocca senza acquisto, "Free" blocca anche con l'acquisto vero.
+        assertEquals(true, effectivePro(playPro = false, mode = DebugProMode.PRO))
+        assertEquals(false, effectivePro(playPro = true, mode = DebugProMode.FREE))
+    }
 }

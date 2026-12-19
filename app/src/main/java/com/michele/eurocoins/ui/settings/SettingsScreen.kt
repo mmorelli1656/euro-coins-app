@@ -78,6 +78,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.BuildConfig
+import com.michele.eurocoins.data.pro.DebugProMode
 import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.backup.BackupSection
 import com.michele.eurocoins.data.backup.BackupStatus
@@ -391,14 +392,14 @@ private fun <T> SegmentedChoice(
 }
 
 /**
- * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): l'interruttore "Simulate Pro" sblocca
- * le funzioni Pro e fa diventare "Euro Coins Pro" la card Pro, senza `adb` né acquisti, per vedere
- * l'app con e senza Pro. Bordo tratteggiato ed etichetta "DEBUG ONLY" perché non si scambi mai per una funzione
+ * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): il selettore "Pro source" (Play / Pro / Free,
+ * 2026-12-19, era l'interruttore "Simulate Pro" che poteva solo aggiungere il Pro) sceglie se il Pro viene da Play, è sempre
+ * attivo o mai, senza `adb` né acquisti: "Free" serve a vedere l'app gratuita con un account che ha comprato il Pro. Bordo tratteggiato ed etichetta "DEBUG ONLY" perché non si scambi mai per una funzione
  * vera: nessun utente la vede, il chiamante la mostra solo con `BuildConfig.DEBUG`.
  */
 @Composable
 private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
-    var simulated by remember { mutableStateOf(billing.debugProSimulated) }
+    var proMode by remember { mutableStateOf(billing.debugMode() ?: DebugProMode.PLAY) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionHeader("Developer")
         Surface(
@@ -430,15 +431,23 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
             }
             .padding(14.dp),
     ) {
-        SwitchRow(
-            title = "Simulate Pro",
-            subtitle = "Unlocks Pro. Not in release.",
-            checked = simulated,
-            onCheckedChange = {
-                simulated = it
-                billing.setDebugProSimulated(it)
-            },
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Pro source", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Play uses the real purchase. Not in release.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SegmentedChoice(
+                options = DebugProMode.entries,
+                selected = proMode,
+                label = { it.label },
+                onSelect = {
+                    proMode = it
+                    billing.setDebugMode(it)
+                },
+            )
+        }
         Spacer(Modifier.height(10.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
         Spacer(Modifier.height(10.dp))
@@ -710,3 +719,10 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+private val DebugProMode.label: String
+    get() = when (this) {
+        DebugProMode.PLAY -> "Play"
+        DebugProMode.PRO -> "Pro"
+        DebugProMode.FREE -> "Free"
+    }

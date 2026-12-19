@@ -42,3 +42,17 @@ internal fun resolveCachedPro(previous: Boolean, ownership: Ownership?): Boolean
     Ownership.OWNED -> true
     Ownership.PENDING, Ownership.NONE -> false
 }
+
+/**
+ * Solo build di sviluppo (sezione Developer delle Impostazioni): da dove viene il Pro. [PLAY] = l'esito vero di Play
+ * (come nella release), [PRO] = sempre Pro, [FREE] = mai Pro, anche se l'account ha comprato il Pro (serve a vedere
+ * l'app gratuita con l'account del proprietario, che ha l'acquisto di prova).
+ */
+enum class DebugProMode { PLAY, PRO, FREE }
+
+/** Il Pro che vede la UI: [playPro] è l'esito salvato di Play, [mode] l'override di sviluppo (null in release). */
+internal fun effectivePro(playPro: Boolean, mode: DebugProMode?): Boolean = when (mode) {
+    null, DebugProMode.PLAY -> playPro
+    DebugProMode.PRO -> true
+    DebugProMode.FREE -> false
+}

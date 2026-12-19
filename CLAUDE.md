@@ -1727,6 +1727,11 @@ Pro." senza "with no ads", invito Free di Statistics "Your collection in numbers
 release.". Privacy policy aggiornata (`docs/privacy/`, sezione 4 "No advertising"). **Fuori dal repo, da fare**: Play Console
 (dichiarazione "contiene annunci" = no, Data safety senza ID pubblicitario e dati AdMob, ID pubblicità = no) e l'app in AdMob
 (si può eliminare). `admob.*` in `local.properties` non si legge più. Il resto di questa sezione sugli annunci è STORIA.
+**Selettore "Pro source" (2026-12-19)**: nelle build di sviluppo l'interruttore "Simulate Pro" della sezione Developer è
+diventato un selettore **Play / Pro / Free** (`DebugProMode`, `effectivePro`, chiave `debug_pro_mode` in `pro.xml`; la vecchia
+`debug_pro` accesa vale come "Pro"). "Free" serve a vedere l'app gratuita con l'account del proprietario, che ha comprato il
+Pro di prova il 2026-11-02: Play lega l'acquisto all'account, quindi ogni installazione lo ritrova. Nella release non esiste.
+Verificato sul telefono: Free blocca Statistics e mostra "Go Pro" a 2,99 €, Play ridà il Pro.
 
 Deciso il 2026-10-06 dal proprietario (la mia raccomandazione era togliere il banner "Go Pro" dalla v1
 e riaggiungerlo quando c'è qualcosa da vendere; scelto invece di costruire tutto prima della
@@ -2067,7 +2072,7 @@ Costruire e pubblicare su Google Play. Stato al 2026-10-06. **Il lint NON è sta
   cambia, le tabelle del catalogo si ripopolano), poi `git checkout` degli asset. **Il telefono è
   condiviso con altre sessioni**: se un'altra build è stata installata nel frattempo la schermata è quella
   sbagliata (controllare `dumpsys package com.michele.eurocoins | grep lastUpdateTime`). Lo schermo si
-  blocca da solo dopo poco: da script non si sblocca né si cambia il timeout.
+  blocca da solo dopo poco: da script non si sblocca, ma il timeout si allunga (§ Verifica su emulatore e telefono, "Timeout dello schermo").
 - **Verificato sul telefono con la release ottimizzata (R8, ID di test)**: avvio, seeding di
   `coins.json` e `regular_issues.json` (584 monete, 328 righe Regular, hash cambiato), collezione intatta
   (2 commemorative, 4 Regular), Home con banner, Countries, elenco di un paese con le foto di Coil, dettaglio
@@ -2516,6 +2521,13 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   non si sblocca): `cache/coil3_disk_cache` si svuota con `run-as`, vedi punto sulla cache di Coil.
 - **Telefono**: debug USB attivo. Con lo schermo bloccato lo screenshot è nero: non
   sbloccarlo da script.
+- **Timeout dello schermo durante lo sviluppo** (regola del proprietario, 2026-12-19): all'inizio di una sessione di
+  lavoro sul telefono si può allungare lo spegnimento dello schermo, così non si blocca a metà delle prove:
+  `adb -s 487e0cf2 shell settings put system screen_off_timeout 1800000` (30 minuti). **Valore di partenza del
+  proprietario: `60000` (1 minuto)**; prima di cambiarlo, leggerlo (`settings get system screen_off_timeout`) e, se è
+  diverso, scriverlo qui. **Si rimette il valore di partenza SOLO quando il proprietario dice che la sessione è finita**
+  (`settings put system screen_off_timeout 60000`), non da soli a fine turno. Se lo schermo è già bloccato serve
+  comunque che lo sblocchi lui.
 - **Build da Git Bash**: `JAVA_HOME` sul JDK Microsoft 25
   (`C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot`; il JBR di Android Studio non c'è più sulla macchina dal 2026-12) e
   `./gradlew.bat --offline :app:assembleDebug`. Senza `JAVA_HOME` lo stub Oracle
