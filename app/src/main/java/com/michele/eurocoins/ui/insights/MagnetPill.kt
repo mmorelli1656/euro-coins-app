@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.sp
  * Pillola "Strongly magnetic" / "Not magnetic" / "Centre slightly magnetic" accanto al titolo del materiale nella scheda
  * Coins (2026-10-26, rimessa su richiesta del proprietario: stava nei mockup e nella prima versione, poi era diventata
  * una riga "Magnet" della tabella). Pillola = etichetta, come nel resto dell'app. Tre tinte: neutra se non è
- * magnetica, verde del primario se lo è, lilla per il solo centro del 1 e 2 euro. Il significato non sta nel solo colore:
+ * magnetica, verde del primario se lo è, oro per il solo centro del 1 e 2 euro (era lilla: con la menta del 2026-12-19 si confondeva col verde). Il significato non sta nel solo colore:
  * cambia l'icona (calamita, barrata se non è magnetica) e il testo.
  */
 @Composable
@@ -35,7 +35,7 @@ internal fun MagnetPill(magnetism: Magnetism, modifier: Modifier = Modifier) {
     val (background, content) = when (magnetism) {
         Magnetism.NONE -> scheme.outline.copy(alpha = 0.28f) to scheme.onSurface
         Magnetism.STRONG -> scheme.primary.copy(alpha = 0.40f) to scheme.onSurface
-        Magnetism.CENTRE -> scheme.secondaryContainer to scheme.onSecondaryContainer
+        Magnetism.CENTRE -> scheme.secondary.copy(alpha = 0.26f) to scheme.onSurface
     }
     Row(
         modifier = modifier

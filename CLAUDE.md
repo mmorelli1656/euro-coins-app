@@ -2721,6 +2721,21 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   seguono il tema del telefono e spariscono con un tema forzato). Scartati:
   pillola nella barra della home (sostituita quando le impostazioni sono state unificate), pillola a due stati (non si tornerebbe a
   "segui il telefono"). L'ordine è System, Light, Dark; "System" e non "Auto" perché è la dicitura di Android e "Auto" farebbe pensare a un cambio a orari.
+- **Palette rifatta il 2026-12-19 (ramo `palette`, mockup "ora / nuova" approvato; primo passo del restyling:
+  poi bordi e superfici, controlli, Home).** Il resto di questo punto e del successivo è STORIA dove contraddice.
+  Fondi quasi neutri (`F3F5F1` chiaro, `0E1211` scuro, card `FFFFFF` / `1A201E`) così il colore lo portano le
+  foto; UN colore d'azione, verde-petrolio (`2F6B57` / `86D3B4`), in due intensità: pieno per le azioni, menta
+  tenue (`MintLight D3E8DC` / `MintDark 24483C`) per le selezioni al posto del lilla (e del grigio-viola
+  predefinito di Material nello scuro); campo prezzo e bordo della finitura spuntata verdi (`PriceField*`, era
+  `PurpleField*`); accento oro "nordic gold" (`GoldLight A97A1F` / `GoldDark E2B95C`, era il bronzo), solo
+  decorativo (€ dei segnaposto, avviso del designer incerto) più la pillola "Centre slightly magnetic" di Coins
+  (con la menta si confondeva col verde dei magnetici). **`onSurfaceVariant` è ora un testo secondario grigio**
+  (`56635B` / `A1AEA7`, ~6:1): prima coincideva con l'inchiostro e la pagina non aveva gerarchia; tocca ~85 punti.
+  Contorni più chiari (`A9B5AC` / `3D4945`, non oltre: molti filetti li usano al 20-40%). Definiti anche
+  `primaryContainer`, `surfaceContainer*`, `outlineVariant`, `tertiary`: senza, Material mette i suoi lavanda.
+  Tile scura della Home `1E4A3C`, pillola OWNED su bianco `OwnedBadgeLight 1E5443`, link `245644`, icone dei
+  crediti `1C4537`. Verificato sul telefono in chiaro e scuro (Home, Years, All, filtro, dettaglio, Impostazioni);
+  non viste: Insights, Regular, pannello di collezione aperto (in Simple mode non si apre), font ingrandito.
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline

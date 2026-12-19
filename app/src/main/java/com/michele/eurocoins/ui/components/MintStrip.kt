@@ -33,7 +33,7 @@ fun mintChipLabel(mint: String): String = if (mint == NO_MINT) "No mint" else mi
  * Scelta della zecca nei pannelli di collezione (fase 3 delle zecche tedesche, mockup del 2026-10-11): una riga
  * di chip sotto il sottotitolo (commemorative) o sotto la striscia degli anni (Regular): **"No mint"** (la voce
  * semplice di sempre, primo e predefinito, parallelo a "No year") e le lettere del paese ([mints]). Stessi chip
- * dell'anno (`FilterChip`, scelto in lilla). Un puntino verde sul chip dice che quella zecca ha già finiture
+ * dell'anno (`FilterChip`, scelto in menta). Un puntino verde sul chip dice che quella zecca ha già finiture
  * spuntate (la bozza non salvata conta): il pallino sta ANGOLATO sul chip e non davanti all'etichetta, perché con
  * sei chip su un telefono da 375 dp l'icona davanti non ci starebbe.
  *

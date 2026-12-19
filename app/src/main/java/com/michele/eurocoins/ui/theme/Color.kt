@@ -2,34 +2,51 @@ package com.michele.eurocoins.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Palette "moneta": verdigris (patina del bronzo) come colore primario,
-// bronzo/oro come accento secondario per tirature/dati numerici.
-val VerdigrisLight = Color(0xFF4F6B58)
-val VerdigrisDark = Color(0xFF8BAB92)
-val BronzeLight = Color(0xFF9C6A34)
-val BronzeDark = Color(0xFFD0A05E)
-val InkLight = Color(0xFF1F2620)
-val InkDark = Color(0xFFEBE7D8)
-val BackgroundLight = Color(0xFFBEC8BB)
-val BackgroundDark = Color(0xFF0F110B)
+// Palette "moneta" (rifatta il 2026-12-19, mockup "ora / nuova" approvato): fondi quasi neutri, così il
+// colore lo portano le foto delle monete; UN solo colore d'azione (verde-petrolio, erede del verdigris)
+// in due intensità, piena per le azioni e tenue per le selezioni; oro "nordic gold" come accento
+// decorativo (€ dei segnaposto, avviso del designer incerto); rosso solo per il distruttivo.
+// Prima: fondo grigio-verde BEC8BB / nero oliva 0F110B, lilla per le selezioni, viola per il campo
+// prezzo, bronzo per l'accento, e testo secondario uguale al testo (nessuna gerarchia).
+val VerdigrisLight = Color(0xFF2F6B57)
+val VerdigrisDark = Color(0xFF86D3B4)
+val OnVerdigrisDark = Color(0xFF06281E)
+val GoldLight = Color(0xFFA97A1F)
+val GoldDark = Color(0xFFE2B95C)
+val InkLight = Color(0xFF17201B)
+val InkDark = Color(0xFFE6ECE8)
+/** Testo secondario: ~6:1 sulle card e sul fondo, sempre leggibile ma un gradino sotto il testo. */
+val InkMutedLight = Color(0xFF56635B)
+val InkMutedDark = Color(0xFFA1AEA7)
+val BackgroundLight = Color(0xFFF3F5F1)
+val BackgroundDark = Color(0xFF0E1211)
 val SurfaceLight = Color(0xFFFFFFFF)
-val SurfaceDark = Color(0xFF20231A)
-val OutlineLight = Color(0xFF8A968A)
-val OutlineDark = Color(0xFF4A4F3A)
+val SurfaceDark = Color(0xFF1A201E)
+// Contorni delle card e filetti: più chiari di prima (8A968A / 4A4F3A) perché non sembrino scatole, ma
+// non troppo: molti filetti li usano al 20-40% e sparirebbero.
+val OutlineLight = Color(0xFFA9B5AC)
+val OutlineDark = Color(0xFF3D4945)
+val OutlineVariantLight = Color(0xFFDDE3DD)
+val OutlineVariantDark = Color(0xFF2A3330)
 
-// Piccolo accento viola del tema chiaro: selettore attivo, chip selezionati e cerchi delle
-// monete senza foto (tutto il resto è grigio-verde). Il crema/beige di prima è stato tolto:
-// tutto quel giallo rendeva le schermate "troppo crema" e con poco contrasto tra le card.
-val LilacLight = Color(0xFFE2D9F3)
+// Selezione (segmento attivo, chip scelti, segnaposto delle monete senza foto): verde menta tenue,
+// al posto del lilla (chiaro) e del grigio-viola predefinito di Material (scuro), che stonavano col verde.
+val MintLight = Color(0xFFD3E8DC)
+val OnMintLight = Color(0xFF0E3B2D)
+val MintDark = Color(0xFF24483C)
+val OnMintDark = Color(0xFFCDEFE0)
 
-// Viola del campo prezzo nel pannello "My collection" (bordo a riposo, e "€" + bordo in focus):
-// più scuro del lilla delle card, contrasto ~3.4:1 sul lilla (minimo WCAG per componenti UI: 3:1).
+// Campo prezzo del pannello "My collection" (bordo a riposo, e "€" + bordo in focus) e bordo della
+// finitura spuntata: verde al posto del viola, così l'app ha un solo colore d'azione.
 // Le varianti scure sono chiare, perché sul fondo scuro serve il contrario.
-val PurpleFieldLight = Color(0xFF7A62B5)
-val PurpleFieldFocusLight = Color(0xFF4B3391)
-val PurpleFieldDark = Color(0xFFA995DB)
-val PurpleFieldFocusDark = Color(0xFFCBBCF2)
+val PriceFieldLight = Color(0xFF3F7C67)
+val PriceFieldFocusLight = Color(0xFF1E5443)
+val PriceFieldDark = Color(0xFF6FBF9F)
+val PriceFieldFocusDark = Color(0xFFBFEFDB)
 
-// Tile Commemorative della Home nel tema scuro: verde profondo con testo crema, al posto del
-// salvia chiaro (primary) che era la cosa più luminosa dell'app. Nel chiaro resta primary.
-val TileDark = Color(0xFF2F4A38)
+// Tile della Home nel tema scuro: verde profondo con testo chiaro, al posto del primario (troppo
+// luminoso a tutta tile). Nel chiaro resta primary.
+val TileDark = Color(0xFF1E4A3C)
+
+/** Fondo della pillola OWNED sulle superfici bianche fisse (Hero) e nel tema chiaro. */
+val OwnedBadgeLight = Color(0xFF1E5443)

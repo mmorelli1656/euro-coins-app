@@ -314,7 +314,7 @@ fun RegularCollectionSheet(
  * Scelta dell'anno: una STRISCIA di chip scorrevole di lato, direttamente nel pannello (prima una pillola
  * "Year" che apriva una finestra con una griglia a 5 colonne: una finestra sopra un pannello, un tocco in
  * più per cambiare anno e celle piccole; scelta dell'utente dopo quattro mockup). Stessi chip della card
- * COLLECTION del dettaglio (`FilterChip`: rettangoli con angoli morbidi, scelto in lilla). Un puntino
+ * COLLECTION del dettaglio (`FilterChip`: rettangoli con angoli morbidi, scelto in menta). Un puntino
  * verde davanti all'anno dice che ha già finiture spuntate (la bozza non salvata conta, come nella
  * griglia). La varietà EFS del 2002 greco è un chip a parte subito dopo il 2002 ("2002 EFS"): sono due
  * monete diverse. La striscia si centra sull'anno scelto e arriva fino ai bordi del pannello (i chip

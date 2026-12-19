@@ -48,7 +48,7 @@ import java.util.Locale
 /**
  * Sotto i tre numeri di MINTAGES di una commemorativa: "View by mint" (Pro), che apre le tirature per lettera di
  * zecca (oggi le 5 tedesche). Compare solo se il dato esiste per questa moneta. Senza Pro lo stesso posto ha un
- * pulsante lilla con il lucchetto che apre l'invito (2026-10-11, mockup approvato). Stessa posizione e stessa
+ * pulsante menta con il lucchetto che apre l'invito (2026-10-11, mockup approvato). Stessa posizione e stessa
  * grammatica del "View by year" delle Regular Issues.
  */
 @Composable

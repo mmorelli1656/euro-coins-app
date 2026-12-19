@@ -19,9 +19,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.michele.eurocoins.ui.theme.BronzeLight
+import com.michele.eurocoins.ui.theme.GoldLight
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.LilacLight
+import com.michele.eurocoins.ui.theme.MintLight
 
 /** Quota della larghezza della foto occupata dal tondo (variante B del mockup, ottobre 2026). */
 private const val PLACEHOLDER_CIRCLE_FRACTION = 0.76f
@@ -31,11 +31,11 @@ private const val PLACEHOLDER_ICON_FRACTION = 0.45f
 
 /**
  * Segnaposto della foto nei dettagli (commemorative e Regular Issues), dove la foto non c'è o non
- * si carica: lo stesso tondo lilla con l'euro dell'elenco, in scala grande, e sotto il messaggio.
+ * si carica: lo stesso tondo menta con l'euro dell'elenco, in scala grande, e sotto il messaggio.
  *
  * Colori FISSI, non del tema: la Hero card è bianca anche nel tema scuro (le foto BCE hanno sfondo
- * bianco puro), e il lilla scuro del tema scuro starebbe male su bianco. Il tondo non arriva a
- * riempire la card (76%, non il 96% di una foto vera): un disco lilla così largo sarebbe un
+ * bianco puro), e la menta scura del tema scuro starebbe male su bianco. Il tondo non arriva a
+ * riempire la card (76%, non il 96% di una foto vera): un disco menta così largo sarebbe un
  * blocco pieno e pesante, e il messaggio ha bisogno di posto sotto. Scelto dopo mockup.
  */
 @Composable
@@ -46,13 +46,13 @@ fun HeroPlaceholder(message: String?) {
                 .fillMaxWidth(PLACEHOLDER_CIRCLE_FRACTION)
                 .aspectRatio(1f)
                 .clip(CircleShape)
-                .background(LilacLight),
+                .background(MintLight),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.Filled.EuroSymbol,
                 contentDescription = null,
-                tint = BronzeLight,
+                tint = GoldLight,
                 modifier = Modifier.fillMaxSize(PLACEHOLDER_ICON_FRACTION),
             )
         }

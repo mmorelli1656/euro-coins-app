@@ -74,10 +74,10 @@ import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.stableKey
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
-import com.michele.eurocoins.ui.theme.PurpleFieldLight
+import com.michele.eurocoins.ui.theme.PriceFieldDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
+import com.michele.eurocoins.ui.theme.PriceFieldLight
 
 /** Sottotitolo di ogni finitura nel pannello (testo nostro, in inglese). */
 private val CoinQuality.descriptor: String
@@ -300,7 +300,7 @@ fun FinishCard(
     // Bordo pieno (non più al 40% di opacità) e più spesso (2.5 dp, era 1.5): su fondo bianco un
     // bordo sottile e sbiadito si vedeva poco.
     val borderColor by animateColorAsState(
-        targetValue = if (checked) (if (colors.surface.luminance() < 0.5f) PurpleFieldDark else PurpleFieldLight) else Color.Transparent,
+        targetValue = if (checked) (if (colors.surface.luminance() < 0.5f) PriceFieldDark else PriceFieldLight) else Color.Transparent,
         animationSpec = tween(durationMillis = 150),
         label = "cardBorderColor",
     )
@@ -371,8 +371,8 @@ fun FinishCard(
  * tronca e le etichette a sinistra prendono il resto).
  *
  * - Non spuntato: testo piatto al 38%, nessun contenitore.
- * - Spuntato: pillola con bordo viola da 1.5 dp e fondo chiaro traslucido; in
- *   focus bordo viola scuro e fondo pieno. Il bordo è SEMPRE da 1.5 dp
+ * - Spuntato: pillola con bordo verde da 1.5 dp e fondo chiaro traslucido; in
+ *   focus bordo verde scuro e fondo pieno. Il bordo è SEMPRE da 1.5 dp
  *   (trasparente quando non serve) così niente si sposta al cambio di stato.
  * - "€" sta nel `decorationBox` con lo stesso [TextStyle] delle cifre, quindi
  *   condivide altezza di riga e linea di base. Il segnaposto "0.00" resta
@@ -391,8 +391,8 @@ fun PriceField(
 ) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
-    val fieldColor = if (dark) PurpleFieldDark else PurpleFieldLight
-    val focusColor = if (dark) PurpleFieldFocusDark else PurpleFieldFocusLight
+    val fieldColor = if (dark) PriceFieldDark else PriceFieldLight
+    val focusColor = if (dark) PriceFieldFocusDark else PriceFieldFocusLight
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
     val shape = RoundedCornerShape(12.dp)

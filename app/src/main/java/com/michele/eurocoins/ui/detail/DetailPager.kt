@@ -180,7 +180,7 @@ internal fun Modifier.stackedPage(state: PagerState, page: Int, fadeTo: Color): 
     }
 
 /**
- * Posizione nella lista ("4 / 12"): pillola lilla come le altre etichette dell'app. Cifre
+ * Posizione nella lista ("4 / 12"): pillola menta come le altre etichette dell'app. Cifre
  * tabulari, così la larghezza non cambia scorrendo da 9 a 10.
  */
 @Composable

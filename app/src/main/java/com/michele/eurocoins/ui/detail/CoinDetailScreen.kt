@@ -117,10 +117,11 @@ import com.michele.eurocoins.ui.components.CollectionSheet
 import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.theme.BackgroundDark
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusDark
-import com.michele.eurocoins.ui.theme.PurpleFieldLight
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
+import com.michele.eurocoins.ui.theme.PriceFieldDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
+import com.michele.eurocoins.ui.theme.PriceFieldLight
+import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
+import com.michele.eurocoins.ui.theme.OwnedBadgeLight
 import com.michele.eurocoins.ui.theme.VerdigrisDark
 import com.michele.eurocoins.ui.theme.linkColor
 import java.text.NumberFormat
@@ -670,8 +671,8 @@ fun FooterLine(text: String) {
 
 /**
  * Card della collezione. Non posseduta: card neutra con messaggio centrato e "Add to
- * collection" pieno (l'unica azione piena della schermata). Posseduta: card bianca con bordo viola,
- * badge OWNED in alto a destra, una pillola lilla per finitura posseduta (nome a sinistra,
+ * collection" pieno (l'unica azione piena della schermata). Posseduta: card bianca con bordo verde,
+ * badge OWNED in alto a destra, una pillola menta per finitura posseduta (nome a sinistra,
  * prezzo a destra) e "Edit collection" compatto (36 dp visivi, 48 dp di tocco) a destra.
  * Lo stesso pannello dell'elenco si apre da entrambi i pulsanti.
  */
@@ -710,13 +711,13 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
     // Bordo verdigris (stato "posseduta", come badge OWNED e spunte); righe e pillole lilla/viola (finiture).
-    val accent = if (dark) PurpleFieldDark else PurpleFieldLight
-    val inkColor = if (dark) PurpleFieldFocusDark else PurpleFieldFocusLight
+    val accent = if (dark) PriceFieldDark else PriceFieldLight
+    val inkColor = if (dark) PriceFieldFocusDark else PriceFieldFocusLight
     val anyDate = anyPurchaseDate(items.map { it.purchasedOn })
     OwnedCollectionFrame(dark) {
         // Solo le finiture possedute: una pillola per riga, nome a sinistra e prezzo a destra
-        // (trattino se assente o 0,00, per tenere la colonna allineata). Solo bordo viola, mai
-        // fondo pieno (era LilacLight): la card ha già il bordo verde "posseduta" e il badge
+        // (trattino se assente o 0,00, per tenere la colonna allineata). Solo bordo verde, mai
+        // fondo pieno (era MintLight): la card ha già il bordo verde "posseduta" e il badge
         // OWNED, un terzo blocco di colore pieno competeva con quei due segnali. Bordo pieno
         // (non più al 40% di opacità) e più spesso (2 dp, era 1): su fondo bianco un bordo
         // sottile e sbiadito si vedeva poco. Etichetta nel colore normale del testo, prezzo
@@ -824,7 +825,7 @@ internal fun OwnedCollectionFrame(dark: Boolean, content: @Composable ColumnScop
 /** Pillola "✓ OWNED": verde scuro con testo bianco (tema chiaro), invertita nello scuro. Esportata, vedi [DetailCard]. */
 @Composable
 fun OwnedBadge(dark: Boolean) {
-    val bg = if (dark) VerdigrisDark else Color(0xFF2F4A38)
+    val bg = if (dark) VerdigrisDark else OwnedBadgeLight
     val fg = if (dark) BackgroundDark else Color.White
     Row(
         modifier = Modifier

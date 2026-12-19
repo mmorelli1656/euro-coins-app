@@ -50,7 +50,7 @@ val ThumbnailColorFilter: ColorFilter = THUMBNAIL_CONTRAST.let { c ->
  * Anello sottile sopra la foto di una moneta nell'elenco: le monete (argento, oro nordico) sono
  * chiare e la card è bianca, quindi senza un bordo il contorno si perdeva e la moneta sembrava più
  * piccola di quanto è. Va disegnato SOPRA l'immagine (ultimo figlio del riquadro), solo a foto
- * caricata: sul cerchio lilla del segnaposto non serve.
+ * caricata: sul cerchio menta del segnaposto non serve.
  */
 @Composable
 fun CoinThumbnailRing() {

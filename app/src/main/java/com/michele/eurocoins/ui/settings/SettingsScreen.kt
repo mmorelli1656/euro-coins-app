@@ -94,8 +94,8 @@ import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.ui.backup.BackupUiState
 import com.michele.eurocoins.ui.backup.BackupViewModel
 import com.michele.eurocoins.ui.backup.SettingsCard
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
+import com.michele.eurocoins.ui.theme.PriceFieldDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.ui.theme.ThemeMode
 import com.michele.eurocoins.ui.theme.appBarColors
 
@@ -547,7 +547,7 @@ private fun ProSection(billing: ProBilling) {
 }
 
 /**
- * Card Pro: neutra come le altre, l'accento è solo la corona nel viola dei campi dell'app; con il Pro attivo bordo e
+ * Card Pro: neutra come le altre, l'accento è solo la corona nel verde dei campi dell'app; con il Pro attivo bordo e
  * cerchio verdigris, come ogni "posseduto". Senza Pro, a destra un pulsante pieno col prezzo di Play (l'unico
  * invito a pagare: la freccia prometteva una navigazione) e sotto un filetto e "Restore Pro" centrato: dentro la
  * card, non una scritta libera sul fondo.
@@ -590,7 +590,7 @@ private fun ProCard(
                 Icon(
                     Icons.Filled.WorkspacePremium,
                     contentDescription = null,
-                    tint = if (isPro) MaterialTheme.colorScheme.onPrimary else if (dark) PurpleFieldDark else PurpleFieldFocusLight,
+                    tint = if (isPro) MaterialTheme.colorScheme.onPrimary else if (dark) PriceFieldDark else PriceFieldFocusLight,
                     modifier = Modifier.size(22.dp),
                 )
             }
@@ -769,7 +769,7 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
 
 /**
  * Riga "Export to CSV" (2026-12-19, mockup approvato): card a sé sotto quella di Simple mode, come la riga di Catalogs.
- * Con il Pro la freccia (apre il "Salva con nome"); senza, la pillola lilla "Pro" con il lucchetto e il tocco apre
+ * Con il Pro la freccia (apre il "Salva con nome"); senza, la pillola menta "Pro" con il lucchetto e il tocco apre
  * l'invito. L'esito ("Saved 298 entries.") sta sotto la card, in rosso solo se il salvataggio è fallito.
  */
 @Composable

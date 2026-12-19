@@ -102,7 +102,7 @@ private fun ProFeaturePrompt(title: String, text: String, onDismiss: () -> Unit,
 }
 
 /**
- * Riga lilla toccabile che dice che una vista è del Pro (lucchetto, testo, freccia): sta dove il Pro vedrebbe
+ * Riga menta toccabile che dice che una vista è del Pro (lucchetto, testo, freccia): sta dove il Pro vedrebbe
  * qualcosa in più, solo se quel dato esiste. Lilla perché è un controllo azionabile, non un'avvertenza.
  */
 @Composable

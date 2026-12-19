@@ -148,11 +148,11 @@ import com.michele.eurocoins.ui.detail.OwnedBadge
 import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
+import com.michele.eurocoins.ui.theme.PriceFieldDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.PurpleFieldLight
+import com.michele.eurocoins.ui.theme.PriceFieldLight
 import com.michele.eurocoins.ui.theme.appBarColors
 import java.text.NumberFormat
 import java.util.Locale
@@ -838,8 +838,8 @@ private fun RegularCollectionCard(
         OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
         return
     }
-    val accent = if (dark) PurpleFieldDark else PurpleFieldLight
-    val inkColor = if (dark) PurpleFieldFocusDark else PurpleFieldFocusLight
+    val accent = if (dark) PriceFieldDark else PriceFieldLight
+    val inkColor = if (dark) PriceFieldFocusDark else PriceFieldFocusLight
     // Altezza delle righe uguale per TUTTI gli anni (se una sola data esiste in qualunque anno): cambiando
     // anno la card non deve saltare.
     val anyDate = anyPurchaseDate(items.map { it.purchasedOn })
@@ -870,7 +870,7 @@ private fun RegularCollectionCard(
             // richiuderli). Numero fisso e non calcolato dal layout: `FlowRowOverflow` legge `shownItemCount`
             // fuori dalla fase di disegno e fa crashare l'app. Un anno scelto oltre i primi è sempre visibile.
             // Stesso stile dei chip del selettore dell'anno e del pannello FILTER: rettangoli con angoli
-            // morbidi, scelto in lilla.
+            // morbidi, scelto in menta.
             var expanded by remember { mutableStateOf(false) }
             val collapsible = years.size > YearChipsCollapsed + 1
             val showAll = !collapsible || expanded || years.indexOf(current) >= YearChipsCollapsed

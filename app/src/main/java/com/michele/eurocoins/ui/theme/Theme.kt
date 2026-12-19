@@ -8,34 +8,61 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
+// Tutti i ruoli che i componenti Material leggono da soli sono definiti: senza, Material mette i suoi
+// viola/lavanda (dialog, date picker, divisori, pannelli).
 private val LightColors = lightColorScheme(
     primary = VerdigrisLight,
     onPrimary = SurfaceLight,
-    secondary = BronzeLight,
+    primaryContainer = MintLight,
+    onPrimaryContainer = OnMintLight,
+    secondary = GoldLight,
+    onSecondary = SurfaceLight,
+    secondaryContainer = MintLight,
+    onSecondaryContainer = OnMintLight,
+    tertiary = GoldLight,
     background = BackgroundLight,
     onBackground = InkLight,
     surface = SurfaceLight,
     onSurface = InkLight,
     surfaceVariant = BackgroundLight,
-    secondaryContainer = LilacLight,
-    onSecondaryContainer = InkLight,
-    onSurfaceVariant = InkLight,
+    onSurfaceVariant = InkMutedLight,
+    surfaceTint = VerdigrisLight,
+    surfaceContainerLowest = SurfaceLight,
+    surfaceContainerLow = Color(0xFFFAFBF9),
+    surfaceContainer = Color(0xFFF0F3EE),
+    surfaceContainerHigh = Color(0xFFEAEEE8),
+    surfaceContainerHighest = Color(0xFFE4E9E3),
     outline = OutlineLight,
+    outlineVariant = OutlineVariantLight,
 )
 
 private val DarkColors = darkColorScheme(
     primary = VerdigrisDark,
-    onPrimary = InkLight,
-    secondary = BronzeDark,
+    onPrimary = OnVerdigrisDark,
+    primaryContainer = MintDark,
+    onPrimaryContainer = OnMintDark,
+    secondary = GoldDark,
+    onSecondary = BackgroundDark,
+    secondaryContainer = MintDark,
+    onSecondaryContainer = OnMintDark,
+    tertiary = GoldDark,
     background = BackgroundDark,
     onBackground = InkDark,
     surface = SurfaceDark,
     onSurface = InkDark,
     surfaceVariant = BackgroundDark,
-    onSurfaceVariant = InkDark,
+    onSurfaceVariant = InkMutedDark,
+    surfaceTint = VerdigrisDark,
+    surfaceContainerLowest = Color(0xFF0A0E0D),
+    surfaceContainerLow = Color(0xFF151A18),
+    surfaceContainer = SurfaceDark,
+    surfaceContainerHigh = Color(0xFF222927),
+    surfaceContainerHighest = Color(0xFF2A3230),
     outline = OutlineDark,
+    outlineVariant = OutlineVariantDark,
 )
 
 @Composable
