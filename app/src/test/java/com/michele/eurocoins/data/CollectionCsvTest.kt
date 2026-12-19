@@ -3,6 +3,7 @@ package com.michele.eurocoins.data
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneOffset
+import java.util.Locale
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -126,6 +127,26 @@ class CollectionCsvTest {
         assertEquals("", rows(listOf(item(coin, price = null))).single()[8])
         assertEquals("", rows(listOf(item(coin, price = 0))).single()[8])
         assertEquals("0.05", rows(listOf(item(coin, price = 5))).single()[8])
+    }
+
+    @Test
+    fun theFormatFollowsHowThePhoneWritesDecimals() {
+        // La regola di Excel: decimali con la virgola -> punto e virgola tra le colonne.
+        listOf(Locale.ITALY, Locale.GERMANY, Locale.FRANCE, Locale.forLanguageTag("es-ES"), Locale.forLanguageTag("nl-NL"))
+            .forEach { assertEquals(it.toString(), CsvFormat.SEMICOLON, CsvFormat.forLocale(it)) }
+        listOf(Locale.US, Locale.UK, Locale.forLanguageTag("en-IE"), Locale.forLanguageTag("mt-MT"))
+            .forEach { assertEquals(it.toString(), CsvFormat.COMMA, CsvFormat.forLocale(it)) }
+    }
+
+    @Test
+    fun theSemicolonFormatWritesCommaDecimalsAndQuotesOnlyAroundSemicolons() {
+        val coin = coins.first()
+        val rows = collectionCsvRows(listOf(item(coin, price = 1250)), emptyList(), coins, series, ZoneOffset.UTC, CsvFormat.SEMICOLON)
+        assertEquals("12,50", rows.single().cells[8])
+        val text = collectionCsv(listOf(CsvRow(listOf("Germany", "a, b", "x;y", "12,50"))), CsvFormat.SEMICOLON)
+        assertTrue(text.startsWith("﻿Catalog;Country;Year;"))
+        // Una virgola nel titolo non serve più racchiuderla; un punto e virgola sì. Il prezzo "12,50" resta una cella.
+        assertTrue(text.endsWith("\r\nGermany;a, b;\"x;y\";12,50\r\n"))
     }
 
     @Test

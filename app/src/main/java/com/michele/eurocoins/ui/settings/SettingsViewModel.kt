@@ -6,12 +6,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.RegularIssueRepository
+import com.michele.eurocoins.data.CsvFormat
 import com.michele.eurocoins.data.collectionCsv
 import com.michele.eurocoins.data.collectionCsvRows
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
+import java.util.Locale
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.regular.RegularBrowseMode
 import com.michele.eurocoins.ui.theme.ThemeMode
@@ -86,9 +88,10 @@ class SettingsViewModel(
                 val rows = withContext(Dispatchers.IO) {
                     val (coins, items) = repository.exportSnapshot()
                     val (series, regularItems) = regularIssueRepository.exportSnapshot()
-                    val rows = collectionCsvRows(items, regularItems, coins, series)
+                    val format = CsvFormat.forLocale(Locale.getDefault())
+                    val rows = collectionCsvRows(items, regularItems, coins, series, format = format)
                     val stream = resolver.openOutputStream(uri, "wt") ?: error("no stream")
-                    stream.use { it.write(collectionCsv(rows).toByteArray(Charsets.UTF_8)) }
+                    stream.use { it.write(collectionCsv(rows, format).toByteArray(Charsets.UTF_8)) }
                     rows.size
                 }
                 ExportMessage(exportedText(rows), isError = false)

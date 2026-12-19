@@ -1742,8 +1742,11 @@ lasciate per dopo), una riga per VOCE (finitura, zecca, annata, varietà), colon
 Mint, Variety, Price (EUR), Date, Added; testi come nell'app (`displayCountry`, `displayTema`, "Series N" della serie GUARDATA
 che contiene l'annata, come `viewedDenomination`), commemorative nell'ordine del catalogo e poi le Regular per paese, serie e
 taglio dal più grande. Catalogo INTERO (anche i microstati nascosti: `exportSnapshot()` dei due repository). RFC 4180 con BOM
-UTF-8 e righe CRLF, prezzi col punto, date ISO. Non si reimporta (per quello c'è il backup). **Limite noto**: Excel in italiano
-aspetta il punto e virgola, con un doppio clic mette tutto in una colonna (Dati → Da testo/CSV lo legge; Sheets e Numbers sì).
+UTF-8 e righe CRLF, date ISO. Non si reimporta (per quello c'è il backup). **Separatore dalla lingua del telefono**
+(`CsvFormat.forLocale`, scelta del proprietario al posto di un'opzione): dove i decimali si scrivono con la virgola (italiano,
+tedesco, francese, spagnolo, olandese…) punto e virgola tra le colonne e prezzi "3,00", altrimenti virgola e "3.00": è la regola
+di Excel, che con il formato sbagliato e un doppio clic mette tutto in una colonna. Resta il caso raro di Excel in una lingua
+diversa dal telefono; Sheets e Numbers riconoscono entrambi. Scartata la riga `sep=;` (Sheets la mostra come dato).
 Card Pro da Free: "Statistics · Mints · CSV" (una riga a 375 dp). Verificato sul telefono: file in Download con 298 righe
 (93 + 205, come il backup), invito da Free e "Go Pro" che torna alla card.
 
