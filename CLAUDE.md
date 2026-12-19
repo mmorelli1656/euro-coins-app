@@ -487,7 +487,8 @@ comunque aggiungere finitura, anno, prezzo e data. Ora:
   "This removes BU for City of Vukovar." e rimozione; contatori Home tornati a 93 / 613 e 195 / 328. **Anche il dettaglio
   Regular** (Bulgaria 1 euro): "In your collection", la riga "No finish · No year", il pannello con "No finish" spuntata sul chip
   "No year" (e assente sul 2026), BU 2026 in sola lettura con i chip degli anni, conferma e rimozione. Il testo della conferma
-  conta "No year" come un anno ("all 2 years … no year and 2026"): già così dal Quick add, non toccato. **Non verificati**: tema
+  contava "No year" come un anno ("all 2 years … no year and 2026", già così dal Quick add): ora conta ed elenca solo gli anni
+  veri ("This removes 2026 of 1 euro for …"), `RemoveMessageTest`. **Non verificati**: tema
   chiaro, font ingrandito, il backup v7 con Drive vero.
 - **Il Pro non c'entra** (il proprietario ha messo da parte la divisione Free/Pro su prezzi e date).
 
