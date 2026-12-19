@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.sync.Mutex
@@ -56,6 +57,13 @@ class CoinRepository(
 
     /** Quante monete distinte sono possedute (per il messaggio di conferma del reset). */
     val ownedCount: Flow<Int> = ownedKeys.map { it.size }
+
+    /**
+     * Catalogo INTERO e collezione letti ora dal database, per l'export CSV: anche i microstati nascosti dalle
+     * Impostazioni, perché le loro voci restano della collezione e il file le deve nominare.
+     */
+    suspend fun exportSnapshot(): Pair<List<Coin>, List<CollectionItem>> =
+        dao.observeAll().first().inCatalogOrder() to collectionDao.getAll()
 
     /** Svuota la collezione dell'utente; il catalogo `coins` non viene toccato. */
     suspend fun resetCollection() = collectionDao.deleteAll()

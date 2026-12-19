@@ -455,7 +455,7 @@ nella card COLLECTION), così c'è un solo modo di registrare.
   (`anyPurchaseDate`), così chi non usa le date non vede "No date" ripetuto e le righe restano da 44
   dp (con la data 58 dp). La data conta come modifica per lo stato del backup e viaggia nel backup
   v3. `PurchaseDatesTest`. Non ancora fatto: esemplari multipli, note libere, valuta diversa
-  dall'euro, export CSV.
+  dall'euro (l'export CSV c'è dal 2026-12-19, Pro).
 
 ### Quick add (2026-10-10)
 
@@ -1722,7 +1722,7 @@ funzioni in più").** Tolti banner della Home, annuncio a tutto schermo, consens
 le librerie `play-services-ads` e `user-messaging-platform`, l'ID app AdMob nel manifest, gli ID e il controllo
 `checkAdmobIds`/`-PallowTestAds` nel build (il manifest unito non ha più `AD_ID`, `ACCESS_ADSERVICES_*`, `WAKE_LOCK`).
 `Monetization` non c'è più: `EuroCoinsApplication.proBilling` (`ProBilling`) è passato direttamente. Testi: card Pro
-"Statistics · German mints" (Pro attivo: "Thank you for your support!", pillola di ripiego "Unlock"), inviti "Part of Euro Coins
+"Statistics · German mints", poi "Statistics · Mints · CSV" (Pro attivo: "Thank you for your support!", pillola di ripiego "Unlock"), inviti "Part of Euro Coins
 Pro." senza "with no ads", invito Free di Statistics "Your collection in numbers.", "Simulate Pro" → "Unlocks Pro. Not in
 release.". Privacy policy aggiornata (`docs/privacy/`, sezione 4 "No advertising"). **Fuori dal repo, da fare**: Play Console
 (dichiarazione "contiene annunci" = no, Data safety senza ID pubblicitario e dati AdMob, ID pubblicità = no) e l'app in AdMob
@@ -1732,6 +1732,20 @@ diventato un selettore **Play / Pro / Free** (`DebugProMode`, `effectivePro`, ch
 `debug_pro` accesa vale come "Pro"). "Free" serve a vedere l'app gratuita con l'account del proprietario, che ha comprato il
 Pro di prova il 2026-11-02: Play lega l'acquisto all'account, quindi ogni installazione lo ritrova. Nella release non esiste.
 Verificato sul telefono: Free blocca Statistics e mostra "Go Pro" a 2,99 €, Play ridà il Pro.
+**Export CSV (Pro, 2026-12-19, mockup approvato)**: riga "Export to CSV" / "Your collection as a spreadsheet" in Impostazioni →
+Collection, card a sé sotto Quick add (`ExportCsvRow`). Con il Pro apre il "Salva con nome" di sistema
+(`ActivityResultContracts.CreateDocument`, nessun permesso; nome proposto `euro-coins-collection-AAAA-MM-GG.csv`) e sotto la card
+dice "Saved 298 entries." (rosso solo se fallisce); a collezione vuota "Add coins to your collection first." senza aprire niente.
+Senza Pro: pillola lilla "Pro" con lucchetto, il tocco apre `CsvExportProPrompt` e "Go Pro" scorre alla card del prezzo in cima
+alla pagina. **Contenuto** (`data/CollectionCsv.kt`, `CollectionCsvTest`): SOLO ciò che si possiede (le mancanti proposte e
+lasciate per dopo), una riga per VOCE (finitura, zecca, annata, varietà), colonne Catalog, Country, Year, Coin, Series, Finish,
+Mint, Variety, Price (EUR), Date, Added; testi come nell'app (`displayCountry`, `displayTema`, "Series N" della serie GUARDATA
+che contiene l'annata, come `viewedDenomination`), commemorative nell'ordine del catalogo e poi le Regular per paese, serie e
+taglio dal più grande. Catalogo INTERO (anche i microstati nascosti: `exportSnapshot()` dei due repository). RFC 4180 con BOM
+UTF-8 e righe CRLF, prezzi col punto, date ISO. Non si reimporta (per quello c'è il backup). **Limite noto**: Excel in italiano
+aspetta il punto e virgola, con un doppio clic mette tutto in una colonna (Dati → Da testo/CSV lo legge; Sheets e Numbers sì).
+Card Pro da Free: "Statistics · Mints · CSV" (una riga a 375 dp). Verificato sul telefono: file in Download con 298 righe
+(93 + 205, come il backup), invito da Free e "Go Pro" che torna alla card.
 
 Deciso il 2026-10-06 dal proprietario (la mia raccomandazione era togliere il banner "Go Pro" dalla v1
 e riaggiungerlo quando c'è qualcosa da vendere; scelto invece di costruire tutto prima della
@@ -2951,7 +2965,7 @@ Nella **pipeline dati** (repo separato, va fatto lì):
 Nell'**app**:
 - **Regular Issues, fuori scope della prima versione** (§ omonima):
   gestione di `possibileIncongruenza` in UI.
-- **Collezione su Regular Issues** (§ omonima): export CSV ancora assente. Il backup su Drive e il
+- **Collezione su Regular Issues** (§ omonima): export CSV fatto (Pro, § Pro e pubblicità). Il backup su Drive e il
   reset la coprono dal v2 (§ Backup su Google Drive). Il problema della deduplicazione dell'anno
   scritto a mano non esiste più (anno scelto da lista).
 - **Regular Issues: spostare l'abbinamento nella pipeline.** Oggi l'unione dei tre file
@@ -2964,8 +2978,7 @@ Nell'**app**:
 - **Regular Issues: righe "per anno" ancora non mostrate**: bucket `altro` di Numista (quasi
   sempre "In sets") e lettere di zecca per anno; il blocco DETAILS mostra la zecca del type
   principale, non quella di ogni anno.
-- Note libere sulla collezione; valuta diversa dall'euro;
-  export CSV.
+- Note libere sulla collezione; valuta diversa dall'euro.
 - **Data di emissione (mese) nel dettaglio**: oggi non c'è (non è salvata in nessun
   campo, vedi § dataset) e "zecca" nei dati coincide con il paese: per mostrarla
   serve prima un campo dedicato nella pipeline.
@@ -3002,7 +3015,7 @@ Nell'**app**:
   ripristinabile e da quando (`resetBackupNote`, `ResetBackupNoteTest`): due paragrafi (l'elenco "This removes the following coins:" e l'esito sul backup, con spazi non separabili dentro la data perché a capo non resti "07:44)" da solo, visto sul telefono). **Nessun consiglio**: c'era "Restore before adding new coins: the next backup replaces this one." e si è tolto (decisione del 2026-10-06): il dialog conferma un'azione voluta, la frase serviva a chi si pente dopo, e il testo non risolve il rischio vero, cioè che dopo un reset il backup automatico, appena si aggiunge una moneta, sovrascrive quello buono (la copia precedente su Drive resta solo se il file aveva più di 24 ore). Se il rischio preoccupa, il rimedio è nel comportamento (sospendere il salvataggio automatico dopo un reset finché non c'è un backup manuale o un restore), non nel testo: decisione di prodotto aperta. Prima era un blocco unico che chiudeva con la nota tecnica "(the previous version stays on Drive)", e la ripeteva anche senza backup. Verificato sul telefono solo il caso "backup aggiornato"; gli altri tre sono coperti dal test.
 - Monetizzazione: fatti Play Billing, banner, annuncio a tutto schermo e consenso UMP (§ Pro e pubblicità);
   restano da provare end-to-end in Play Console. Funzioni Pro future (più esemplari della stessa moneta,
-  quantità, export CSV) oggi NON esistono: il Pro toglie solo la pubblicità.
+  quantità) oggi NON esistono; dal 2026-12-19 il Pro sblocca Statistics, zecche tedesche ed export CSV (niente pubblicità).
 
 ## Setup
 

@@ -1,6 +1,15 @@
 package com.michele.eurocoins.ui.settings
 
 import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.TableView
+import androidx.compose.runtime.rememberCoroutineScope
+import com.michele.eurocoins.data.collectionCsvFileName
+import com.michele.eurocoins.ui.components.CsvExportProPrompt
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -117,6 +126,15 @@ fun SettingsScreen(
     val backupState by backupViewModel.state.collectAsState()
     var confirmReset by remember { mutableStateOf(false) }
 
+    // Export CSV (Pro): il file lo sceglie l'utente con il "Salva con nome" di sistema, nessun permesso di archiviazione.
+    val context = LocalContext.current
+    val exportMessage by settingsViewModel.exportMessage.collectAsState()
+    var csvProPrompt by remember { mutableStateOf(false) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) settingsViewModel.exportCsv(context.contentResolver, uri)
+    }
+    val scope = rememberCoroutineScope()
+
     // Percorso di primo avvio: il passo corrente sopravvive alla rotazione. La pagina scorre da sola alla zona
     // evidenziata; la posizione della sezione Collection si legge dal layout (positionInParent dentro la colonna
     // che scorre non dipende dallo scorrimento).
@@ -185,6 +203,25 @@ fun SettingsScreen(
                         verticalAlignment = Alignment.Top,
                     )
                 }
+            }
+            Spacer(Modifier.height(10.dp))
+            TourSpotBox(otherSpot) {
+                ExportCsvRow(
+                    isPro = isPro,
+                    message = exportMessage,
+                    onClick = {
+                        when {
+                            !isPro -> csvProPrompt = true
+                            owned.total == 0 -> settingsViewModel.showExportMessage(
+                                ExportMessage("Add coins to your collection first.", isError = false),
+                            )
+                            else -> {
+                                settingsViewModel.showExportMessage(null)
+                                exportLauncher.launch(collectionCsvFileName(LocalDate.now()))
+                            }
+                        }
+                    },
+                )
             }
 
             TourSpotBox(otherSpot) {
@@ -268,6 +305,14 @@ fun SettingsScreen(
             )
         }
         }
+    }
+
+    if (csvProPrompt) {
+        // "Go Pro" porta alla card del Pro, in cima a questa stessa pagina: lì c'è il prezzo.
+        CsvExportProPrompt(
+            onDismiss = { csvProPrompt = false },
+            onGoPro = { scope.launch { scroll.animateScrollTo(0) } },
+        )
     }
 
     if (confirmReset) {
@@ -552,7 +597,7 @@ private fun ProCard(
                 Text(
                     when {
                         isPro -> "Thank you for your support!"
-                        else -> "Statistics · German mints"
+                        else -> "Statistics · Mints · CSV"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -717,6 +762,67 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
             }
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/**
+ * Riga "Export to CSV" (2026-12-19, mockup approvato): card a sé sotto quella di Quick add, come la riga di Catalogs.
+ * Con il Pro la freccia (apre il "Salva con nome"); senza, la pillola lilla "Pro" con il lucchetto e il tocco apre
+ * l'invito. L'esito ("Saved 298 entries.") sta sotto la card, in rosso solo se il salvataggio è fallito.
+ */
+@Composable
+private fun ExportCsvRow(isPro: Boolean, message: ExportMessage?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val colors = MaterialTheme.colorScheme
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(colors.surface)
+                .border(1.dp, colors.outline, shape)
+                .clickable(onClick = onClick)
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                Icons.Outlined.TableView,
+                contentDescription = null,
+                tint = if (isPro) colors.primary else colors.onSurfaceVariant,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Export to CSV", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Your collection as a spreadsheet",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            if (isPro) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
+            } else {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.secondaryContainer)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(14.dp), tint = colors.onSecondaryContainer)
+                    Text("Pro", style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
+                }
+            }
+        }
+        message?.let {
+            Text(
+                text = it.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (it.isError) colors.error else colors.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+            )
+        }
     }
 }
 

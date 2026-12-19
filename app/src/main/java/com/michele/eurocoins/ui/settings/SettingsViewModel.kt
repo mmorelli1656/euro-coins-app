@@ -1,9 +1,17 @@
 package com.michele.eurocoins.ui.settings
 
+import android.content.ContentResolver
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.RegularIssueRepository
+import com.michele.eurocoins.data.collectionCsv
+import com.michele.eurocoins.data.collectionCsvRows
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.withContext
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.regular.RegularBrowseMode
 import com.michele.eurocoins.ui.theme.ThemeMode
@@ -57,7 +65,44 @@ class SettingsViewModel(
             regularIssueRepository.resetCollection()
         }
     }
+
+    private val _exportMessage = MutableStateFlow<ExportMessage?>(null)
+
+    /** Esito dell'ultimo export CSV, mostrato sotto la riga (null = niente da dire). */
+    val exportMessage: StateFlow<ExportMessage?> = _exportMessage.asStateFlow()
+
+    fun showExportMessage(message: ExportMessage?) {
+        _exportMessage.value = message
+    }
+
+    /**
+     * Scrive la collezione in CSV nel file scelto dall'utente con "Salva con nome" ([uri], dal selettore di sistema:
+     * nessun permesso di archiviazione). Legge dal database e non dagli StateFlow: il file deve avere tutto, anche
+     * le voci dei microstati nascosti.
+     */
+    fun exportCsv(resolver: ContentResolver, uri: Uri) {
+        viewModelScope.launch {
+            _exportMessage.value = try {
+                val rows = withContext(Dispatchers.IO) {
+                    val (coins, items) = repository.exportSnapshot()
+                    val (series, regularItems) = regularIssueRepository.exportSnapshot()
+                    val rows = collectionCsvRows(items, regularItems, coins, series)
+                    val stream = resolver.openOutputStream(uri, "wt") ?: error("no stream")
+                    stream.use { it.write(collectionCsv(rows).toByteArray(Charsets.UTF_8)) }
+                    rows.size
+                }
+                ExportMessage(exportedText(rows), isError = false)
+            } catch (e: Exception) {
+                ExportMessage("Couldn't save the file. Try again.", isError = true)
+            }
+        }
+    }
 }
+
+data class ExportMessage(val text: String, val isError: Boolean)
+
+/** "Saved 1 entry." / "Saved 298 entries.": voci, non monete (una moneta in due finiture sono due righe). */
+internal fun exportedText(rows: Int): String = if (rows == 1) "Saved 1 entry." else "Saved $rows entries."
 
 /** Quanto possiede l'utente nelle due sezioni: serve al messaggio del reset. */
 data class OwnedCounts(val commemorative: Int, val regular: Int) {

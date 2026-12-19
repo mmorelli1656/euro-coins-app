@@ -70,6 +70,17 @@ fun MintRecordProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     )
 }
 
+/** Invito al Pro per l'export CSV della collezione (Impostazioni, sezione Collection). */
+@Composable
+fun CsvExportProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
+    ProFeaturePrompt(
+        title = "Export to CSV",
+        text = "Your whole collection in one file, for Excel, Google Sheets or Numbers. Part of Euro Coins Pro.",
+        onDismiss = onDismiss,
+        onGoPro = onGoPro,
+    )
+}
+
 @Composable
 private fun ProFeaturePrompt(title: String, text: String, onDismiss: () -> Unit, onGoPro: () -> Unit) {
     AlertDialog(

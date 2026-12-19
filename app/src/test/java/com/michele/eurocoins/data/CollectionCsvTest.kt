@@ -1,0 +1,135 @@
+package com.michele.eurocoins.data
+
+import java.io.File
+import java.time.LocalDate
+import java.time.ZoneOffset
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.Json
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** L'export CSV della collezione (Pro), sul catalogo vero. */
+class CollectionCsvTest {
+
+    private val json = Json { ignoreUnknownKeys = true }
+    private val coins: List<Coin> = json.decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())
+        .map { it.toEntity() }
+    private val series: List<RegularIssueSeries> = json
+        .decodeFromString<List<RegularIssueSeriesJson>>(File("src/main/assets/regular_issues.json").readText())
+        .map { it.toEntity() }
+
+    private fun rows(items: List<CollectionItem> = emptyList(), regular: List<RegularCollectionItem> = emptyList()) =
+        collectionCsvRows(items, regular, coins, series, ZoneOffset.UTC).map { it.cells }
+
+    private fun item(coin: Coin, quality: CoinQuality = CoinQuality.STANDARD, mint: String = NO_MINT, price: Int? = null) =
+        CollectionItem(
+            coinKey = coin.stableKey, quality = quality, mint = mint, priceCents = price,
+            purchasedOn = LocalDate.of(2026, 3, 12).toEpochDay(),
+            anno = coin.anno, paese = coin.paese, tema = coin.tema, addedAt = 86_400_000L,
+        )
+
+    private fun regularItem(s: RegularIssueSeries, taglio: String, anno: Int, variety: String = "") = RegularCollectionItem(
+        seriesKey = s.stableKey, taglio = taglio, anno = anno, quality = CoinQuality.STANDARD, variety = variety,
+        paese = s.paese, addedAt = 0L,
+    )
+
+    private fun seriesOf(paese: String) = series.filter { it.paese == paese }.sortedBy { it.ordineCronologico }
+
+    @Test
+    fun theHeaderComesFirstAfterTheBomWithCrlfLines() {
+        val text = collectionCsv(emptyList())
+        assertEquals("﻿" + CSV_HEADER.joinToString(",") + "\r\n", text)
+        assertEquals(11, CSV_HEADER.size)
+    }
+
+    @Test
+    fun aCommemorativeEntryUsesTheNamesShownInTheApp() {
+        val coin = coins.first { it.paese == "Germania" && it.anno == 2023 }
+        val row = rows(listOf(item(coin, CoinQuality.BU, mint = "D", price = 1250))).single()
+        assertEquals(
+            listOf(
+                "Commemorative", coin.displayCountry(), "2023", coin.displayTema(), "", "BU", "D", "",
+                "12.50", "2026-03-12", "1970-01-02",
+            ),
+            row,
+        )
+    }
+
+    @Test
+    fun twoFinishesOfTheSameCoinAreTwoRowsInFinishOrder() {
+        val coin = coins.first()
+        val out = rows(listOf(item(coin, CoinQuality.PROOF), item(coin, CoinQuality.STANDARD)))
+        assertEquals(listOf("Standard", "Proof"), out.map { it[5] })
+    }
+
+    @Test
+    fun commemorativeRowsFollowTheCatalogOrder() {
+        val a = coins[0]
+        val b = coins[10]
+        assertEquals(listOf(a.displayTema(), b.displayTema()), rows(listOf(item(b), item(a))).map { it[3] })
+    }
+
+    @Test
+    fun aCoinThatLeftTheCatalogStillComesOutWithItsSavedData() {
+        val gone = CollectionItem(
+            coinKey = "gone", quality = CoinQuality.STANDARD, anno = 2004, paese = "Italia", tema = "Old theme",
+            addedAt = 0L,
+        )
+        val row = rows(listOf(gone)).single()
+        assertEquals(listOf("Commemorative", "Italia", "2004", "Old theme"), row.take(4))
+        assertEquals("", row[10]) // nessuna data di aggiunta nota
+    }
+
+    @Test
+    fun aRegularYearNamesTheViewedSeriesNotTheOneItWasSavedWith() {
+        // Il 5 cent francese non è mai cambiato: salvato con la serie 1, l'annata 2023 cade nella finestra della 2.
+        val france = seriesOf("Francia")
+        val out = rows(regular = listOf(regularItem(france[0], "5 cent", 2023), regularItem(france[0], "5 cent", 2005)))
+        assertEquals(listOf("Series 1", "Series 2"), out.map { it[4] })
+        assertEquals(listOf("2005", "2023"), out.map { it[2] })
+        assertTrue(out.all { it[0] == "Regular Issues" && it[1] == "France" && it[3] == "5 cent" })
+    }
+
+    @Test
+    fun regularRowsGoFromTheLargestDenominationAndKeepVarietyAndNoYear() {
+        val greece = seriesOf("Grecia").first()
+        val out = rows(
+            regular = listOf(
+                regularItem(greece, "1 cent", NO_YEAR),
+                regularItem(greece, "2 euro", 2002, variety = VARIETY_EFS),
+                regularItem(greece, "2 euro", 2002),
+            ),
+        )
+        assertEquals(listOf("2 euro", "2 euro", "1 cent"), out.map { it[3] })
+        assertEquals(listOf("", "EFS", ""), out.map { it[7] })
+        assertEquals("", out.last()[2]) // voce di Quick add senza anno
+    }
+
+    @Test
+    fun commemorativeRowsComeBeforeRegularOnes() {
+        val out = rows(listOf(item(coins.first())), listOf(regularItem(seriesOf("Austria").first(), "1 euro", 2010)))
+        assertEquals(listOf("Commemorative", "Regular Issues"), out.map { it[0] })
+    }
+
+    @Test
+    fun cellsWithCommasOrQuotesAreQuoted() {
+        assertEquals("plain", csvCell("plain"))
+        assertEquals("\"a, b\"", csvCell("a, b"))
+        assertEquals("\"say \"\"hi\"\"\"", csvCell("say \"hi\""))
+        assertEquals("\"two\nlines\"", csvCell("two\nlines"))
+    }
+
+    @Test
+    fun noPriceAndAZeroPriceAreBothEmpty() {
+        val coin = coins.first()
+        assertEquals("", rows(listOf(item(coin, price = null))).single()[8])
+        assertEquals("", rows(listOf(item(coin, price = 0))).single()[8])
+        assertEquals("0.05", rows(listOf(item(coin, price = 5))).single()[8])
+    }
+
+    @Test
+    fun theFileNameCarriesTheDate() {
+        assertEquals("euro-coins-collection-2026-12-19.csv", collectionCsvFileName(LocalDate.of(2026, 12, 19)))
+    }
+}

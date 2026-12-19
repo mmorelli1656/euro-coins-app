@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.sync.Mutex
@@ -57,6 +58,10 @@ class RegularIssueRepository(
      * Non è il conteggio della barra della Home, che conta le righe dentro le finestre delle serie.
      */
     val ownedCount: Flow<Int> = collectionItems.map { items -> items.map { it.seriesKey to it.taglio }.toSet().size }
+
+    /** Tutte le serie (anche i microstati nascosti) e la collezione letti ora, per l'export CSV: vedi `CoinRepository.exportSnapshot`. */
+    suspend fun exportSnapshot(): Pair<List<RegularIssueSeries>, List<RegularCollectionItem>> =
+        dao.observeAll().first() to collectionDao.getAll()
 
     /** Svuota la collezione Regular dell'utente; il catalogo `regular_issue_series` non viene toccato. */
     suspend fun resetCollection() = collectionDao.deleteAll()
