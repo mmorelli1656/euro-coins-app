@@ -76,7 +76,6 @@ internal fun RegularCoinRow(
             .height(ListRowHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .returnHighlight(highlighted)
             .clickable(onClick = onClick)
             .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),

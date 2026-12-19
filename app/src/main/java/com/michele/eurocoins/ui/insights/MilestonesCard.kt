@@ -210,7 +210,7 @@ private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: ()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(

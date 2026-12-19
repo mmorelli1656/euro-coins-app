@@ -18,7 +18,8 @@ val InkDark = Color(0xFFE6ECE8)
 /** Testo secondario: ~6:1 sulle card e sul fondo, sempre leggibile ma un gradino sotto il testo. */
 val InkMutedLight = Color(0xFF56635B)
 val InkMutedDark = Color(0xFFA1AEA7)
-val BackgroundLight = Color(0xFFF3F5F1)
+// EEF1EC e non F3F5F1 (restyling A, 2026-12-19): senza contorni le card bianche devono staccarsi dal fondo solo per tono.
+val BackgroundLight = Color(0xFFEEF1EC)
 val BackgroundDark = Color(0xFF0E1211)
 val SurfaceLight = Color(0xFFFFFFFF)
 val SurfaceDark = Color(0xFF1A201E)

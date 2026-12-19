@@ -571,7 +571,7 @@ private fun ProCard(
             .alpha(if (busy) 0.6f else 1f)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(if (isPro) 2.dp else 1.dp, if (isPro) primary else MaterialTheme.colorScheme.outline, shape),
+            .then(if (isPro) Modifier.border(2.dp, primary, shape) else Modifier),
     ) {
         Row(
             modifier = Modifier
@@ -747,7 +747,6 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -782,7 +781,6 @@ private fun ExportCsvRow(isPro: Boolean, message: ExportMessage?, onClick: () ->
                 .fillMaxWidth()
                 .clip(shape)
                 .background(colors.surface)
-                .border(1.dp, colors.outline, shape)
                 .clickable(onClick = onClick)
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,

@@ -250,7 +250,6 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
             .fillMaxWidth()
             .clip(shape)
             .background(Color.White)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -312,7 +311,6 @@ fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(16.dp),
         content = content,
     )

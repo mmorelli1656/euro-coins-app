@@ -302,8 +302,6 @@ internal fun BrowseCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        // Bordo: nel tema chiaro fondo e card sono troppo vicini di tono per separarsi da soli.
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Box {
             Column(modifier = Modifier.padding(14.dp)) { content() }

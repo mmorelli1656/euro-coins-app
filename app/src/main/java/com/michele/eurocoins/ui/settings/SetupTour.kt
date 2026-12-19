@@ -133,7 +133,6 @@ internal fun SetupTourCard(
             .padding(12.dp),
         shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         shadowElevation = 8.dp,
     ) {
         Column(modifier = Modifier.padding(start = 18.dp, end = 12.dp, top = 14.dp, bottom = 8.dp)) {

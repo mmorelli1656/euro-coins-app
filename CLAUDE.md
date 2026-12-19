@@ -2575,6 +2575,10 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   non si sblocca): `cache/coil3_disk_cache` si svuota con `run-as`, vedi punto sulla cache di Coil.
 - **Telefono**: debug USB attivo. Con lo schermo bloccato lo screenshot è nero: non
   sbloccarlo da script.
+- **Il telefono è quello personale del proprietario, che lo usa anche durante le prove** (2026-12-19: una serie di
+  `input tap` pensata per l'app è finita dentro WhatsApp, aprendo due chat). **Prima di OGNI tocco** controllare che
+  l'app sia in primo piano (`adb shell dumpsys window | grep mCurrentFocus` deve contenere `com.michele.eurocoins`)
+  e fermarsi se non lo è; uno screenshot che mostra un'altra app si cancella subito e non si descrive.
 - **Timeout dello schermo durante lo sviluppo** (regola del proprietario, 2026-12-19): all'inizio di una sessione di
   lavoro sul telefono si può allungare lo spegnimento dello schermo, così non si blocca a metà delle prove:
   `adb -s 487e0cf2 shell settings put system screen_off_timeout 1800000` (30 minuti). **Valore di partenza del
@@ -2736,6 +2740,17 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   Tile scura della Home `1E4A3C`, pillola OWNED su bianco `OwnedBadgeLight 1E5443`, link `245644`, icone dei
   crediti `1C4537`. Verificato sul telefono in chiaro e scuro (Home, Years, All, filtro, dettaglio, Impostazioni);
   non viste: Insights, Regular, pannello di collezione aperto (in Simple mode non si apre), font ingrandito.
+- **Bordi e superfici, secondo passo del restyling (2026-12-19, variante A del mockup "ora / A / B").** Le card neutre
+  NON hanno più il contorno da 1 dp (righe degli elenchi, `BrowseCard`, `DetailCard` e Hero, `SettingsCard`, righe di
+  Catalogs ed Export CSV, card Pro non attiva, scheda del primo avvio): si staccano solo per tono, e per questo il fondo
+  chiaro è sceso da `F3F5F1` a `EEF1EC`. **Restano i bordi che dicono qualcosa**: posseduta e finitura spuntata
+  (verdi), Pro attivo, Reset (rosso), barra di ricerca flottante, riquadro tratteggiato Developer, foto delle mappe in
+  History, riquadri dentro i dialog. **Pannelli rialzati** su `surface`: filtri, Customize, New milestone, classifica
+  delle spese, zecche per lettera; **restano sul fondo** il pannello della collezione (commemorative e Regular) e le
+  tirature per anno, perché le loro card bianche e il velo `surface` della colonna Total servono a staccarsi da lì.
+  **Chip del filtro** (`EqualChip`) pieni di `surfaceContainerHigh`, senza contorno; scelto in menta. Verificato sul
+  telefono in chiaro e scuro (Years, All, filtro, dettaglio). Il selettore Years / Countries / All resta bordato: è
+  del passo sui controlli.
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline

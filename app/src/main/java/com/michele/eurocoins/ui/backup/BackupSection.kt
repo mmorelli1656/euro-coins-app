@@ -356,7 +356,6 @@ fun SettingsCard(modifier: Modifier = Modifier, content: @Composable () -> Unit)
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) { content() }
@@ -371,7 +370,6 @@ private fun CenteredCard(content: @Composable () -> Unit) {
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(horizontal = 16.dp, vertical = 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
