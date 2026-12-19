@@ -2763,8 +2763,9 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   ora 15 sp grassetto nel colore del testo, non più maiuscoletto verde spaziato), badge "Owned" e "Common issue",
   intestazioni "Sort"/"Filter" del pannello, "My collection", "Mintages by mint/year", "The backup contains", "This
   removes", "Older copy on Drive", "Debug only". **Il resto di questo file cita ancora i vecchi testi in maiuscolo**: è
-  storia. Verificato sul telefono solo il tema scuro di Years (selettore, Filter, Common issue); NON visti: dettaglio,
-  Impostazioni, Insights, tema chiaro, font ingrandito (il proprietario stava usando il telefono).
+  storia. Verificato sul telefono in scuro (Years, dettaglio, Impostazioni, Insights) e in chiaro con font al 130%
+  (Statistics, Progress, New milestone a quattro segmenti, Impostazioni): nessun segmento va a capo. Nel CHIARO la
+  pillola menta (`D3E8DC`) su traccia `E4E9E3` si stacca poco: la scelta si legge soprattutto dal testo.
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline
