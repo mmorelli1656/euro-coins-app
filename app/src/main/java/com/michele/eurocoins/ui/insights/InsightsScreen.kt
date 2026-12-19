@@ -32,6 +32,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.goalRows
 import com.michele.eurocoins.data.CoinQuality
@@ -105,21 +107,16 @@ fun InsightsScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding)) {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-                InsightsTab.entries.forEachIndexed { index, entry ->
-                    SegmentedButton(
-                        selected = tabIndex == index,
-                        onClick = { tabIndex = index },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = InsightsTab.entries.size),
-                        // Nessuna spunta: sposterebbe l'etichetta (come negli altri selettori dell'app).
-                        icon = {},
-                        label = {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                if (entry.proOnly && !pro.isPro) Icon(Icons.Filled.Lock, contentDescription = "Pro", modifier = Modifier.size(14.dp))
-                                Text(entry.label, maxLines = 1)
-                            }
-                        },
-                    )
+            PillSegmentedRow(
+                count = InsightsTab.entries.size,
+                selectedIndex = tabIndex,
+                onSelect = { tabIndex = it },
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            ) { index, _ ->
+                val entry = InsightsTab.entries[index]
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (entry.proOnly && !pro.isPro) Icon(Icons.Filled.Lock, contentDescription = "Pro", modifier = Modifier.size(14.dp))
+                    Text(entry.label, maxLines = 1)
                 }
             }
             // Una scheda diversa = un'altra lista: `key` fa ripartire lo scorrimento dall'alto.

@@ -316,15 +316,18 @@ fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
     )
 }
 
-/** Etichetta maiuscola comune a tutte le card del dettaglio. Esportata, vedi [DetailCard]. */
+/**
+ * Titolo comune a tutte le card del dettaglio. Esportata, vedi [DetailCard]. Dal 2026-12-19 (restyling dei controlli)
+ * in minuscolo con l'iniziale maiuscola, 15 sp in grassetto nel colore del testo: il maiuscoletto spaziato verde
+ * ("MINTAGES") era la firma del Material 2.
+ */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontFamily = FontFamily.Default),
         fontWeight = FontWeight.Bold,
-        letterSpacing = 0.8.sp,
-        color = linkColor(),
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier,
     )
 }
@@ -354,7 +357,7 @@ private class NotesMetrics {
  * centrare la card.
  *
  * Esportata e con etichetta parametrica: `RegularDenominationDetailScreen` la riusa tale e quale
- * per la descrizione del singolo taglio ("ABOUT THIS COIN") — stesso componente e stesso
+ * per la descrizione del singolo taglio ("About this coin") — stesso componente e stesso
  * comportamento, non una copia.
  */
 @Composable
@@ -362,7 +365,7 @@ fun NotesCard(
     note: String,
     scrollState: ScrollState,
     viewport: () -> Rect?,
-    label: String = "ABOUT THIS COIN",
+    label: String = "About this coin",
 ) {
     var expanded by rememberSaveable(note) { mutableStateOf(false) }
     var showFull by remember(note) { mutableStateOf(expanded) }
@@ -462,7 +465,7 @@ fun NotesCard(
 @Composable
 private fun MintageCard(coin: Coin) {
     DetailCard {
-        SectionLabel("MINTAGES")
+        SectionLabel("Mintages")
         Spacer(Modifier.height(10.dp))
         MintageSection(coin)
         // "View by mint" (Pro): solo per le monete di cui c'è il dato per lettera di zecca (oggi la Germania).
@@ -471,7 +474,7 @@ private fun MintageCard(coin: Coin) {
             modifier = Modifier.padding(vertical = 14.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         )
-        SectionLabel("DETAILS")
+        SectionLabel("Details")
         Spacer(Modifier.height(10.dp))
         val designer = coin.designerCredit()
         DetailsSection(coin.displayMint() ?: NO_VALUE, designer?.name ?: NO_VALUE, designerProbable = designer?.probable == true)
@@ -681,7 +684,7 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
     val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
-            SectionLabel("COLLECTION")
+            SectionLabel("Collection")
             Text(
                 text = "Not in your collection yet",
                 style = MaterialTheme.typography.bodyLarge,
@@ -813,7 +816,7 @@ internal fun OwnedCollectionFrame(dark: Boolean, content: @Composable ColumnScop
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("COLLECTION", modifier = Modifier.weight(1f))
+            SectionLabel("Collection", modifier = Modifier.weight(1f))
             OwnedBadge(dark)
         }
         content()
@@ -834,7 +837,7 @@ fun OwnedBadge(dark: Boolean) {
     ) {
         Icon(Icons.Filled.Check, contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
-        Text(text = "OWNED", style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default), fontWeight = FontWeight.Medium, color = fg)
+        Text(text = "Owned", style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default), fontWeight = FontWeight.Medium, color = fg)
     }
 }
 

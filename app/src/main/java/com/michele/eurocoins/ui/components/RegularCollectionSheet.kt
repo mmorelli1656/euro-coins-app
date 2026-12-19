@@ -196,7 +196,7 @@ fun RegularCollectionSheet(
                 .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
         ) {
             Text(
-                text = "MY COLLECTION",
+                text = "My collection",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )

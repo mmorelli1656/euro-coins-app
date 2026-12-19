@@ -2751,6 +2751,20 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   **Chip del filtro** (`EqualChip`) pieni di `surfaceContainerHigh`, senza contorno; scelto in menta. Verificato sul
   telefono in chiaro e scuro (Years, All, filtro, dettaglio). Il selettore Years / Countries / All resta bordato: è
   del passo sui controlli.
+- **Controlli, terzo passo del restyling (2026-12-19, variante A del mockup "controlli").** **Ogni selettore a segmenti
+  è ora `PillSegmented`/`PillSegmentedRow`** (`ui/components/PillSegmented.kt`): traccia piena `surfaceContainerHighest`
+  senza bordi né divisori, pillola MENTA (`secondaryContainer`, menta = "scelto" come i chip) che scorre con una molla
+  sulla voce scelta, disegnata in `drawBehind` sulla posizione misurata di ogni segmento (vale anche con larghezze
+  diverse: `weights`, usati da `SegmentedChoice` delle Impostazioni con le larghezze misurate di prima). Sostituisce
+  TUTTI i `SegmentedButton` di Material (Browse e Regular via `ModeSelector`, Impostazioni, schede di Insights col
+  lucchetto, Progress, New milestone, Standard/BU/Proof della tabella per zecca): nessuno rimasto. Scartata la pillola
+  bianca (B). **Testi in minuscolo con l'iniziale maiuscola**: "Filter" (era FILTER), titoli delle card del dettaglio
+  (`SectionLabel`: "Mintages", "Details", "Collection", "About this coin", "About this series" / "About series 1–3";
+  ora 15 sp grassetto nel colore del testo, non più maiuscoletto verde spaziato), badge "Owned" e "Common issue",
+  intestazioni "Sort"/"Filter" del pannello, "My collection", "Mintages by mint/year", "The backup contains", "This
+  removes", "Older copy on Drive", "Debug only". **Il resto di questo file cita ancora i vecchi testi in maiuscolo**: è
+  storia. Verificato sul telefono solo il tema scuro di Years (selettore, Filter, Common issue); NON visti: dettaglio,
+  Impostazioni, Insights, tema chiaro, font ingrandito (il proprietario stava usando il telefono).
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline

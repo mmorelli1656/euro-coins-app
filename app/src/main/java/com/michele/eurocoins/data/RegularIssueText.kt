@@ -94,8 +94,8 @@ fun seriesChipLabel(number: Int, period: SeriesPeriod): String =
     period.from?.let { "${seriesTitle(number)} · $it" } ?: seriesTitle(number)
 
 /**
- * Etichetta della card della descrizione: "ABOUT THIS SERIES" se il testo è solo di [series],
- * "ABOUT SERIES 1–3" se lo stesso testo compare identico su più serie dello stesso paese (Belgio,
+ * Etichetta della card della descrizione: "About this series" se il testo è solo di [series],
+ * "About series 1–3" se lo stesso testo compare identico su più serie dello stesso paese (Belgio,
  * Francia, Spagna, Paesi Bassi, Vaticano 1-5, Monaco 1-2: la Commissione europea pubblica UN testo
  * per paese e la pipeline lo copia su ogni serie). Senza questo, passando da un chip all'altro la
  * stessa descrizione sembra un errore; con l'etichetta dice invece da sé di essere comune. I numeri
@@ -105,9 +105,9 @@ fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssu
     val ordered = allForCountry.sortedBy { it.ordineCronologico }
     val text = series.displayDescription()
     val numbers = ordered.mapIndexedNotNull { index, s -> (index + 1).takeIf { s.displayDescription() == text } }
-    if (numbers.size < 2) return "ABOUT THIS SERIES"
+    if (numbers.size < 2) return "About this series"
     val consecutive = numbers.zipWithNext().all { (a, b) -> b == a + 1 }
-    return if (consecutive) "ABOUT SERIES ${numbers.first()}–${numbers.last()}" else "ABOUT SERIES ${numbers.joinToString(", ")}"
+    return if (consecutive) "About series ${numbers.first()}–${numbers.last()}" else "About series ${numbers.joinToString(", ")}"
 }
 
 /**
@@ -120,7 +120,7 @@ fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssu
 private val LINE_BREAKS = Regex("""\s*[\r\n]+\s*""")
 
 /**
- * Descrizione del singolo taglio ("ABOUT THIS COIN") che finisce sempre con un punto. I testi
+ * Descrizione del singolo taglio ("About this coin") che finisce sempre con un punto. I testi
  * Numista, scritti da utenti, spesso si fermano senza ("…the twelve stars of Europe": 124 su 303
  * nell'export completo) e uno della BCE finisce con una parentesi: in una card di testo giustificato
  * la frase tronca sembra un errore. Si aggiunge il punto solo dove manca ".", "!" o "?" (anche se

@@ -60,6 +60,7 @@ import androidx.compose.ui.layout.positionInParent
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.ui.components.CountsBox
+import com.michele.eurocoins.ui.components.PillSegmented
 import com.michele.eurocoins.ui.components.DialogTitle
 import com.michele.eurocoins.ui.components.DialogWarning
 import com.michele.eurocoins.ui.components.coinsText
@@ -330,7 +331,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text("This removes your collection from this phone.")
-                    CountsBox(heading = "THIS REMOVES", rows = owned.rows(), total = coinsText(owned.total))
+                    CountsBox(heading = "This removes", rows = owned.rows(), total = coinsText(owned.total))
                     val note = resetBackupNote(backupState, owned.total)
                     if (resetBackupNoteIsWarning(backupState)) DialogWarning(note) else Text(note)
                 }
@@ -402,8 +403,6 @@ private fun <T> SegmentedChoice(
     label: (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    // L'outline del tema scuro (34351F) è quasi uguale alla card: il bordo dei segmenti usa onSurfaceVariant attenuato.
-    val border = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
     // Larghezza di ogni segmento = larghezza MISURATA del testo (stile e dimensione carattere dell'utente) più il
     // padding del segmento, con un minimo di 64 dp di testo: con tre segmenti uguali "Denominations" andava a
     // capo, mentre i selettori con etichette corte (System / Light / Dark) restano pari. SIMMETRICA (il più
@@ -413,35 +412,20 @@ private fun <T> SegmentedChoice(
     val textStyle = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
     val textWidths = options.map { with(density) { measurer.measure(label(it), textStyle, maxLines = 1).size.width.toDp() } }
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                modifier = Modifier.weight(
-                    maxOf(textWidths[index], textWidths[options.lastIndex - index], 64.dp).value + 2 * 12f,
-                ),
-                selected = option == selected,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                // Nessuna spunta sul segmento selezionato: spostava l'etichetta e rendeva i segmenti sbilanciati.
-                icon = {},
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    activeBorderColor = border,
-                    inactiveContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                    inactiveBorderColor = border,
-                ),
-                label = { Text(label(option)) },
-            )
-        }
-    }
+    // Selettore a pillola che scorre (restyling del 2026-12-19), con i pesi misurati qui sopra.
+    PillSegmented(
+        options = options,
+        selected = selected,
+        label = label,
+        onSelect = onSelect,
+        weights = options.indices.map { maxOf(textWidths[it], textWidths[options.lastIndex - it], 64.dp).value + 2 * 12f },
+    )
 }
 
 /**
  * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): il selettore "Pro source" (Play / Pro / Free,
  * 2026-12-19, era l'interruttore "Simulate Pro" che poteva solo aggiungere il Pro) sceglie se il Pro viene da Play, è sempre
- * attivo o mai, senza `adb` né acquisti: "Free" serve a vedere l'app gratuita con un account che ha comprato il Pro. Bordo tratteggiato ed etichetta "DEBUG ONLY" perché non si scambi mai per una funzione
+ * attivo o mai, senza `adb` né acquisti: "Free" serve a vedere l'app gratuita con un account che ha comprato il Pro. Bordo tratteggiato ed etichetta "Debug only" perché non si scambi mai per una funzione
  * vera: nessun utente la vede, il chiamante la mostra solo con `BuildConfig.DEBUG`.
  */
 @Composable
@@ -455,8 +439,8 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
             modifier = Modifier.padding(start = 10.dp, top = 16.dp),
         ) {
             Text(
-                "DEBUG ONLY",
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
+                "Debug only",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )

@@ -107,7 +107,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             Text(
-                text = "MINTAGES BY MINT",
+                text = "Mintages by mint",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )

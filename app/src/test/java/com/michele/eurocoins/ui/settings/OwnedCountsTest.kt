@@ -3,7 +3,7 @@ package com.michele.eurocoins.ui.settings
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Le righe del riquadro "THIS REMOVES" del dialog di Reset: i nomi dei cataloghi come nel resto dell'app, la sezione vuota saltata. */
+/** Le righe del riquadro "This removes" del dialog di Reset: i nomi dei cataloghi come nel resto dell'app, la sezione vuota saltata. */
 class OwnedCountsTest {
 
     @Test

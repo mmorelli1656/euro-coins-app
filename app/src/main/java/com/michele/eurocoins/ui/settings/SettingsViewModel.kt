@@ -112,7 +112,7 @@ data class OwnedCounts(val commemorative: Int, val regular: Int) {
     val total: Int get() = commemorative + regular
 
     /**
-     * Una riga per sezione non vuota (nome del catalogo, numero), per il riquadro "THIS REMOVES" del dialog di Reset:
+     * Una riga per sezione non vuota (nome del catalogo, numero), per il riquadro "This removes" del dialog di Reset:
      * ("Commemorative", "85"), ("Regular Issues", "4"), i nomi dei cataloghi come nel resto dell'app. Prima era un
      * elenco puntato sotto "This removes the following coins:"; dal 2026-10-10 il Reset ha lo stesso riquadro del
      * ripristino ([com.michele.eurocoins.ui.components.CountsBox]), con il totale.

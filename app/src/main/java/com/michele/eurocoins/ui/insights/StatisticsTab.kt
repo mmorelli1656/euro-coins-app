@@ -54,6 +54,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.CollectionStats
 import com.michele.eurocoins.data.CoinQuality
@@ -419,39 +421,20 @@ private fun ProgressCard(
         Hint("Closest first. Tap one to see what's missing.", Modifier.padding(top = 4.dp))
         // Due selettori IDENTICI (2026-11-01, il proprietario non voleva chip da una parte e segmenti dall'altra): stesso componente,
         // stessa forma, stessa larghezza. Il primo sceglie il catalogo, il secondo l'asse.
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-            SegmentedButton(
-                selected = !regular,
-                onClick = { regular = false; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                icon = {},
-                label = { Text("Commemorative", maxLines = 1) },
-            )
-            SegmentedButton(
-                selected = regular,
-                onClick = { regular = true; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = {},
-                label = { Text("Regular Issues", maxLines = 1) },
-            )
-        }
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            SegmentedButton(
-                selected = !byOther,
-                onClick = { byOther = false; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                // Nessuna spunta: sposterebbe l'etichetta (come negli altri selettori dell'app).
-                icon = {},
-                label = { Text("Country", maxLines = 1) },
-            )
-            SegmentedButton(
-                selected = byOther,
-                onClick = { byOther = true; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = {},
-                label = { Text(if (regular) "Value" else "Year", maxLines = 1) },
-            )
-        }
+        PillSegmented(
+            options = listOf(false, true),
+            selected = regular,
+            label = { if (it) "Regular Issues" else "Commemorative" },
+            onSelect = { regular = it; showAll = false },
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        PillSegmented(
+            options = listOf(false, true),
+            selected = byOther,
+            label = { if (!it) "Country" else if (regular) "Value" else "Year" },
+            onSelect = { byOther = it; showAll = false },
+            modifier = Modifier.padding(top = 10.dp),
+        )
         Column(modifier = Modifier.animateContentSize().padding(top = 6.dp)) {
             shown.forEach { ProgressRow(it) }
         }
@@ -505,7 +488,7 @@ private fun ProgressRow(item: ProgressItem) {
 @Composable
 private fun CommonIssuePill() {
     Text(
-        text = "COMMON ISSUE",
+        text = "Common issue",
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier

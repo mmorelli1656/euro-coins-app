@@ -305,7 +305,7 @@ fun FloatingSearchBar(
                     tint = MaterialTheme.colorScheme.onPrimary,
                 )
                 Text(
-                    "FILTER",
+                    "Filter",
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.padding(start = 8.dp),

@@ -322,7 +322,7 @@ private fun CommonIssueBadge() {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
     Text(
-        text = "COMMON ISSUE",
+        text = "Common issue",
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier

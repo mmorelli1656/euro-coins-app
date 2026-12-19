@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.ui.components.EfsHint
 import com.michele.eurocoins.ui.components.EfsInfoDialog
 import com.michele.eurocoins.data.YearOption
@@ -163,7 +165,7 @@ import java.util.Locale
  * `ValueLabel`/`DetailsSection` esportati da lì e riusati qui). **DETAILS (zecca fisica/incisore/
  * disegnatore) viene da Numista per (serie, taglio)** (`RegularIssueImage.zeccaFisicaRaw`/...):
  * "—" dove Numista non ha il campo (il disegnatore manca quasi sempre) o non ha il type
- * (Bulgaria). La descrizione del singolo taglio ("ABOUT THIS COIN", `NotesCard` riusata da
+ * (Bulgaria). La descrizione del singolo taglio ("About this coin", `NotesCard` riusata da
  * Commemorative) sta dopo COLLECTION; compare solo se esiste. La descrizione della SERIE non è
  * qui: sta solo nella schermata del paese (`RegularIssueCountryScreen`), scelta dell'utente.
  *
@@ -377,7 +379,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
     // Compatta ("14.2 B", "10.1 M", "19.0 k") solo se "View by year" esiste: lì i numeri sono esatti (vedi formatCardMintage).
     val compact = distinctYears > 1
     DetailCard {
-        SectionLabel("MINTAGES")
+        SectionLabel("Mintages")
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             CoinQuality.FINISHES.forEach { quality ->
@@ -421,7 +423,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
             modifier = Modifier.padding(vertical = 14.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         )
-        SectionLabel("DETAILS")
+        SectionLabel("Details")
         Spacer(Modifier.height(10.dp))
         val designer = image.designerCredit()
         DetailsSection(
@@ -504,7 +506,7 @@ private fun RegularMintageHistorySheet(
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             Text(
-                text = "MINTAGES BY YEAR",
+                text = "Mintages by year",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -611,18 +613,13 @@ private fun MintLetterMatrix(
     onQuality: (CoinQuality) -> Unit,
 ) {
     val qualities = CoinQuality.FINISHES
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-        qualities.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = quality == option,
-                onClick = { onQuality(option) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = qualities.size),
-                // Nessuna spunta: sposterebbe l'etichetta fuori centro (come negli altri selettori dell'app).
-                icon = {},
-                label = { Text(option.label) },
-            )
-        }
-    }
+    PillSegmented(
+        options = qualities,
+        selected = quality,
+        label = { it.label },
+        onSelect = onQuality,
+        modifier = Modifier.padding(bottom = 10.dp),
+    )
     // La griglia resta a font NORMALE (2026-11-02): ha colonne a larghezza fissa e con il font al 130% "2002" andava a capo ("200" / "2") e
     // i numeri si tagliavano ("367.9 N"). Il selettore sopra e la legenda sotto continuano a seguire il font.
     val gridDensity = LocalDensity.current.let { Density(it.density, fontScale = 1f) }
@@ -811,7 +808,7 @@ private fun RegularCollectionCard(
     val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
-            SectionLabel("COLLECTION")
+            SectionLabel("Collection")
             Text(
                 text = "Not in your collection yet",
                 style = MaterialTheme.typography.bodyLarge,
