@@ -1,6 +1,5 @@
 package com.michele.eurocoins.ui.navigation
 
-import android.app.Activity
 import android.net.Uri
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -8,10 +7,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -28,7 +25,7 @@ import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.backup.AutoBackup
 import com.michele.eurocoins.data.backup.BackupService
 import com.michele.eurocoins.data.backup.GoogleAccountManager
-import com.michele.eurocoins.data.pro.Monetization
+import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.settings.CatalogSettingsScreen
 import com.michele.eurocoins.ui.settings.SettingsScreen
 import com.michele.eurocoins.ui.settings.SetupTour
@@ -117,30 +114,12 @@ fun EuroCoinsNavHost(
     themePreference: ThemePreference,
     userSettings: UserSettings,
     goalStore: GoalStore,
-    monetization: Monetization,
+    billing: ProBilling,
 ) {
     // Elenco ordinato della lista da cui si apre un dettaglio (per scorrere tra le monete): vedi CoinPagerSession.
     val pagerSession: CoinPagerSession = viewModel()
     // Lo stesso per Regular Issues: le righe (taglio di una serie) della lista da cui si apre il dettaglio.
     val regularPagerSession: RegularPagerSession = viewModel()
-
-    // Annuncio a tutto schermo: si conta ogni moneta guardata (si entra nel dettaglio) e, quando si esce dal
-    // dettaglio, se è il momento (abbastanza monete e abbastanza tempo) compare sopra la lista. Un solo
-    // punto per tutte le uscite (freccia, gesto indietro): le schermate non sanno niente di pubblicità.
-    val activity = LocalContext.current as Activity
-    DisposableEffect(navController) {
-        var previousRoute: String? = null
-        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
-            val route = destination.route
-            val wasDetail = previousRoute.isDetailRoute()
-            val isDetail = route.isDetailRoute()
-            if (!wasDetail && isDetail) monetization.interstitial.onCoinViewed()
-            if (wasDetail && !isDetail) monetization.interstitial.showIfDue(activity)
-            previousRoute = route
-        }
-        navController.addOnDestinationChangedListener(listener)
-        onDispose { navController.removeOnDestinationChangedListener(listener) }
-    }
 
     fun openDetail(id: Long) = navController.navigate("detail/$id")
 
@@ -161,23 +140,17 @@ fun EuroCoinsNavHost(
         popExitTransition = { exitFade },
     ) {
         composable(ROUTE_HOME) {
-            val adsEnabled by monetization.adsEnabled.collectAsState()
             val viewModel: HomeViewModel = viewModel(
                 factory = viewModelFactory { initializer { HomeViewModel(repository, regularIssueRepository, userSettings) } },
             )
-            // Benvenuto del primo avvio: dopo il modulo di consenso (in UE compare allo stesso momento), non sopra.
             val tour by userSettings.setupTour.collectAsState()
-            val consentSettled by monetization.consent.settled.collectAsState()
-            val proState by monetization.billing.state.collectAsState()
             HomeScreen(
                 viewModel = viewModel,
                 onCommemorativeClick = { navController.navigate(ROUTE_BROWSE) },
                 onRegularIssuesClick = { navController.navigate(ROUTE_REGULAR_ISSUES) },
                 onInsightsClick = { navController.navigate(ROUTE_INSIGHTS) },
                 onSettingsClick = { navController.navigate(ROUTE_SETTINGS) },
-                showAds = adsEnabled,
-                banner = monetization.banner,
-                showWelcome = tour == SetupTour.PENDING && (consentSettled || proState.isPro),
+                showWelcome = tour == SetupTour.PENDING,
                 onSetUp = {
                     userSettings.finishSetupTour()
                     navController.navigate("$ROUTE_SETTINGS?$ARG_TOUR=true")
@@ -199,7 +172,7 @@ fun EuroCoinsNavHost(
             SettingsScreen(
                 settingsViewModel = settingsViewModel,
                 backupViewModel = backupViewModel,
-                monetization = monetization,
+                billing = billing,
                 tour = tour,
                 onCatalogsClick = { navController.navigate(ROUTE_SETTINGS_CATALOGS) },
                 onBack = { navController.popBackStack() },
@@ -267,7 +240,7 @@ fun EuroCoinsNavHost(
                 key = "settings-catalogs",
                 factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference) } },
             )
-            val proState by monetization.billing.state.collectAsState()
+            val proState by billing.state.collectAsState()
             CatalogSettingsScreen(
                 settingsViewModel = settingsViewModel,
                 isPro = proState.isPro,
@@ -352,8 +325,6 @@ fun EuroCoinsNavHost(
                 },
                 onPageShown = { id ->
                     pagerSession.onPageShown(id)
-                    monetization.interstitial.onCoinViewed()
-                    monetization.interstitial.showWhenSettled(activity)
                 },
                 onBack = { navController.popBackStack() },
             )
@@ -478,14 +449,10 @@ fun EuroCoinsNavHost(
                 },
                 onPageShown = { page ->
                     regularPagerSession.onPageShown(page)
-                    monetization.interstitial.onCoinViewed()
-                    monetization.interstitial.showWhenSettled(activity)
                 },
                 onBack = { navController.popBackStack() },
             )
         }
     }
 }
-
-/** Le due schermate di dettaglio: una moneta commemorativa e il taglio di una serie Regular Issues. */
-private fun String?.isDetailRoute(): Boolean = this == ROUTE_DETAIL || this == ROUTE_REGULAR_DENOMINATION
+

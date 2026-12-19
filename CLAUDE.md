@@ -159,7 +159,7 @@ interamente nella pipeline.
 - Credential Manager + Play Services Auth per il login Google del backup; Drive
   via REST diretto (nessuna libreria client Google)
 - Coil con `coil-network-okhttp` (Coil 3 non include il client di rete)
-- Google Play Billing 9.1 (`billing-ktx`), Mobile Ads SDK 25.5 (`play-services-ads`) e UMP 4.0
+- Google Play Billing 9.1 (`billing-ktx`) per il Pro (§ Pro e pubblicità; Mobile Ads e UMP tolti il 2026-12-19: l'app non ha pubblicità)
   per il Pro e la pubblicità (§ Pro e pubblicità)
 - minSdk 26, target/compileSdk 37, AGP 9.4.0, Gradle 9.6.0 — stessi valori
   usati in BtAuto, per coerenza tra i progetti Android di questa macchina
@@ -210,7 +210,7 @@ app/src/main/java/com/michele/eurocoins/
 │   ├── MintLetters.kt        # tirature per lettera di zecca (Germania) da assets/mint_letters.json, asset opzionale; mintLetterCity()
 │   ├── MintLetterTable.kt    # mintLetterTable()/formatCompactMintage(): la tabella a zecche affiancate, logica pura, testata
 │   ├── backup/               # BackupFile, GoogleAccountManager, DriveBackupClient, BackupService
-│   └── pro/                  # Pro e pubblicità: ProBilling (Play Billing), AdsConsent (UMP), InterstitialAds, Monetization, ProState (logica pura testata)
+│   └── pro/                  # Pro: ProBilling (Play Billing), ProState (logica pura testata); niente pubblicità dal 2026-12-19
 └── ui/
     ├── theme/                # palette "verdigris/bronzo" coerente col
     │                         # report di riconciliazione della pipeline dati
@@ -219,7 +219,6 @@ app/src/main/java/com/michele/eurocoins/
     │                         # PriceFormat, FloatingSearchBar (vetro/Haze), FilterSheet,
     │                         # CoinThumbnailRing (anello, qualità di ridimensionamento e contrasto delle miniature),
     │                         # ThumbnailSharpen/DetailSharpen + UnsharpMask (nitidezza locale di miniature e foto grande del dettaglio, logica pura testata)
-    │                         # + AdBanner (banner AdMob adattivo della Home)
     ├── home/                 # ingresso: due tile (commemorative / regular issues)
     ├── browse/               # commemorative: Years / Countries / All
     ├── list/                 # elenco filtrato (CoinFilter), CoinListOptions, ricerca
@@ -277,7 +276,7 @@ hanno spazi/accenti.
 
 Due schede di **pari peso** (14 dp tra le due; altezza: vedi sotto, con scroll di riserva),
 stessa struttura (`CardContent`): fascia di 4 monete a
-bordo scheda (fascia FISSA da 153 dp (era 160: -10% di aria sopra/sotto le monete). ALTEZZA delle schede: `heightIn(min = (spazio - 14 dp) / 2)` con tetto `CardMaxHeight` = 320 dp — dividono lo spazio disponibile, sugli schermi alti l'avanzo resta libero in fondo, e mai sotto il contenuto; con il banner AdMob nel `bottomBar` dello Scaffold (§ Pro e pubblicità) le schede si dividono lo spazio che resta; la colonna ha `verticalScroll` di riserva per schermi bassi. L'avanzo dentro la scheda va tra i testi (`SpaceEvenly`), non alla fascia. Storia: la fascia che prendeva tutto l'avanzo (~185 dp) lasciava le monete "perse in un deserto" (sono limitate dalla larghezza), schede compatte da 128 dp lasciavano la pagina vuota e la variante "superficie unica" con card `wrapContent` e monete su fondo pulito è stata provata e bocciata; 160 dp è il compromesso; cerchi sovrapposti di 14 dp, i due centrali più grandi), titolo,
+bordo scheda (fascia FISSA da 153 dp (era 160: -10% di aria sopra/sotto le monete). ALTEZZA delle schede: `heightIn(min = (spazio - 14 dp) / 2)` con tetto `CardMaxHeight` = 320 dp — dividono lo spazio disponibile, sugli schermi alti l'avanzo resta libero in fondo, e mai sotto il contenuto; la colonna ha `verticalScroll` di riserva per schermi bassi. L'avanzo dentro la scheda va tra i testi (`SpaceEvenly`), non alla fascia. Storia: la fascia che prendeva tutto l'avanzo (~185 dp) lasciava le monete "perse in un deserto" (sono limitate dalla larghezza), schede compatte da 128 dp lasciavano la pagina vuota e la variante "superficie unica" con card `wrapContent` e monete su fondo pulito è stata provata e bocciata; 160 dp è il compromesso; cerchi sovrapposti di 14 dp, i due centrali più grandi), titolo,
 **riga unica di dati** (`StatsLine`, 15 sp, titolo 26 sp, numeri in grassetto: "**584** coins · **24** countries · **2004–2025**") e
 footer. La riga unica ha sostituito una griglia di tre statistiche a 22 sp (le colonne non
 stavano centrate e costavano ~50 dp che ora vanno alla fascia; in cambio i numeri pesano
@@ -1718,6 +1717,17 @@ e un utente può avere più annate dello stesso taglio (es. Belgio serie 2, 1 eu
 
 ## Pro e pubblicità
 
+**L'APP NON HA PIÙ PUBBLICITÀ (2026-12-19, decisione del proprietario: "l'app sarà ad free e il Pro sbloccherà solo
+funzioni in più").** Tolti banner della Home, annuncio a tutto schermo, consenso UMP ("Ad privacy" nella card Pro),
+le librerie `play-services-ads` e `user-messaging-platform`, l'ID app AdMob nel manifest, gli ID e il controllo
+`checkAdmobIds`/`-PallowTestAds` nel build (il manifest unito non ha più `AD_ID`, `ACCESS_ADSERVICES_*`, `WAKE_LOCK`).
+`Monetization` non c'è più: `EuroCoinsApplication.proBilling` (`ProBilling`) è passato direttamente. Testi: card Pro
+"Statistics · German mints" (Pro attivo: "Thank you for your support!", pillola di ripiego "Unlock"), inviti "Part of Euro Coins
+Pro." senza "with no ads", invito Free di Statistics "Your collection in numbers.", "Simulate Pro" → "Unlocks Pro. Not in
+release.". Privacy policy aggiornata (`docs/privacy/`, sezione 4 "No advertising"). **Fuori dal repo, da fare**: Play Console
+(dichiarazione "contiene annunci" = no, Data safety senza ID pubblicitario e dati AdMob, ID pubblicità = no) e l'app in AdMob
+(si può eliminare). `admob.*` in `local.properties` non si legge più. Il resto di questa sezione sugli annunci è STORIA.
+
 Deciso il 2026-10-06 dal proprietario (la mia raccomandazione era togliere il banner "Go Pro" dalla v1
 e riaggiungerlo quando c'è qualcosa da vendere; scelto invece di costruire tutto prima della
 pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile Ads 25.5, UMP 4.0).
@@ -2023,9 +2033,8 @@ Costruire e pubblicare su Google Play. Stato al 2026-10-06. **Il lint NON è sta
 - **Build del pacchetto per Play** (.aab firmato con la chiave di upload):
 
   ```bash
-  export JAVA_HOME="C:\Program Files\Android\Android Studio\jbr"
+  export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   ./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease
-  # per un pacchetto di PROVA con gli annunci di test: aggiungere -PallowTestAds
   ```
 
   Esce in `app/build/outputs/bundle/release/app-release.aab` (~10 MB). Verificare la firma:
@@ -2376,7 +2385,7 @@ lingua da servire.
   autorizza la chat a farlo.
 - **Modifiche all'app che devono arrivare agli utenti** (grafica, funzioni, correzioni): dopo il merge
   serve un NUOVO pacchetto per Play con `versionCode` PIÙ ALTO di quello caricato (oggi 1 → 2, e così via;
-  `versionName` a piacere), costruito senza `-PallowTestAds` e firmato con la chiave di upload (§ Rilascio).
+  `versionName` a piacere), firmato con la chiave di upload (§ Rilascio).
   Ricordarlo al proprietario a fine lavoro: fino al nuovo .aab, la modifica resta solo nel repo. Prima di un
   nuovo .aab: test, release di prova sul telefono firmata con la chiave di debug (§ Rilascio), e mai
   disinstallare l'app dal telefono.
@@ -2507,8 +2516,8 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   non si sblocca): `cache/coil3_disk_cache` si svuota con `run-as`, vedi punto sulla cache di Coil.
 - **Telefono**: debug USB attivo. Con lo schermo bloccato lo screenshot è nero: non
   sbloccarlo da script.
-- **Build da Git Bash**: `JAVA_HOME` sul JBR di Android Studio
-  (`C:\Program Files\Android\Android Studio\jbr`) e
+- **Build da Git Bash**: `JAVA_HOME` sul JDK Microsoft 25
+  (`C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot`; il JBR di Android Studio non c'è più sulla macchina dal 2026-12) e
   `./gradlew.bat --offline :app:assembleDebug`. Senza `JAVA_HOME` lo stub Oracle
   su `PATH` fa fallire `gradlew.bat`.
 

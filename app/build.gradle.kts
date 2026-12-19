@@ -7,7 +7,7 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-// local.properties (sdk.dir, google.webClientId, admob.*) e keystore.properties (firma di release)
+// local.properties (sdk.dir, google.webClientId) e keystore.properties (firma di release)
 // non sono versionati: ognuno ha i propri. Vedi CLAUDE.md § Rilascio.
 fun loadProperties(name: String): Properties = Properties().apply {
     rootProject.file(name).takeIf { it.exists() }?.inputStream()?.use { load(it) }
@@ -15,22 +15,6 @@ fun loadProperties(name: String): Properties = Properties().apply {
 
 val localProps = loadProperties("local.properties")
 val keystoreProps = loadProperties("keystore.properties")
-
-// ID di test pubblici di AdMob (documentati da Google): le build di debug li usano SEMPRE, anche
-// se local.properties ha quelli veri, per non generare mai impressioni o clic reali durante lo
-// sviluppo (rischio di sospensione dell'account AdMob). La release usa quelli veri se presenti.
-val testAdmobAppId = "ca-app-pub-3940256099942544~3347511713"
-val testAdmobBannerUnitId = "ca-app-pub-3940256099942544/9214589741"
-val testAdmobInterstitialUnitId = "ca-app-pub-3940256099942544/1033173712"
-val realAdmobAppId = localProps.getProperty("admob.appId").orEmpty()
-val realAdmobBannerUnitId = localProps.getProperty("admob.bannerUnitId").orEmpty()
-val realAdmobInterstitialUnitId = localProps.getProperty("admob.interstitialUnitId").orEmpty()
-val hasRealAdmobIds = realAdmobAppId.isNotBlank() && realAdmobBannerUnitId.isNotBlank() && realAdmobInterstitialUnitId.isNotBlank()
-
-// -PallowTestAds: un pacchetto di release con le pubblicita' di TEST anche se local.properties ha gli ID veri (per il test chiuso con
-// dei tester: un loro clic su un annuncio vero conta come traffico non valido per il tuo account AdMob). Prima il flag
-// saltava soltanto il controllo e, con gli ID veri presenti, la release li usava lo stesso.
-val useTestAdsInRelease = providers.gradleProperty("allowTestAds").isPresent
 
 android {
     namespace = "com.michele.eurocoins"
@@ -72,11 +56,6 @@ android {
     }
 
     buildTypes {
-        debug {
-            buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"$testAdmobBannerUnitId\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_UNIT_ID", "\"$testAdmobInterstitialUnitId\"")
-            manifestPlaceholders["admobAppId"] = testAdmobAppId
-        }
         release {
             // R8: riduzione del codice, delle risorse e offuscamento. Le regole per kotlinx.serialization,
             // Room e le altre librerie sono in proguard-rules.pro.
@@ -85,9 +64,6 @@ android {
             }
             proguardFiles("proguard-rules.pro")
             signingConfigs.findByName("upload")?.let { signingConfig = it }
-            buildConfigField("String", "ADMOB_BANNER_UNIT_ID", "\"${if (useTestAdsInRelease) testAdmobBannerUnitId else realAdmobBannerUnitId.ifBlank { testAdmobBannerUnitId }}\"")
-            buildConfigField("String", "ADMOB_INTERSTITIAL_UNIT_ID", "\"${if (useTestAdsInRelease) testAdmobInterstitialUnitId else realAdmobInterstitialUnitId.ifBlank { testAdmobInterstitialUnitId }}\"")
-            manifestPlaceholders["admobAppId"] = if (useTestAdsInRelease) testAdmobAppId else realAdmobAppId.ifBlank { testAdmobAppId }
         }
     }
     compileOptions {
@@ -136,10 +112,8 @@ dependencies {
     implementation(libs.google.id)
     implementation(libs.play.services.auth)
 
-    // Pro (rimozione pubblicità): acquisto in-app, banner AdMob e consenso GDPR (UMP)
+    // Pro: acquisto in-app una tantum che sblocca le funzioni in più (l'app non ha pubblicità)
     implementation(libs.billing.ktx)
-    implementation(libs.play.services.ads)
-    implementation(libs.ump)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -149,27 +123,3 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 }
-
-// Il pacchetto per Play non deve partire con gli ID di test di AdMob: le pubblicita' di prova
-// non pagano e l'app verrebbe pubblicata cosi'. Per costruire un .aab di prova: -PallowTestAds.
-abstract class CheckAdmobIds : DefaultTask() {
-    @get:Input abstract val hasRealIds: Property<Boolean>
-
-    @get:Input abstract val allowTestAds: Property<Boolean>
-
-    @TaskAction
-    fun check() {
-        if (!hasRealIds.get() && !allowTestAds.get()) {
-            throw GradleException(
-                "bundleRelease senza ID AdMob veri: metti admob.appId, admob.bannerUnitId e admob.interstitialUnitId " +
-                    "in local.properties (oppure passa -PallowTestAds per un pacchetto di prova con le pubblicita' di test).",
-            )
-        }
-    }
-}
-
-val checkAdmobIds = tasks.register<CheckAdmobIds>("checkAdmobIds") {
-    hasRealIds.set(hasRealAdmobIds)
-    allowTestAds.set(providers.gradleProperty("allowTestAds").isPresent)
-}
-tasks.matching { it.name == "bundleRelease" }.configureEach { dependsOn(checkAdmobIds) }

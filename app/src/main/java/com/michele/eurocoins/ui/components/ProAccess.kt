@@ -53,8 +53,7 @@ val LocalShowMints = compositionLocalOf { true }
 fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
         title = "Mintage by mint",
-        text = "See how many coins each German mint struck, for every coin and year. " +
-            "Part of Euro Coins Pro, with no ads.",
+        text = "See how many coins each German mint struck, for every coin and year. Part of Euro Coins Pro.",
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -65,8 +64,7 @@ fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
 fun MintRecordProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
         title = "Record the mint",
-        text = "Keep track of which German mint each of your coins comes from, with its own price and date. " +
-            "Part of Euro Coins Pro, with no ads.",
+        text = "Keep track of which German mint each of your coins comes from, with its own price and date. Part of Euro Coins Pro.",
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )

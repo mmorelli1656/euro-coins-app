@@ -2,7 +2,7 @@ package com.michele.eurocoins.data.pro
 
 /**
  * Stato del Pro come lo vede la UI. [isPro] viene dall'ultimo esito noto del Play Store (salvato in
- * locale: un utente Pro offline non deve rivedere la pubblicità); [price] è il prezzo già formattato
+ * locale: un utente Pro offline non deve perdere le funzioni Pro); [price] è il prezzo già formattato
  * da Play nella valuta dell'utente, vuoto finché il prodotto non è stato caricato; [message] è un
  * testo d'uso per l'utente (mai tecnico) dopo un acquisto o un ripristino.
  */

@@ -32,13 +32,13 @@ import kotlin.coroutines.resume
 
 /**
  * Acquisto del Pro con Google Play Billing: un prodotto in-app non consumabile ([BuildConfig.PRO_PRODUCT_ID],
- * da creare con lo stesso ID in Play Console) che toglie la pubblicità. Il Play Store è l'unica fonte di
+ * da creare con lo stesso ID in Play Console) che sblocca le funzioni in più (l'app non ha pubblicità). Il Play Store è l'unica fonte di
  * verità: qui si tiene solo una copia locale del risultato ([KEY_IS_PRO]) perché un utente Pro senza rete
- * non deve rivedere il banner, e la si riallinea a ogni avvio e a ogni ritorno nell'app ([refresh]).
+ * non deve perdere le funzioni Pro, e la si riallinea a ogni avvio e a ogni ritorno nell'app ([refresh]).
  *
  * **Nessun server**: la verifica lato server delle ricevute non c'è. Per un acquisto di pochi euro che
- * sblocca solo l'assenza di un banner è un rischio accettato (chi lo aggira si toglie un banner da solo);
- * se il Pro sbloccasse funzioni a pagamento con costi per noi andrebbe rivisto.
+ * sblocca funzioni che non ci costano niente (tutto è in locale) è un rischio accettato; se il Pro
+ * sbloccasse funzioni con costi per noi (un server, un'API a pagamento) andrebbe rivisto.
  *
  * Non provato end-to-end: serve un'app in Play Console con il prodotto attivo e un tester di licenza.
  */
@@ -70,7 +70,7 @@ class ProBilling(context: Context) {
 
     /**
      * Debug: accende o spegne il Pro simulato (la stessa chiave `debug_pro` di prima, ma da un interruttore invece che da
-     * `adb`) e riallinea subito lo stato, quindi banner e annuncio compaiono o spariscono senza riavviare. Non fa niente
+     * `adb`) e riallinea subito lo stato, quindi le funzioni Pro si sbloccano o si bloccano senza riavviare. Non fa niente
      * nelle build di release: `BuildConfig.DEBUG` è falso e R8 toglie il ramo.
      */
     fun setDebugProSimulated(value: Boolean) {

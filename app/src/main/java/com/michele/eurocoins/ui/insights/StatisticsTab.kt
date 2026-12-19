@@ -258,8 +258,7 @@ private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 4.dp),
             )
             Text(
-                // Spazio non separabile tra "No" e "ads.": a font grande "ads." restava da sola sulla seconda riga.
-                text = "Your collection in numbers. No ads.",
+                text = "Your collection in numbers.",
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),

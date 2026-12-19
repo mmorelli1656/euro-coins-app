@@ -40,7 +40,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -79,7 +78,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.BuildConfig
-import com.michele.eurocoins.data.pro.Monetization
+import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.backup.BackupSection
 import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.ui.backup.BackupUiState
@@ -99,7 +98,7 @@ import com.michele.eurocoins.ui.theme.appBarColors
 fun SettingsScreen(
     settingsViewModel: SettingsViewModel,
     backupViewModel: BackupViewModel,
-    monetization: Monetization,
+    billing: ProBilling,
     /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Quick add). */
     tour: Boolean = false,
     onCatalogsClick: () -> Unit,
@@ -110,7 +109,7 @@ fun SettingsScreen(
     val rotateHomeCoins by settingsViewModel.rotateHomeCoins.collectAsState()
     val quickAdd by settingsViewModel.quickAdd.collectAsState()
     val showMints by settingsViewModel.showMints.collectAsState()
-    val proState by monetization.billing.state.collectAsState()
+    val proState by billing.state.collectAsState()
     val isPro = proState.isPro
     val themeMode by settingsViewModel.themeMode.collectAsState()
     val owned by settingsViewModel.ownedCounts.collectAsState()
@@ -157,7 +156,7 @@ fun SettingsScreen(
             TourSpotBox(accountSpot) { BackupSection(backupViewModel) }
 
             Spacer(Modifier.height(12.dp))
-            TourSpotBox(otherSpot) { ProSection(monetization) }
+            TourSpotBox(otherSpot) { ProSection(billing) }
 
             TourSpotBox(
                 spot = headerSpotFor(collectionSpot),
@@ -227,7 +226,7 @@ fun SettingsScreen(
                     // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.
                     if (BuildConfig.DEBUG) {
                         DeveloperSection(
-                            monetization = monetization,
+                            billing = billing,
                             // Rimette il percorso a "da fare" e torna alla Home, dove ricompare la scheda di benvenuto.
                             onReplayTour = {
                                 settingsViewModel.restartSetupTour()
@@ -392,14 +391,14 @@ private fun <T> SegmentedChoice(
 }
 
 /**
- * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): l'interruttore "Simulate Pro" toglie
- * banner e annuncio a tutto schermo e fa diventare "Euro Coins Pro" la card Pro, senza `adb` né acquisti, per vedere
- * l'app con e senza pubblicità. Bordo tratteggiato ed etichetta "DEBUG ONLY" perché non si scambi mai per una funzione
+ * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): l'interruttore "Simulate Pro" sblocca
+ * le funzioni Pro e fa diventare "Euro Coins Pro" la card Pro, senza `adb` né acquisti, per vedere
+ * l'app con e senza Pro. Bordo tratteggiato ed etichetta "DEBUG ONLY" perché non si scambi mai per una funzione
  * vera: nessun utente la vede, il chiamante la mostra solo con `BuildConfig.DEBUG`.
  */
 @Composable
-private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Unit) {
-    var simulated by remember { mutableStateOf(monetization.billing.debugProSimulated) }
+private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
+    var simulated by remember { mutableStateOf(billing.debugProSimulated) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionHeader("Developer")
         Surface(
@@ -433,11 +432,11 @@ private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Uni
     ) {
         SwitchRow(
             title = "Simulate Pro",
-            subtitle = "Hides ads. Not in release.",
+            subtitle = "Unlocks Pro. Not in release.",
             checked = simulated,
             onCheckedChange = {
                 simulated = it
-                monetization.billing.setDebugProSimulated(it)
+                billing.setDebugProSimulated(it)
             },
         )
         Spacer(Modifier.height(10.dp))
@@ -462,26 +461,22 @@ private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Uni
 }
 
 /**
- * Pro (rimozione della pubblicità): la card, e sotto — solo senza Pro — il ripristino dell'acquisto e, dove la
- * legge lo richiede (UE/Regno Unito), la riapertura delle scelte sulla privacy. Il prezzo è quello di Play,
- * nella valuta dell'utente.
+ * Pro (acquisto una tantum che sblocca le funzioni in più; l'app non ha pubblicità): la card e, sotto, solo senza
+ * Pro, il ripristino dell'acquisto. Il prezzo è quello di Play, nella valuta dell'utente.
  */
 @Composable
-private fun ProSection(monetization: Monetization) {
+private fun ProSection(billing: ProBilling) {
     val activity = LocalContext.current as Activity
-    val pro by monetization.billing.state.collectAsState()
-    val privacyRequired by monetization.consent.privacyOptionsRequired.collectAsState()
+    val pro by billing.state.collectAsState()
     // L'esito di un ripristino/acquisto resta finché si è qui; uscendo dalla schermata sparisce.
-    DisposableEffect(Unit) { onDispose { monetization.billing.clearMessage() } }
+    DisposableEffect(Unit) { onDispose { billing.clearMessage() } }
 
     ProCard(
         isPro = pro.isPro,
         price = pro.price,
         busy = pro.busy,
-        privacyRequired = privacyRequired,
-        onClick = { monetization.billing.purchase(activity) },
-        onRestore = { monetization.billing.restore() },
-        onPrivacy = { monetization.consent.showPrivacyOptions(activity) },
+        onClick = { billing.purchase(activity) },
+        onRestore = { billing.restore() },
     )
     if (!pro.isPro) {
         pro.message?.let {
@@ -498,8 +493,8 @@ private fun ProSection(monetization: Monetization) {
 /**
  * Card Pro: neutra come le altre, l'accento è solo la corona nel viola dei campi dell'app; con il Pro attivo bordo e
  * cerchio verdigris, come ogni "posseduto". Senza Pro, a destra un pulsante pieno col prezzo di Play (l'unico
- * invito a pagare: la freccia prometteva una navigazione) e sotto un filetto e due metà con
- * "Restore Pro" e (solo UE/UK) "Ad privacy" centrate: dentro la card, non scritte libere sul fondo.
+ * invito a pagare: la freccia prometteva una navigazione) e sotto un filetto e "Restore Pro" centrato: dentro la
+ * card, non una scritta libera sul fondo.
  * Solo il pulsante avvia l'acquisto.
  */
 @Composable
@@ -507,10 +502,8 @@ private fun ProCard(
     isPro: Boolean,
     price: String?,
     busy: Boolean,
-    privacyRequired: Boolean,
     onClick: () -> Unit,
     onRestore: () -> Unit,
-    onPrivacy: () -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -549,8 +542,8 @@ private fun ProCard(
                 Text(if (isPro) "Euro Coins Pro" else "Go Pro", style = MaterialTheme.typography.titleMedium)
                 Text(
                     when {
-                        isPro -> "No ads. Thank you!"
-                        else -> "No ads · Statistics · Mints"
+                        isPro -> "Thank you for your support!"
+                        else -> "Statistics · German mints"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -568,7 +561,7 @@ private fun ProCard(
                         .padding(horizontal = 22.dp, vertical = 10.dp),
                 ) {
                     Text(
-                        price ?: "Remove ads",
+                        price ?: "Unlock",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimary,
                         maxLines = 1,
@@ -579,18 +572,8 @@ private fun ProCard(
         }
         if (!isPro) {
             HorizontalDivider(color = hairline)
-            // Due metà uguali con le scritte centrate e un filetto verticale CORTO (18 dp, non a tutta altezza):
-            // sotto, il corpo della card ha già icona, testo e pillola, e i due estremi staccati si leggevano come due cose a caso.
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onRestore, enabled = !busy, shape = RectangleShape, modifier = Modifier.weight(1f)) {
-                    Text("Restore Pro", maxLines = 1, softWrap = false)
-                }
-                if (privacyRequired) {
-                    VerticalDivider(modifier = Modifier.height(18.dp), color = hairline)
-                    TextButton(onClick = onPrivacy, shape = RectangleShape, modifier = Modifier.weight(1f)) {
-                        Text("Ad privacy", maxLines = 1, softWrap = false)
-                    }
-                }
+            TextButton(onClick = onRestore, enabled = !busy, shape = RectangleShape, modifier = Modifier.fillMaxWidth()) {
+                Text("Restore Pro", maxLines = 1, softWrap = false)
             }
         }
     }

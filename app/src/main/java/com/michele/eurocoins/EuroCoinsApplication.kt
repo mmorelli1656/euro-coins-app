@@ -11,7 +11,7 @@ import com.michele.eurocoins.data.backup.BackupService
 import com.michele.eurocoins.data.backup.BackupSnapshotStore
 import com.michele.eurocoins.data.backup.DriveBackupClient
 import com.michele.eurocoins.data.backup.GoogleAccountManager
-import com.michele.eurocoins.data.pro.Monetization
+import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.detail.SwipeHint
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.theme.ThemePreference
@@ -43,8 +43,8 @@ class EuroCoinsApplication : Application() {
     /** Suggerimento "la card si scorre" nel dettaglio: vedi [SwipeHint]. */
     val swipeHint: SwipeHint by lazy { SwipeHint(this) }
 
-    /** Pro (acquisto in-app), consenso GDPR e pubblicità: vedi [Monetization]. */
-    val monetization: Monetization by lazy { Monetization(this) }
+    /** Pro (acquisto in-app che sblocca le funzioni in più): vedi [ProBilling]. */
+    val proBilling: ProBilling by lazy { ProBilling(this) }
 
     val backupService: BackupService by lazy {
         val db = CoinDatabase.getInstance(this)

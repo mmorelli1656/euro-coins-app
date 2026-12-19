@@ -65,8 +65,6 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.regular.RegularIssueImageTrim
-import com.michele.eurocoins.data.pro.BannerAd
-import com.michele.eurocoins.ui.components.AdBanner
 import com.michele.eurocoins.ui.components.CollectionProgressBar
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
@@ -87,8 +85,6 @@ fun HomeScreen(
     onRegularIssuesClick: () -> Unit,
     onInsightsClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    showAds: Boolean,
-    banner: BannerAd,
     showWelcome: Boolean,
     onSetUp: () -> Unit,
     onLater: () -> Unit,
@@ -168,13 +164,11 @@ fun HomeScreen(
                 },
             )
         },
-        // Il banner sta nel bottomBar dello Scaffold: le schede dividono lo spazio che resta (vedi sotto).
-        bottomBar = { if (showAds) AdBanner(banner) },
     ) { padding ->
         // Altezza delle schede: si dividono lo spazio disponibile ma mai oltre CardMaxHeight (sugli
         // schermi alti l'avanzo resta libero in fondo) e mai sotto il proprio
-        // contenuto (`heightIn(min)` cede al contenuto). Se le due schede non entrano — schermo basso o
-        // banner in `bottomBar` — la colonna scorre invece di comprimerle.
+        // contenuto (`heightIn(min)` cede al contenuto). Se le due schede non entrano (schermo basso)
+        // la colonna scorre invece di comprimerle.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
             val cardHeight = ((maxHeight - HomePadding * 2 - CardGap) / 2).coerceAtMost(CardMaxHeight)
             Column(
