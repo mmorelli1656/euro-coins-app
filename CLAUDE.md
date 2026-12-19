@@ -2764,8 +2764,10 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   intestazioni "Sort"/"Filter" del pannello, "My collection", "Mintages by mint/year", "The backup contains", "This
   removes", "Older copy on Drive", "Debug only". **Il resto di questo file cita ancora i vecchi testi in maiuscolo**: è
   storia. Verificato sul telefono in scuro (Years, dettaglio, Impostazioni, Insights) e in chiaro con font al 130%
-  (Statistics, Progress, New milestone a quattro segmenti, Impostazioni): nessun segmento va a capo. Nel CHIARO la
-  pillola menta (`D3E8DC`) su traccia `E4E9E3` si stacca poco: la scelta si legge soprattutto dal testo.
+  (Statistics, Progress, New milestone a quattro segmenti, Impostazioni): nessun segmento va a capo. **Nel CHIARO la pillola è
+  BIANCA con un'ombra morbida** (due rettangoli tenui sotto, non `shadow()`) su una traccia più scura `DCE2DB` e testo
+  nell'inchiostro: la menta `D3E8DC` sulla traccia `E4E9E3` quasi non si vedeva (prova sul telefono, proposta accettata
+  dal proprietario). Nello scuro resta menta. È la variante B scartata al mockup, ma solo per il chiaro.
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline

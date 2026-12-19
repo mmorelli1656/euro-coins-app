@@ -31,6 +31,8 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.Role
@@ -41,11 +43,19 @@ import kotlinx.coroutines.launch
 
 private val PillShape = RoundedCornerShape(50)
 
+// Tema chiaro: traccia più scura della `surfaceContainerHighest` (E4E9E3), così la pillola bianca si stacca anche sulle card bianche.
+private val LightTrack = Color(0xFFDCE2DB)
+private val ShadowNear = Color(0x1F0E1A14)
+private val ShadowFar = Color(0x0F0E1A14)
+
 /**
  * Selettore a segmenti dell'app (restyling, 2026-12-19, variante A del mockup "controlli"): una traccia piena senza
  * bordi né divisori e una pillola MENTA che scorre sulla voce scelta (menta = "scelto" in tutta l'app, come i chip del
- * filtro). Sostituisce il `SegmentedButton` di Material a caselle bordate, che dava l'aria del 2018. Scartata la pillola
- * bianca (variante B): un secondo modo di dire "scelto", e nel chiaro si staccava poco dalla traccia.
+ * filtro). Sostituisce il `SegmentedButton` di Material a caselle bordate, che dava l'aria del 2018.
+ *
+ * **Nel tema CHIARO la pillola è bianca con un'ombra morbida** su una traccia un po' più scura (2026-12-19, dopo la prova
+ * sul telefono): la menta `D3E8DC` sulla traccia `E4E9E3` quasi non si vedeva e la scelta si leggeva solo dal testo. Nello
+ * scuro resta menta: lì si stacca bene.
  *
  * La pillola si disegna dietro i segmenti (`drawBehind`, letta nella fase di disegno: niente ricomposizione mentre
  * scorre) sulla posizione misurata di ogni segmento, quindi funziona anche con larghezze diverse ([weights]). Alla
@@ -76,21 +86,30 @@ fun PillSegmentedRow(
             w.animateTo(tw, spec)
         }
     }
-    val thumb = colors.secondaryContainer
+    val light = colors.background.luminance() > 0.5f
+    val track = if (light) LightTrack else colors.surfaceContainerHighest
+    val thumb = if (light) colors.surface else colors.secondaryContainer
+    val selectedText = if (light) colors.onSurface else colors.onSecondaryContainer
     Row(
         modifier = modifier
             .fillMaxWidth()
             .clip(PillShape)
-            .background(colors.surfaceContainerHighest)
+            .background(track)
             .padding(3.dp)
             .drawBehind {
                 // Prima della prima animazione la pillola sta direttamente sulla misura: nessun fotogramma senza scelta.
                 val (px, pw) = if (placed) x.value to w.value else (bounds[selectedIndex] ?: return@drawBehind)
+                val radius = CornerRadius(size.height / 2)
+                if (light) {
+                    // Ombra finta in due strati (niente `shadow()` di sistema: andrebbe su un layer per segmento e scorrerebbe male).
+                    drawRoundRect(ShadowFar, Offset(px - 1f, 2.dp.toPx()), Size(pw + 2f, size.height), radius)
+                    drawRoundRect(ShadowNear, Offset(px, 1.dp.toPx()), Size(pw, size.height), radius)
+                }
                 drawRoundRect(
                     color = thumb,
                     topLeft = Offset(px, 0f),
                     size = Size(pw, size.height),
-                    cornerRadius = CornerRadius(size.height / 2),
+                    cornerRadius = radius,
                 )
             }
             .selectableGroup(),
@@ -109,7 +128,7 @@ fun PillSegmentedRow(
                 contentAlignment = Alignment.Center,
             ) {
                 CompositionLocalProvider(
-                    LocalContentColor provides if (selected) colors.onSecondaryContainer else colors.onSurfaceVariant,
+                    LocalContentColor provides if (selected) selectedText else colors.onSurfaceVariant,
                 ) {
                     ProvideTextStyle(
                         MaterialTheme.typography.labelLarge.copy(
