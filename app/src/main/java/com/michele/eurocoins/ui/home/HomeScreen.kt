@@ -246,7 +246,9 @@ private val BandLift = 6.dp
 private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val fitWidth = (maxWidth - 12.dp + BandOverlap * (BandRatios.size - 1)) / BandRatios.sum()
-        val base = minOf(maxHeight - BandPadding * 2, fitWidth)
+        // Misura delle monete legata all'altezza FISSA della fascia (BandHeight), non a quella che ha ora: la fascia
+        // prende l'avanzo della scheda e le monete non devono crescere con lei, solo stare al centro.
+        val base = minOf(BandHeight - BandPadding * 2, fitWidth)
         Row(
             horizontalArrangement = Arrangement.spacedBy(-BandOverlap),
             verticalAlignment = Alignment.CenterVertically,
@@ -317,13 +319,15 @@ private fun CardContent(
     footer: @Composable () -> Unit,
     minHeight: Dp,
 ) {
-    // Altezza almeno [minHeight]: in una colonna a max illimitato (dentro lo scroll) il `weight` prende
-    // proprio quel minimo, quindi l'avanzo si distribuisce tra i testi (SpaceEvenly) invece di stirare la fascia.
+    // Altezza almeno [minHeight]: in una colonna a max illimitato (dentro lo scroll) il `weight` prende proprio quel
+    // minimo. Dal restyling A (2026-12-19) l'avanzo va alla FASCIA, con le monete centrate dentro e della stessa misura
+    // di prima (vedi [CoinBand]): senza il velo chiaro, l'avanzo tra i testi lasciava ~80 dp vuoti sotto le monete,
+    // che sembravano staccate dal resto. Non è la vecchia "fascia che prende tutto" con le monete che crescono.
     Column(modifier = Modifier.fillMaxWidth().heightIn(min = minHeight)) {
-        band(Modifier.height(BandHeight))
+        band(Modifier.weight(1f).heightIn(min = BandHeight))
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -338,7 +342,7 @@ private fun CardContent(
                 stats()
             }
             Box(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 34.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp),
                 contentAlignment = Alignment.CenterStart,
             ) { footer() }
         }

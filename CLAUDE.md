@@ -2582,9 +2582,9 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
 - **Timeout dello schermo durante lo sviluppo** (regola del proprietario, 2026-12-19): all'inizio di una sessione di
   lavoro sul telefono si può allungare lo spegnimento dello schermo, così non si blocca a metà delle prove:
   `adb -s 487e0cf2 shell settings put system screen_off_timeout 1800000` (30 minuti). **Valore di partenza del
-  proprietario: `60000` (1 minuto)**; prima di cambiarlo, leggerlo (`settings get system screen_off_timeout`) e, se è
-  diverso, scriverlo qui. **Si rimette il valore di partenza SOLO quando il proprietario dice che la sessione è finita**
-  (`settings put system screen_off_timeout 60000`), non da soli a fine turno. Se lo schermo è già bloccato serve
+  proprietario: `30000` (30 secondi, letto il 2026-12-20; prima era `60000`)**; prima di cambiarlo, leggerlo (`settings get system screen_off_timeout`) e, se è
+  diverso, scriverlo qui. **Se il timeout è tornato corto a metà sessione (succede: il telefono lo rimette), riallungarlo subito, senza aspettare che si blocchi. Si rimette il valore di partenza SOLO quando il proprietario dice che la sessione è finita**
+  (`settings put system screen_off_timeout 30000`), non da soli a fine turno. Se lo schermo è già bloccato serve
   comunque che lo sblocchi lui.
 - **Build da Git Bash**: `JAVA_HOME` sul JDK Microsoft 25
   (`C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot`; il JBR di Android Studio non c'è più sulla macchina dal 2026-12) e
@@ -2775,8 +2775,10 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   titolo un **cerchio con la freccia** (`OpenArrow`, solo decorativo: si tocca la scheda), la barra a onda ha il
   **riempimento menta** (`VerdigrisDark`) su traccia al 22% (era bianco su traccia al 45%), e nella barra in alto
   Insights e Impostazioni sono **cerchi tonali** (`FilledTonalIconButton` su `surface`). Verificato sul telefono in
-  scuro e chiaro. Nota: senza il velo, tra le monete e il titolo resta un vuoto di ~80 dp (la fascia è alta 153 dp e
-  l'avanzo va tra i testi).
+  scuro e chiaro. **Monete centrate** (2026-12-20, richiesta del proprietario): senza il velo, l'avanzo della scheda
+  messo tra i testi lasciava ~80 dp vuoti sotto le monete, che sembravano staccate. Ora la fascia prende l'avanzo
+  (`weight`, minimo `BandHeight`) e le monete ci stanno al centro, della STESSA misura (calcolata su `BandHeight`, non
+  sull'altezza vera); titolo, dati e barra stanno insieme in basso a 14 dp l'uno dall'altro.
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline
