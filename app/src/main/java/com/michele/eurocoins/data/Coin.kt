@@ -7,7 +7,7 @@ import androidx.room.PrimaryKey
  * Una moneta da 2€ commemorativa, così come vive nel database locale.
  *
  * `tema` e `noteStoriche` sono oggi un unico blob di testo nella lingua della
- * fonte (inglese, per la BCE — vedi CLAUDE.md § Lingua). Non dare per
+ * fonte (inglese, per la BCE — vedi STORIA.md § Lingua). Non dare per
  * scontato altrove nel codice che sia l'unica rappresentazione testuale
  * possibile: un'eventuale fonte futura in italiano arriverà come dato
  * aggiuntivo dalla pipeline (nuovi record/campi), non come traduzione
@@ -38,7 +38,7 @@ data class Coin(
     val attribuzioneImmagineRaw: String?,
     val immaginePlaceholder: Boolean,
     val fonteDati: String,
-    /** True per le monete delle 5 emissioni commemorative congiunte dell'Eurozona (vedi CLAUDE.md). */
+    /** True per le monete delle 5 emissioni commemorative congiunte dell'Eurozona (vedi STORIA.md). */
     val emissioneComune: Boolean,
     /**
      * Tirature per finitura da Numista (fonte indipendente da [tiratura], mai sovrascritta

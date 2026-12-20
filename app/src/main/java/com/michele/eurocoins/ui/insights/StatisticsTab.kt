@@ -79,7 +79,7 @@ import java.util.Locale
  * per un elenco, "Added over time" tolta perché le monete si registrano a gruppi e il grafico sarebbe a scalini):
  * Your collection, By country (con i due cataloghi), Milestones, By year, By finish e, solo se almeno una voce ha un
  * prezzo, Spending. Da Free si vede un'anteprima sfocata di "Your collection" con l'invito al Pro. Niente valore di
- * mercato né classifica di rarità (nessuna fonte affidabile: vedi CLAUDE.md § Insights).
+ * mercato né classifica di rarità (nessuna fonte affidabile: vedi STORIA.md § Insights).
  */
 @Composable
 internal fun StatisticsTab(

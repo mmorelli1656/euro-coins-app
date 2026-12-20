@@ -91,7 +91,7 @@ class HomeViewModel(
             settings.saveRegularIssueShowcaseUrls(mapOf(today to regularIssueShowcase, today + 1 to regularIssueNextShowcase))
         }
         // Le righe delle serie (8 per serie, anche i tagli invariati) e quelle possedute: lo stesso conto
-        // della barra di ogni paese, vedi `regularProgress` — e CLAUDE.md § Regular Issues.
+        // della barra di ogni paese, vedi `regularProgress` — e STORIA.md § Regular Issues.
         val regularIssueProgress = regularIssueSeries.regularProgress(regularCollection)
         HomeUiState(
             progress = coins.progress(ownedKeys),

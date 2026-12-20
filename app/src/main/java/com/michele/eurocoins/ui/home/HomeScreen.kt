@@ -79,7 +79,7 @@ import com.michele.eurocoins.ui.settings.WelcomeSheet
  * entrambe navigabili — Commemorative verso il catalogo delle 2€
  * commemorative, Regular Issues verso le serie divisionali (1c-2€) per
  * paese (dataset `ec_national_sides` della pipeline, arrivato dopo le
- * commemorative: vedi CLAUDE.md § Scopo del progetto).
+ * commemorative: vedi STORIA.md § Scopo del progetto).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -240,7 +240,7 @@ private val BandLift = 6.dp
  * uscire in larghezza. Ogni moneta è composta da [coin]. STESSA dimensione per Commemorative e
  * Regular Issues (scelta dell'utente, per pari peso tra le due schede): le foto EC di Regular
  * Issues sono 100×100 px contro le 270×270 di quelle BCE, quindi qui più sfocate — accettato,
- * vedi CLAUDE.md.
+ * vedi STORIA.md.
  */
 @Composable
 private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
@@ -286,7 +286,7 @@ private fun StatsLine(color: Color, coins: String, countries: String, years: Str
 /**
  * Riga statistiche di Regular Issues: "N coins · M countries · P series", stesso stile di
  * [StatsLine] ma con etichette diverse sul terzo valore (lì è un intervallo di anni, che qui non
- * esiste in modo affidabile — vedi CLAUDE.md § dataset, `anni_citati` non è utilizzabile come
+ * esiste in modo affidabile — vedi STORIA.md § dataset, `anni_citati` non è utilizzabile come
  * "anno di inizio"). "Coins" qui conta i disegni di taglio noti (`RegularIssueImage`), non le
  * monete della fascia: coerente con "584 coins" di Commemorative, che è il totale del catalogo.
  */

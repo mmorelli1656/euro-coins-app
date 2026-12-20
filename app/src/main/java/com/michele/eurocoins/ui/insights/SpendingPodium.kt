@@ -258,7 +258,7 @@ private fun SpentCoin(item: SpentItem, size: Dp) {
                 colorFilter = ThumbnailColorFilter,
                 modifier = Modifier.fillMaxSize(),
             ) {
-                // MAI painter.state.value (è uno StateFlow): vedi CLAUDE.md § "Stato di SubcomposeAsyncImage".
+                // MAI painter.state.value (è uno StateFlow): vedi STORIA.md § "Stato di SubcomposeAsyncImage".
                 when (painter.state.collectAsState().value) {
                     is AsyncImagePainter.State.Success -> {
                         SubcomposeAsyncImageContent()

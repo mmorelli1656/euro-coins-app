@@ -10,7 +10,7 @@
 
     Perche' NON si rifa l'export di coins.json: l'asset porta correzioni a mano che un export da
     `coins_with_mintages.jsonl` annullerebbe (tirature 2026 azzerate, note 2026 tradotte, foto
-    duplicata di Monaco 2025: vedi CLAUDE.md § Cose da sapere sul dataset). Qui si cambiano SOLO i due
+    duplicata di Monaco 2025: vedi STORIA.md § Cose da sapere sul dataset). Qui si cambiano SOLO i due
     campi, record per record, abbinando per (paese, anno, tema).
 
     Sorgente: `coins_with_mintages.jsonl` (584 monete con Numista) e `ecb_coins.jsonl` (in piu' le 29

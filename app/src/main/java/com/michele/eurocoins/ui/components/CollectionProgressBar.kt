@@ -93,7 +93,7 @@ private val WaveAmplitudeRest = 1.25.dp
  */
 private val WaveAmplitudeMax = 1.9.dp
 
-/** Lunghezza d'onda FISSA in dp (non proporzionale alla larghezza: vedi CLAUDE.md, onda della home). */
+/** Lunghezza d'onda FISSA in dp (non proporzionale alla larghezza: vedi STORIA.md, onda della home). */
 private val WaveWavelength = 20.dp
 
 /** Tempo per un ciclo completo della fase dell'onda frontale: lento e ipnotico, a velocità costante. */

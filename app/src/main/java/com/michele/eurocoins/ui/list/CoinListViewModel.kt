@@ -26,7 +26,7 @@ sealed interface CoinFilter {
     /**
      * [commonOnly] = false: monete emesse dal singolo paese in quell'anno (esclude le
      * emissioni comuni, mostrate a parte). [commonOnly] = true: solo le monete
-     * dell'emissione comune di quell'anno, se esiste — vedi § Emissioni comuni in CLAUDE.md.
+     * dell'emissione comune di quell'anno, se esiste — vedi § Emissioni comuni in STORIA.md.
      */
     data class Year(val year: Int, val commonOnly: Boolean = false) : CoinFilter
 

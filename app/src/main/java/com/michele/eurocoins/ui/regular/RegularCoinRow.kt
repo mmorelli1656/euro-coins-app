@@ -129,7 +129,7 @@ private fun DenominationThumbnail(image: RegularIssueImage) {
             modifier = Modifier.fillMaxSize().clip(CircleShape),
         ) {
             // MAI painter.state.value: e' uno StateFlow, .value non sottoscrive la ricomposizione
-            // (vedi CLAUDE.md § Decisioni di prodotto, "Stato di SubcomposeAsyncImage").
+            // (vedi STORIA.md § Decisioni di prodotto, "Stato di SubcomposeAsyncImage").
             when (painter.state.collectAsState().value) {
                 is AsyncImagePainter.State.Success -> {
                     SubcomposeAsyncImageContent()

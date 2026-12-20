@@ -184,7 +184,7 @@ import java.util.Locale
  *
  * "Zoom" è la card foto grande di
  * questa schermata stessa (come nel dettaglio Commemorative, che non ha un dialog di
- * ingrandimento separato — vedi CLAUDE.md § Dettaglio moneta, "Tocco sulla foto per ingrandirla:
+ * ingrandimento separato — vedi STORIA.md § Dettaglio moneta, "Tocco sulla foto per ingrandirla:
  * non c'è nel dettaglio").
  */
 /**

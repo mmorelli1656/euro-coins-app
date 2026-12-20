@@ -10,7 +10,7 @@ import kotlinx.serialization.json.Json
  * (prodotto da `scripts/export-mint-letters.ps1`).
  *
  * Asset separato da `coins.json` e `regular_issues.json` di proposito: sono dati Numista, quindi il
- * piano B (CLAUDE.md § Backlog, "Gate da ricontrollare") è togliere questo solo file. Per questo il
+ * piano B (STORIA.md § Backlog, "Gate da ricontrollare") è togliere questo solo file. Per questo il
  * file è OPZIONALE: se manca o non si legge, [MintLetters.EMPTY] e nessuna schermata ha lettere da
  * mostrare, senza errori. Non finisce in Room (è statico, ~75 KB, e non ha dati utente): si legge
  * una volta e si tiene in memoria.
@@ -26,7 +26,7 @@ data class MintLetterShare(
     val standard: Long? = null,
     val bu: Long? = null,
     val proof: Long? = null,
-    /** Il bucket che l'app non mostra (set, rotoli): c'è per un uso futuro, vedi CLAUDE.md § dataset. */
+    /** Il bucket che l'app non mostra (set, rotoli): c'è per un uso futuro, vedi STORIA.md § dataset. */
     val altro: Long? = null,
 ) {
     /** `null` = Numista non ha il dato (non "zero pezzi"). */

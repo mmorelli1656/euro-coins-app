@@ -18,7 +18,7 @@ const val THUMBNAIL_SHARPEN_AMOUNT = 0.9f
  * e solo dopo rende nitido: fatto a misura finale l'effetto è quello visto nei confronti, a 270 o
  * 540 px verrebbe sfocato dal ridimensionamento successivo di Compose. Non ingrandisce mai. Scelto
  * dopo un confronto su 14 monete (originale / contrasto 1.2 / solo nitidezza / nitidezza + 1.2),
- * vedi CLAUDE.md § Decisioni di prodotto, "Visibilità delle miniature". Il risultato sta nella cache
+ * vedi STORIA.md § Decisioni di prodotto, "Visibilità delle miniature". Il risultato sta nella cache
  * in memoria di Coil (la chiave contiene la trasformazione), quindi si paga una volta per foto.
  */
 object ThumbnailSharpen : Transformation() {

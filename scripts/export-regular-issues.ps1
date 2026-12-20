@@ -27,7 +27,7 @@
     quello della serie precedente.
 
     -ExcludeNumista: esporta solo ciò che non viene da Numista (testo BCE, niente tirature/zecca (anche per anno)/
-    incisore/disegnatore). Il gate sulla ridistribuzione di Numista è descritto in CLAUDE.md
+    incisore/disegnatore). Il gate sulla ridistribuzione di Numista è descritto in STORIA.md
     (§ Backlog) e in NOTES.md della pipeline: serve questo interruttore se andrà ripreso.
 #>
 param(
