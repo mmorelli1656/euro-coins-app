@@ -2880,6 +2880,33 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   che NON sono barre (tile Home, invito backup, "Filter & sort") passano da
   `.copy(fontFamily = FontFamily.Default)`. Pesi alti (headlineMedium e titleLarge
   Bold, titleMedium e labelLarge SemiBold): un serif Medium risultava sottile.
+  - **Il serif è Fraunces 9pt SemiBold (2026-12-20, ultimo passo del restyling, ramo
+    `palette`)**. Prima era `FontFamily.Serif`, cioè Noto Serif di sistema. Mockup inline
+    con barra "Euro Coins", titolo "Commemorative", anno "2026" e taglio "50 cent", in scuro e
+    chiaro, contro: Noto Serif (oggi), **Fraunces**, Newsreader, Source Serif 4, DM Serif
+    Display, Instrument Serif e "tutto sans" (Roboto Bold). Perché Fraunces: è l'unico con
+    un carattere "da moneta" (grazie morbide, cifre piene, come le scritte incise e i vecchi
+    cataloghi) pur essendo disegnato di recente; sta su due stili soli, quindi la
+    personalità non stanca. Scartati: Newsreader e Source Serif 4 (in SemiBold a 21 sp
+    quasi uguali a Noto Serif: 100-450 KB per una differenza che non si vede); DM Serif
+    Display e Instrument Serif (solo Regular, filetti sottilissimi: lo stesso difetto del
+    serif Medium; Instrument in più da rivista di moda); tutto sans (già scartato, l'app
+    perde l'unica nota numismatica). **Taglia ottica 9pt e non 72pt** (i file statici
+    esistono solo a 9, 72 e 144 pt; secondo mockup con le due): il 9pt ha meno contrasto,
+    regge meglio nel tema scuro e con il font al 130%. **SemiBold e non Bold**: il SemiBold
+    di Fraunces ha già la presenza del Bold di Noto; gli stili chiedono SemiBold, e siccome
+    la famiglia ha UN solo file non c'è grassetto sintetico. **Il file**:
+    `res/font/fraunces_9pt_semibold.ttf`, 107.888 byte, scaricato (sì del proprietario) dal
+    repository ufficiale `github.com/undercasetype/Fraunces` (`fonts/ttf/Fraunces9pt-SemiBold.ttf`)
+    in una cartella vuota e controllato: stesso hash git del file nel repository
+    (`a8e7dfd0`), TrueType, licenza SIL OFL 1.1 (copyright e licenza sono nei metadati del
+    file, come chiede l'OFL; l'app non ha una schermata delle licenze). Non i font
+    scaricabili di Google Play Services: servirebbe la rete al primo avvio. Google Fonts
+    offre solo il file variabile (360 KB). **Verificato sul telefono** (build debug): Home,
+    Years e Values in scuro e chiaro, e a font 130% Home, Years, Countries, schermata del
+    paese e la barra lunga "Belgium · Series 1" (entra intera). A 130% i titoli grandi
+    crescono poco (Android scala meno i corpi grandi). Non provati: barre ancora più lunghe
+    ("Netherlands · Series 2" può troncarsi con l'ellissi come prima), la release R8.
 - **Dettaglio moneta = Hero card (foto + titolo) + tre card bianche + crediti in
   una riga** (`CoinDetailScreen.kt`, deciso dopo una lunga serie di mockup). Tutte le
   card sono **bianche** (`colorScheme.surface`; la Hero è `Color.White` fisso perché

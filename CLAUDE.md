@@ -134,8 +134,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   chiaro). Nessun `SegmentedButton` di Material.
 - **Forme**: pillola = controllo o etichetta; rettangolo con angoli morbidi = contenuto. Angoli 22 dp (schede della Home,
   foto del dettaglio), 14 dp per le altre card.
-- **Tipografia**: serif solo per i titoli delle barre in alto e gli anni grandi di Years; il resto sans. Un font serif più
-  moderno è proposto ma NON scelto (scaricare un font richiede il sì del proprietario).
+- **Tipografia**: serif solo per i titoli delle barre in alto e gli anni/tagli grandi di Years e Values; il resto sans.
+  Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
+  Scaricare un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
   alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. Insights e Impostazioni in cerchi tonali.
 - **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 613 / collected" a sinistra e a destra un anello
@@ -169,4 +170,4 @@ dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a
 ## Rami aperti (al 2026-12-20)
 
 `ad-free` → `csv-export` → `simple-mode` → `palette`, uno sopra l'altro, nessuno unito a `main`. In `palette` i quattro
-passi del restyling (palette, bordi e superfici, controlli, Home); resta da proporre il font dei titoli.
+passi del restyling (palette, bordi e superfici, controlli, Home) e il font dei titoli (Fraunces): restyling finito.
