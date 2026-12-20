@@ -16,14 +16,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,6 +35,7 @@ import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import com.michele.eurocoins.ui.theme.TileDark
 import com.michele.eurocoins.ui.theme.InkDark
+import com.michele.eurocoins.ui.theme.VerdigrisDark
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -155,10 +159,15 @@ fun HomeScreen(
                 colors = appBarColors(),
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
-                    IconButton(onClick = onInsightsClick) {
+                    // Icone in cerchi tonali (restyling A, 2026-12-19): libere sulla barra sembravano decorazioni.
+                    val tonal = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                    FilledTonalIconButton(onClick = onInsightsClick, colors = tonal) {
                         Icon(Icons.Outlined.Insights, contentDescription = "Insights")
                     }
-                    IconButton(onClick = onSettingsClick) {
+                    FilledTonalIconButton(onClick = onSettingsClick, colors = tonal, modifier = Modifier.padding(end = 8.dp)) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
                     }
                 },
@@ -221,8 +230,12 @@ private val BandOverlap = 14.dp
 /** Proporzioni dei diametri delle 4 monete: le centrali più grandi. */
 private val BandRatios = listOf(0.85f, 1f, 1f, 0.85f)
 
+/** Quanto salgono le due monete centrali della fascia. */
+private val BandLift = 6.dp
+
 /**
- * Fascia di monete a bordo scheda, sopra un velo leggero. Prende tutta l'altezza che avanza
+ * Fascia di monete a bordo scheda, direttamente sul verde (restyling A del 2026-12-19: prima stava su un velo più
+ * chiaro che tagliava la scheda in due). Prende tutta l'altezza che avanza
  * (la scheda ha altezza fissa, testi a parte): le monete crescono con la fascia, ma senza
  * uscire in larghezza. Ogni moneta è composta da [coin]. STESSA dimensione per Commemorative e
  * Regular Issues (scelta dell'utente, per pari peso tra le due schede): le foto EC di Regular
@@ -230,15 +243,18 @@ private val BandRatios = listOf(0.85f, 1f, 1f, 0.85f)
  * vedi CLAUDE.md.
  */
 @Composable
-private fun CoinBand(veil: Color, modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().background(veil), contentAlignment = Alignment.Center) {
+private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val fitWidth = (maxWidth - 12.dp + BandOverlap * (BandRatios.size - 1)) / BandRatios.sum()
         val base = minOf(maxHeight - BandPadding * 2, fitWidth)
         Row(
             horizontalArrangement = Arrangement.spacedBy(-BandOverlap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BandRatios.forEachIndexed { i, ratio -> coin(i, base * ratio) }
+            // Le due centrali (le più grandi) salgono un po': la fila sembra disposta a mano, non allineata a righello.
+            BandRatios.forEachIndexed { i, ratio ->
+                Box(Modifier.offset(y = if (i == 1 || i == 2) -BandLift else 0.dp)) { coin(i, base * ratio) }
+            }
         }
     }
 }
@@ -348,7 +364,7 @@ private fun CommemorativeCard(
     ) {
         CardContent(
             band = { bandModifier ->
-                CoinBand(veil = onFill.copy(alpha = 0.06f), modifier = bandModifier) { i, size ->
+                CoinBand(modifier = bandModifier) { i, size ->
                     // Catena per moneta: foto di oggi, poi quella dell'ultimo set mostrato, poi moneta disegnata.
                     ShowcaseCoin(
                         urls = listOfNotNull(state.showcase.getOrNull(i)?.urlImmagineFonte, state.lastShowcaseUrls.getOrNull(i)).distinct(),
@@ -362,7 +378,7 @@ private fun CommemorativeCard(
             },
             title = "Commemorative",
             titleColor = onFill,
-            titleTrailing = {},
+            titleTrailing = { OpenArrow(onFill) },
             stats = {
                 val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
                 StatsLine(onFill, "${state.progress.total}", "${state.countries}", range)
@@ -370,10 +386,8 @@ private fun CommemorativeCard(
             footer = {
                 CollectionProgressBar(
                     progress = state.progress,
-                    color = onFill,
-                    // Track e etichetta più leggibili (tema scuro: tile salvia con testo scuro): track al
-                    // 45% invece di 30%, etichetta 12 sp SemiBold invece di 11 sp Normal.
-                    trackColor = onFill.copy(alpha = 0.45f),
+                    color = VerdigrisDark, // riempimento menta (restyling A, 2026-12-19)
+                    trackColor = onFill.copy(alpha = 0.22f),
                     labelColor = onFill,
                     labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
                     animation = progressAnimation,
@@ -455,7 +469,7 @@ private fun RegularIssuesCard(
             // da file a file) attorno alla moneta prima del crop del contenitore — vedi quella
             // classe per il perché.
             band = { bandModifier ->
-                CoinBand(veil = onFill.copy(alpha = 0.06f), modifier = bandModifier) { i, size ->
+                CoinBand(modifier = bandModifier) { i, size ->
                     // Stessa catena di ripiego di Commemorative: foto di oggi, poi quella dell'ultimo
                     // set mostrato per intero, poi moneta disegnata — vedi ShowcaseCoin.
                     ShowcaseCoin(
@@ -471,15 +485,15 @@ private fun RegularIssuesCard(
             },
             title = "Regular Issues",
             titleColor = onFill,
-            titleTrailing = {},
+            titleTrailing = { OpenArrow(onFill) },
             stats = {
                 RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")
             },
             footer = {
                 CollectionProgressBar(
                     progress = Progress(owned = state.regularIssueOwnedCount, total = state.regularIssueCoinsCount),
-                    color = onFill,
-                    trackColor = onFill.copy(alpha = 0.45f),
+                    color = VerdigrisDark, // riempimento menta (restyling A, 2026-12-19)
+                    trackColor = onFill.copy(alpha = 0.22f),
                     labelColor = onFill,
                     labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
                     animation = progressAnimation,
@@ -529,5 +543,19 @@ private fun ShowcaseCoin(
                 modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = PHOTO_ZOOM, scaleY = PHOTO_ZOOM),
             )
         }
+    }
+}
+
+/**
+ * Cerchio con la freccia accanto al titolo (restyling A, 2026-12-19): dice che la scheda si apre, cosa che il blocco verde
+ * da solo non diceva. Solo decorativo: il tocco è sull'intera scheda.
+ */
+@Composable
+private fun OpenArrow(onFill: Color) {
+    Box(
+        modifier = Modifier.size(36.dp).clip(CircleShape).background(onFill.copy(alpha = 0.16f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = onFill, modifier = Modifier.size(20.dp))
     }
 }

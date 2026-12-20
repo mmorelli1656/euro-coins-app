@@ -2768,6 +2768,15 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   BIANCA con un'ombra morbida** (due rettangoli tenui sotto, non `shadow()`) su una traccia più scura `DCE2DB` e testo
   nell'inchiostro: la menta `D3E8DC` sulla traccia `E4E9E3` quasi non si vedeva (prova sul telefono, proposta accettata
   dal proprietario). Nello scuro resta menta. È la variante B scartata al mockup, ma solo per il chiaro.
+- **Home, quarto passo del restyling (2026-12-19, variante A del mockup "Home": tile verde rifinita; scartata la B, card
+  chiare con vetrina menta, che toglieva il blocco verde, l'unico elemento personale della Home).** Le schede restano
+  verdi piene, stesse misure e stessa riga di dati, ma: **niente velo** dietro le monete (`CoinBand` senza `veil`: la
+  fascia più chiara tagliava la scheda in due), le due monete centrali **salgono di 6 dp** (`BandLift`), accanto al
+  titolo un **cerchio con la freccia** (`OpenArrow`, solo decorativo: si tocca la scheda), la barra a onda ha il
+  **riempimento menta** (`VerdigrisDark`) su traccia al 22% (era bianco su traccia al 45%), e nella barra in alto
+  Insights e Impostazioni sono **cerchi tonali** (`FilledTonalIconButton` su `surface`). Verificato sul telefono in
+  scuro e chiaro. Nota: senza il velo, tra le monete e il titolo resta un vuoto di ~80 dp (la fascia è alta 153 dp e
+  l'avanzo va tra i testi).
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline
