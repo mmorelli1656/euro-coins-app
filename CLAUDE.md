@@ -42,7 +42,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Niente Python sulla macchina: gli script sono PowerShell.
-- Unit test JVM in `app/src/test` (380 al 2026-12-19). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (384 al 2026-12-20). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -137,11 +137,16 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Tipografia**: serif solo per i titoli delle barre in alto e gli anni grandi di Years; il resto sans. Un font serif più
   moderno è proposto ma NON scelto (scaricare un font richiede il sì del proprietario).
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
-  alto, titolo con il cerchio della freccia, riga di dati, barra a onda menta. Insights e Impostazioni in cerchi tonali.
+  alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. Insights e Impostazioni in cerchi tonali.
+- **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 613 / collected" a sinistra e a destra un anello
+  ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
+  traccia piatta; percentuale intera, mai 100% se manca una moneta). Niente cerchio con la freccia (scelta del
+  proprietario). Scartati: anello a sinistra (metà scheda vuota), contatori di paesi/anni/serie in Home, nuovi impianti.
 
 ## Da non riproporre (il perché in STORIA.md)
 
-Mosaico 2×2 o schede basse nella Home; "superficie unica" della Home; ritaglio a cerchio della foto del dettaglio; filtro
+Mosaico 2×2 o schede basse nella Home; "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
+posto delle due schede (2026-12-20); barra "liquido" piena; ritaglio a cerchio della foto del dettaglio; filtro
 per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le monete della stessa famiglia in Coins; card
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
 pallini o frecce come indicatore di pagina; animazione "alla Tinder"; Undo flottante; doppia collezione semplice e

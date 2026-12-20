@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,6 +46,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.graphics.graphicsLayer
@@ -69,7 +71,7 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.regular.RegularIssueImageTrim
-import com.michele.eurocoins.ui.components.CollectionProgressBar
+import com.michele.eurocoins.ui.components.CollectionProgressRing
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
 import com.michele.eurocoins.ui.settings.WelcomeSheet
@@ -224,8 +226,12 @@ private const val PHOTO_ZOOM = 1.05f
 private val BandHeight = 153.dp
 private val BandPadding = 20.dp
 
-/** Sovrapposizione tra monete vicine nella fascia. */
-private val BandOverlap = 14.dp
+/**
+ * Sovrapposizione tra monete vicine nella fascia. 30 dp dalla variante B2 (2026-12-20; era 14): le monete sono limitate
+ * dalla larghezza (4 in fila), e con più sovrapposizione crescono fino al tetto dato dall'altezza della fascia
+ * (~113 dp invece di ~104 su un telefono da 387 dp), riempiendo il verde che restava vuoto sopra e sotto.
+ */
+private val BandOverlap = 30.dp
 
 /** Proporzioni dei diametri delle 4 monete: le centrali più grandi. */
 private val BandRatios = listOf(0.85f, 1f, 1f, 0.85f)
@@ -255,11 +261,39 @@ private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: In
         ) {
             // Le due centrali (le più grandi) salgono un po': la fila sembra disposta a mano, non allineata a righello.
             BandRatios.forEachIndexed { i, ratio ->
-                Box(Modifier.offset(y = if (i == 1 || i == 2) -BandLift else 0.dp)) { coin(i, base * ratio) }
+                Box(Modifier.offset(y = if (i == 1 || i == 2) -BandLift else 0.dp).coinShadow()) { coin(i, base * ratio) }
             }
         }
     }
 }
+
+/**
+ * Ombra morbida sotto una moneta della fascia (variante B del 2026-12-20): le monete sembrano appoggiate sulla scheda,
+ * non incollate. Disegnata a mano (sfumatura radiale nera, spostata in basso) e non con `Modifier.shadow`: l'ombra
+ * di sistema dipende dalla luce del dispositivo e sul verde scuro quasi non si vede. Il centro dell'ombra sta sotto la
+ * moneta: si vede solo l'alone che esce in basso. La moneta seguente, disegnata dopo, getta l'ombra sul bordo della
+ * precedente, come in una pila vera.
+ */
+private fun Modifier.coinShadow(): Modifier = drawBehind {
+    val r = size.minDimension / 2f
+    val center = Offset(size.width / 2f, size.height / 2f + r * CoinShadowDrop)
+    drawCircle(
+        brush = Brush.radialGradient(
+            0f to Color.Black.copy(alpha = CoinShadowAlpha),
+            0.80f to Color.Black.copy(alpha = CoinShadowAlpha),
+            1f to Color.Transparent,
+            center = center,
+            radius = r * CoinShadowSpread,
+        ),
+        radius = r * CoinShadowSpread,
+        center = center,
+    )
+}
+
+/** Ombra delle monete: spostamento in basso e raggio rispetto al raggio della moneta, opacità al centro. */
+private const val CoinShadowDrop = 0.14f
+private const val CoinShadowSpread = 1.12f
+private const val CoinShadowAlpha = 0.34f
 
 /**
  * Riga unica di dati sotto il titolo: "584 coins · 24 countries · 2004–2025", numeri in grassetto e
@@ -314,7 +348,6 @@ private fun CardContent(
     band: @Composable (Modifier) -> Unit,
     title: String,
     titleColor: Color,
-    titleTrailing: @Composable () -> Unit,
     stats: @Composable () -> Unit,
     footer: @Composable () -> Unit,
     minHeight: Dp,
@@ -330,15 +363,13 @@ private fun CardContent(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 26.sp),
-                        color = titleColor,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    )
-                    titleTrailing()
-                }
+                // Niente cerchio con la freccia accanto al titolo dalla variante B2 (2026-12-20, scelta del proprietario):
+                // la colonna destra è dell'anello, e la scheda si tocca comunque per intero.
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 26.sp),
+                    color = titleColor,
+                )
                 stats()
             }
             Box(
@@ -382,19 +413,17 @@ private fun CommemorativeCard(
             },
             title = "Commemorative",
             titleColor = onFill,
-            titleTrailing = { OpenArrow(onFill) },
             stats = {
                 val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
                 StatsLine(onFill, "${state.progress.total}", "${state.countries}", range)
             },
             footer = {
-                CollectionProgressBar(
+                CollectionProgressRing(
                     progress = state.progress,
-                    color = VerdigrisDark, // riempimento menta (restyling A, 2026-12-19)
+                    animation = progressAnimation,
+                    color = VerdigrisDark, // tratto menta (restyling A, 2026-12-19)
                     trackColor = onFill.copy(alpha = 0.22f),
                     labelColor = onFill,
-                    labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
-                    animation = progressAnimation,
                 )
             },
             minHeight = minHeight,
@@ -489,18 +518,16 @@ private fun RegularIssuesCard(
             },
             title = "Regular Issues",
             titleColor = onFill,
-            titleTrailing = { OpenArrow(onFill) },
             stats = {
                 RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")
             },
             footer = {
-                CollectionProgressBar(
+                CollectionProgressRing(
                     progress = Progress(owned = state.regularIssueOwnedCount, total = state.regularIssueCoinsCount),
-                    color = VerdigrisDark, // riempimento menta (restyling A, 2026-12-19)
+                    animation = progressAnimation,
+                    color = VerdigrisDark, // tratto menta (restyling A, 2026-12-19)
                     trackColor = onFill.copy(alpha = 0.22f),
                     labelColor = onFill,
-                    labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
-                    animation = progressAnimation,
                 )
             },
             minHeight = minHeight,
@@ -547,19 +574,5 @@ private fun ShowcaseCoin(
                 modifier = Modifier.fillMaxSize().graphicsLayer(scaleX = PHOTO_ZOOM, scaleY = PHOTO_ZOOM),
             )
         }
-    }
-}
-
-/**
- * Cerchio con la freccia accanto al titolo (restyling A, 2026-12-19): dice che la scheda si apre, cosa che il blocco verde
- * da solo non diceva. Solo decorativo: il tocco è sull'intera scheda.
- */
-@Composable
-private fun OpenArrow(onFill: Color) {
-    Box(
-        modifier = Modifier.size(36.dp).clip(CircleShape).background(onFill.copy(alpha = 0.16f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = onFill, modifier = Modifier.size(20.dp))
     }
 }

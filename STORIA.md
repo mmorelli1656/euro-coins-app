@@ -2786,6 +2786,36 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   messo tra i testi lasciava ~80 dp vuoti sotto le monete, che sembravano staccate. Ora la fascia prende l'avanzo
   (`weight`, minimo `BandHeight`) e le monete ci stanno al centro, della STESSA misura (calcolata su `BandHeight`, non
   sull'altezza vera); titolo, dati e barra stanno insieme in basso a 14 dp l'uno dall'altro.
+- **Home, anello "wavy" al posto della barra "liquido" (2026-12-20, variante B2, dopo tre giri di mockup).** Il
+  proprietario trovava la Home "ancora poco moderna" e voleva l'onda in stile Google (lo schermo Download del Play Store:
+  anelli attorno alle icone, tratto sottile ondulato per il fatto, traccia piatta e tenue per il resto). **Parere dato**:
+  la gerarchia era al contrario ("94 / 613 collected" a 12 sp, il testo più piccolo della scheda, sotto "613 coins" a
+  15 sp), la pillola "liquido" da 15 dp sembrava un effetto di dieci anni fa e le monete sembravano adesivi. **Giro 1**:
+  A onda lineare (`LinearWavyProgressIndicator` disegnato a mano), B anello con il numero accanto e ombra sotto le
+  monete (consigliata), C anello attorno alla freccia (sconsigliata: un anello attorno a un'icona nel Play Store vuol
+  dire "sto scaricando"). **Giro 2**, perché "sono proprio le due schede grosse una sull'altra" a non convincere: vetrina
+  verde "Coins of the day" + due righe compatte (consigliata: le schede basse erano state bocciate per la pagina vuota,
+  qui la riempie la vetrina), due colonne con "Recently added", carosello. **Tutti e tre scartati** ("lasciamo stare"),
+  si torna all'onda. **B provata sul telefono**: "le schede sembrano vuote". Misurato: anello e testo a sinistra
+  lasciavano vuota la metà destra in basso (la barra prendeva tutta la larghezza), e le monete, limitate dalla
+  larghezza a ~104 dp, lasciavano ~45 dp di verde nella fascia da 153 dp. **B2**: numero a sinistra, anello a DESTRA, e
+  monete sovrapposte di 30 dp invece di 14 (crescono a ~113 dp, il tetto dato dall'altezza della fascia: né la fascia né
+  le schede cambiano misura). Il proprietario ha chiesto di **togliere il cerchio con la freccia** accanto al titolo
+  (parere dato: era stato messo perché il blocco verde non diceva "si apre"; ora anello e numero rendono la scheda meno
+  decorativa, rischio piccolo; la scheda resta toccabile per intero). Proposti e **scartati** anche i contatori multipli
+  (paesi/anni completi, serie complete: tre anelli uguali o un anello grande e due piccoli), con due nodi aperti mai
+  decisi: "monete negli anni" delle Regular era ambiguo, e quei traguardi sono di Statistics (Pro). **Tecnica**:
+  `CollectionProgressRing.kt`, anello 64 dp, tratto 4 dp a cappucci tondi, onda radiale (ampiezza 1,3 dp a riposo e
+  1,9 dp al picco di velocità del riempimento, spenta vicino a 0% e 100% come in Material; lunghezza d'onda 15 dp
+  arrotondata a un numero intero di onde sul giro), spazio di 4 dp tra fatto e traccia; a 100% un cerchio pieno e
+  liscio. Stesse animazioni di prima (`rememberProgressAnimation`: riempimento e conteggio dal valore mostrato l'ultima
+  volta, impulso sul testo, fase a 1800 ms). Percentuale intera, mai "100%" con una moneta mancante né "0%" con una
+  posseduta (`ringPercentLabel`, `RingPercentLabelTest`); col font di sistema cresce al massimo del 115% (a 130% "59%"
+  riempiva già l'anello). **Ombra delle monete** disegnata a mano (sfumatura radiale nera al 34%, spostata in basso del
+  14% del raggio), non `Modifier.shadow`: l'ombra di sistema dipende dalla luce del dispositivo e sul verde scuro quasi
+  non si vede. La barra "liquido" e il ramo animato di `CollectionProgressBar` sono stati tolti (la barra dritta di
+  Years/Countries resta). Verificato sul telefono in scuro, in chiaro e a font 130%. A font 130% la riga dei dati va a
+  capo ("2004–2026" e "series" sulla seconda riga): era già così, non toccato.
 - **Palette del tema chiaro: grigio-verde, non crema.** Il beige/crema faceva
   sembrare tutto piatto e con poco contrasto tra card e fondo (rapporto ~1.13).
   Ora fondo `BEC8BB` (era `D0D7CE`, scurito per staccare le card), card `FFFFFF` (bianco puro, come le foto BCE), outline
@@ -2984,6 +3014,8 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     prima dell'ingrandimento; niente contrasto): vedi § Decisioni di prodotto, "Visibilità delle
     miniature", punto (5).
 - **Nomi paese in inglese** presi da `zeccaRaw`, non tradotti nell'app.
+- **STORIA dal 2026-12-20**: la barra "liquido" descritta qui sotto non c'è più, sostituita dall'anello "wavy"
+  (punto "Home, anello wavy" più sopra); restano le sue animazioni (`rememberProgressAnimation`) e le ragioni dei tempi.
 - **Barra "x / y collected" della home: animata, con onda vettoriale disegnata a
   mano** (`CollectionProgressBar.kt`/`rememberProgressAnimation`), non il
   `LinearWavyProgressIndicator` ufficiale di Material 3 (esiste solo dalla 1.4,
