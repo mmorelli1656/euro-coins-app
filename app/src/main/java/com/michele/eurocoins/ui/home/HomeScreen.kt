@@ -60,7 +60,6 @@ import coil3.transform.Transformation
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -365,9 +364,11 @@ private fun CardContent(
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // Niente cerchio con la freccia accanto al titolo dalla variante B2 (2026-12-20, scelta del proprietario):
                 // la colonna destra è dell'anello, e la scheda si tocca comunque per intero.
+                // Fraunces (headlineMedium, 26 sp) dal 2026-12-23: in sans la scritta "Euro Coins" era l'unica in serif della
+                // Home e il titolo cambiava font aprendo la scheda.
                 Text(
                     title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 26.sp),
+                    style = MaterialTheme.typography.headlineMedium,
                     color = titleColor,
                 )
                 stats()

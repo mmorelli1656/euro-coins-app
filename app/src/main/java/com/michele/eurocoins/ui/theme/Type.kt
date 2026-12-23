@@ -8,9 +8,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 
-// Serif SOLO per l'identità "catalogo": titolo delle barre in alto (titleLarge) e anni/tagli grandi
-// delle card Years e Regular Issues (headlineMedium). Tutto il resto (titleMedium, corpo, etichette,
-// contatori) è sans di sistema. I titleLarge che NON sono barre (tile Home, invito backup, Filter & sort)
+// Serif SOLO per l'identità "catalogo": titolo delle barre in alto (titleLarge), titoli delle due schede
+// della Home e anni/tagli grandi di Years e Values (headlineMedium). Tutto il resto (titleMedium, corpo,
+// etichette, contatori) è sans di sistema. I titleLarge che NON sono barre (invito backup, Filter & sort)
 // passano da `.copy(fontFamily = FontFamily.Default)`.
 //
 // Il serif è Fraunces (SIL OFL 1.1, github.com/undercasetype/Fraunces), taglia ottica 9pt SemiBold:

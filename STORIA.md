@@ -2907,6 +2907,14 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     paese e la barra lunga "Belgium · Series 1" (entra intera). A 130% i titoli grandi
     crescono poco (Android scala meno i corpi grandi). Non provati: barre ancora più lunghe
     ("Netherlands · Series 2" può troncarsi con l'ellissi come prima), la release R8.
+  - **Fraunces anche nei titoli delle due schede della Home (2026-12-23, variante A dopo mockup)**:
+    il proprietario ha notato che "Euro Coins" sembrava di un altro font. Era vero: nella Home era
+    l'unica scritta in serif, piccola, sopra due titoli più grandi in sans, e "Commemorative"
+    cambiava font aprendo la scheda. Ora `CardContent` usa `headlineMedium` (stessi 26 sp di prima);
+    numeri, percentuali e righe di dati restano sans. **La scritta "Euro Coins" resta**: toglierla
+    (variante B) non libera spazio, perché la barra serve a Insights e Impostazioni, e lascia un
+    vuoto a sinistra; un totale delle monete al suo posto ripeterebbe le due schede. Verificato sul
+    telefono (build debug) in scuro, in chiaro e a font 130%: titoli su una riga, layout invariato.
 - **Dettaglio moneta = Hero card (foto + titolo) + tre card bianche + crediti in
   una riga** (`CoinDetailScreen.kt`, deciso dopo una lunga serie di mockup). Tutte le
   card sono **bianche** (`colorScheme.surface`; la Hero è `Color.White` fisso perché

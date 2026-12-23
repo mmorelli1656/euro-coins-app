@@ -56,8 +56,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   grep mCurrentFocus` deve contenere `com.michele.eurocoins`, altrimenti fermarsi. Uno screenshot di un'altra app si
   cancella e non si descrive.
 - **Timeout dello schermo**: a inizio sessione portarlo a 30 minuti (`settings put system screen_off_timeout 1800000`); se
-  torna corto a metà sessione, riallungarlo subito. **Valore di partenza: `30000`** (letto il 2026-12-20; prima era
-  `60000`): si rimette SOLO quando il proprietario dice che la sessione è finita. Uno schermo bloccato lo sblocca lui.
+  torna corto a metà sessione, riallungarlo subito. **Valore di partenza: `60000`** (letto il 2026-12-23; il
+  2026-12-20 era `30000`): si rimette SOLO quando il proprietario dice che la sessione è finita. Uno schermo bloccato lo sblocca lui.
 - **Mai disinstallare l'app** (cancella la collezione vera) senza un backup Drive appena fatto e il sì del proprietario.
   Una build con firma diversa da quella installata non si installa sopra (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`): un'app
   arrivata da Play non si aggiorna con una build locale.
@@ -134,7 +134,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   chiaro). Nessun `SegmentedButton` di Material.
 - **Forme**: pillola = controllo o etichetta; rettangolo con angoli morbidi = contenuto. Angoli 22 dp (schede della Home,
   foto del dettaglio), 14 dp per le altre card.
-- **Tipografia**: serif solo per i titoli delle barre in alto e gli anni/tagli grandi di Years e Values; il resto sans.
+- **Tipografia**: serif solo per i titoli delle barre in alto, i titoli delle due schede della Home e gli
+  anni/tagli grandi di Years e Values; il resto sans.
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
   Scaricare un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
