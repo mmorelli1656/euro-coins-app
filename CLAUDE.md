@@ -168,7 +168,27 @@ dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a
   fatta (STORIA.md § Checklist OAuth).
 - Produzione bloccata dal test chiuso (12 tester per 14 giorni): sospeso dal proprietario, riprendere solo se lo chiede.
 
-## Rami aperti (al 2026-12-20)
+## Chat di coordinamento ("master", dal 2026-12-23)
 
-`ad-free` → `csv-export` → `simple-mode` → `palette`, uno sopra l'altro, nessuno unito a `main`. In `palette` i quattro
-passi del restyling (palette, bordi e superfici, controlli, Home) e il font dei titoli (Fraunces): restyling finito.
+- **Una chat coordina, le altre lavorano.** La master decide con il proprietario il prossimo lavoro, apre una chat per
+  lavoro con un brief completo, controlla a fine turno che il risultato sia davvero committato e annotato, tiene aggiornata
+  la sezione qui sotto e archivia le chat finite SOLO con il sì del proprietario. Fa lei i passi d'insieme (unione in
+  `main`, .aab, guida alla Play Console), sempre con le autorizzazioni di "Rami".
+- Mockup, scelte grafiche, codice e prove stanno nella chat di quel lavoro: il proprietario risponde lì. Un ritocco torna
+  nella chat che ha fatto il lavoro, non in una nuova.
+- **Una sola chat alla volta modifica questa cartella**; due in parallelo solo con worktree separati.
+- **La memoria è nei file, non nelle chat**: una decisione che conta va in CLAUDE.md, STORIA.md o in un commit prima di
+  chiudere la chat. Se la master diventa pesante se ne apre un'altra, che riparte da qui.
+
+## Stato dei lavori (al 2026-12-23)
+
+- **Rami**: `ad-free` → `csv-export` → `simple-mode` → `palette`, uno sopra l'altro, nessuno unito a `main` né pushato
+  (esistono solo su questo PC). Basta unire `palette`, che li contiene tutti.
+- **Finito in `palette`**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home
+  con anello ondulato), titoli in Fraunces.
+- **In sospeso, decide il proprietario**: Home a griglia "bento" sul modello dell'app blockit (riquadri di misure diverse,
+  numeri grandi a punti, un solo accento). Mockup in due versioni, A monocroma con accento arancio e B con il verde di oggi
+  (consigliata), nella chat "Mockup Home in stile bento (blockit)". Nessun codice scritto. Non è il mosaico di sole foto
+  già bocciato.
+- **Poi, in ordine**: unione in `main` (serve il sì), prova della release R8 sul telefono, .aab con `versionCode` 5 nel test
+  interno, dichiarazioni in Play Console, prova di login, backup e Pro dall'app installata da Play.
