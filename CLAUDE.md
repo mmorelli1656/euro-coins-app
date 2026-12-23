@@ -188,7 +188,7 @@ dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a
   con anello ondulato), titoli in Fraunces.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
-  monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat "Mockup Home in stile bento (blockit)",
-  da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
+  monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
+  (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
 - **Poi, in ordine**: unione in `main` (serve il sì), prova della release R8 sul telefono, .aab con `versionCode` 5 nel test
   interno, dichiarazioni in Play Console, prova di login, backup e Pro dall'app installata da Play.
