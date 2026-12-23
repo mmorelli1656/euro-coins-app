@@ -186,9 +186,9 @@ dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a
   (esistono solo su questo PC). Basta unire `palette`, che li contiene tutti.
 - **Finito in `palette`**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home
   con anello ondulato), titoli in Fraunces.
-- **In sospeso, decide il proprietario**: Home a griglia "bento" sul modello dell'app blockit (riquadri di misure diverse,
-  numeri grandi a punti, un solo accento). Mockup in due versioni, A monocroma con accento arancio e B con il verde di oggi
-  (consigliata), nella chat "Mockup Home in stile bento (blockit)". Nessun codice scritto. Non è il mosaico di sole foto
-  già bocciato.
+- **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
+  misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
+  monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat "Mockup Home in stile bento (blockit)",
+  da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
 - **Poi, in ordine**: unione in `main` (serve il sì), prova della release R8 sul telefono, .aab con `versionCode` 5 nel test
   interno, dichiarazioni in Play Console, prova di login, backup e Pro dall'app installata da Play.
