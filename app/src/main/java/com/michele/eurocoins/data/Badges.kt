@@ -74,7 +74,7 @@ internal fun badgesOf(
     seriesInfo: BadgeSeriesInfo,
 ): List<Badge> {
     val owned = stats.total.owned
-    // Le soglie contano solo le commemorative (100, 250, 500 su 613): le Regular hanno il loro catalogo e non entrano in queste.
+    // Le soglie contano solo le commemorative (100, 250, 500 su 616): le Regular hanno il loro catalogo e non entrano in queste.
     val commemorativeOwned = stats.commemorative.owned
     val m = stats.milestones
     val out = mutableListOf<Badge>()

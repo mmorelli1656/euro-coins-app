@@ -1,0 +1,613 @@
+ecb|2004|Città del Vaticano|75th-anniversary-of-the-founding-of-the-vatican-city-state
+ecb|2004|Italia|5th-decade-of-the-world-food-programme
+ecb|2004|San Marino|bartolomeo-borghesi-historian-numismatist
+ecb|2004|Finlandia|enlargement-of-the-european-union-by-ten-new-member-states
+ecb|2004|Lussemburgo|effigy-and-monogram-of-grand-duke-henri
+ecb|2004|Grecia|olympic-games-in-athens-2004
+ecb|2005|Città del Vaticano|20th-world-youth-day
+ecb|2005|San Marino|world-year-of-physics-2005
+ecb|2005|Italia|1st-anniversary-of-the-signing-of-the-european-constitution
+ecb|2005|Finlandia|60th-anniversary-of-the-establishment-of-the-united-nations-and-50th-anniversary-of-finland-s-membership-therein
+ecb|2005|Austria|50th-anniversary-of-the-austrian-state-treaty
+ecb|2005|Spagna|4th-centenary-of-the-first-edition-of-miguel-de-cervantes-the-ingenious-gentleman-don-quixote-of-la-mancha
+ecb|2005|Belgio|belgium-luxembourg-economic-union
+ecb|2005|Lussemburgo|50th-birthday-of-grand-duke-henri-5th-anniversary-of-his-accession-to-the-throne-and-100th-anniversary-of-the-death-of-grand-duke-adolphe
+ecb|2006|Città del Vaticano|5th-centenary-of-the-swiss-pontifical-guard
+ecb|2006|San Marino|500th-anniversary-of-christopher-columbus-death
+ecb|2006|Finlandia|100th-anniversary-of-universal-and-equal-suffrage
+ecb|2006|Belgio|atomium
+ecb|2006|Germania|schleswig-holstein
+ecb|2006|Italia|xx-olympic-winter-games-turin-2006
+ecb|2006|Lussemburgo|25th-birthday-of-grand-duke-guillaume-heir-to-the-throne
+ecb|2007|Finlandia|90th-anniversary-of-finland-s-independence
+ecb|2007|San Marino|bicentenary-of-the-birth-of-giuseppe-garibaldi
+ecb|2007|Città del Vaticano|80th-birthday-of-his-holiness-pope-benedict-xvi
+ecb|2007|Monaco|25th-anniversary-of-the-death-of-princess-grace
+ecb|2007|Portogallo|portuguese-presidency-of-the-european-union
+ecb|2007|Germania|mecklenburg-vorpommern
+ecb|2007|Lussemburgo|grand-ducal-palace
+ecb|2008|Città del Vaticano|the-year-of-st-paul-the-2000th-anniversary-of-his-birth
+ecb|2008|Finlandia|60th-anniversary-of-the-universal-declaration-of-human-rights
+ecb|2008|Portogallo|60th-anniversary-of-the-universal-declaration-of-human-rights
+ecb|2008|Francia|french-presidency-of-the-council-of-the-european-union-in-the-second-half-of-2008
+ecb|2008|Slovenia|500th-anniversary-of-primo-trubar-s-birth
+ecb|2008|Belgio|60th-anniversary-of-the-universal-declaration-of-human-rights
+ecb|2008|San Marino|european-year-of-intercultural-dialogue
+ecb|2008|Italia|60th-anniversary-of-the-universal-declaration-of-human-rights
+ecb|2008|Lussemburgo|grand-duke-henri-and-the-ch-teau-de-berg
+ecb|2008|Germania|federal-state-of-hamburg
+ecb|2009|Slovacchia|20th-anniversary-of-17-november-1989-day-of-the-fight-for-freedom-and-democracy
+ecb|2009|Finlandia|200th-anniversary-of-finnish-autonomy-and-porvoo-diet
+ecb|2009|Città del Vaticano|international-year-of-astronomy
+ecb|2009|Italia|200th-anniversary-of-louis-braille-s-birth
+ecb|2009|Belgio|200th-anniversary-of-louis-braille-s-birth
+ecb|2009|Portogallo|2nd-lusophone-games
+ecb|2009|San Marino|european-year-of-creativity-and-innovation
+ecb|2009|Germania|federal-state-of-saarland
+ecb|2009|Lussemburgo|grand-duke-henri-and-grand-duchess-charlotte
+ecb|2010|Grecia|2-500th-anniversary-of-the-battle-of-marathon
+ecb|2010|Città del Vaticano|year-for-priests
+ecb|2010|Finlandia|currency-decree-of-1860-granting-finland-the-right-to-issue-banknotes-and-coins
+ecb|2010|San Marino|500th-anniversary-of-the-death-of-sandro-botticelli
+ecb|2010|Portogallo|100th-anniversary-of-the-portuguese-republic
+ecb|2010|Francia|70th-anniversary-of-the-appeal-of-june-18
+ecb|2010|Belgio|belgian-presidency-of-the-council-of-the-european-union-in-2010
+ecb|2010|Slovenia|200th-anniversary-of-the-botanical-garden-in-ljubljana
+ecb|2010|Spagna|c-rdoba-s-historic-centre-unesco-world-heritage-series
+ecb|2010|Italia|200th-anniversary-of-the-count-of-cavour-s-birth
+ecb|2010|Lussemburgo|coat-of-arms-of-the-grand-duke
+ecb|2010|Germania|federal-state-of-bremen
+ecb|2011|Malta|constitutional-history-first-election-of-representatives-in-1849
+ecb|2011|Città del Vaticano|26th-world-youth-day
+ecb|2011|Finlandia|200th-anniversary-of-the-bank-of-finland
+ecb|2011|Portogallo|500th-anniversary-of-fern-o-mendes-pinto-s-birth
+ecb|2011|Monaco|the-wedding-of-prince-albert-and-charlene-wittstock
+ecb|2011|Francia|30th-anniversary-of-the-day-of-music
+ecb|2011|Grecia|the-special-olympics-world-summer-games-athens-2011
+ecb|2011|San Marino|500th-anniversary-of-the-birth-of-giorgio-vasari
+ecb|2011|Italia|the-150th-anniversary-of-the-unification-of-italy
+ecb|2011|Spagna|court-of-the-lions-granada-unesco-world-heritage-series
+ecb|2011|Slovenia|100th-anniversary-of-the-birth-of-franc-rozman-stane
+ecb|2011|Belgio|100th-anniversary-of-international-women-s-day
+ecb|2011|Slovacchia|20th-anniversary-of-the-formation-of-the-visegrad-group
+ecb|2011|Lussemburgo|50th-anniversary-of-the-appointment-by-the-grand-duchess-charlotte-of-her-son-jean-as-lieutenant-repr-sentant
+ecb|2011|Paesi Bassi|the-500th-anniversary-of-the-publication-of-the-world-famous-book-laus-stultitiae-by-the-dutch-philosopher-humanist-and-theologian-desiderius-erasmus
+ecb|2011|Germania|federal-state-of-north-rhine-westphalia
+ecb|2012|Lussemburgo|wedding-of-prince-guillaume-hereditary-grand-duke-with-countess-st-phanie-de-lannoy
+ecb|2012|Città del Vaticano|seventh-world-meeting-of-families
+ecb|2012|Finlandia|150th-anniversary-of-the-birth-of-the-artist-helene-schjerfbeck
+ecb|2012|Malta|majority-representation-1887
+ecb|2012|Monaco|500th-anniversary-of-the-establishment-of-monaco-s-sovereignty-by-lucien-i-grimaldi
+ecb|2012|Francia|100th-anniversary-of-the-birth-of-abb-pierre-famous-in-france-as-protector-of-the-poor
+ecb|2012|Portogallo|european-capital-of-culture-2012-the-city-of-guimar-es-in-northern-portugal
+ecb|2012|Belgio|the-75th-anniversary-of-the-queen-elisabeth-competition
+ecb|2012|Italia|100th-anniversary-of-the-death-of-giovanni-pascoli
+ecb|2012|Spagna|burgos-cathedral-unesco-world-heritage-series
+ecb|2012|Lussemburgo|grand-duke-henri-and-grand-duke-guillaume-iv-grand-ducal-dynasty-series
+ecb|2012|Germania|federal-state-of-bavaria
+ecb|2013|Paesi Bassi|200-years-kingdom-of-the-netherlands
+ecb|2013|Finlandia|the-125th-anniversary-of-the-birth-of-nobel-prize-winning-author-f-e-sillanp
+ecb|2013|Malta|the-self-government-constitution-of-1921
+ecb|2013|Città del Vaticano|28th-world-youth-day
+ecb|2013|Grecia|100th-anniversary-of-the-union-of-crete-with-greece
+ecb|2013|Grecia|2-400th-anniversary-of-the-founding-of-plato-s-academy
+ecb|2013|San Marino|500th-anniversary-of-the-death-of-the-italian-painter-pinturicchio
+ecb|2013|Belgio|100th-anniversary-of-the-creation-of-the-royal-meteorological-institute-koninklijk-meteorologisch-instituut-institut-royal-m-t-orologique
+ecb|2013|Finlandia|the-150th-anniversary-of-the-parliament-of-1863-when-regular-parliament-sessions-started-in-finland
+ecb|2013|Lussemburgo|the-national-anthem-of-the-grand-duchy-of-luxembourg
+ecb|2013|Slovacchia|1150th-anniversary-of-the-advent-of-the-mission-of-constantine-and-methodius-to-great-moravia
+ecb|2013|Monaco|the-20th-anniversary-of-the-onu-joining
+ecb|2013|Italia|700th-anniversary-of-the-birth-of-giovanni-boccaccio
+ecb|2013|Portogallo|the-250th-anniversary-of-the-construction-of-torre-dos-cl-rigos
+ecb|2013|Francia|150th-anniversary-of-the-birth-of-pierre-de-coubertin-initiator-of-the-revival-of-the-olympic-games-and-first-president-of-the-international-olympic-committee
+ecb|2013|Città del Vaticano|sede-vacante-2013
+ecb|2013|Italia|200th-anniversary-of-the-birth-of-giuseppe-verdi
+ecb|2013|Paesi Bassi|the-announcement-of-the-abdication-of-the-throne-by-her-majesty-queen-beatrix
+ecb|2013|Germania|baden-w-rttemberg-from-the-l-nder-series
+ecb|2013|Slovenia|800th-anniversary-of-visits-to-postojna-cave
+ecb|2013|Spagna|monastery-of-san-lorenzo-de-el-escorial-unesco-world-heritage-series
+ecb|2013|Francia|50th-anniversary-of-the-signing-of-the-lys-e-treaty
+ecb|2013|Germania|50th-anniversary-of-the-signing-of-the-lys-e-treaty
+ecb|2014|Spagna|change-of-the-head-of-state
+ecb|2014|Francia|the-fight-against-aids-by-way-of-world-aids-day
+ecb|2014|Finlandia|the-100th-anniversary-of-the-birth-of-designer-and-interior-designer-ilmari-tapiovaara
+ecb|2014|Città del Vaticano|25th-anniversary-of-the-fall-of-the-berlin-wall
+ecb|2014|Slovenia|the-600th-anniversary-of-the-crowning-of-barbara-celjska
+ecb|2014|Lussemburgo|50th-anniversary-of-the-accession-to-the-throne-of-the-grand-duke-jean
+ecb|2014|Portogallo|the-international-year-of-family-farming
+ecb|2014|Malta|malta-independence-1964
+ecb|2014|San Marino|90th-anniversary-of-the-death-of-giacomo-puccini
+ecb|2014|Belgio|150-years-of-the-belgian-red-cross
+ecb|2014|Grecia|150th-anniversary-of-the-union-of-the-ionian-islands-with-greece-1864-2014
+ecb|2014|Grecia|400-years-since-the-death-of-domenikos-theotokopoulos-1614-2014
+ecb|2014|Lettonia|riga-european-capital-of-culture-2014
+ecb|2014|Malta|200-years-of-malta-police-force
+ecb|2014|San Marino|500th-anniversary-of-the-death-of-bramante-lazzari-delle-penne-di-san-marino
+ecb|2014|Finlandia|100th-anniversary-of-the-birth-of-author-and-artist-tove-jansson
+ecb|2014|Italia|200th-anniversary-of-the-foundation-of-arma-dei-carabinieri
+ecb|2014|Italia|450th-anniversary-of-the-birth-of-galileo-galilei-born-in-1564
+ecb|2014|Francia|70th-anniversary-of-the-normandy-landings-of-6-june-1944
+ecb|2014|Paesi Bassi|the-official-farewell-to-the-former-queen-beatrix
+ecb|2014|Slovacchia|10th-anniversary-of-the-accession-of-the-slovak-republic-to-the-european-union
+ecb|2014|Portogallo|40th-anniversary-of-the-25th-april-revolution
+ecb|2014|Belgio|centenary-of-the-start-of-the-first-world-war
+ecb|2014|Spagna|unesco-s-world-cultural-and-natural-heritage-sites-park-g-ell
+ecb|2014|Andorra|20-years-in-the-council-of-europe
+ecb|2014|Lussemburgo|175th-anniversary-of-the-independence-of-the-grand-duchy-of-luxembourg
+ecb|2014|Germania|niedersachsen-from-the-lander-series
+ecb|2015|Lituania|the-lithuanian-language
+ecb|2015|Andorra|30th-anniversary-of-the-coming-of-age-and-political-rights-to-the-men-and-women-turning-18-years-old
+ecb|2015|Andorra|25th-anniversary-of-the-signature-of-the-customs-agreement-with-the-european-union
+ecb|2015|Monaco|800th-anniversary-of-the-construction-of-the-first-castle-on-the-rock
+ecb|2015|Città del Vaticano|the-viii-world-meeting-of-families
+ecb|2015|Finlandia|the-150th-anniversary-of-the-birth-of-artist-akseli-gallen-kallela
+ecb|2015|Lettonia|endangered-nature-the-black-stork
+ecb|2015|Slovacchia|200th-anniversary-of-the-birth-of-udov-t-t-r
+ecb|2015|Grecia|75-years-in-memoriam-of-spyros-louis
+ecb|2015|Malta|republic-of-malta-1974
+ecb|2015|San Marino|25th-anniversary-of-the-german-reunification
+ecb|2015|Belgio|2015-european-year-for-development
+ecb|2015|Lussemburgo|125th-anniversary-of-the-house-of-nassau-weilburg
+ecb|2015|Francia|225th-anniversary-of-the-f-te-de-la-f-d-ration-festival-of-the-federation
+ecb|2015|Italia|750th-anniversary-of-the-birth-of-dante-alighieri-1265-2015
+ecb|2015|Portogallo|500-years-of-the-first-contacts-with-timor-nowadays-an-independent-portuguese-speaking-country-timor-lorosae
+ecb|2015|Portogallo|150th-anniversary-of-the-portuguese-red-cross
+ecb|2015|San Marino|the-750th-anniversary-of-the-birth-of-dante-alighieri
+ecb|2015|Malta|first-flight-from-malta
+ecb|2015|Lussemburgo|15th-anniversary-of-the-accession-to-the-throne-of-h-r-h-the-grand-duke
+ecb|2015|Italia|expo-milano-2015
+ecb|2015|Spagna|unesco-s-world-cultural-and-natural-heritage-sites-cave-of-altamira
+ecb|2015|Germania|25-years-of-german-unity
+ecb|2015|Germania|hessen-from-the-lander-series
+ecb|2015|Slovenia|emona-ljubljana
+ecb|2015|Francia|europe-building-peace-and-security-since-1945
+ecb|2015|Finlandia|the-150th-anniversary-of-the-birth-of-composer-jean-sibelius
+ecb|2015|Lettonia|latvian-presidency-of-the-council-of-the-european-union
+ecb|2016|Grecia|150-years-from-the-arkadi-monastery-torching
+ecb|2016|Grecia|120-years-from-the-birth-of-dimitri-mitropoulos
+ecb|2016|Andorra|25th-anniversary-of-the-radio-and-television-of-andorra
+ecb|2016|Andorra|150-years-of-the-new-reform-1866
+ecb|2016|Malta|the-role-of-the-malta-community-chest-fund-in-society
+ecb|2016|Lettonia|vidzeme
+ecb|2016|Francia|fran-ois-mitterrand
+ecb|2016|Città del Vaticano|jubilee-of-mercy
+ecb|2016|Finlandia|the-100th-anniversary-of-the-birth-of-philosopher-georg-henrik-von-wright
+ecb|2016|San Marino|400th-anniversary-of-the-death-of-william-shakespeare
+ecb|2016|Malta|gantija-temples
+ecb|2016|Portogallo|50-years-of-the-first-bridge-uniting-the-two-riverbanks-of-the-tejo-river
+ecb|2016|Lituania|the-baltic-culture
+ecb|2016|Città del Vaticano|the-200th-anniversary-of-the-vatican-guard
+ecb|2016|Lettonia|latvian-agricultural-industry
+ecb|2016|Monaco|the-150th-anniversary-of-the-foundation-of-monte-carlo-by-charles-iii
+ecb|2016|Slovenia|the-25th-anniversary-of-independence-of-the-republic-of-slovenia
+ecb|2016|Belgio|international-missing-children-s-day
+ecb|2016|Finlandia|the-finnish-writer-and-lyricist-eino-leino
+ecb|2016|San Marino|550th-anniversary-of-the-death-of-donatello
+ecb|2016|Portogallo|portuguese-team-participating-in-the-rio-2016-olympic-games
+ecb|2016|Italia|550th-anniversary-of-the-death-of-donatello
+ecb|2016|Italia|2200th-anniversary-of-the-death-of-tito-maccio-plauto
+ecb|2016|Belgio|olympic-games
+ecb|2016|Slovacchia|the-first-slovak-presidency-of-the-council-of-the-european-union
+ecb|2016|Lussemburgo|the-50th-anniversary-of-the-grand-duchess-charlotte-bridge
+ecb|2016|Germania|saxony-federal-states-series
+ecb|2016|Spagna|unesco-s-world-cultural-and-and-natural-heritage-sites-segovia
+ecb|2016|Austria|200-years-of-oesterreichische-nationalbank
+ecb|2016|Francia|2016-uefa-european-championship
+ecb|2016|Estonia|100th-anniversary-of-the-birth-of-the-famous-estonian-chess-grandmaster-paul-keres
+ecb|2016|Irlanda|100-years-since-the-1916-easter-rising-in-ireland
+ecb|2017|Andorra|andorra-the-pyrenean-country
+ecb|2017|Andorra|100-years-of-the-anthem-of-andorra
+ecb|2017|Malta|solidarity-and-peace
+ecb|2017|Monaco|carabiniers-du-prince-carabiniers-of-the-prince
+ecb|2017|Portogallo|150-years-of-the-birth-of-writer-raul-brand-o
+ecb|2017|Lettonia|latgale
+ecb|2017|Lussemburgo|the-200th-anniversary-of-the-grand-duke-guillaume-iii
+ecb|2017|Città del Vaticano|centenary-of-the-fatima-apparitions
+ecb|2017|Finlandia|the-finnish-nature
+ecb|2017|Cipro|paphos-2017-european-capital-of-culture
+ecb|2017|Francia|25th-anniversary-of-the-pink-ribbon-symbol-of-the-fight-against-breast-cancer
+ecb|2017|Belgio|200th-anniversary-of-the-ghent-university
+ecb|2017|San Marino|international-year-of-sustainable-tourism-for-development
+ecb|2017|Lettonia|kurzeme
+ecb|2017|Lituania|vilnius
+ecb|2017|Estonia|estonia-s-independence
+ecb|2017|Grecia|60-years-in-memoriam-of-nikos-kazantzakis
+ecb|2017|Grecia|archaeological-site-of-philippi
+ecb|2017|Portogallo|150-years-of-public-security
+ecb|2017|Città del Vaticano|1950th-anniversary-of-the-martyrdom-of-saint-peter-and-saint-paul
+ecb|2017|Malta|unesco-world-heritage-site-maltese-prehistoric-temples-of-hagar-qim
+ecb|2017|Finlandia|independent-finland-100-years
+ecb|2017|Italia|bimillenary-of-the-death-of-titus-livius
+ecb|2017|Belgio|200th-anniversary-of-the-university-of-li-ge
+ecb|2017|San Marino|750th-anniversary-of-the-birth-of-giotto
+ecb|2017|Spagna|unesco-s-world-cultural-and-natural-heritage-sites-churches-of-the-kingdom-of-asturias
+ecb|2017|Germania|rhineland-palatinate-federal-states-bundesl-nder-series
+ecb|2017|Slovacchia|the-550th-anniversary-of-the-university-istropolitana
+ecb|2017|Slovenia|the-10th-anniversary-of-the-euro-in-slovenia
+ecb|2017|Francia|centenary-of-auguste-rodin
+ecb|2017|Lussemburgo|the-50th-anniversary-of-the-voluntariness-of-the-luxembourg-army
+ecb|2017|Italia|400th-anniversary-of-the-completion-of-the-basilica-of-san-marco-in-venice
+ecb|2018|Andorra|70-years-of-the-universal-declaration-of-human-rights
+ecb|2018|Malta|cultural-heritage
+ecb|2018|Finlandia|finnish-sauna-culture
+ecb|2018|Belgio|the-50th-anniversary-of-the-esro-2b-satellite
+ecb|2018|Città del Vaticano|50th-anniversary-of-the-death-of-padre-pio
+ecb|2018|Grecia|kostis-palamas-75-years-in-memoriam
+ecb|2018|Grecia|70-years-since-the-union-of-the-dodecanese
+ecb|2018|Lettonia|zemgale
+ecb|2018|Lussemburgo|the-175th-anniversary-of-the-death-of-the-grand-duke-guillaume-ist
+ecb|2018|San Marino|420th-anniversary-of-the-birth-of-gian-lorenzo-bernini
+ecb|2018|Malta|unesco-world-heritage-site-temples-of-mnajdra
+ecb|2018|Portogallo|250-years-of-the-ajuda-botanical-garden-jardim-bot-nico-da-ajuda
+ecb|2018|Monaco|fran-ois-joseph-bosio
+ecb|2018|Portogallo|250-years-of-the-official-printing-works-imprensa-nacional
+ecb|2018|Belgio|the-50th-anniversary-of-may-1968-events-in-belgium
+ecb|2018|Francia|simone-veil
+ecb|2018|Città del Vaticano|european-year-of-cultural-heritage-the-laoco-n-group
+ecb|2018|San Marino|500th-anniversary-of-the-birth-of-tintoretto
+ecb|2018|Finlandia|finnish-national-landscape-koli
+ecb|2018|Lituania|lithuanian-song-and-dance-celebration-inscribed-on-the-unesco-representative-list-of-the-intangible-cultural-heritage-of-humanity
+ecb|2018|Slovenia|slovenia-world-day-of-bees
+ecb|2018|Italia|the-60th-anniversary-of-the-establishment-of-the-italian-ministry-of-health
+ecb|2018|Spagna|the-50th-anniversary-of-king-felipe-vi
+ecb|2018|Spagna|unesco-s-world-cultural-and-natural-heritage-sites-santiago
+ecb|2018|Andorra|25th-anniversary-of-the-andorran-constitution
+ecb|2018|Lituania|estonia-latvia-and-lithuania-jointly-issued-a-commemorative-euro-coin-with-a-common-design-in-2018-celebrating-the-establishment-of-the-states-of-estonia-and-latvia-and-the-re-establishment-of-the-state-of-lithuania
+ecb|2018|Lettonia|estonia-latvia-and-lithuania-jointly-issued-a-commemorative-euro-coin-with-a-common-design-in-2018-celebrating-the-establishment-of-the-states-of-estonia-and-latvia-and-the-re-establishment-of-the-state-of-lithuania
+ecb|2018|Estonia|estonia-latvia-and-lithuania-jointly-issued-a-commemorative-euro-coin-with-a-common-design-in-2018-celebrating-the-establishment-of-the-states-of-estonia-and-latvia-and-the-re-establishment-of-the-state-of-lithuania
+ecb|2018|Estonia|the-centennial-of-the-independence-of-estonia
+ecb|2018|Germania|the-100th-birthday-anniversary-of-the-great-german-statesman-and-chancellor-helmut-schmidt-1918-2015
+ecb|2018|Francia|remembrance-cornflower-bleuet-de-france
+ecb|2018|Italia|the-70th-anniversary-of-the-coming-into-force-of-the-italian-constitution
+ecb|2018|Slovacchia|the-25th-anniversary-of-the-establishment-of-the-slovak-republic
+ecb|2018|Lussemburgo|the-150th-anniversary-of-the-luxembourg-constitution
+ecb|2018|Germania|berlin-federal-states-bundesl-nder-series
+ecb|2018|Austria|100-years-of-the-austrian-republic
+ecb|2019|Andorra|600-years-of-the-council-of-the-land
+ecb|2019|Estonia|the-centenary-of-the-university-of-tartu
+ecb|2019|Slovenia|the-100th-anniversary-of-the-foundation-of-the-university-of-ljubljana
+ecb|2019|Lituania|sutartin-s-lithuanian-multipart-songs-inscribed-on-the-unesco-representative-list-of-the-intangible-cultural-heritage-of-humanity
+ecb|2019|Lituania|samogitia-lithuanian-ethnographic-regions
+ecb|2019|Portogallo|600-years-of-the-discovery-of-the-madeira-archipelago-by-the-portuguese-navigators-bartolomeu-perestrelo-and-trist-o-vaz
+ecb|2019|Portogallo|500-years-of-the-first-circumnavigation-organised-and-led-by-the-portuguese-explorer-and-navigator-fern-o-de-magalh-es
+ecb|2019|Malta|nature-and-environment
+ecb|2019|Città del Vaticano|sistine-chapel-end-of-the-restoration-1994-2019
+ecb|2019|Francia|30-years-of-the-fall-of-the-berlin-wall
+ecb|2019|Germania|the-30th-anniversary-of-the-fall-of-the-berlin-wall
+ecb|2019|Finlandia|the-constitution-act-of-finland
+ecb|2019|Lussemburgo|the-100th-anniversary-of-the-universal-suffrage
+ecb|2019|Lettonia|the-rising-sun
+ecb|2019|San Marino|550th-anniversary-of-the-death-of-filippo-lippi
+ecb|2019|Malta|unesco-world-heritage-site-pre-historic-temples-of-ta-ha-rat
+ecb|2019|Estonia|song-festival-s-150-year-anniversary
+ecb|2019|Grecia|andreas-kalvos-150-years-in-memoriam
+ecb|2019|Grecia|centenary-of-the-birth-of-manolis-andronicos
+ecb|2019|Monaco|the-200th-anniversary-of-the-accession-to-the-throne-of-prince-honor-v
+ecb|2019|Francia|the-60th-anniversary-of-asterix
+ecb|2019|Slovacchia|the-100th-anniversary-of-the-death-of-milan-rastislav-tef-nik
+ecb|2019|San Marino|500th-anniversary-of-the-death-of-leonardo-da-vinci
+ecb|2019|Andorra|ski-world-cup-finals-2019
+ecb|2019|Città del Vaticano|90th-anniversary-of-the-foundation-of-the-vatican-city-state
+ecb|2019|Spagna|unesco-s-world-cultural-and-natural-heritage-sites-the-old-town-of-avila-and-its-churches-outside-the-walls
+ecb|2019|Irlanda|100-years-since-the-establishment-of-the-d-il-ireann-irish-parliament
+ecb|2019|Germania|the-70th-anniversary-of-the-bundesrat-s-founding
+ecb|2019|Italia|the-500th-anniversary-of-the-death-of-leonardo-da-vinci
+ecb|2019|Lussemburgo|the-100th-anniversary-of-the-accession-to-the-throne-of-grand-duchess-charlotte
+ecb|2019|Belgio|the-450th-anniversary-of-the-death-of-pieter-bruegel-the-elder
+ecb|2019|Belgio|25th-anniversary-of-the-european-monetary-institute-emi
+ecb|2020|Lussemburgo|the-birth-of-prince-charles
+ecb|2020|Portogallo|730th-anniversary-of-the-university-of-coimbra
+ecb|2020|Slovacchia|20th-anniversary-of-slovakia-s-accession-to-the-organisation-for-economic-co-operation-and-development-oecd
+ecb|2020|Cipro|the-30th-anniversary-of-the-cyprus-institute-of-neurology-and-genetics
+ecb|2020|Lituania|unesco-cultural-heritage-kry-i-kalnas-the-hill-of-crosses
+ecb|2020|Finlandia|v-in-linna-100-years
+ecb|2020|Malta|children-s-games
+ecb|2020|Germania|the-50th-anniversary-of-willy-brandt-s-kniefall-von-warschau
+ecb|2020|Francia|medical-research
+ecb|2020|Città del Vaticano|500th-anniversary-of-the-death-of-raphael-sanzio
+ecb|2020|San Marino|250th-anniversary-of-the-death-of-giambattista-tiepolo
+ecb|2020|Finlandia|universities-and-society-university-of-turku-100-years
+ecb|2020|Andorra|50-years-of-universal-female-suffrage
+ecb|2020|Slovenia|the-500th-anniversary-of-the-birth-of-adam-bohori
+ecb|2020|Lettonia|latgalian-ceramics
+ecb|2020|Francia|charles-de-gaulle
+ecb|2020|Andorra|the-27th-ibero-american-summit-in-andorra
+ecb|2020|Monaco|the-300th-anniversary-of-the-birth-of-prince-honor-iii
+ecb|2020|Italia|150th-anniversary-of-the-birth-of-maria-montessori
+ecb|2020|Grecia|100-years-since-the-union-of-thrace-with-greece
+ecb|2020|Belgio|jan-van-eyck
+ecb|2020|Portogallo|75th-anniversary-of-the-united-nations
+ecb|2020|Malta|unesco-world-heritage-site-pre-historic-temples-of-skorba
+ecb|2020|Città del Vaticano|100th-anniversary-of-the-birth-of-pope-john-paul-ii
+ecb|2020|San Marino|500th-anniversary-of-the-death-of-raphael
+ecb|2020|Lituania|auk-taitija-from-the-series-lithuanian-etnographic-regions
+ecb|2020|Estonia|the-bicentenary-of-the-discovery-of-antarctica
+ecb|2020|Spagna|unesco-s-world-cultural-and-natural-heritage-sites-arag-n-and-the-aragonese-mudejar-architecture
+ecb|2020|Germania|brandenburg-the-bundesl-nder-series
+ecb|2020|Belgio|international-year-of-plant-health-2020-iyph-2020
+ecb|2020|Estonia|the-centenary-of-the-tartu-peace-treaty
+ecb|2020|Italia|the-80th-anniversary-of-foundation-of-corpo-nazionale-dei-vigili-del-fuoco-national-fire-department
+ecb|2020|Lussemburgo|the-200th-anniversary-of-the-birth-of-prince-henri
+ecb|2020|Grecia|2-500-years-since-the-battle-of-thermopylae
+ecb|2021|Andorra|taking-care-of-our-seniors
+ecb|2021|Andorra|our-lady-of-meritxell
+ecb|2021|Slovacchia|the-100th-anniversary-of-the-birth-of-alexander-dub-ek
+ecb|2021|Finlandia|the-100-year-autonomy-of-land
+ecb|2021|Belgio|the-500th-anniversary-of-the-appearance-of-the-ordinance-of-the-second-period-of-coin-issuance-during-the-reign-of-charles-v
+ecb|2021|Estonia|the-estonian-national-animal-the-wolf
+ecb|2021|Malta|maltese-prehistoric-temples-of-tarxien-of-the-series-unesco-world-heritage-site
+ecb|2021|Città del Vaticano|the-700th-anniversary-of-the-death-of-dante-alighieri
+ecb|2021|Slovenia|the-200th-anniversary-of-the-establishment-of-provincial-museum-for-carniola-the-first-museum-in-slovenia
+ecb|2021|Francia|olympic-games-paris-2024
+ecb|2021|Estonia|finno-ugric-peoples
+ecb|2021|San Marino|the-550th-anniversary-of-the-birth-of-albrecht-d-rer
+ecb|2021|Monaco|10th-anniversary-of-the-marriage-of-prince-albert-ii-and-princess-charlene
+ecb|2021|Lituania|dz-kija-from-the-series-lithuanian-ethnographic-regions
+ecb|2021|Città del Vaticano|the-450th-anniversary-of-the-birth-of-caravaggio
+ecb|2021|Malta|heroes-of-the-pandemic
+ecb|2021|Belgio|the-100th-anniversary-of-the-constitution-of-the-belgium-luxembourg-economic-union-bleu
+ecb|2021|Portogallo|portugal-s-participation-in-the-2020-tokyo-olympics
+ecb|2021|Finlandia|journalism-and-open-communication-supporting-the-finnish-democracy
+ecb|2021|Lituania|unesco-s-man-and-the-biosphere-programme-uvintas-biosphere-reserve
+ecb|2021|Grecia|200-years-since-the-greek-revolution
+ecb|2021|Lettonia|the-100th-anniversary-of-latvia-s-international-recognition-de-iure
+ecb|2021|San Marino|the-450th-anniversary-of-the-birth-of-caravaggio
+ecb|2021|Francia|unicef
+ecb|2021|Spagna|unesco-toledo
+ecb|2021|Lussemburgo|the-40th-anniversary-of-the-marriage-of-grand-duke-henri
+ecb|2021|Germania|bundesl-nder-series-saxony-anhalt
+ecb|2021|Italia|150th-anniversary-of-the-institution-of-rome-capital-of-italy
+ecb|2021|Italia|healthcare-professionals
+ecb|2021|Lussemburgo|the-100th-anniversary-of-the-grand-duke-jean
+ecb|2021|Portogallo|portuguese-presidency-of-the-council-of-the-european-union
+ecb|2022|Andorra|the-legend-of-charlemagne
+ecb|2022|Andorra|10-years-of-the-entry-into-force-of-the-monetary-agreement-between-andorra-and-the-european-union
+ecb|2022|Lituania|lithuanian-ethnographic-regions-suvalkija
+ecb|2022|Estonia|ukraine-and-freedom
+ecb|2022|Finlandia|climate-research-in-finland
+ecb|2022|Malta|the-22nd-anniversary-of-the-united-nations-security-council-resolution-1325-on-women-peace-and-security
+ecb|2022|San Marino|530th-anniversary-of-the-disappearance-of-piero-della-francesca
+ecb|2022|San Marino|bicentenary-of-the-death-of-antonio-canova
+ecb|2022|Slovacchia|the-300th-anniversary-of-the-construction-of-continental-europe-s-first-atmospheric-steam-engine-for-draining-mines
+ecb|2022|Monaco|100th-anniversary-of-the-death-of-prince-albert-i
+ecb|2022|Francia|olympic-games-2024
+ecb|2022|Città del Vaticano|the-25th-anniversary-of-the-death-of-mother-teresa-of-calcutta
+ecb|2022|Grecia|200-years-from-the-first-greek-constitution
+ecb|2022|Lituania|100-years-of-basketball-in-lithuania
+ecb|2022|Finlandia|100-years-of-finland-s-national-ballet
+ecb|2022|Belgio|the-healthcare-sector-in-recognition-of-the-exceptional-commitment-during-the-covid-19-pandemic
+ecb|2022|Malta|unesco-al-saflieni-hypogeum
+ecb|2022|Lettonia|the-centenary-of-latvijas-banka-financial-literacy
+ecb|2022|Lussemburgo|the-10th-anniversary-of-the-marriage-of-the-hereditary-grand-duke-guillaume-and-the-hereditary-grand-duchesse-st-phanie
+ecb|2022|Estonia|the-150th-anniversary-of-the-founding-of-the-society-of-estonian-literati
+ecb|2022|Spagna|the-5th-centennary-of-the-first-circumnavigation-of-the-earth
+ecb|2022|Spagna|unesco-garajonay-national-park
+ecb|2022|Portogallo|the-100th-anniversary-of-the-crossing-the-south-atlantic-ocean-by-air-achieved-in-1922-by-gago-coutinho-and-sacadura-cabral
+ecb|2022|Città del Vaticano|the-125th-anniversary-of-the-birth-of-pope-paul-vi
+ecb|2022|Francia|the-90th-anniversary-of-president-jacques-chirac-s-birth
+ecb|2022|Italia|the-30th-anniversary-of-the-death-of-giovanni-falcone-and-paolo-borsellino
+ecb|2022|Italia|170th-anniversary-of-the-foundation-of-the-italian-national-police
+ecb|2022|Germania|bundeslander-series-thuringia
+ecb|2022|Lussemburgo|the-50th-anniversary-of-the-legal-protection-of-the-luxembourg-flag
+ecb|2022|Slovenia|the-150th-anniversary-of-the-birth-of-architect-jo-e-ple-nik
+ecb|2023|Andorra|summer-solstice-fire-festivals-in-the-pyrenees
+ecb|2023|Andorra|30-years-of-the-entry-of-the-principality-of-andorra-into-the-united-nations
+ecb|2023|Slovenia|the-150th-anniversary-of-the-birth-of-josip-plemelj-mathematician-and-astronomer
+ecb|2023|Portogallo|peace
+ecb|2023|Cipro|the-60th-anniversary-of-the-foundation-of-the-central-bank-of-cyprus
+ecb|2023|Finlandia|social-and-health-services
+ecb|2023|Slovacchia|200th-anniversary-of-the-start-of-the-horse-drawn-express-mail-coach-service-between-vienna-and-bratislava
+ecb|2023|Belgio|the-75th-anniversary-of-the-national-suffrage-for-women-in-belgium
+ecb|2023|Croazia|the-introduction-of-the-euro-as-the-official-currency-of-croatia-on-1-january-2023
+ecb|2023|San Marino|the-500th-anniversary-of-the-death-of-luca-signorelli
+ecb|2023|Portogallo|world-youth-day
+ecb|2023|Irlanda|the-50th-anniversary-of-ireland-s-membership-of-the-european-union
+ecb|2023|Grecia|100-years-from-the-birth-of-maria-callas
+ecb|2023|Grecia|150-years-from-the-birth-of-constantin-carath-odory
+ecb|2023|Estonia|estonian-national-bird-the-barn-swallow
+ecb|2023|Francia|rugby-world-cup-france-2023
+ecb|2023|Malta|the-arrival-of-the-french-in-malta-in-1798
+ecb|2023|Malta|the-550th-anniversary-of-the-birth-of-nicolaus-copernicus
+ecb|2023|Monaco|100th-anniversary-of-the-birth-of-prince-rainier-iii
+ecb|2023|Belgio|the-year-of-art-nouveau-which-takes-place-during-2023-in-belgium
+ecb|2023|Spagna|the-spanish-presidency-of-the-council-of-the-eu
+ecb|2023|Città del Vaticano|the-150th-anniversary-of-the-death-of-alessandro-manzoni
+ecb|2023|Città del Vaticano|the-5th-centenary-of-the-death-of-pietro-perugino
+ecb|2023|Lettonia|ukraine-sunflower
+ecb|2023|Finlandia|finland-s-first-nature-conservation-act
+ecb|2023|San Marino|the-500th-anniversary-of-the-death-of-perugino
+ecb|2023|Lituania|together-with-ukraine
+ecb|2023|Spagna|unesco-c-ceres
+ecb|2023|Germania|the-1275th-anniversary-of-the-birth-of-charlemagne-748-814-king-of-the-franks-and-holy-roman-emperor
+ecb|2023|Slovacchia|the-100th-anniversary-of-the-first-blood-transfusion-in-slovakia
+ecb|2023|Lussemburgo|the-175th-anniversary-of-the-luxembourg-parliament
+ecb|2023|Lussemburgo|luxembourg
+ecb|2023|Francia|olympic-games-paris-2024
+ecb|2023|Italia|the-100th-anniversary-of-the-air-force
+ecb|2023|Italia|the-150th-anniversary-of-the-death-of-alessandro-manzoni
+ecb|2023|Germania|bundeslander-series-hamburg
+ecb|2024|Lituania|lithuanian-tradition-of-straw-gardens-inscribed-on-the-unesco-representative-list-of-the-intangible-cultural-heritage-of-humanity
+ecb|2024|Cipro|20-years-since-the-accession-of-cyprus-to-the-european-union
+ecb|2024|Andorra|100-years-of-skiing-in-andorra
+ecb|2024|Andorra|uci-mountain-bike-world-championships-2024
+ecb|2024|Finlandia|finnish-architecture
+ecb|2024|Lettonia|himmeli
+ecb|2024|Slovenia|250-years-of-national-and-university-library-narodna-in-univerzitetna-knji-nica
+ecb|2024|Città del Vaticano|the-750th-anniversary-of-the-death-of-st-thomas-aquinas
+ecb|2024|Croazia|the-500th-anniversary-of-marko-maruli-s-enduring-legacy
+ecb|2024|Slovacchia|100th-anniversary-of-the-ko-ice-peace-marathon
+ecb|2024|San Marino|530th-anniversary-of-the-death-of-ghirlandaio
+ecb|2024|Portogallo|portugal-s-participation-in-the-33rd-olympic-games
+ecb|2024|Grecia|50-years-from-the-restoration-of-democracy-in-greece
+ecb|2024|Grecia|150-years-from-the-birth-of-penelope-delta
+ecb|2024|Malta|the-maltese-honey-bee
+ecb|2024|Finlandia|elections-and-democracy
+ecb|2024|Estonia|the-cornflower-estonian-national-flower
+ecb|2024|Monaco|500-years-since-the-signature-of-the-treaty-with-charles-v
+ecb|2024|Croazia|vara-din-stari-grad-vara-din-the-old-town-of-vara-din
+ecb|2024|Malta|i-ittadella-the-citadel
+ecb|2024|Francia|the-eiffel-tower
+ecb|2024|Città del Vaticano|the-150th-anniversary-of-the-birth-of-guglielmo-marconi
+ecb|2024|Belgio|fight-against-cancer-in-belgium
+ecb|2024|Portogallo|the-50th-anniversary-of-the-25th-of-april-1974
+ecb|2024|San Marino|the-50th-anniversary-of-the-declaration-of-citizens-rights-and-the-fundamental-principles-of-san-marino
+ecb|2024|Spagna|200-years-since-the-creation-of-the-national-police-as-a-state-security-corp
+ecb|2024|Spagna|the-recognition-of-seville-archivo-de-indias-real-alcazar-de-sevilla-y-catedral-de-sevilla-as-a-unesco-world-heritage-site
+ecb|2024|Belgio|the-belgian-presidency-of-the-council-of-the-eu
+ecb|2024|Germania|the-175th-anniversary-of-the-frankfurt-constitution-also-known-as-the-st-paul-s-church-constitution-which-was-the-first-attempt-to-create-a-unified-german-nation-state
+ecb|2024|Lussemburgo|the-175th-anniversary-of-the-death-of-grand-duke-guillaume-ii
+ecb|2024|Lussemburgo|the-100th-anniversary-of-the-signature-by-the-grand-duchess-charlotte-of-the-grand-ducal-decree-concerning-the-issuance-of-the-divisional-currency-in-nickel-commonly-called-feierst-ppler
+ecb|2024|Francia|jeux-olympiques-2024-lutte
+ecb|2024|Italia|the-250th-anniversary-of-the-foundation-of-the-guardia-di-finanza-corps
+ecb|2024|Italia|rita-levi-montalcini
+ecb|2024|Germania|mecklenburg-vorpommern
+ecb|2025|Lituania|lithuanian-ethnographic-regions-lithuanian-minor
+ecb|2025|Slovenia|the-100th-anniversary-of-birth-of-miki-muster
+ecb|2025|Monaco|marquisat-des-baux
+ecb|2025|Croazia|croatian-cities-series-grad-pula-arena
+ecb|2025|Finlandia|finland-sweden-athletics-international
+ecb|2025|Francia|notre-dame
+ecb|2025|San Marino|the-550th-anniversary-of-the-birth-of-michelangelo
+ecb|2025|Malta|city-of-mdina
+ecb|2025|Grecia|200-years-from-the-death-of-laskarina-bouboulina
+ecb|2025|Grecia|100-years-from-the-birth-of-mikis-theodorakis
+ecb|2025|Croazia|the-1100th-anniversary-of-the-croatian-kingdom-and-coronation-of-king-tomislav
+ecb|2025|Belgio|motor-racing-circuit-of-spa-francorchamps-in-belgium
+ecb|2025|Andorra|games-of-the-small-states-of-europe-held-in-andorra-in-2025
+ecb|2025|Andorra|bearded-vulture
+ecb|2025|Estonia|the-500th-anniversary-of-the-first-publication-containing-words-in-estonian-and-the-start-of-the-estonian-literary-language
+ecb|2025|Città del Vaticano|the-550th-anniversary-of-the-birth-of-michelangelo
+ecb|2025|Città del Vaticano|sede-vacante-2025
+ecb|2025|Città del Vaticano|jubilee-2025
+ecb|2025|Portogallo|world-scouting
+ecb|2025|Malta|maltese-ox-il-gendus-malti
+ecb|2025|Monaco|comt-de-carlad-s
+ecb|2025|Finlandia|finnish-state-visits-diplomacy-and-foreign-policy
+ecb|2025|Portogallo|sustainable-development
+ecb|2025|Lituania|defence
+ecb|2025|Spagna|the-recognition-of-salamanca-as-a-unesco-world-heritage-site
+ecb|2025|San Marino|giubileo-anno-santo-2025-pellegrini-di-speranza
+ecb|2025|Lussemburgo|the-75th-anniversary-of-the-robert-schuman-declaration-of-9-may-1950
+ecb|2025|Lussemburgo|the-25th-anniversary-of-the-accession-to-the-throne-of-grand-duke-henri
+ecb|2025|Slovacchia|100th-anniversary-of-the-first-international-sports-tournament-in-the-territory-of-the-slovak-republic-the-ice-hockey-european-championship
+ecb|2025|Italia|jubilee-2025
+ecb|2025|Italia|amerigo-vespucci-tour-mondiale-2023-2025
+ecb|2025|Francia|louvre
+ecb|2025|Germania|federal-state-land-of-saarland
+ecb|2025|Germania|35-years-of-german-unity
+ecb|2025|Belgio|national-lottery-of-belgium
+ecb|2025|Lettonia|s-lija
+ecb|2015|Finlandia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Slovacchia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Paesi Bassi|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Irlanda|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Austria|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Lettonia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Germania|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Italia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Francia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Lituania|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Belgio|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Cipro|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Portogallo|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Spagna|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Lussemburgo|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Slovenia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Estonia|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Malta|the-30th-anniversary-of-the-eu-flag
+ecb|2015|Grecia|the-30th-anniversary-of-the-eu-flag
+ecb|2007|Belgio|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Germania|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Irlanda|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Grecia|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Spagna|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Francia|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Italia|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Lussemburgo|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Paesi Bassi|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Austria|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Portogallo|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Slovenia|50th-anniversary-of-the-treaty-of-rome
+ecb|2007|Finlandia|50th-anniversary-of-the-treaty-of-rome
+ecb|2009|Belgio|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Germania|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Irlanda|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Grecia|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Spagna|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Francia|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Italia|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Cipro|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Lussemburgo|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Malta|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Paesi Bassi|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Austria|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Portogallo|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Slovenia|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Slovacchia|10th-anniversary-of-economic-and-monetary-union
+ecb|2009|Finlandia|10th-anniversary-of-economic-and-monetary-union
+ecb|2012|Belgio|ten-years-of-the-euro
+ecb|2012|Germania|ten-years-of-the-euro
+ecb|2012|Estonia|ten-years-of-the-euro
+ecb|2012|Irlanda|ten-years-of-the-euro
+ecb|2012|Grecia|ten-years-of-the-euro
+ecb|2012|Spagna|ten-years-of-the-euro
+ecb|2012|Francia|ten-years-of-the-euro
+ecb|2012|Italia|ten-years-of-the-euro
+ecb|2012|Cipro|ten-years-of-the-euro
+ecb|2012|Lussemburgo|ten-years-of-the-euro
+ecb|2012|Malta|ten-years-of-the-euro
+ecb|2012|Paesi Bassi|ten-years-of-the-euro
+ecb|2012|Austria|ten-years-of-the-euro
+ecb|2012|Portogallo|ten-years-of-the-euro
+ecb|2012|Slovenia|ten-years-of-the-euro
+ecb|2012|Slovacchia|ten-years-of-the-euro
+ecb|2012|Finlandia|ten-years-of-the-euro
+ecb|2022|Belgio|35-years-of-the-erasmus-programme
+ecb|2022|Germania|35-years-of-the-erasmus-programme
+ecb|2022|Estonia|35-years-of-the-erasmus-programme
+ecb|2022|Irlanda|35-years-of-the-erasmus-programme
+ecb|2022|Grecia|35-years-of-the-erasmus-programme
+ecb|2022|Spagna|35-years-of-the-erasmus-programme
+ecb|2022|Francia|35-years-of-the-erasmus-programme
+ecb|2022|Italia|35-years-of-the-erasmus-programme
+ecb|2022|Cipro|35-years-of-the-erasmus-programme
+ecb|2022|Lettonia|35-years-of-the-erasmus-programme
+ecb|2022|Lituania|35-years-of-the-erasmus-programme
+ecb|2022|Lussemburgo|35-years-of-the-erasmus-programme
+ecb|2022|Malta|35-years-of-the-erasmus-programme
+ecb|2022|Paesi Bassi|35-years-of-the-erasmus-programme
+ecb|2022|Austria|35-years-of-the-erasmus-programme
+ecb|2022|Portogallo|35-years-of-the-erasmus-programme
+ecb|2022|Slovenia|35-years-of-the-erasmus-programme
+ecb|2022|Slovacchia|35-years-of-the-erasmus-programme
+ecb|2022|Finlandia|35-years-of-the-erasmus-programme
+ecb|2012|San Marino|ten-years-of-the-euro
+emittente_nazionale|2026|Slovacchia|tren-n-european-capital-of-culture-2026
+emittente_nazionale|2026|Slovacchia|50th-anniversary-of-the-victory-of-czechoslovak-footballers-at-the-european-championship
+emittente_nazionale|2026|Croazia|city-of-vukovar
+emittente_nazionale|2026|Croazia|100-years-of-the-croatian-radio-and-television
+emittente_nazionale|2026|Irlanda|irish-presidency-of-the-council-of-the-european-union
+emittente_nazionale|2026|Irlanda|u2-50-years-since-the-band-formed
+emittente_nazionale|2026|Estonia|sipsik
+emittente_nazionale|2026|Slovenia|150th-anniversary-of-ivan-cankar-s-birth
+emittente_nazionale|2026|Spagna|monastery-of-poblet
+emittente_nazionale|2026|Spagna|spain-and-disability-protection-rights-and-inclusion
+emittente_nazionale|2026|Germania|konrad-adenauer
+emittente_nazionale|2026|Germania|bremen-klimahaus-bremerhaven
+emittente_nazionale|2026|Francia|the-little-prince-80-years-since-publication
+emittente_nazionale|2026|Francia|400-years-of-the-marine-nationale
+emittente_nazionale|2026|Malta|maltese-walled-cities-valletta
+emittente_nazionale|2026|Malta|il-kelb-tal-fenek
+emittente_nazionale|2026|Cipro|presidency-of-the-council-of-the-european-union-by-the-republic-of-cyprus-first-half-of-2026
+emittente_nazionale|2026|Italia|800th-anniversary-of-the-death-of-saint-francis-of-assisi
+emittente_nazionale|2026|Italia|200th-anniversary-of-the-birth-of-carlo-collodi
+emittente_nazionale|2026|Portogallo|rotary
+emittente_nazionale|2026|Portogallo|calouste-gulbenkian-foundation-art-charity-science-education
+emittente_nazionale|2026|Lussemburgo|accession-to-the-throne-of-grand-duke-guillaume-and-his-45th-birthday
+emittente_nazionale|2026|Lussemburgo|40th-anniversary-of-the-awarding-of-the-international-charlemagne-prize-to-the-luxembourgish-people
+emittente_nazionale|2026|Finlandia|raili-and-reima-pietil
+emittente_nazionale|2026|Finlandia|yleisradio-100-years
+emittente_nazionale|2026|San Marino|450th-anniversary-of-the-death-of-titian
+emittente_nazionale|2026|San Marino|800th-anniversary-of-the-death-of-francis-of-assisi
+emittente_nazionale|2026|Città del Vaticano|magisterium-of-pope-leo-xiv
+emittente_nazionale|2026|Città del Vaticano|400th-anniversary-of-st-peter-s-basilica

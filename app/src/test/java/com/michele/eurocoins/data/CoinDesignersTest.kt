@@ -61,10 +61,10 @@ class CoinDesignersTest {
         val coins = records.map { it.toEntity() }
         val shown = coins.count { !it.displayDesigner().isNullOrBlank() }
         val probable = coins.count { it.designerCredit()?.probable == true }
-        // 2026-10-18: 377 certi (169 Numista designers + 135 testo BCE/Gazzetta UE + 70 banche centrali + 3 testo
-        // Numista) e 148 probabili = 525 di 613. Erano 566 con zwei-euro.com, tolte per la licenza.
-        assertEquals(525, shown)
-        assertEquals(148, probable)
+        // 2026-12-23: 388 certi (189 Numista designers + 135 testo BCE/Gazzetta UE + 61 banche centrali + 3 testo
+        // Numista) e 150 probabili = 538 di 616 (525 di 613 prima delle 2026 con Numista). Erano 566 con zwei-euro.com, tolte per la licenza.
+        assertEquals(538, shown)
+        assertEquals(150, probable)
         assertTrue(records.none { it.autoreRetroLivello == "certo" && it.autoreRetro.isNullOrBlank() })
         // il livello sta nel database solo dove c'è un nome
         assertTrue(coins.none { it.autoreRetroLivello != null && it.displayDesigner() == null })
