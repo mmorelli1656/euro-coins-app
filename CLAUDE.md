@@ -1,7 +1,7 @@
 # euro-coins-app
 
 App Android (Kotlin, Jetpack Compose) per sfogliare e collezionare le monete in euro: le 2 € commemorative
-(2004-oggi, 613 monete) e le serie divisionali 1 cent - 2 euro per paese ("Regular Issues", 41 serie, 328 righe).
+(2004-oggi, 616 monete) e le serie divisionali 1 cent - 2 euro per paese ("Regular Issues", 41 serie, 328 righe).
 I dati vengono dalla pipeline in un repo separato, **[euro-coins-data-pipeline](../euro-coins-data-pipeline)**
 (privato): l'app non fa scraping né validazione dati.
 
@@ -41,8 +41,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ./gradlew.bat --offline :app:assembleDebug :app:testDebugUnitTest
 ```
 
-- Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Niente Python sulla macchina: gli script sono PowerShell.
-- Unit test JVM in `app/src/test` (384 al 2026-12-20). I test che leggono gli asset non si rilanciano da soli se cambia
+- Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
+  tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
+- Unit test JVM in `app/src/test` (391 al 2026-12-23). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -69,10 +70,16 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ## Dati
 
 - **Commemorative**: `app/src/main/assets/coins.json`, export a mano di `coins_with_mintages.jsonl` della pipeline (comando
-  in STORIA.md § Come i dati arrivano nell'app). **Rifacendo l'export vanno riapplicate a mano** le correzioni delle 29
-  monete 2026 (tirature azzerate, note tradotte in inglese, iniziale maiuscola) e la foto tolta al Comté de Carladès
-  (Monaco 2025): `NewCoinNotesTest` e `CoinImageDuplicatesTest` falliscono se tornano. Il designer si aggiunge con
-  `scripts\merge-commemorative-designers.ps1`, senza rifare l'export.
+  in STORIA.md § Come i dati arrivano nell'app). **Non si rifà l'export intero: per un anno si usa
+  `scripts\update-commemorative-year.ps1`** (default 2026), che lascia identici gli altri anni e riapplica da solo le regole
+  delle monete nazionali (note in inglese dell'asset, nessuna tiratura); poi `scripts\export-mint-letters.ps1`. Il solo
+  designer si aggiorna con `scripts\merge-commemorative-designers.ps1`. Guardiani: `NewCoinNotesTest`, `CoinImageDuplicatesTest`.
+- **2026** (dal 2026-12-23): 32 monete, 22 dalla pagina BCE con foto e tiratura, 10 solo dell'emittente nazionale con
+  segnaposto e "—" (mai il numero annunciato, nemmeno se lo riporta Numista). La nota "More coins…" resta finché l'anno non è
+  completo.
+- **Chiavi congelate**: se una moneta già pubblicata cambia fonte o titolo si aggiunge una riga a `FROZEN_COIN_KEYS`
+  (`data/FrozenCoinKeys.kt`) e tiene la prima chiave: niente migrazioni, backup vecchi e nuovi compatibili. Mai togliere
+  righe. `PublishedCoinKeysTest` controlla `published_coin_keys.txt`: le chiavi nuove si aggiungono lì a ogni .aab.
 - **Regular Issues**: `assets/regular_issues.json` da `scripts\export-regular-issues.ps1` (unisce tre file della pipeline;
   stampa un riepilogo da leggere). `-ExcludeNumista` = piano B senza dati Numista. Zecche tedesche:
   `assets/mint_letters.json` da `scripts\export-mint-letters.ps1` (asset opzionale).
@@ -140,7 +147,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Scaricare un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
   alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. Insights e Impostazioni in cerchi tonali.
-- **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 613 / collected" a sinistra e a destra un anello
+- **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 616 / collected" a sinistra e a destra un anello
   ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
   traccia piatta; percentuale intera, mai 100% se manca una moneta). Niente cerchio con la freccia (scelta del
   proprietario). Scartati: anello a sinistra (metà scheda vuota), contatori di paesi/anni/serie in Home, nuovi impianti.
@@ -185,7 +192,12 @@ dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a
 - **Rami**: `ad-free` → `csv-export` → `simple-mode` → `palette`, uno sopra l'altro, nessuno unito a `main` né pushato
   (esistono solo su questo PC). Basta unire `palette`, che li contiene tutti.
 - **Finito in `palette`**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home
-  con anello ondulato), titoli in Fraunces.
+  con anello ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete).
+- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, non unito a `main` né pushato: serve il sì. Finché
+  non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
+- **Commemorative 2026 ancora da completare**: 10 senza foto né tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
+  Finlandia Pietilä, Portogallo Gulbenkian). Quando la BCE aggiorna la pagina: passi in NOTES.md della pipeline
+  § "Commemorative 2026", poi lo script dell'app e una riga di chiave congelata per ognuna.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento

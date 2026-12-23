@@ -2320,7 +2320,29 @@ lingua da servire.
 
 ## Cose da sapere sul dataset (non ovvie dal codice)
 
-- **613 monete dal 2026-10-08** (584 + 29 del 2026). **Nota nella lista dell'anno 2026** (`InfoNote`, `ui/components/`: icona "i" `primary` da 16 dp + testo grigio da 13 sp, senza riquadro; scelta dopo mockup, testo C): "More coins and details are on the way." sotto "N coins", solo per `CoinFilter.Year(2026)` senza `commonOnly` (`IN_PROGRESS_YEAR`/`IN_PROGRESS_NOTE` in `CoinListScreen.kt`, `headerNote`); a 2026 completo si cancellano le due costanti. Scartati i testi più lunghi (andavano a due righe) e "coming soon". **Come sono entrate**: la BCE non ha ancora la pagina
+- **616 monete dal 2026-12-23** (584 + 32 del 2026). La BCE ha pubblicato la pagina 2026 con 22 monete: 19 sono quelle che
+  avevamo dagli emittenti nazionali, 3 sono nuove (Monaco Valentinois, Belgio 100 anni NMBS/SNCB, Lituania indipendenza
+  energetica). I 19 abbinamenti sono stati verificati uno per uno (soggetto, descrizione, e la foto guardata) e
+  confermati dai 22 avvisi in Gazzetta UE del 28 ottobre 2026, stesse tirature. Restano 10 senza foto né tiratura: Croazia x2,
+  Irlanda x2, Vaticano x2, San Marino x2, Finlandia Pietilä, Portogallo Gulbenkian. Numista ha tutte e 32 (N#, zecca, e quasi
+  sempre il designer); **per le 10 i suoi numeri per finitura non si mostrano**: prima di una fonte UE possono essere il volume
+  annunciato, diviso (Croazia Vukovar 490 000 + 5 000 + 5 000 = i 500 000 della banca centrale): stessa regola del 2026-10-09.
+  `mint_letters.json` ha le due tedesche in più (35). Asset aggiornato con `scripts/update-commemorative-year.ps1`, 584 vecchie
+  identiche campo per campo.
+  **Limite noto**: per le due italiane (e Lussemburgo, Malta, Piccolo Principe) la riga Standard dice "—" anche se la BCE dà un
+  totale (Italia 3 000 000), perché il numero BCE compare solo quando Numista non ha nessuna finitura (regola di sempre: le due
+  fonti non si fondono).
+  **Collezione**: fonte e titolo delle 19 sono cambiati, quindi sarebbe cambiata `Coin.stableKey`. Scelta la **chiave
+  congelata** (`FROZEN_COIN_KEYS`): la moneta tiene la prima chiave pubblicata e nel database, nell'istantanea e nei backup non
+  si riscrive niente. Scartata la riscrittura delle chiavi (migrazione Room o ripopolamento): tocca dati veri, va ripetuta nel
+  ripristino e nell'istantanea, e un telefono con l'app vecchia non riconoscerebbe un backup fatto dalla nuova. Gli obiettivi
+  usano paese, anno e serie, mai la chiave di una moneta. Prova sul telefono: 94 monete prima e dopo, tabelle identiche riga per
+  riga, Brema 2026 (già segnata) ancora posseduta, ora con foto. Un ripristino vero da Drive non è stato provato (solo test).
+  **Foto delle 10 mancanti dai siti nazionali: non adottate.** Croazia (hnb.hr) pubblica i due lati affiancati in un'immagine
+  larga e le sue condizioni d'uso non si sono potute leggere; Irlanda (centralbank.ie) permette il riuso citando la
+  fonte, ma ha la moneta in capsula e, per gli U2, la foto della band. Servirebbe ritagliarle e ospitarle noi, contro la regola
+  del solo hotlink: si aspetta la BCE.
+- **613 monete dal 2026-10-08** (584 + 29 del 2026; storia fino al 2026-12-23). **Nota nella lista dell'anno 2026** (`InfoNote`, `ui/components/`: icona "i" `primary` da 16 dp + testo grigio da 13 sp, senza riquadro; scelta dopo mockup, testo C): "More coins and details are on the way." sotto "N coins", solo per `CoinFilter.Year(2026)` senza `commonOnly` (`IN_PROGRESS_YEAR`/`IN_PROGRESS_NOTE` in `CoinListScreen.kt`, `headerNote`); a 2026 completo si cancellano le due costanti. Scartati i testi più lunghi (andavano a due righe) e "coming soon". **Come sono entrate**: la BCE non ha ancora la pagina
   2026, quindi la pipeline le ha prese dagli emittenti nazionali (`fonte_dati = "emittente_nazionale"`,
   mostrato come "National issuer" nei crediti; `eurlex_notice` = "EU Official Journal" quando usciranno gli
   avvisi UE). **Senza foto** (`url_immagine_fonte` nullo: segnaposto `€`), **senza dati Numista** (tirature per
