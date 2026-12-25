@@ -640,8 +640,8 @@ const val NO_VALUE = "—"
  * Crediti in piccolo in fondo, nel formato comune a tutti i dettagli ([SourceCredits]): testo e
  * immagine dalla stessa fonte (BCE) in una voce sola con il link all'immagine, "Data: Numista
  * N#…" con il link al type (tirature, zecca, incisore: l'attribuzione con N# la chiedono i
- * Termini API e prima mancava qui), e sotto la licenza e il credito dell'immagine. Sempre
- * visibili (attribuzione).
+ * Termini API e prima mancava qui), e sotto la licenza e il credito dell'immagine, se la moneta ha
+ * una foto. Sempre visibili (attribuzione).
  */
 @Composable
 private fun ImageCreditFooter(coin: Coin) {
@@ -649,7 +649,8 @@ private fun ImageCreditFooter(coin: Coin) {
         add(SourceItem("Source", displaySourceName(coin.fonteDati), coin.urlImmagineFonte))
         coin.numistaId?.let { add(SourceItem("Data", "Numista N#$it", numistaUrl(it))) }
     }
-    val license = listOfNotNull(
+    // Senza foto (segnaposto €) non c'è una licenza da dichiarare: prima diceva "Unknown, to be verified".
+    val license = if (coin.urlImmagineFonte.isNullOrBlank()) null else listOfNotNull(
         "License: ${coin.displayImageLicense()}",
         coin.attribuzioneImmagineRaw?.let { "Credit: $it" },
     ).joinToString(" · ")
