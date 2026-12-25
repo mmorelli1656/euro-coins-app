@@ -43,16 +43,6 @@ internal data class WidgetLayout(
     val showTitle: Boolean,
 )
 
-/** Di quanto HyperOS comunica i widget più alti del vero: 183 dp detti, 160 veri (misurato il 2026-12-25). */
-private const val XIAOMI_HEIGHT_EXTRA_DP = 24
-
-/**
- * L'altezza su cui disegnare. Con `miuiWidget` (vedi il manifest) HyperOS fa i widget piccoli quadrati ma nelle
- * opzioni lascia l'altezza di prima: senza togliere la differenza, nome e numeri finiscono tagliati.
- */
-internal fun usableHeightDp(reportedDp: Int, manufacturer: String): Int =
-    if (manufacturer.equals("Xiaomi", ignoreCase = true)) reportedDp - XIAOMI_HEIGHT_EXTRA_DP else reportedDp
-
 /** Sotto questa misura la percentuale non si legge; sopra, l'anello diventa troppo grande per il resto. */
 internal const val MIN_RING_DP = 64
 internal const val MAX_RING_DP = 112

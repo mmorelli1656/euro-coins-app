@@ -86,9 +86,9 @@ object CollectionWidgets {
     }
 
     /**
-     * HyperOS e MIUI non usano il tasto di modifica di Android: mostrano il loro, tenendo premuto, se il widget ha
-     * `miuiWidget` nel manifest e questo link nelle opzioni. Si scrive solo se manca: scriverlo richiama
-     * `onAppWidgetOptionsChanged`, che ridisegna. Gli altri launcher lo ignorano.
+     * HyperOS e MIUI non mostrano il tasto di modifica di Android: ne hanno uno loro, che legge questo link dalle
+     * opzioni del widget (senza il meta-data `miuiWidget` non è detto che lo mostrino). Si scrive solo se manca:
+     * scriverlo richiama `onAppWidgetOptionsChanged`, che ridisegna. Gli altri launcher lo ignorano.
      */
     private fun setXiaomiEditLink(manager: AppWidgetManager, id: Int) {
         val options = manager.getAppWidgetOptions(id)
@@ -137,7 +137,7 @@ object CollectionWidgets {
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 }
             ?: (DEFAULT_WIDTH_DP * kind.catalogs.size)
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
-        return width to usableHeightDp(height, Build.MANUFACTURER)
+        return width to height
     }
 
     private enum class Kind(val provider: Class<*>, val catalogs: List<Catalog>) {

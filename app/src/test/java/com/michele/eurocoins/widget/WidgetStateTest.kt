@@ -82,15 +82,6 @@ class WidgetStateTest {
     }
 
     @Test
-    fun `su Xiaomi nome, anello e numeri stanno nel widget quadrato`() {
-        val layout = widgetLayout(159, usableHeightDp(183, "Xiaomi"))
-        assertTrue(layout.showTitle)
-        // Margini 8 + 8, titolo e numeri 26 ciascuno, anello: tutto nei 160 dp veri.
-        assertTrue(16 + 26 + 26 + layout.ringDp <= 160)
-        assertEquals(183, usableHeightDp(183, "Google"))
-    }
-
-    @Test
     fun `lo sfondo salvato resta nei limiti dello slider`() {
         assertEquals(MIN_WIDGET_OPACITY, widgetStyleOf(null, 0).opacity)
         assertEquals(100, widgetStyleOf(null, 250).opacity)
