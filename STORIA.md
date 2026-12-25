@@ -464,9 +464,43 @@ nella card COLLECTION), così c'è un solo modo di registrare.
   v3. `PurchaseDatesTest`. Non ancora fatto: valuta diversa dall'euro (l'export CSV c'è dal 2026-12-19, Pro; esemplari
   multipli e note dal 2026-12-25, sotto).
 
+### Doppioni con i dati di ogni moneta (2026-12-25, Pro)
+
+Lo stesso giorno della sezione qui sotto, provandola, il proprietario ha chiesto se ogni doppione potesse avere nota, data e
+costo suoi: un prezzo e una data in comune erano "molto limitanti". Dove le due sezioni si contraddicono vale questa.
+
+- **Pannello**: con una moneta sola niente cambia. Con più di una la riga dice "3 coins", "×3", il totale e una freccia; il
+  tocco apre nello stesso pannello la pagina delle monete (`CoinsPage`), una card per moneta con data, prezzo, nota e ×, e in
+  fondo "Add a coin". Ci si arriva anche dal tondo "×1". Si salva solo con "Save"; "Done" torna alle finiture. Con la pagina
+  aperta "indietro" torna alle finiture, e trascinare o toccare fuori non chiude il pannello (`CollectionBottomSheet`), perché
+  si perderebbero i dati di molte monete.
+- **Dettaglio**: una riga con numero e totale, lunga uguale con 2 monete o con 20. Il primo mockup elencava le monete nella
+  card, con "Show all" oltre tre: scartato dal proprietario. Il tocco apre l'elenco da leggere, anche in Simple mode e senza Pro.
+- **Scelte**: "Add a coin" aggiunge una moneta VUOTA (un prezzo copiato per sbaglio falserebbe la spesa); "No finish" resta
+  solo un numero, con il riquadro − / +, e scegliendo una finitura vera diventa altrettante monete vuote (`coinsWhenTicked`);
+  una moneta rimasta sola ma con una nota sua continua ad aprire la pagina, o la nota non si vedrebbe più; togliere la spunta a
+  una finitura con i dati di più monete chiede conferma. Scartati gli "acquisti" raggruppati (×2 a 3 €, ×1 a 5 €): utili con
+  molte monete uguali, ma un concetto in più da capire. Fuori: foto delle monete e valute diverse dall'euro.
+- **Dati**: Room 14 (`MIGRATION_13_14`): `coinNote` per la prima moneta e `others` (JSON di `CoinCopy`) per le altre, nella
+  STESSA riga. Scartata una tabella delle copie, da tenere allineata a ogni salvataggio, ripristino e cancellazione. La
+  migrazione ripete prezzo e data su ogni copia, perché prima valevano per ognuna. Backup sempre versione 8, che nessuna app
+  pubblicata ha mai scritto; un file della 8 con solo `copies` si legge ripetendo prezzo e data.
+- **Statistics**: totale, media, copertura e colonne per anno contano le singole monete; nel podio ogni moneta fa per sé. In
+  Duplicates il totale accanto alla finitura. **CSV**: una riga per moneta, "Copy" (1, 2, 3…) e "Coin note".
+- **Provato sul telefono** (2026-12-25): migrazione sulla collezione vera (94 commemorative e 205 voci Regular identiche riga per
+  riga, prima, dopo e a fine prove); pannello, pagina, dettaglio ed elenco con 2, 3 e 20 monete; tastiera, × e "indietro";
+  Duplicates ed Expenses; Simple mode, senza Pro, chiaro, scuro, caratteri a 1.3. **Non provato**: ripristino da Drive con le
+  copie, CSV sul telefono, copie con le zecche tedesche, release R8.
+- **Trappole nelle prove**: uscendo dall'app con monete di prova in collezione parte il backup automatico, che le carica su
+  Drive: prima delle prove spegnere "Back up automatically" (è successo il 2026-12-25). Quella volta il file è arrivato ma la
+  risposta no: l'app ha scritto "Network unavailable" e ha tenuto come riferimento il backup di prima, e tolte le monete di
+  prova diceva "Up to date" con su Drive un file diverso. Difetto raro e già presente prima, non corretto. Cambiando
+  `font_scale` la finestra si ricrea e per un attimo `mCurrentFocus` è vuoto: non è un'altra app.
+
 ### Doppioni e note (2026-12-25, Pro)
 
-Progetto approvato dal proprietario dopo i mockup ("Sì, così").
+Progetto approvato dal proprietario dopo i mockup ("Sì, così"). Prezzo, data e riquadro − / + sono stati rifatti lo stesso
+giorno: vedi la sezione sopra.
 
 - **Pannello**: un tondo da 40 dp "×1" tra il nome della finitura e il calendario, grigio con una copia e menta da due in su;
   il tocco apre un riquadro con − N + e "Price is for one coin" (`CopiesButton`, `ui/components/CopiesAndNotes.kt`). Scartata

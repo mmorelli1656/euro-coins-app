@@ -43,7 +43,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (414 al 2026-12-25). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (426 al 2026-12-25). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -65,6 +65,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - Screenshot: `screencap -p /sdcard/s.png` + `adb pull` (non `exec-out`: corrompe il PNG), poi cancellarlo dal telefono.
 - Tema dell'app per le prove: `run-as com.michele.eurocoins` e `shared_prefs/theme.xml` (`<string name="mode">LIGHT</string>`;
   cancellarlo = System). Font: `settings put system font_scale 1.3`, poi rimettere `1.0`.
+- Prima di aggiungere monete di prova spegnere "Back up automatically" nelle Impostazioni: uscendo dall'app finirebbero nel
+  backup vero su Drive. Riaccenderlo dopo averle tolte.
 - Giudicare le animazioni su una release firmata con la chiave di debug, non sulla debug (STORIA.md § Rilascio).
 
 ## Dati
@@ -99,14 +101,16 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 ## Database e backup
 
-- Room, versione **13**. **Migrazioni esplicite, mai `fallbackToDestructiveMigration`** (cancellerebbe la collezione). Si
+- Room, versione **14**. **Migrazioni esplicite, mai `fallbackToDestructiveMigration`** (cancellerebbe la collezione). Si
   accodano, non si riscrivono; il SQL deve coincidere con quello generato da Room (`CoinDatabase_Impl.kt`). Cambiare una
   chiave primaria = ricostruire la tabella (come `MIGRATION_8_9` e `MIGRATION_10_11`), copiando TUTTE le colonne.
 - Dati utente in tabelle separate dal catalogo: `collection_items` (chiave `coinKey`, `quality`, `mint`) e
   `regular_collection_items` (`seriesKey`, `taglio`, `anno`, `quality`, `variety`, `mint`). `anno` 0 = "No year",
-  `mint` "" = "No mint", qualità `NO_FINISH` = "No finish". Ogni voce ha `copies` (1-99). Le note stanno in
+  `mint` "" = "No mint", qualità `NO_FINISH` = "No finish". Ogni voce ha `copies` (1-99): la prima moneta sta
+  nelle colonne di sempre (`priceCents`, `purchasedOn`, `coinNote`), le altre come JSON in `others`; si leggono con
+  `coins()`. Un campo nuovo di `CoinCopy` vuole un default. Le note GENERALI stanno in
   `collection_notes` (`coinKey`) e `regular_collection_notes` (`seriesKey`, `taglio`, `anno`, `variety`), e si tolgono nella
-  stessa transazione che toglie l'ultima voce della moneta. In salvataggio `copies = null` e nota `null` = "non toccare".
+  stessa transazione che toglie l'ultima voce della moneta. In salvataggio `others`, `coinNote` e nota `null` = "non toccare".
 - **Backup su Google Drive** (`appDataFolder`, file JSON versionato, più una copia "precedente" di almeno 24 ore). La
   versione si scrive solo quando serve, così un telefono più vecchio può ancora ripristinare: 8 con copie o note, 7 con "No finish", 6 con
   obiettivi, 5 con zecche, altrimenti 4 (`BackupFile.versionFor`). Un file più nuovo dell'app si rifiuta. Mai caricare una
@@ -120,10 +124,12 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Nelle Regular l'anno si sceglie da una striscia di chip; la Grecia 2002 ha la varietà "2002 EFS".
 - **Simple mode** (impostazione, chiave `quick_add`): il tocco aggiunge o toglie "No finish" e il pannello non si apre mai;
   una moneta con dettagli si vede in sola lettura. Togliere una moneta con dettagli chiede conferma.
-- **Doppioni e note** (Pro, 2026-12-25): tondo "×1" su ogni finitura spuntata e una nota per moneta (nelle Regular per anno e
-  varietà) in fondo al pannello. Il prezzo vale per UNA moneta: la spesa è prezzo × copie. "×N" nelle liste conta solo le voci
-  doppie; card e pagina "Duplicates" in Statistics ("spare" = copie oltre la prima). I totali contano monete diverse, mai copie.
-  Senza Pro copie e note si leggono e non si cambiano.
+- **Doppioni e note** (Pro, 2026-12-25): ogni moneta uguale ha prezzo, data e nota SUOI. Una sola moneta: pannello di sempre.
+  Con più monete la riga del pannello dice numero e totale e apre la pagina "Coin 1, 2, 3" (`ui/components/CoinPages.kt`);
+  nel dettaglio UNA riga, mai l'elenco nella card, e il tocco apre l'elenco da leggere. "Add a coin" aggiunge una moneta
+  vuota; "No finish" ha solo il numero. In più una nota generale per moneta (nelle Regular per anno e varietà). La spesa somma
+  le singole monete. "×N" nelle liste conta solo le voci doppie; card e pagina "Duplicates" in Statistics ("spare" = copie
+  oltre la prima). I totali contano monete diverse, mai copie. CSV: una riga per moneta. Senza Pro si legge e non si cambia.
 - **Pro** (acquisto una tantum `euro_coins_pro`, 2,99 €): sblocca **Statistics** (Insights), **zecche tedesche A D F G J**
   (tirature e registrazione per lettera), **doppioni e note** ed **export CSV**. **Niente pubblicità dal 2026-12-19** (tolti AdMob e UMP).
   Perdere il Pro non nasconde né cancella mai dati registrati. Nelle build di sviluppo, Impostazioni → Developer → "Pro
@@ -170,7 +176,7 @@ per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le mon
 pallini o frecce come indicatore di pagina; animazione "alla Tinder"; Undo flottante; doppia collezione semplice e
 dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a Designer; riga "Total (ECB)" nella card
 Mintages (2026-12-25: totali diversi da quelli Numista); contatori delle copie sempre in vista sotto le finiture, filtro
-"Duplicates" nelle liste e condivisione dei doppioni; banner dell'invito bianco con ombra e velo (2026-12-25).
+"Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25).
 
 ## Rilascio
 
@@ -204,8 +210,8 @@ Mintages (2026-12-25: totali diversi da quelli Numista); contatori delle copie s
   (esistono solo su questo PC). Basta unire `palette`, che li contiene tutti.
 - **Finito in `palette`**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home
   con anello ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede,
-  doppioni e note, banner verde dell'invito (2026-12-25). Da provare ancora per doppioni e note: backup e ripristino veri su
-  Drive, CSV, zecche tedesche e spesa sul telefono, release R8.
+  doppioni e note, banner verde dell'invito (2026-12-25). Da provare ancora per doppioni e note: ripristino vero da
+  Drive, CSV sul telefono, copie con le zecche tedesche, release R8.
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
 - **Commemorative 2026 ancora da completare**: 10 senza foto né tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
