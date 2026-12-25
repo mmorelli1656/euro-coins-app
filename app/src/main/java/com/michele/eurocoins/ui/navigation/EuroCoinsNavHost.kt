@@ -276,10 +276,11 @@ fun EuroCoinsNavHost(
             arguments = listOf(navArgument(ARG_SEARCH) { type = NavType.BoolType; defaultValue = false }),
         ) { backStackEntry ->
             val search = backStackEntry.arguments?.getBoolean(ARG_SEARCH) ?: false
-            // Salvato con la schermata: tornando da un dettaglio la tastiera non si riapre.
-            var focusSearch by rememberSaveable { mutableStateOf(search) }
+            // Il "+" del widget apre la scheda iniziale scelta nelle Impostazioni; la tastiera solo se quella scheda è All,
+            // dove si cerca la moneta. Salvato con la schermata: tornando da un dettaglio la tastiera non si riapre.
+            var focusSearch by rememberSaveable { mutableStateOf(search && userSettings.defaultTab.value == BrowseMode.ALL) }
             val browseViewModel: BrowseViewModel = viewModel(
-                factory = viewModelFactory { initializer { BrowseViewModel(repository, if (search) BrowseMode.ALL else userSettings.defaultTab.value) } },
+                factory = viewModelFactory { initializer { BrowseViewModel(repository, userSettings.defaultTab.value) } },
             )
             val allCoinsViewModel: CoinListViewModel = viewModel(
                 key = "all",
@@ -370,10 +371,10 @@ fun EuroCoinsNavHost(
         ) { backStackEntry ->
             val owned = backStackEntry.arguments?.getBoolean(ARG_OWNED) ?: false
             val search = backStackEntry.arguments?.getBoolean(ARG_SEARCH) ?: false
-            var focusSearch by rememberSaveable { mutableStateOf(search) }
+            var focusSearch by rememberSaveable { mutableStateOf(search && userSettings.defaultRegularTab.value == RegularBrowseMode.ALL) }
             val viewModel: RegularIssuesViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { RegularIssuesViewModel(regularIssueRepository, if (search) RegularBrowseMode.ALL else userSettings.defaultRegularTab.value, startOwned = owned) }
+                    initializer { RegularIssuesViewModel(regularIssueRepository, userSettings.defaultRegularTab.value, startOwned = owned) }
                 },
             )
             RegularIssuesScreen(
