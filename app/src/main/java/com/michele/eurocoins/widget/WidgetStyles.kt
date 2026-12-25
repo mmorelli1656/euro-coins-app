@@ -21,6 +21,11 @@ internal object WidgetStyles {
         prefs(context).edit().putString("colors_$id", style.colors.name).putString("background_$id", style.background.name).apply()
     }
 
+    /** Si è cambiato lo stile dalle Impostazioni: vale per tutti, anche per chi ne aveva uno suo. */
+    fun clear(context: Context) {
+        prefs(context).edit().clear().apply()
+    }
+
     fun remove(context: Context, ids: IntArray) {
         val edit = prefs(context).edit()
         ids.forEach { edit.remove("colors_$it").remove("background_$it") }

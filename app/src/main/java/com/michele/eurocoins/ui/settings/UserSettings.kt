@@ -3,6 +3,7 @@ package com.michele.eurocoins.ui.settings
 import com.michele.eurocoins.widget.WidgetBackground
 import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.widget.WidgetStyle
+import com.michele.eurocoins.widget.WidgetStyles
 import android.content.Context
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.StatsLayout
@@ -21,7 +22,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * cambia opzione dalla schermata Impostazioni, senza riaprire le schermate.
  */
 class UserSettings(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     // La chiave `hide_microstates` esisteva prima della divisione per catalogo: ora vale per le commemorative.
     private val _hideCommemorativeMicrostates = MutableStateFlow(prefs.getBoolean(KEY_HIDE_MICROSTATES, false))
@@ -66,7 +68,11 @@ class UserSettings(context: Context) {
     /** Colori e trasparenza dei widget della schermata del telefono. */
     val widgetStyle: StateFlow<WidgetStyle> = _widgetStyle.asStateFlow()
 
+    /** Vale per tutti i widget: gli stili scelti uno per uno si dimenticano (l'ultima scelta vince). */
     fun setWidgetStyle(style: WidgetStyle) {
+        if (style == _widgetStyle.value) return
+        // Prima di pubblicare il nuovo valore: chi ascolta ridisegna subito.
+        WidgetStyles.clear(appContext)
         prefs.edit().putString(KEY_WIDGET_COLORS, style.colors.name).putString(KEY_WIDGET_BACKGROUND, style.background.name).apply()
         _widgetStyle.value = style
     }
