@@ -1,5 +1,14 @@
 package com.michele.eurocoins.ui.insights
 
+import com.michele.eurocoins.ui.theme.VerdigrisDark
+import com.michele.eurocoins.ui.theme.TileDark
+import com.michele.eurocoins.ui.theme.OnVerdigrisDark
+import com.michele.eurocoins.ui.theme.OnMintLight
+import com.michele.eurocoins.ui.theme.MintLight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material3.ButtonDefaults
 import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -252,26 +261,47 @@ internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modif
     }
 }
 
+/**
+ * L'invito al Pro, verde pieno come le schede della Home (2026-12-25, variante B dopo mockup): con il fondo delle altre card
+ * nel tema chiaro era bianco su bianco e non si staccava dalla pagina sfocata. Scartata la A, bianca con ombra e velo.
+ */
 @Composable
 private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.background.luminance() < 0.5f
+    val shape = RoundedCornerShape(14.dp)
     // Compatta (la card sta ferma sopra la pagina: con il font ingrandito una più alta coprirebbe troppo).
-    DetailCard(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.Lock, contentDescription = null)
-            Text(
-                text = "Statistics is part of Pro",
-                style = sansTitleMedium(),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Text(
-                text = "Your collection in numbers.",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
-            Button(onClick = onGoPro, shape = RoundedCornerShape(50)) { Text("Go Pro") }
-        }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(12.dp, shape)
+            .background(if (dark) TileDark else colors.primary)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White)
+        Text(
+            text = "Statistics is part of Pro",
+            style = sansTitleMedium(),
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            text = "Your collection in numbers.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = 0.85f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+        )
+        Button(
+            onClick = onGoPro,
+            shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (dark) VerdigrisDark else MintLight,
+                contentColor = if (dark) OnVerdigrisDark else OnMintLight,
+            ),
+        ) { Text("Go Pro") }
     }
 }
 
