@@ -85,7 +85,8 @@ class WidgetConfigActivity : ComponentActivity() {
             var background by rememberSaveable { mutableStateOf(initial.background) }
             var state by remember { mutableStateOf<WidgetState?>(null) }
             LaunchedEffect(Unit) { state = app.loadedWidgetState() }
-            EuroCoinsTheme(darkTheme = darkTheme) {
+            // Con "Phone" anche i controlli della schermata prendono i colori del telefono: si vede cosa si sta scegliendo.
+            EuroCoinsTheme(darkTheme = darkTheme, dynamicColor = colors == WidgetColors.PHONE) {
                 ConfigScreen(
                     id = id,
                     state = state,
@@ -138,7 +139,8 @@ private fun ConfigScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surface)
+                    // Nei colori del telefono "surface" coincide con lo sfondo e il riquadro sparirebbe.
+                    .background(MaterialTheme.colorScheme.run { if (style.colors == WidgetColors.PHONE) surfaceContainer else surface })
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
