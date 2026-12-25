@@ -28,11 +28,23 @@
             android:name=".widget.WidgetConfigActivity"
             android:excludeFromRecents="true"
             android:exported="true"
+            android:taskAffinity=""
             android:theme="@style/Theme.EuroCoins">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
+            <!-- Il tasto di modifica di Xiaomi (tenendo premuto il widget) apre un link. Niente BROWSABLE: non dal web. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="eurocoins" android:host="widget" />
+            </intent-filter>
         </activity>
+
+        <!-- Richiesto da Xiaomi accanto a "miuiWidget": si alza quando un widget cambia o se ne aggiunge uno. -->
+        <meta-data
+            android:name="miuiWidgetVersion"
+            android:value="1" />
 
         <!-- Widget della schermata del telefono. Non esportati: li chiama solo il sistema. -->
         <receiver
@@ -45,6 +57,9 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_commemorative_info" />
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
         </receiver>
         <receiver
             android:name=".widget.RegularIssuesWidgetProvider"
@@ -56,6 +71,9 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_regular_info" />
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
         </receiver>
         <receiver
             android:name=".widget.BothCatalogsWidgetProvider"
@@ -67,6 +85,9 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_both_info" />
+            <meta-data
+                android:name="miuiWidget"
+                android:value="true" />
         </receiver>
     </application>
 

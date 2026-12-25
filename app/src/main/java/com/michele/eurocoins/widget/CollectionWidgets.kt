@@ -21,6 +21,9 @@ import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.theme.ThemeMode
 
 /** Uno dei due cataloghi di un widget: testi e cosa fa il tocco. */
+/** Nel link di modifica di Xiaomi, quale widget. */
+internal const val XIAOMI_ID_PARAMETER = "miuiWidgetId"
+
 private enum class Catalog(
     val title: String,
     val open: WidgetRequest,
@@ -83,7 +86,24 @@ object CollectionWidgets {
         val manager = AppWidgetManager.getInstance(context) ?: return
         for (kind in Kind.entries) {
             val ids = manager.getAppWidgetIds(ComponentName(context, kind.provider))
-            ids.forEach { id -> manager.updateAppWidget(id, build(context, manager, id, kind, state)) }
+            ids.forEach { id ->
+                setXiaomiEditLink(manager, id)
+                manager.updateAppWidget(id, build(context, manager, id, kind, state))
+            }
+        }
+    }
+
+    /**
+     * HyperOS e MIUI non usano il tasto di modifica di Android: mostrano il loro, tenendo premuto, se il widget ha
+     * `miuiWidget` nel manifest e questo link nelle opzioni. Si scrive solo se manca: scriverlo richiama
+     * `onAppWidgetOptionsChanged`, che ridisegna. Gli altri launcher lo ignorano.
+     */
+    private fun setXiaomiEditLink(manager: AppWidgetManager, id: Int) {
+        val options = manager.getAppWidgetOptions(id)
+        val link = "eurocoins://widget/edit?$XIAOMI_ID_PARAMETER=$id"
+        if (options.getString("miuiEditUri") != link) {
+            options.putString("miuiEditUri", link)
+            manager.updateAppWidgetOptions(id, options)
         }
     }
 
@@ -93,6 +113,7 @@ object CollectionWidgets {
     fun updateOne(context: Context, id: Int, state: WidgetState?) {
         val manager = AppWidgetManager.getInstance(context) ?: return
         val kind = kindOf(context, id) ?: return
+        setXiaomiEditLink(manager, id)
         manager.updateAppWidget(id, build(context, manager, id, kind, state))
     }
 
