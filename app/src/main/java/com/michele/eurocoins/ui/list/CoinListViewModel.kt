@@ -127,7 +127,7 @@ class CoinListViewModel(
         return CoinListUiState(
             title = when (filter) {
                 CoinFilter.All -> "All coins"
-                is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · Common issue" else filter.year.toString()
+                is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · Joint issue" else filter.year.toString()
                 is CoinFilter.Country -> scoped.firstOrNull()?.displayCountry().orEmpty()
             },
             query = q,

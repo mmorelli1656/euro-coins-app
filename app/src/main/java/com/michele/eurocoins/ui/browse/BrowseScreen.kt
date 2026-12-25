@@ -337,7 +337,7 @@ internal fun BrowseCard(
     }
 }
 
-/** Pillola "COMMON ISSUE": segnala le card degli anni con un'emissione commemorativa congiunta. */
+/** Pillola "Joint": segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
 @Composable
 private fun CommonIssueBadge() {
     // Decorazione: non segue la dimensione del carattere di sistema, altrimenti a font grandi cresce
@@ -345,12 +345,12 @@ private fun CommonIssueBadge() {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
     Text(
-        text = "Common issue",
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
+        text = "Joint",
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
             .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 9.dp, vertical = 3.dp),
     )
     }
 }

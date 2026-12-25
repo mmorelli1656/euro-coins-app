@@ -316,7 +316,7 @@ private fun CoinRow(
                 if (coin.emissioneComune) {
                     Icon(
                         imageVector = Icons.Filled.Public,
-                        contentDescription = "Common issue, minted jointly by all Eurozone countries",
+                        contentDescription = "Joint issue, minted by all Eurozone countries",
                         // Stesso colore della riga "Paese · Anno" accanto: si legge come parte
                         // dell'etichetta, non come un nuovo accento aggiunto solo qui.
                         tint = MaterialTheme.colorScheme.primary,

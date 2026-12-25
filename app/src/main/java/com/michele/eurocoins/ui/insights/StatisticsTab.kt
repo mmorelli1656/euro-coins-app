@@ -394,7 +394,7 @@ private const val PROGRESS_SHOWN = 6
 
 /**
  * Una riga della card Progress, qualunque sia la vista (paese, anno, valore): [lead] è ciò che sta a sinistra (bandiera o
- * moneta, niente per gli anni), [joint] aggiunge la pillola "COMMON ISSUE", [tieBreak] ordina a pari avanzamento (l'anno).
+ * moneta, niente per gli anni), [joint] aggiunge la pillola "Joint issue", [tieBreak] ordina a pari avanzamento (l'anno).
  */
 private class ProgressItem(
     val title: String,
@@ -523,7 +523,7 @@ private fun ProgressRow(item: ProgressItem) {
 @Composable
 private fun CommonIssuePill() {
     Text(
-        text = "Common issue",
+        text = "Joint issue",
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
