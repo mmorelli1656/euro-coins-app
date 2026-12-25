@@ -402,7 +402,7 @@ nella card COLLECTION), così c'è un solo modo di registrare.
   resterebbero orfane; per questo ogni voce conserva anche anno/paese/tema di
   quando è stata salvata. Soluzione definitiva: un id stabile emesso dalla
   pipeline dati.
-- **Migrazioni Room esplicite** (DB versione 12: `MIGRATION_11_12` aggiunge `coins.autoreRetroLivello`; la 11 mette la zecca
+- **Migrazioni Room esplicite** (DB versione 13: `MIGRATION_12_13` aggiunge copie e note; `MIGRATION_11_12` aggiunge `coins.autoreRetroLivello`; la 11 mette la zecca
   nella chiave, § Zecche tedesche), `CoinDatabase.kt`), mai
   `fallbackToDestructiveMigration`: distruggerebbe anche la collezione
   dell'utente. `MIGRATION_1_2` (tabella `collection_items`), `MIGRATION_2_3`
@@ -461,8 +461,44 @@ nella card COLLECTION), così c'è un solo modo di registrare.
   compare su TUTTE le righe della card solo se almeno una ha la data
   (`anyPurchaseDate`), così chi non usa le date non vede "No date" ripetuto e le righe restano da 44
   dp (con la data 58 dp). La data conta come modifica per lo stato del backup e viaggia nel backup
-  v3. `PurchaseDatesTest`. Non ancora fatto: esemplari multipli, note libere, valuta diversa
-  dall'euro (l'export CSV c'è dal 2026-12-19, Pro).
+  v3. `PurchaseDatesTest`. Non ancora fatto: valuta diversa dall'euro (l'export CSV c'è dal 2026-12-19, Pro; esemplari
+  multipli e note dal 2026-12-25, sotto).
+
+### Doppioni e note (2026-12-25, Pro)
+
+Progetto approvato dal proprietario dopo i mockup ("Sì, così").
+
+- **Pannello**: un tondo da 40 dp "×1" tra il nome della finitura e il calendario, grigio con una copia e menta da due in su;
+  il tocco apre un riquadro con − N + e "Price is for one coin" (`CopiesButton`, `ui/components/CopiesAndNotes.kt`). Scartata
+  l'**opzione B**, contatori sempre in vista sotto le finiture: allungava il pannello a tutti per una cosa che usano in pochi.
+  Spuntando una finitura vera al posto di "No finish" il numero passa a quella (`copiesWhenTicked`): sono le stesse monete.
+- **Prezzo**: uno per finitura e vale per UNA moneta. In Expenses totale, media e colonne per anno moltiplicano per le copie;
+  il podio "Most expensive" no.
+- **Nota**: una per commemorativa, una per anno e varietà nelle Regular (ogni anno è una moneta diversa), massimo 200 caratteri.
+  Non per finitura né per zecca. Sotto, nel pannello, resta posto per eventuali foto. Le note arrivano alle schermate con
+  `LocalCollectionNotes` (da `MainActivity`), per non passarle da sette ViewModel.
+- **Togliere**: la conferma dice quante monete sono in tutto e che la nota va via; compare anche togliendo tutte le spunte e
+  premendo Save, se c'è una nota. In Simple mode una moneta con più copie o con una nota chiede sempre conferma.
+- **Liste**: "×N" sull'angolo della foto somma SOLO le voci doppie (`duplicateCount`): 2002 ×2, 2003 e 2004 dice ×2, non ×4.
+- **Duplicates**: card in Statistics, solo se c'è almeno un doppione, che apre una pagina unica per i due cataloghi
+  (`ui/insights/Duplicates.kt`, `data/Duplicates.kt`), una riga per voce. Scartati il filtro nelle liste, che li divideva in due
+  posti, e la condivisione.
+- **Senza Pro**: una sola riga con il lucchetto in fondo al pannello. Con il Pro perso copie e note si leggono ("Edit copies and
+  notes with Pro"), salvare non le tocca e la pagina Duplicates si chiude.
+- **Dati**: Room 13 (`MIGRATION_12_13`: `copies INTEGER NOT NULL DEFAULT 1` nelle due tabelle e due tabelle per le note), provata
+  nei test su SQLite vero (`CollectionMigrationTest`). Backup **versione 8** solo con una copia in più o una nota; un file più
+  vecchio vale una copia per voce e NON cancella le note delle monete che restano. CSV: "Copies" prima del prezzo, "Note" in fondo,
+  ripetuta su ogni voce della moneta.
+- **Dalle prove sul telefono**: a 1.3 "Standard" aveva 57 dp su 87, quindi con i caratteri ingranditi si stringono gli spazi e il
+  campo del prezzo e la data diventa "25 Dec ’26" (scartata una card più alta); nello scuro il riquadro − / + è più chiaro delle
+  card; card e nota scorrono sopra la tastiera, con i pulsanti fermi.
+- **Provato** (2026-12-25) sulla collezione vera: 94 commemorative e 205 voci Regular identiche dopo la migrazione; copie e note
+  sui due cataloghi, Simple mode, Pro perso. **Non provato**: backup e ripristino veri su Drive, CSV sul telefono, copie con le
+  zecche tedesche, spesa in Expenses con più copie, release R8.
+- **Trappola nelle prove**: il riquadro − / + è una finestra a sé e `mCurrentFocus` non mostra il nome del pacchetto; il
+  proprietario della finestra si legge da `dumpsys window windows`. Una notifica che scende copre la barra in alto: prima di
+  toccare lì, `headsUpPinned=false` in `dumpsys activity service com.android.systemui/.SystemUIService`. Per copiare il database
+  sul PC usare `base64` (anche `exec-out run-as cat` altera i file) e confrontare l'md5.
 
 ### Simple mode (2026-12-19, prima "Quick add")
 
@@ -856,6 +892,11 @@ altre foto BCE. **Da verificare**: l'anno delle prime monete di San Marino (2002
 1,95583. Provato sul telefono (2026-10-25, tema scuro): icona d'ingresso, timeline con titoli, riquadro di un paese, card dei
 materiali, ritaglio della mappa (corretto: `requiredSize` centra la foto). Non provati: tema chiaro, font ingrandito,
 senza rete (le due foto BCE mancherebbero).
+
+**Banner dell'invito verde** (2026-12-25, `InviteCard`): da Free l'invito aveva lo stesso fondo delle card sfocate sotto, e nel
+tema chiaro era bianco su bianco. Il proprietario ha scelto la variante B del mockup: fondo delle schede della Home nei due temi,
+testo chiaro (almeno 5:1), "Go Pro" menta nel chiaro e verde chiaro nello scuro, ombra morbida. Scartata la A, bianca con ombra e
+velo sulla pagina. Testi, posizione, misure e sfocatura invariati. Provato in chiaro, scuro, a 1.3 e scorrendo.
 
 ### Impostazioni
 
