@@ -36,13 +36,36 @@ class BackupCopiesAndNotesTest {
     }
 
     @Test
+    fun everyCoinSurvivesTheRoundTrip() {
+        val others = listOf(CoinCopy(300, 20_000L, "Small scratch"), CoinCopy())
+        val three = item.copy(priceCents = 100, copies = 3, coinNote = "Mine", others = others)
+        val two = regular.copy(copies = 2, others = others.take(1))
+        val back = BackupFile.decode(BackupFile.encode(file(listOf(three), listOf(two))))
+        assertEquals(three, back.items.single().toCollectionItem())
+        assertEquals(two, back.regularItems.single().toCollectionItem())
+        assertEquals(BackupStatus.UpToDate, backupStatus(back, listOf(three), listOf(two)))
+        assertEquals(BackupStatus.Pending(1), backupStatus(back, listOf(three.copy(others = others.reversed())), listOf(two)))
+        // La nota di una moneta sola basta a volere la versione 8.
+        assertEquals(8, file(items = listOf(item.copy(coinNote = "Mine"))).schemaVersion)
+    }
+
+    @Test
+    fun anEarlyVersion8FileRepeatsPriceAndDateOnEveryCopy() {
+        val old = BackupFile.decode(
+            """{"schemaVersion":8,"exportedAt":1,"items":[{"coinKey":"k","quality":"STANDARD","anno":2023,"paese":"Germania",
+            "tema":"T","addedAt":5,"copies":3,"priceCents":250,"purchasedOn":20000}]}""",
+        )
+        assertEquals(List(3) { CoinCopy(250, 20_000L) }, old.items.single().toCollectionItem()!!.coins())
+    }
+
+    @Test
     fun copiesAndNotesSurviveTheRoundTrip() {
         val back = BackupFile.decode(
             BackupFile.encode(file(listOf(item.copy(copies = 3)), listOf(regular.copy(copies = 4)), listOf(note), listOf(regularNote))),
         )
         assertTrue(back.includesNotes)
-        assertEquals(item.copy(copies = 3), back.items.single().toCollectionItem())
-        assertEquals(regular.copy(copies = 4), back.regularItems.single().toCollectionItem())
+        assertEquals(item.copy(copies = 3, others = List(2) { CoinCopy() }), back.items.single().toCollectionItem())
+        assertEquals(regular.copy(copies = 4, others = List(3) { CoinCopy() }), back.regularItems.single().toCollectionItem())
         assertEquals(note, back.notes.single().toCollectionNote())
         assertEquals(regularNote, back.regularNotes.single().toCollectionNote())
     }

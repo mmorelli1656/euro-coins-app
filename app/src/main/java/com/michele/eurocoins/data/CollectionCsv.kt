@@ -7,16 +7,16 @@ import java.time.ZoneId
 import java.util.Locale
 
 /**
- * Export della collezione in CSV (funzione Pro, 2026-12-19, mockup approvato): un solo file, una riga per VOCE
- * (finitura, zecca, annata e varietà), le due sezioni insieme con la colonna "Catalog". Solo ciò che si possiede:
+ * Export della collezione in CSV (funzione Pro, 2026-12-19, mockup approvato): un solo file, una riga per MONETA
+ * (finitura, zecca, annata, varietà e copia), le due sezioni insieme con la colonna "Catalog". Solo ciò che si possiede:
  * l'elenco delle mancanti è stato proposto e lasciato per dopo.
  *
  * Testi come nell'app (paese da `displayCountry()`, titolo da `displayTema()`, "Series N" come i chip), mai le
  * chiavi interne: il file si legge in un foglio di calcolo, non si reimporta (per quello c'è il backup su Drive).
  * Una voce la cui moneta non è più nel catalogo esce lo stesso, con paese/anno/tema salvati nella voce.
  *
- * "Copies" sta prima del prezzo, che vale per UNA moneta; "Note" è l'ultima colonna, ripetuta su ogni voce della moneta
- * (così un filtro o un ordinamento nel foglio non la perde).
+ * "Copy" numera le copie della stessa voce (1, 2, 3…), ognuna con prezzo, data e "Coin note" suoi: la colonna del prezzo si
+ * può sommare così com'è. "Note" è quella generale, ripetuta su ogni riga (così un filtro o un ordinamento non la perde).
  *
  * Formato: RFC 4180 (virgolette doppie dove servono, righe CRLF), con il BOM UTF-8 in testa perché Excel
  * altrimenti legge gli accenti come Latin-1. Date ISO ("2026-03-12"): ordinabili, senza ambiguità tra giorno e mese,
@@ -43,7 +43,8 @@ internal data class CsvFormat(val separator: Char, val decimal: Char) {
 }
 
 internal val CSV_HEADER = listOf(
-    "Catalog", "Country", "Year", "Coin", "Series", "Finish", "Mint", "Variety", "Copies", "Price (EUR)", "Date", "Added", "Note",
+    "Catalog", "Country", "Year", "Coin", "Series", "Finish", "Mint", "Variety", "Copy", "Price (EUR)", "Date", "Added", "Coin note",
+    "Note",
 )
 
 /** Una riga del file, già nel testo che compare (stringa vuota = nessun valore). */
@@ -71,10 +72,10 @@ internal fun collectionCsvRows(
                 .thenBy { it.paese }.thenBy { it.anno }.thenBy { it.tema }
                 .thenBy { it.mint }.thenBy { it.quality.ordinal },
         )
-        .map { item ->
+        .flatMap { item ->
             val coin = coinOrder[item.coinKey]?.second
-            CsvRow(
-                listOf(
+            item.coins().mapIndexed { i, copy ->
+                CsvRow(listOf(
                     "Commemorative",
                     coin?.displayCountry() ?: item.paese,
                     (coin?.anno ?: item.anno).toString(),
@@ -83,13 +84,14 @@ internal fun collectionCsvRows(
                     item.quality.label,
                     item.mint,
                     "",
-                    item.copies.toString(),
-                    csvPrice(item.priceCents, format),
-                    csvDay(item.purchasedOn),
+                    (i + 1).toString(),
+                    csvPrice(copy.priceCents, format),
+                    csvDay(copy.purchasedOn),
                     csvAdded(item.addedAt, zone),
+                    copy.note,
                     notes[item.coinKey].orEmpty(),
-                ),
-            )
+                ))
+            }
         }
 
     val seriesByKey = allSeries.associateBy { it.stableKey }
@@ -106,8 +108,8 @@ internal fun collectionCsvRows(
             denomination = REGULAR_DENOMINATIONS.size - REGULAR_DENOMINATIONS.indexOf(item.taglio),
             item = item,
         )
-        sortKey to CsvRow(
-            listOf(
+        sortKey to item.coins().mapIndexed { i, copy ->
+            CsvRow(listOf(
                 "Regular Issues",
                 sortKey.country,
                 if (item.anno == NO_YEAR) "" else item.anno.toString(),
@@ -116,23 +118,24 @@ internal fun collectionCsvRows(
                 item.quality.label,
                 item.mint,
                 item.variety,
-                item.copies.toString(),
-                csvPrice(item.priceCents, format),
-                csvDay(item.purchasedOn),
+                (i + 1).toString(),
+                csvPrice(copy.priceCents, format),
+                csvDay(copy.purchasedOn),
                 csvAdded(item.addedAt, zone),
+                copy.note,
                 regularNotes.firstOrNull { item.hasNote(it) }?.note.orEmpty(),
-            ),
-        )
+            ))
+        }
     }.sortedWith(
         // Per paese, serie, taglio dal più grande (come la schermata del paese), annata, varietà, zecca, finitura.
-        compareBy<Pair<RegularSortKey, CsvRow>> { it.first.country }
+        compareBy<Pair<RegularSortKey, List<CsvRow>>> { it.first.country }
             .thenBy { it.first.series }
             .thenBy { it.first.denomination }
             .thenBy { it.first.item.anno }
             .thenBy { it.first.item.variety }
             .thenBy { it.first.item.mint }
             .thenBy { it.first.item.quality.ordinal },
-    ).map { it.second }
+    ).flatMap { it.second }
 
     return commemorative + regular
 }

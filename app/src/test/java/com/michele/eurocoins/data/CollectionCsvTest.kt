@@ -41,7 +41,7 @@ class CollectionCsvTest {
     fun theHeaderComesFirstAfterTheBomWithCrlfLines() {
         val text = collectionCsv(emptyList())
         assertEquals("﻿" + CSV_HEADER.joinToString(",") + "\r\n", text)
-        assertEquals(13, CSV_HEADER.size)
+        assertEquals(14, CSV_HEADER.size)
     }
 
     @Test
@@ -51,7 +51,7 @@ class CollectionCsvTest {
         assertEquals(
             listOf(
                 "Commemorative", coin.displayCountry(), "2023", coin.displayTema(), "", "BU", "D", "", "1",
-                "12.50", "2026-03-12", "1970-01-02", "",
+                "12.50", "2026-03-12", "1970-01-02", "", "",
             ),
             row,
         )
@@ -155,11 +155,14 @@ class CollectionCsvTest {
     }
 
     @Test
-    fun copiesAndNotesHaveTheirOwnColumns() {
+    fun everyCopyIsARowWithItsOwnPriceDateAndNote() {
         val coin = coins.first()
         val s = seriesOf("Austria").first()
         val out = collectionCsvRows(
-            items = listOf(item(coin).copy(copies = 3), item(coin, CoinQuality.BU)),
+            items = listOf(
+                item(coin, price = 100).copy(copies = 3, coinNote = "Mine", others = listOf(CoinCopy(250, null, "Small scratch"), CoinCopy())),
+                item(coin, CoinQuality.BU),
+            ),
             regularItems = listOf(regularItem(s, "1 euro", 2010).copy(copies = 2), regularItem(s, "1 euro", 2011)),
             coins = coins,
             allSeries = series,
@@ -167,8 +170,12 @@ class CollectionCsvTest {
             regularNotes = listOf(RegularCollectionNote(s.stableKey, "1 euro", 2010, "", "From a friend")),
         ).map { it.cells }
         assertTrue(out.all { it.size == CSV_HEADER.size })
-        assertEquals(listOf("3", "1", "2", "1"), out.map { it[CSV_HEADER.indexOf("Copies")] })
-        // La nota è della moneta: si ripete su ogni finitura; nelle Regular è dell'anno.
-        assertEquals(listOf("Paris, page 4", "Paris, page 4", "From a friend", ""), out.map { it[CSV_HEADER.indexOf("Note")] })
+        fun column(name: String) = out.map { it[CSV_HEADER.indexOf(name)] }
+        assertEquals(listOf("1", "2", "3", "1", "1", "2", "1"), column("Copy"))
+        assertEquals(listOf("1.00", "2.50", "", "", "", "", ""), column("Price (EUR)"))
+        assertEquals(listOf("2026-03-12", "", "", "2026-03-12", "", "", ""), column("Date"))
+        assertEquals(listOf("Mine", "Small scratch", "", "", "", "", ""), column("Coin note"))
+        // La nota generale è della moneta: si ripete su ogni finitura e copia; nelle Regular è dell'anno.
+        assertEquals(List(4) { "Paris, page 4" } + listOf("From a friend", "From a friend", ""), column("Note"))
     }
 }

@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.data.CoinCopy
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.CollectionNote
@@ -7,8 +8,11 @@ import com.michele.eurocoins.data.Goal
 import com.michele.eurocoins.data.GoalKind
 import com.michele.eurocoins.data.MAX_COPIES
 import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.OwnedCoins
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularCollectionNote
+import com.michele.eurocoins.data.coins
+import com.michele.eurocoins.data.padded
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -58,7 +62,8 @@ data class BackupFile(
 
     companion object {
         /**
-         * 8 = una voce ha più di una copia (`copies`) o c'è almeno una nota (`notes`, `regularNotes`); un'app più vecchia le
+         * 8 = una voce ha più di una copia (`copies`, con i dati di ognuna in `others`) o c'è almeno una nota (`coinNote`,
+         * `notes`, `regularNotes`); un'app più vecchia le
          * perderebbe in silenzio al prossimo backup, quindi rifiuta il file come "più nuovo".
          * 7 = una voce ha la finitura "No finish" (`NO_FINISH`, il tocco della Simple mode); un'app più vecchia non la conosce e
          * salterebbe quelle voci in silenzio (vedi `toItem`), quindi rifiuta il file come "più nuovo".
@@ -111,7 +116,7 @@ data class BackupFile(
                 hasMints = items.any { it.mint != NO_MINT } || regularItems.any { it.mint != NO_MINT },
                 hasGoals = goals.isNotEmpty(),
                 hasNoFinish = items.any { it.quality == CoinQuality.NO_FINISH } || regularItems.any { it.quality == CoinQuality.NO_FINISH },
-                hasCopiesOrNotes = items.any { it.copies > 1 } || regularItems.any { it.copies > 1 } ||
+                hasCopiesOrNotes = (items + regularItems).any { it.copies > 1 || it.coinNote.isNotEmpty() } ||
                     notes.isNotEmpty() || regularNotes.isNotEmpty(),
             ),
             exportedAt = exportedAt,
@@ -144,6 +149,18 @@ data class BackupFile(
     }
 }
 
+/** Le monete oltre la prima; `null` (come nei file di sempre) per la voce di una moneta sola. */
+private fun OwnedCoins.othersToBackup(): List<CoinCopy>? = coins().drop(1).ifEmpty { null }
+
+/**
+ * Le monete oltre la prima, tante quante dice [copies]. `null` con più copie = un file dei primi giorni della versione 8,
+ * quando prezzo e data valevano per ognuna: si ripetono su tutte.
+ */
+private fun othersToRestore(copies: Int, others: List<CoinCopy>?, priceCents: Int?, purchasedOn: Long?): List<CoinCopy> {
+    val size = copies.coerceIn(1, MAX_COPIES) - 1
+    return others?.padded(size) ?: List(size) { CoinCopy(priceCents, purchasedOn) }
+}
+
 @Serializable
 data class BackupItem(
     val coinKey: String,
@@ -159,6 +176,9 @@ data class BackupItem(
     val addedAt: Long,
     /** Numero di copie (dalla versione 8); 1 in tutti i file precedenti. */
     val copies: Int = 1,
+    /** La nota della prima moneta e i dati delle altre: vedi [othersToRestore] per `null` con più copie. */
+    val coinNote: String = "",
+    val others: List<CoinCopy>? = null,
 )
 
 fun CollectionItem.toBackupItem() = BackupItem(
@@ -172,6 +192,8 @@ fun CollectionItem.toBackupItem() = BackupItem(
     tema = tema,
     addedAt = addedAt,
     copies = copies,
+    coinNote = coinNote,
+    others = othersToBackup(),
 )
 
 /** Null se la qualità non è più riconosciuta (backup di una versione futura): la voce viene saltata. */
@@ -188,6 +210,8 @@ fun BackupItem.toCollectionItem(): CollectionItem? {
         tema = tema,
         addedAt = addedAt,
         copies = copies.coerceIn(1, MAX_COPIES),
+        coinNote = coinNote,
+        others = othersToRestore(copies, others, priceCents, purchasedOn),
     )
 }
 
@@ -211,6 +235,9 @@ data class RegularBackupItem(
     val addedAt: Long,
     /** Numero di copie (dalla versione 8); 1 in tutti i file precedenti. */
     val copies: Int = 1,
+    /** La nota della prima moneta e i dati delle altre: vedi [othersToRestore] per `null` con più copie. */
+    val coinNote: String = "",
+    val others: List<CoinCopy>? = null,
 )
 
 fun RegularCollectionItem.toBackupItem() = RegularBackupItem(
@@ -225,6 +252,8 @@ fun RegularCollectionItem.toBackupItem() = RegularBackupItem(
     paese = paese,
     addedAt = addedAt,
     copies = copies,
+    coinNote = coinNote,
+    others = othersToBackup(),
 )
 
 /** Null se la qualità non è più riconosciuta (backup di una versione futura): la voce viene saltata. */
@@ -242,6 +271,8 @@ fun RegularBackupItem.toCollectionItem(): RegularCollectionItem? {
         paese = paese,
         addedAt = addedAt,
         copies = copies.coerceIn(1, MAX_COPIES),
+        coinNote = coinNote,
+        others = othersToRestore(copies, others, priceCents, purchasedOn),
     )
 }
 
