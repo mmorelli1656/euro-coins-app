@@ -6,6 +6,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.TableView
 import androidx.compose.runtime.rememberCoroutineScope
+import com.michele.eurocoins.widget.WidgetBackground
+import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.data.collectionCsvFileName
 import com.michele.eurocoins.ui.components.CsvExportProPrompt
 import java.time.LocalDate
@@ -123,6 +125,7 @@ fun SettingsScreen(
     val proState by billing.state.collectAsState()
     val isPro = proState.isPro
     val themeMode by settingsViewModel.themeMode.collectAsState()
+    val widgetStyle by settingsViewModel.widgetStyle.collectAsState()
     val owned by settingsViewModel.ownedCounts.collectAsState()
     val backupState by backupViewModel.state.collectAsState()
     var confirmReset by remember { mutableStateOf(false) }
@@ -260,6 +263,32 @@ fun SettingsScreen(
                                 selected = themeMode,
                                 label = { it.label },
                                 onSelect = settingsViewModel::setThemeMode,
+                            )
+                        }
+                    }
+
+                    SectionHeader("Widgets")
+                    SettingsCard {
+                        // I colori del telefono esistono da Android 12: prima c'è solo la trasparenza.
+                        if (WidgetColors.phoneAvailable) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Colors", style = MaterialTheme.typography.titleMedium)
+                                SegmentedChoice(
+                                    options = WidgetColors.entries,
+                                    selected = widgetStyle.colors,
+                                    label = { it.label },
+                                    onSelect = { settingsViewModel.setWidgetStyle(widgetStyle.copy(colors = it)) },
+                                )
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Background", style = MaterialTheme.typography.titleMedium)
+                            SegmentedChoice(
+                                options = WidgetBackground.entries,
+                                selected = widgetStyle.background,
+                                label = { it.label },
+                                onSelect = { settingsViewModel.setWidgetStyle(widgetStyle.copy(background = it)) },
                             )
                         }
                     }

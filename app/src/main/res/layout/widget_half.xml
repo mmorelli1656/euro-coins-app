@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Un catalogo: nome, anello con il "+", "x of y". Titolo e numeri hanno altezza fissa e si restringono per starci
-     (caratteri grandi, widget stretti); l'anello e il margine del "+" si decidono da codice (vedi widgetLayout). -->
+     (caratteri grandi, widget stretti); l'anello e il margine del "+" si decidono da codice (vedi widgetLayout).
+     Le immagini sono bianche e prendono il colore dal tint (i valori qui sono quelli di Euro Coins). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_half"
     android:layout_width="match_parent"
@@ -35,19 +36,43 @@
             android:layout_height="wrap_content">
 
             <ImageView
-                android:id="@+id/widget_ring"
+                android:id="@+id/widget_ring_ink"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:importantForAccessibility="no" />
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_on_fill" />
+
+            <ImageView
+                android:id="@+id/widget_ring_wave"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:importantForAccessibility="no"
+                android:tint="@color/widget_ring" />
         </FrameLayout>
 
-        <ImageView
+        <FrameLayout
             android:id="@+id/widget_add"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_gravity="bottom|end"
-            android:scaleType="center"
-            android:src="@drawable/widget_plus" />
+            android:layout_gravity="bottom|end">
+
+            <ImageView
+                android:id="@+id/widget_add_circle"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_plus_circle" />
+
+            <ImageView
+                android:id="@+id/widget_add_cross"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/widget_plus_cross"
+                android:tint="@color/widget_plus_ink" />
+        </FrameLayout>
     </FrameLayout>
 
     <TextView

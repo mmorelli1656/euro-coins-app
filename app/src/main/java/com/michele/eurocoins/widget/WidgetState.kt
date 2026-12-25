@@ -11,8 +11,13 @@ import com.michele.eurocoins.ui.components.ringPercentLabel
 import com.michele.eurocoins.ui.components.ringRadius
 import com.michele.eurocoins.ui.theme.ThemeMode
 
-/** Ciò che i widget mostrano: l'avanzamento dei due cataloghi e il tema scelto nell'app. */
-data class WidgetState(val commemorative: Progress, val regular: Progress, val theme: ThemeMode) {
+/** Ciò che i widget mostrano: l'avanzamento dei due cataloghi, il tema scelto nell'app e l'aspetto dei widget. */
+data class WidgetState(
+    val commemorative: Progress,
+    val regular: Progress,
+    val theme: ThemeMode,
+    val style: WidgetStyle = WidgetStyle(),
+) {
     /** Falso finché il catalogo non è stato letto: il widget non deve mostrare "0 of 0". */
     val loaded: Boolean get() = commemorative.total > 0 && regular.total > 0
 }
@@ -40,7 +45,10 @@ internal data class WidgetLayout(
     val plusPaddingDp: Float,
     /** Falso nei widget così bassi che il titolo taglierebbe il resto. */
     val showTitle: Boolean,
-)
+) {
+    /** Centro del "+" dentro l'immagine dell'anello (x e y): il riquadro è largo anello + 2 margini, senza margine sopra. */
+    val plusCenterDp: Float get() = ringDp + plusPaddingDp - PLUS_HALF_DP
+}
 
 /** Raggio del "+" di tocco (48 dp): il suo centro sta a 24 dp dal bordo destro e basso del riquadro. */
 private const val PLUS_HALF_DP = 24f

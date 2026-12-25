@@ -44,13 +44,16 @@ class EuroCoinsApplication : Application() {
     }
 
     private fun widgetStates(): Flow<WidgetState> = combine(
-        repository.coins,
-        repository.ownedKeys,
-        regularIssueRepository.series,
-        regularIssueRepository.collectionItems,
-        themePreference.mode,
-        ::widgetState,
-    )
+        combine(
+            repository.coins,
+            repository.ownedKeys,
+            regularIssueRepository.series,
+            regularIssueRepository.collectionItems,
+            themePreference.mode,
+            ::widgetState,
+        ),
+        userSettings.widgetStyle,
+    ) { state, style -> state.copy(style = style) }
 
     /** Lo stato dei widget con il catalogo letto, popolandolo se l'app non è mai stata aperta (o è stata aggiornata). */
     suspend fun loadedWidgetState(): WidgetState {

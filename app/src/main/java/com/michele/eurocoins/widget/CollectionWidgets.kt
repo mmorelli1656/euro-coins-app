@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Typeface
+import android.os.Build
 import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
@@ -13,6 +14,7 @@ import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.ColorRes
 import com.michele.eurocoins.MainActivity
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
@@ -29,9 +31,46 @@ private enum class Catalog(
     REGULAR("Regular Issues", WidgetRequest.OPEN_REGULAR, WidgetRequest.ADD_REGULAR, "Add a Regular Issues coin"),
 }
 
-/** Il colore dei testi del widget quando il tema è forzato dall'app (con System decidono le risorse, chiare e scure). */
-private const val ON_FILL_LIGHT = 0xFFFFFFFF.toInt()
-private const val ON_FILL_DARK = 0xFFE6ECE8.toInt()
+/** I colori di un widget, come risorse: così il launcher le risolve con il suo tema (e il suo sfondo). */
+private class Palette(
+    @ColorRes val fill: Int,
+    @ColorRes val onFill: Int,
+    @ColorRes val ring: Int,
+    @ColorRes val plusFill: Int,
+    @ColorRes val plusInk: Int,
+)
+
+/** La tavolozza per i colori scelti e il tema dell'app; con System le risorse cambiano da sole con il telefono. */
+private fun palette(colors: WidgetColors, theme: ThemeMode): Palette =
+    if (colors == WidgetColors.PHONE && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        when (theme) {
+            ThemeMode.SYSTEM -> Palette(
+                R.color.widget_phone_fill, R.color.widget_phone_on_fill, R.color.widget_phone_ring,
+                R.color.widget_phone_plus_fill, R.color.widget_phone_plus_ink,
+            )
+            ThemeMode.LIGHT -> Palette(
+                R.color.widget_phone_fill_light, R.color.widget_phone_on_fill_light, R.color.widget_phone_ring_light,
+                R.color.widget_phone_plus_fill_light, R.color.widget_phone_plus_ink_light,
+            )
+            ThemeMode.DARK -> Palette(
+                R.color.widget_phone_fill_dark, R.color.widget_phone_on_fill_dark, R.color.widget_phone_ring_dark,
+                R.color.widget_phone_plus_fill_dark, R.color.widget_phone_plus_ink_dark,
+            )
+        }
+    } else {
+        // Anello e "+" di Euro Coins sono uguali nei due temi: cambiano solo fondo e testi.
+        val fill = when (theme) {
+            ThemeMode.SYSTEM -> R.color.widget_fill
+            ThemeMode.LIGHT -> R.color.widget_fill_light
+            ThemeMode.DARK -> R.color.widget_fill_dark
+        }
+        val onFill = when (theme) {
+            ThemeMode.SYSTEM -> R.color.widget_on_fill
+            ThemeMode.LIGHT -> R.color.widget_on_fill_light
+            ThemeMode.DARK -> R.color.widget_on_fill_dark
+        }
+        Palette(fill, onFill, R.color.widget_ring, R.color.widget_plus_fill, R.color.widget_plus_ink)
+    }
 
 /** Misure di un widget senza informazioni dal launcher. */
 private const val DEFAULT_WIDTH_DP = 170
@@ -62,32 +101,51 @@ object CollectionWidgets {
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
         val layout = widgetLayout(width / kind.catalogs.size, height)
         val theme = state?.theme ?: ThemeMode.SYSTEM
+        val style = state?.style ?: WidgetStyle()
+        val colors = palette(style.colors, theme)
 
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)
-        frame.setInt(android.R.id.background, "setBackgroundResource", background(theme))
+        frame.tint(context, R.id.widget_background, colors.fill, theme)
+        frame.setInt(R.id.widget_background, "setImageAlpha", style.background.alpha)
         val both = kind.catalogs.size == 2
         frame.setViewVisibility(R.id.widget_divider, if (both) View.VISIBLE else View.GONE)
         frame.setViewVisibility(R.id.widget_slot_b, if (both) View.VISIBLE else View.GONE)
-        frame.setInt(R.id.widget_divider, "setBackgroundResource", divider(theme))
+        frame.color(context, R.id.widget_divider, "setBackgroundColor", colors.onFill, theme)
         val slots = listOf(R.id.widget_slot_a, R.id.widget_slot_b)
         kind.catalogs.forEachIndexed { i, catalog ->
             val progress = state?.takeIf { it.loaded }?.let { if (catalog == Catalog.COMMEMORATIVE) it.commemorative else it.regular }
             // Ogni volta si ricrea la metà da capo: riapplicando sulla stessa vista, i colori forzati resterebbero
             // anche tornando a "System".
             frame.removeAllViews(slots[i])
-            frame.addView(slots[i], half(context, catalog, progress, layout, theme))
+            frame.addView(slots[i], half(context, catalog, progress, layout, colors, theme))
         }
         return frame
     }
 
-    private fun half(context: Context, catalog: Catalog, progress: Progress?, layout: WidgetLayout, theme: ThemeMode): RemoteViews {
+    private fun half(
+        context: Context,
+        catalog: Catalog,
+        progress: Progress?,
+        layout: WidgetLayout,
+        colors: Palette,
+        theme: ThemeMode,
+    ): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_half)
         views.setTextViewText(R.id.widget_title, catalog.title)
         views.setViewVisibility(R.id.widget_title, if (layout.showTitle) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.widget_count, progress?.let(::countText) ?: "—")
-        views.setImageViewBitmap(R.id.widget_ring, ringBitmap(context.resources, layout.ringDp, progress))
+        val masks = ringMasks(context.resources, layout.ringDp, progress, layout.plusCenterDp)
+        views.setImageViewBitmap(R.id.widget_ring_ink, masks.ink)
+        views.setImageViewBitmap(R.id.widget_ring_wave, masks.wave)
         val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, layout.plusPaddingDp, context.resources.displayMetrics).toInt()
         views.setViewPadding(R.id.widget_ring_box, padding, 0, padding, padding)
+
+        views.color(context, R.id.widget_title, "setTextColor", colors.onFill, theme)
+        views.color(context, R.id.widget_count, "setTextColor", colors.onFill, theme)
+        views.tint(context, R.id.widget_ring_ink, colors.onFill, theme)
+        views.tint(context, R.id.widget_ring_wave, colors.ring, theme)
+        views.tint(context, R.id.widget_add_circle, colors.plusFill, theme)
+        views.tint(context, R.id.widget_add_cross, colors.plusInk, theme)
 
         views.setContentDescription(
             R.id.widget_half,
@@ -99,16 +157,24 @@ object CollectionWidgets {
         )
         views.setContentDescription(R.id.widget_add, catalog.addDescription)
 
-        if (theme != ThemeMode.SYSTEM) {
-            val onFill = if (theme == ThemeMode.DARK) ON_FILL_DARK else ON_FILL_LIGHT
-            views.setTextColor(R.id.widget_title, onFill)
-            views.setTextColor(R.id.widget_count, onFill)
-            views.setImageViewResource(R.id.widget_add, if (theme == ThemeMode.DARK) R.drawable.widget_plus_dark else R.drawable.widget_plus_light)
-        }
-
         views.setOnClickPendingIntent(R.id.widget_half, openApp(context, catalog.open))
         views.setOnClickPendingIntent(R.id.widget_add, openApp(context, catalog.add))
         return views
+    }
+
+    private fun RemoteViews.tint(context: Context, viewId: Int, @ColorRes color: Int, theme: ThemeMode) =
+        color(context, viewId, "setColorFilter", color, theme)
+
+    /**
+     * Da Android 12 il launcher risolve la risorsa da sé, quindi con System segue il telefono. Prima si può solo
+     * passare un colore fisso: lo si fa quando il tema è forzato, con System restano quelli scritti nel layout.
+     */
+    private fun RemoteViews.color(context: Context, viewId: Int, method: String, @ColorRes color: Int, theme: ThemeMode) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            setColor(viewId, method, color)
+        } else if (theme != ThemeMode.SYSTEM) {
+            setInt(viewId, method, context.getColor(color))
+        }
     }
 
     /** "94 of 616", con il primo numero più grande e in grassetto. */
@@ -118,18 +184,6 @@ object CollectionWidgets {
             setSpan(StyleSpan(Typeface.BOLD), 0, owned.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(RelativeSizeSpan(1.3f), 0, owned.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
-    }
-
-    private fun background(theme: ThemeMode): Int = when (theme) {
-        ThemeMode.SYSTEM -> R.drawable.widget_bg
-        ThemeMode.LIGHT -> R.drawable.widget_bg_light
-        ThemeMode.DARK -> R.drawable.widget_bg_dark
-    }
-
-    private fun divider(theme: ThemeMode): Int = when (theme) {
-        ThemeMode.SYSTEM -> R.color.widget_line
-        ThemeMode.LIGHT -> R.color.widget_line_light
-        ThemeMode.DARK -> R.color.widget_line_dark
     }
 
     private fun openApp(context: Context, request: WidgetRequest): PendingIntent {
