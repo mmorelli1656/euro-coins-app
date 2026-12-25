@@ -1,13 +1,8 @@
 package com.michele.eurocoins.data.backup
 
-import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionDao
-import com.michele.eurocoins.data.CollectionItem
-import com.michele.eurocoins.data.Goal
 import com.michele.eurocoins.data.GoalStore
-import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.RegularCollectionDao
-import com.michele.eurocoins.data.RegularCollectionItem
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
@@ -45,18 +40,15 @@ class BackupService(
         val goals = goalStore.goals.value
         // Un backup vuoto non serve a niente e sovrascriverebbe quello buono: vale per il manuale come per l'automatico.
         if (items.isEmpty() && regularItems.isEmpty()) throw BackupException(EMPTY_COLLECTION_MESSAGE)
-        val file = BackupFile(
-            // La versione 6 solo se c'è un obiettivo, la 5 solo se una voce ha una zecca: chi non usa né le lettere né gli obiettivi
-            // continua a scrivere la 4 e un altro telefono non ancora aggiornato può ripristinare lo stesso file.
-            schemaVersion = BackupFile.versionFor(
-                hasMints = items.any { it.mint != NO_MINT } || regularItems.any { it.mint != NO_MINT },
-                hasGoals = goals.isNotEmpty(),
-                hasNoFinish = items.any { it.quality == CoinQuality.NO_FINISH } || regularItems.any { it.quality == CoinQuality.NO_FINISH },
-            ),
+        // La versione è la più bassa che contiene tutto: chi non usa le funzioni nuove può ancora ripristinare lo stesso file
+        // su un altro telefono non aggiornato.
+        val file = BackupFile.of(
+            items = items,
+            regularItems = regularItems,
+            goals = goals,
+            notes = collectionDao.getAllNotes(),
+            regularNotes = regularCollectionDao.getAllNotes(),
             exportedAt = System.currentTimeMillis(),
-            items = items.map { it.toBackupItem() },
-            regularItems = regularItems.map { it.toBackupItem() },
-            goals = goals.map { it.toBackupGoal() },
         )
         drive.upload(token, BackupFile.encode(file))
         snapshots.save(file)
@@ -77,11 +69,12 @@ class BackupService(
             ?: throw BackupException(if (usePrevious) "No previous version found on this Google account." else "No backup found on this Google account.")
         val file = BackupFile.decode(drive.download(token, info.id))
         val items = file.items.mapNotNull { it.toCollectionItem() }
-        collectionDao.replaceAll(items, notes = null)
+        // Un file precedente alla versione 8 non sa niente di note: quelle delle monete che restano non si toccano.
+        collectionDao.replaceAll(items, notes = if (file.includesNotes) file.notes.map { it.toCollectionNote() } else null)
         var restored = items.size
         if (file.includesRegularIssues) {
             val regularItems = file.regularItems.mapNotNull { it.toCollectionItem() }
-            regularCollectionDao.replaceAll(regularItems, notes = null)
+            regularCollectionDao.replaceAll(regularItems, notes = if (file.includesNotes) file.regularNotes.map { it.toCollectionNote() } else null)
             restored += regularItems.size
         }
         // Gli obiettivi si sostituiscono solo se il file li porta (versione 6): un backup più vecchio non deve cancellare quelli del telefono.
@@ -109,7 +102,10 @@ class BackupService(
 
     /** Rapporto attuale tra collezione locale e ultimo backup, calcolato una volta. */
     suspend fun currentStatus(): BackupStatus =
-        backupStatus(snapshots.snapshot.value, collectionDao.getAll(), regularCollectionDao.getAll(), goalStore.goals.value)
+        backupStatus(
+            snapshots.snapshot.value, collectionDao.getAll(), regularCollectionDao.getAll(), goalStore.goals.value,
+            collectionDao.getAllNotes(), regularCollectionDao.getAllNotes(),
+        )
 
     /** Come [currentStatus] ma aggiornato a ogni modifica della collezione o del backup. */
     fun observeStatus(): Flow<BackupStatus> = combine(
@@ -117,15 +113,11 @@ class BackupService(
         regularCollectionDao.observeAll(),
         snapshots.snapshot,
         goalStore.goals,
-        ::statusOf,
-    )
-
-    private fun statusOf(
-        items: List<CollectionItem>,
-        regularItems: List<RegularCollectionItem>,
-        snapshot: BackupFile?,
-        goals: List<Goal>,
-    ) = backupStatus(snapshot, items, regularItems, goals)
+        // `combine` accetta al massimo cinque flussi diversi: le due note viaggiano insieme.
+        combine(collectionDao.observeNotes(), regularCollectionDao.observeNotes(), ::Pair),
+    ) { items, regularItems, snapshot, goals, (notes, regularNotes) ->
+        backupStatus(snapshot, items, regularItems, goals, notes, regularNotes)
+    }
 
     /** Si dimentica l'ultimo backup noto (cambio di account): lo stato torna "non verificabile". */
     fun forgetSnapshot() = snapshots.clear()

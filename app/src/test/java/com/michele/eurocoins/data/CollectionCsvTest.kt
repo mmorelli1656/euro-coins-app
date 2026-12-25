@@ -41,7 +41,7 @@ class CollectionCsvTest {
     fun theHeaderComesFirstAfterTheBomWithCrlfLines() {
         val text = collectionCsv(emptyList())
         assertEquals("﻿" + CSV_HEADER.joinToString(",") + "\r\n", text)
-        assertEquals(11, CSV_HEADER.size)
+        assertEquals(13, CSV_HEADER.size)
     }
 
     @Test
@@ -50,8 +50,8 @@ class CollectionCsvTest {
         val row = rows(listOf(item(coin, CoinQuality.BU, mint = "D", price = 1250))).single()
         assertEquals(
             listOf(
-                "Commemorative", coin.displayCountry(), "2023", coin.displayTema(), "", "BU", "D", "",
-                "12.50", "2026-03-12", "1970-01-02",
+                "Commemorative", coin.displayCountry(), "2023", coin.displayTema(), "", "BU", "D", "", "1",
+                "12.50", "2026-03-12", "1970-01-02", "",
             ),
             row,
         )
@@ -79,7 +79,7 @@ class CollectionCsvTest {
         )
         val row = rows(listOf(gone)).single()
         assertEquals(listOf("Commemorative", "Italia", "2004", "Old theme"), row.take(4))
-        assertEquals("", row[10]) // nessuna data di aggiunta nota
+        assertEquals("", row[11]) // nessuna data di aggiunta nota
     }
 
     @Test
@@ -124,9 +124,9 @@ class CollectionCsvTest {
     @Test
     fun noPriceAndAZeroPriceAreBothEmpty() {
         val coin = coins.first()
-        assertEquals("", rows(listOf(item(coin, price = null))).single()[8])
-        assertEquals("", rows(listOf(item(coin, price = 0))).single()[8])
-        assertEquals("0.05", rows(listOf(item(coin, price = 5))).single()[8])
+        assertEquals("", rows(listOf(item(coin, price = null))).single()[9])
+        assertEquals("", rows(listOf(item(coin, price = 0))).single()[9])
+        assertEquals("0.05", rows(listOf(item(coin, price = 5))).single()[9])
     }
 
     @Test
@@ -142,7 +142,7 @@ class CollectionCsvTest {
     fun theSemicolonFormatWritesCommaDecimalsAndQuotesOnlyAroundSemicolons() {
         val coin = coins.first()
         val rows = collectionCsvRows(listOf(item(coin, price = 1250)), emptyList(), coins, series, ZoneOffset.UTC, CsvFormat.SEMICOLON)
-        assertEquals("12,50", rows.single().cells[8])
+        assertEquals("12,50", rows.single().cells[9])
         val text = collectionCsv(listOf(CsvRow(listOf("Germany", "a, b", "x;y", "12,50"))), CsvFormat.SEMICOLON)
         assertTrue(text.startsWith("﻿Catalog;Country;Year;"))
         // Una virgola nel titolo non serve più racchiuderla; un punto e virgola sì. Il prezzo "12,50" resta una cella.
@@ -152,5 +152,23 @@ class CollectionCsvTest {
     @Test
     fun theFileNameCarriesTheDate() {
         assertEquals("euro-coins-collection-2026-12-19.csv", collectionCsvFileName(LocalDate.of(2026, 12, 19)))
+    }
+
+    @Test
+    fun copiesAndNotesHaveTheirOwnColumns() {
+        val coin = coins.first()
+        val s = seriesOf("Austria").first()
+        val out = collectionCsvRows(
+            items = listOf(item(coin).copy(copies = 3), item(coin, CoinQuality.BU)),
+            regularItems = listOf(regularItem(s, "1 euro", 2010).copy(copies = 2), regularItem(s, "1 euro", 2011)),
+            coins = coins,
+            allSeries = series,
+            notes = mapOf(coin.stableKey to "Paris, page 4"),
+            regularNotes = listOf(RegularCollectionNote(s.stableKey, "1 euro", 2010, "", "From a friend")),
+        ).map { it.cells }
+        assertTrue(out.all { it.size == CSV_HEADER.size })
+        assertEquals(listOf("3", "1", "2", "1"), out.map { it[CSV_HEADER.indexOf("Copies")] })
+        // La nota è della moneta: si ripete su ogni finitura; nelle Regular è dell'anno.
+        assertEquals(listOf("Paris, page 4", "Paris, page 4", "From a friend", ""), out.map { it[CSV_HEADER.indexOf("Note")] })
     }
 }

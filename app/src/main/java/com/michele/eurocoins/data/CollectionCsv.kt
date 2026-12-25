@@ -15,6 +15,9 @@ import java.util.Locale
  * chiavi interne: il file si legge in un foglio di calcolo, non si reimporta (per quello c'è il backup su Drive).
  * Una voce la cui moneta non è più nel catalogo esce lo stesso, con paese/anno/tema salvati nella voce.
  *
+ * "Copies" sta prima del prezzo, che vale per UNA moneta; "Note" è l'ultima colonna, ripetuta su ogni voce della moneta
+ * (così un filtro o un ordinamento nel foglio non la perde).
+ *
  * Formato: RFC 4180 (virgolette doppie dove servono, righe CRLF), con il BOM UTF-8 in testa perché Excel
  * altrimenti legge gli accenti come Latin-1. Date ISO ("2026-03-12"): ordinabili, senza ambiguità tra giorno e mese,
  * e Excel le riconosce in ogni lingua. Separatore e decimali seguono la lingua del telefono ([CsvFormat.forLocale]).
@@ -40,7 +43,7 @@ internal data class CsvFormat(val separator: Char, val decimal: Char) {
 }
 
 internal val CSV_HEADER = listOf(
-    "Catalog", "Country", "Year", "Coin", "Series", "Finish", "Mint", "Variety", "Price (EUR)", "Date", "Added",
+    "Catalog", "Country", "Year", "Coin", "Series", "Finish", "Mint", "Variety", "Copies", "Price (EUR)", "Date", "Added", "Note",
 )
 
 /** Una riga del file, già nel testo che compare (stringa vuota = nessun valore). */
@@ -58,6 +61,8 @@ internal fun collectionCsvRows(
     allSeries: List<RegularIssueSeries>,
     zone: ZoneId = ZoneId.systemDefault(),
     format: CsvFormat = CsvFormat.COMMA,
+    notes: Map<String, String> = emptyMap(),
+    regularNotes: List<RegularCollectionNote> = emptyList(),
 ): List<CsvRow> {
     val coinOrder = coins.withIndex().associate { (i, coin) -> coin.stableKey to (i to coin) }
     val commemorative = items
@@ -78,9 +83,11 @@ internal fun collectionCsvRows(
                     item.quality.label,
                     item.mint,
                     "",
+                    item.copies.toString(),
                     csvPrice(item.priceCents, format),
                     csvDay(item.purchasedOn),
                     csvAdded(item.addedAt, zone),
+                    notes[item.coinKey].orEmpty(),
                 ),
             )
         }
@@ -109,9 +116,11 @@ internal fun collectionCsvRows(
                 item.quality.label,
                 item.mint,
                 item.variety,
+                item.copies.toString(),
                 csvPrice(item.priceCents, format),
                 csvDay(item.purchasedOn),
                 csvAdded(item.addedAt, zone),
+                regularNotes.firstOrNull { item.hasNote(it) }?.note.orEmpty(),
             ),
         )
     }.sortedWith(

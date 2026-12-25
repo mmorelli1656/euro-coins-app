@@ -70,6 +70,9 @@ class RegularIssueRepository(
     suspend fun exportSnapshot(): Pair<List<RegularIssueSeries>, List<RegularCollectionItem>> =
         dao.observeAll().first() to collectionDao.getAll()
 
+    /** Le note lette ora dal database, per l'export CSV. */
+    suspend fun exportNotes(): List<RegularCollectionNote> = collectionDao.getAllNotes()
+
     /** Svuota la collezione Regular dell'utente, note comprese; il catalogo `regular_issue_series` non viene toccato. */
     suspend fun resetCollection() = collectionDao.deleteAll()
 

@@ -89,7 +89,10 @@ class SettingsViewModel(
                     val (coins, items) = repository.exportSnapshot()
                     val (series, regularItems) = regularIssueRepository.exportSnapshot()
                     val format = CsvFormat.forLocale(Locale.getDefault())
-                    val rows = collectionCsvRows(items, regularItems, coins, series, format = format)
+                    val rows = collectionCsvRows(
+                        items, regularItems, coins, series, format = format,
+                        notes = repository.exportNotes(), regularNotes = regularIssueRepository.exportNotes(),
+                    )
                     val stream = resolver.openOutputStream(uri, "wt") ?: error("no stream")
                     stream.use { it.write(collectionCsv(rows, format).toByteArray(Charsets.UTF_8)) }
                     rows.size

@@ -73,6 +73,9 @@ class CoinRepository(
     suspend fun exportSnapshot(): Pair<List<Coin>, List<CollectionItem>> =
         dao.observeAll().first().inCatalogOrder() to collectionDao.getAll()
 
+    /** Le note lette ora dal database, per l'export CSV. */
+    suspend fun exportNotes(): Map<String, String> = collectionDao.getAllNotes().associate { it.coinKey to it.note }
+
     /** Svuota la collezione dell'utente, note comprese; il catalogo `coins` non viene toccato. */
     suspend fun resetCollection() = collectionDao.deleteAll()
 
