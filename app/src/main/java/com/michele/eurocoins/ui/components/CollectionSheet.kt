@@ -68,6 +68,7 @@ import com.michele.eurocoins.data.canSaveCollection
 import com.michele.eurocoins.data.formatPurchaseDate
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.displayTema
+import com.michele.eurocoins.data.CoinCopy
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
@@ -301,7 +302,7 @@ fun CollectionSheet(
                         (hiddenRemain && note != savedNote),
                     onClick = {
                         val entries = checked.filterValues { it }.keys
-                            .associateWith { FinishEntry(parsePriceCents(prices[it].orEmpty()), dates[it], copies[it] ?: 1) }
+                            .associateWith { FinishEntry(parsePriceCents(prices[it].orEmpty()), dates[it], others = List((copies[it] ?: 1) - 1) { CoinCopy() }) }
                         // Tutto deselezionato toglie la moneta, e con lei la nota scritta a mano: prima lo si dice.
                         if (entries.isEmpty() && savedNote.isNotEmpty() && !hiddenRemain) {
                             confirmRemove = true

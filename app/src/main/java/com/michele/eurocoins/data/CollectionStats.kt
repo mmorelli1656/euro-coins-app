@@ -55,9 +55,10 @@ sealed interface MilestoneTarget {
 }
 
 /**
- * Quanto speso, solo da ciò che l'utente ha scritto (prezzo e data sono facoltativi). [itemsWithPrice] su [totalItems] è
+ * Quanto speso, solo da ciò che l'utente ha scritto (prezzo e data sono facoltativi). Si contano le singole MONETE, copie
+ * comprese, perché ognuna ha il suo prezzo e la sua data. [itemsWithPrice] su [totalItems] è
  * la copertura che la schermata mostra accanto ai numeri: senza, un totale parziale si leggerebbe come completo.
- * [byYear] è la spesa per anno di acquisto delle sole voci che hanno SIA il prezzo SIA la data ([itemsInYears]).
+ * [byYear] è la spesa per anno di acquisto delle sole monete che hanno SIA il prezzo SIA la data ([itemsInYears]).
  */
 data class SpendingStats(
     val totalCents: Long,
@@ -65,17 +66,15 @@ data class SpendingStats(
     val totalItems: Int,
     val byYear: List<Pair<Int, Long>>,
     val itemsInYears: Int,
-    /** Tutte le voci con un prezzo, dalla più cara: il podio ne mostra tre, il pannello "See all" tutte. */
+    /** Tutte le monete con un prezzo, dalla più cara: il podio ne mostra tre, il pannello "See all" tutte. */
     val ranking: List<SpentItem> = emptyList(),
-    /** Le monete con un prezzo contando le copie: il prezzo vale per una moneta, quindi la media si fa su queste. */
-    val coinsWithPrice: Int = itemsWithPrice,
 ) {
-    val averageCents: Long get() = if (coinsWithPrice == 0) 0 else totalCents / coinsWithPrice
+    val averageCents: Long get() = if (itemsWithPrice == 0) 0 else totalCents / itemsWithPrice
 }
 
 /**
- * Una voce di collezione con un prezzo, già in forma da mostrare. Si classificano le VOCI (finitura, annata, zecca) e non
- * le monete: la stessa moneta in BU a 35 € e Standard a 5 € sono due righe, con la finitura che le distingue.
+ * Una moneta con un prezzo, già in forma da mostrare. La stessa moneta in BU a 35 € e Standard a 5 € sono due righe, con la
+ * finitura che le distingue, e così due doppioni pagati diversamente.
  * [what] è l'anno per le commemorative, "2 euro · 2005" per i tagli Regular; [finish] "BU", "Standard · D" (zecca)
  * o "Standard · EFS" (varietà). [imageUrl] è la foto del lato nazionale: null per le monete senza foto o fuori
  * catalogo (microstato nascosto dalle Impostazioni: la spesa le conta lo stesso, la foto non c'è).
@@ -238,30 +237,23 @@ internal fun spendingOf(
     coins: List<Coin> = emptyList(),
     series: List<RegularIssueSeries> = emptyList(),
 ): SpendingStats? {
-    // Un prezzo a 0 vale "non indicato", come altrove nell'app. Il prezzo è di UNA moneta: la spesa è prezzo per copie.
-    val entries = items.map { SpentEntry(it.priceCents, it.copies, it.purchasedOn) } +
-        regularItems.map { SpentEntry(it.priceCents, it.copies, it.purchasedOn) }
-    val priced = entries.filter { it.totalCents > 0 }
-    if (priced.isEmpty()) return null
-    val dated = priced.filter { it.day != null }
+    // Un prezzo a 0 vale "non indicato", come altrove nell'app.
+    val all = (items + regularItems).flatMap { it.coins() }
+    val priced = all.filter { (it.priceCents ?: 0) > 0 }
+    val totalCents = priced.totalCents() ?: return null
+    val dated = priced.filter { it.purchasedOn != null }
     val byYear = dated
-        .groupBy { LocalDate.ofEpochDay(it.day!!).year }
-        .map { (year, list) -> year to list.sumOf { it.totalCents } }
+        .groupBy { LocalDate.ofEpochDay(it.purchasedOn!!).year }
+        .map { (year, list) -> year to (list.totalCents() ?: 0L) }
         .sortedBy { it.first }
     return SpendingStats(
-        totalCents = priced.sumOf { it.totalCents },
+        totalCents = totalCents,
         itemsWithPrice = priced.size,
-        totalItems = entries.size,
+        totalItems = all.size,
         byYear = byYear,
         itemsInYears = dated.size,
         ranking = spentRanking(items, regularItems, coins, series),
-        coinsWithPrice = priced.sumOf { it.copies },
     )
-}
-
-/** Prezzo di una moneta, copie e giorno di acquisto di una voce. */
-private class SpentEntry(price: Int?, val copies: Int, val day: Long?) {
-    val totalCents: Long = (price ?: 0).coerceAtLeast(0).toLong() * copies
 }
 
 /**
@@ -290,7 +282,7 @@ internal fun viewedDenomination(
 
 internal fun mintSuffix(mint: String) = if (mint == NO_MINT) "" else " · $mint"
 
-/** Le voci con prezzo, dalla più cara; a pari prezzo la più recente (data di acquisto) e poi il nome, per un ordine stabile. */
+/** Le monete con prezzo, dalla più cara; a pari prezzo la più recente (data di acquisto) e poi il nome, per un ordine stabile. */
 private fun spentRanking(
     items: List<CollectionItem>,
     regularItems: List<RegularCollectionItem>,
@@ -299,7 +291,7 @@ private fun spentRanking(
 ): List<SpentItem> {
     val coinByKey = coins.associateBy { it.stableKey }
     val seriesByKey = series.associateBy { it.stableKey }
-    val commemorative = items.filter { (it.priceCents ?: 0) > 0 }.map { item ->
+    val commemorative = items.withPricedCoins().map { (item, copy) ->
         val coin = coinByKey[item.coinKey]
         SpentItem(
             country = coin?.displayCountry() ?: item.paese,
@@ -307,12 +299,12 @@ private fun spentRanking(
             finish = item.quality.label + mintSuffix(item.mint),
             imageUrl = coin?.takeIf { !it.immaginePlaceholder }?.urlImmagineFonte,
             isRegular = false,
-            priceCents = item.priceCents!!,
-            purchasedOn = item.purchasedOn,
+            priceCents = copy.priceCents!!,
+            purchasedOn = copy.purchasedOn,
             target = coin?.let { SpentTarget.Commemorative(it.id) },
         )
     }
-    val regular = regularItems.filter { (it.priceCents ?: 0) > 0 }.map { item ->
+    val regular = regularItems.withPricedCoins().map { (item, copy) ->
         val owner = seriesByKey[item.seriesKey]
         val year = if (item.anno == NO_YEAR) "" else " · ${item.anno}"
         SpentItem(
@@ -321,8 +313,8 @@ private fun spentRanking(
             finish = item.quality.label + (if (item.variety.isEmpty()) "" else " · ${item.variety}") + mintSuffix(item.mint),
             imageUrl = owner?.immagini?.firstOrNull { it.taglio == item.taglio }?.urlImmagineFonte,
             isRegular = true,
-            priceCents = item.priceCents!!,
-            purchasedOn = item.purchasedOn,
+            priceCents = copy.priceCents!!,
+            purchasedOn = copy.purchasedOn,
             target = owner?.let { viewedDenomination(series, it, item) },
         )
     }
@@ -330,3 +322,6 @@ private fun spentRanking(
         compareByDescending<SpentItem> { it.priceCents }.thenByDescending { it.purchasedOn ?: Long.MIN_VALUE }.thenBy { it.country },
     )
 }
+
+private fun <T : OwnedCoins> List<T>.withPricedCoins(): List<Pair<T, CoinCopy>> =
+    flatMap { item -> item.coins().filter { (it.priceCents ?: 0) > 0 }.map { item to it } }

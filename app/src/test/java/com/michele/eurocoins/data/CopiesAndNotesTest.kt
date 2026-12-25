@@ -60,13 +60,52 @@ class CopiesAndNotesTest {
     }
 
     @Test
-    fun theEnteredNumberOfCopiesIsSavedWithinTheLimits() {
-        fun copies(entered: Int?) = save(
+    fun theEnteredCoinsAreSavedWithinTheLimits() {
+        fun copies(others: Int?) = save(
             listOf(item(copies = 3)),
-            mapOf(MintFinish(NO_MINT, CoinQuality.STANDARD) to FinishEntry(null, null, entered)),
+            mapOf(MintFinish(NO_MINT, CoinQuality.STANDARD) to FinishEntry(null, null, others = others?.let { n -> List(n) { CoinCopy() } })),
             null,
-        ).single().copies
-        assertEquals(listOf(2, 1, 1, MAX_COPIES, 3), listOf(2, 1, 0, 500, null).map(::copies))
+        ).single().also { assertEquals(it.copies - 1, it.others.size) }.copies
+        assertEquals(listOf(2, 1, MAX_COPIES, 3), listOf(1, 0, 500, null).map(::copies))
+    }
+
+    @Test
+    fun everyCoinKeepsItsOwnPriceDateAndNote() {
+        val second = CoinCopy(300, 20_000L, "Small  scratch\n")
+        val saved = save(
+            emptyList(),
+            mapOf(MintFinish(NO_MINT, CoinQuality.STANDARD) to FinishEntry(null, 19_000L, " Found in Lisbon ", listOf(second, CoinCopy()))),
+            null,
+        ).single()
+        val coins = listOf(CoinCopy(null, 19_000L, "Found in Lisbon"), CoinCopy(300, 20_000L, "Small scratch"), CoinCopy())
+        assertEquals(coins, saved.coins())
+        assertEquals(3, saved.copies)
+        // Un salvataggio che non dice niente delle altre monete (e della nota) non le tocca: cambia solo la prima.
+        val again = save(listOf(saved), mapOf(MintFinish(NO_MINT, CoinQuality.STANDARD) to FinishEntry(100, null)), null).single()
+        assertEquals(listOf(coins[0].copy(priceCents = 100, purchasedOn = null)) + coins.drop(1), again.coins())
+
+        val regular = saveRegular(
+            entries = listOf(RegularCollectionEntry(2002, CoinQuality.STANDARD, 100, coinNote = "Mine", others = listOf(second))),
+            atOrigin = emptyList(),
+        ).single().items.single()
+        assertEquals(listOf(CoinCopy(100, null, "Mine"), CoinCopy(300, 20_000L, "Small scratch")), regular.coins())
+    }
+
+    @Test
+    fun coinsAreAlwaysAsManyAsTheCopies() {
+        assertEquals(List(3) { CoinCopy() }, item(copies = 3).coins())
+        assertEquals(1, item().copy(others = listOf(CoinCopy(5))).coins().size)
+        assertEquals(null, item(copies = 3).coins().totalCents())
+        assertEquals(700L, item(copies = 3).copy(priceCents = 500, others = listOf(CoinCopy(200), CoinCopy(0))).coins().totalCents())
+    }
+
+    @Test
+    fun theOtherCoinsSurviveTheDatabaseColumn() {
+        val converters = CoinCopyConverters()
+        val others = listOf(CoinCopy(300, 20_000L, "Say \"hi\", è mia"), CoinCopy())
+        assertEquals(others, converters.othersFromString(converters.othersToString(others)))
+        assertEquals("", converters.othersToString(emptyList()))
+        assertEquals(emptyList<CoinCopy>(), converters.othersFromString(""))
     }
 
     @Test
@@ -78,6 +117,7 @@ class CopiesAndNotesTest {
     fun copiesAndNotesAreDetailsToConfirmBeforeRemoving() {
         assertTrue(item().isSimple())
         assertFalse(item(copies = 2).isSimple())
+        assertFalse(item().copy(coinNote = "Mine").isSimple())
         assertEquals(QuickTap.CONFIRM_REMOVE, quickTapFor(listOf(item(copies = 2))))
         assertEquals(QuickTap.CONFIRM_REMOVE, quickTapFor(listOf(item()), hasNote = true))
         assertEquals(QuickTap.REMOVE, quickTapFor(listOf(item()), hasNote = false))
@@ -132,23 +172,26 @@ class CopiesAndNotesTest {
     fun duplicatesAreOneRowPerEntryAndSpareCountsBeyondTheFirst() {
         val d = duplicatesOf(
             coins = emptyList(),
-            items = listOf(item(copies = 3, mint = "D"), item(CoinQuality.BU)),
+            items = listOf(item(copies = 3, mint = "D").copy(others = listOf(CoinCopy(300), CoinCopy())), item(CoinQuality.BU)),
             series = emptyList(),
             regularItems = listOf(regular(2003, copies = 2), regular(2002, copies = 4), regular(NO_YEAR, copies = 2), regular(2005)),
         )
         // Fuori catalogo (microstato nascosto) la riga c'è lo stesso, con i dati salvati e senza dettaglio da aprire.
-        assertEquals(listOf(DuplicateItem("Germania · 2023", "T", "Standard · D", null, 3, null)), d.commemorative)
+        assertEquals(listOf(DuplicateItem("Germania · 2023", "T", "Standard · D", null, 3, 300L, null)), d.commemorative)
         assertEquals(listOf("Germania" to 2, "Germania · 2002" to 4, "Germania · 2003" to 2), d.regular.map { it.where to it.copies })
         assertEquals(2 + 1 + 3 + 1, d.spare)
         assertTrue(duplicatesOf(emptyList(), listOf(item()), emptyList(), emptyList()).isEmpty)
     }
 
     @Test
-    fun thePriceIsForOneCoinSoSpendingMultipliesByTheCopies() {
-        val s = spendingOf(listOf(item(copies = 3).copy(priceCents = 200), item(CoinQuality.BU).copy(priceCents = 1000)), listOf(regular(2002, copies = 9)))!!
-        assertEquals(1600L, s.totalCents)
-        assertEquals(400L, s.averageCents) // 16 euro per 4 monete
-        assertEquals(listOf(1000, 200), s.ranking.map { it.priceCents })
-        assertEquals(2, s.itemsWithPrice)
+    fun spendingCountsEveryCoinWithItsOwnPriceAndDate() {
+        val three = item(copies = 3).copy(priceCents = 200, purchasedOn = 0L, others = listOf(CoinCopy(1200, 400L), CoinCopy()))
+        val s = spendingOf(listOf(three, item(CoinQuality.BU).copy(priceCents = 1000)), listOf(regular(2002, copies = 9)))!!
+        assertEquals(2400L, s.totalCents)
+        assertEquals(800L, s.averageCents) // 24 euro per 3 monete con un prezzo
+        assertEquals(listOf(1200, 1000, 200), s.ranking.map { it.priceCents })
+        assertEquals(3, s.itemsWithPrice)
+        assertEquals(3 + 1 + 9, s.totalItems)
+        assertEquals(listOf(1970 to 200L, 1971 to 1200L), s.byYear)
     }
 }

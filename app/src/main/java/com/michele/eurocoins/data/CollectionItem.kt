@@ -4,13 +4,18 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 
 /**
- * Cosa l'utente ha scritto per UNA finitura nel pannello: prezzo e data di acquisto, entrambi facoltativi, e quante copie.
+ * Cosa l'utente ha scritto per UNA finitura nel pannello: prezzo e data di acquisto della prima moneta, entrambi
+ * facoltativi, e le altre monete uguali.
  *
- * [copies] `null` = "non le tocco": il salvataggio tiene il numero che la voce ha già (1 se la voce è nuova). È il
- * valore predefinito perché un salvataggio che SOSTITUISCE le voci non deve azzerare le copie se chi lo chiama non ne
- * sa niente (per esempio un pannello senza Pro).
+ * [coinNote] e [others] `null` = "non le tocco": il salvataggio tiene quelle che la voce ha già. È il valore predefinito
+ * perché un salvataggio che SOSTITUISCE le voci non deve cancellare i doppioni se chi lo chiama non ne sa niente.
  */
-data class FinishEntry(val priceCents: Int?, val purchasedOn: Long?, val copies: Int? = null)
+data class FinishEntry(
+    val priceCents: Int?,
+    val purchasedOn: Long?,
+    val coinNote: String? = null,
+    val others: List<CoinCopy>? = null,
+)
 
 /**
  * Una moneta posseduta in una certa qualità. Dati dell'UTENTE: vivono in una
@@ -31,17 +36,23 @@ data class CollectionItem(
      */
     val mint: String = NO_MINT,
     /** Prezzo pagato in centesimi di euro, se l'utente lo ha inserito. */
-    val priceCents: Int? = null,
+    override val priceCents: Int? = null,
     /** Giorno di acquisto (`LocalDate.toEpochDay()`), se l'utente lo ha inserito: vedi `PurchaseDates.kt`. */
-    val purchasedOn: Long? = null,
+    override val purchasedOn: Long? = null,
     val anno: Int,
     val paese: String,
     val tema: String,
     val addedAt: Long,
     /**
      * Quante copie di QUESTA voce (stessa moneta, finitura e zecca), da 1 a [MAX_COPIES]. Funzione Pro (2026-12-25).
-     * Prezzo e data restano uno per voce e il prezzo vale per UNA moneta. I totali dell'app contano le monete diverse.
+     * [priceCents], [purchasedOn] e [coinNote] sono della prima; le altre stanno in [others] (vedi [OwnedCoins]). I totali
+     * dell'app contano le monete diverse, mai le copie.
      */
     @ColumnInfo(defaultValue = "1")
-    val copies: Int = 1,
-)
+    override val copies: Int = 1,
+    /** La nota di questa sola moneta; quella generale, della moneta in ogni finitura, è [CollectionNote]. */
+    @ColumnInfo(defaultValue = "")
+    override val coinNote: String = "",
+    @ColumnInfo(defaultValue = "")
+    override val others: List<CoinCopy> = emptyList(),
+) : OwnedCoins

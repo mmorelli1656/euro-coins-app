@@ -55,6 +55,7 @@ import com.michele.eurocoins.data.finishesExcludedBy
 import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.canSaveCollection
 import com.michele.eurocoins.data.mintLettersFor
+import com.michele.eurocoins.data.CoinCopy
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.RegularCollectionEntry
 import com.michele.eurocoins.data.RegularCollectionItem
@@ -197,7 +198,7 @@ fun RegularCollectionSheet(
                 variety = key.variety,
                 purchasedOn = dates[key],
                 mint = key.mint,
-                copies = copies[key] ?: 1,
+                others = List((copies[key] ?: 1) - 1) { CoinCopy() },
             )
         },
         editableMints,

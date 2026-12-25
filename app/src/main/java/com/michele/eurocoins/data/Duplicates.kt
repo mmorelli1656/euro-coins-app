@@ -13,6 +13,8 @@ data class DuplicateItem(
     val finish: String,
     val imageUrl: String?,
     val copies: Int,
+    /** Quanto sono costate in tutto; `null` se nessuna ha un prezzo. */
+    val totalCents: Long?,
     /** Il dettaglio da aprire; `null` se la moneta non è nel catalogo mostrato (microstato nascosto). */
     val target: SpentTarget?,
 )
@@ -44,6 +46,7 @@ fun duplicatesOf(
                 finish = item.quality.label + mintSuffix(item.mint),
                 imageUrl = coin?.takeIf { !it.immaginePlaceholder }?.urlImmagineFonte,
                 copies = item.copies,
+                totalCents = item.coins().totalCents(),
                 target = coin?.let { SpentTarget.Commemorative(it.id) },
             )
         }
@@ -62,6 +65,7 @@ fun duplicatesOf(
                 finish = item.quality.label + (if (item.variety.isEmpty()) "" else " · ${item.variety}") + mintSuffix(item.mint),
                 imageUrl = owner?.immagini?.firstOrNull { it.taglio == item.taglio }?.urlImmagineFonte,
                 copies = item.copies,
+                totalCents = item.coins().totalCents(),
                 target = owner?.let { viewedDenomination(series, it, item) },
             )
         }

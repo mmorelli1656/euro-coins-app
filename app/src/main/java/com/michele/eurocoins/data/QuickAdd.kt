@@ -35,12 +35,12 @@ private fun CoinQuality.isSimpleFinish(): Boolean = this == CoinQuality.NO_FINIS
 
 /** Una voce commemorativa senza niente di scritto a mano: finitura semplice, una copia, senza zecca, prezzo né data. */
 fun CollectionItem.isSimple(): Boolean =
-    quality.isSimpleFinish() && mint == NO_MINT && priceCents == null && purchasedOn == null && copies == 1
+    quality.isSimpleFinish() && mint == NO_MINT && priceCents == null && purchasedOn == null && copies == 1 && coinNote.isEmpty()
 
 /** Come [CollectionItem.isSimple] per le Regular: in più senza anno né varietà. */
 fun RegularCollectionItem.isSimple(): Boolean =
     anno == NO_YEAR && variety.isEmpty() && quality.isSimpleFinish() && mint == NO_MINT &&
-        priceCents == null && purchasedOn == null && copies == 1
+        priceCents == null && purchasedOn == null && copies == 1 && coinNote.isEmpty()
 
 /**
  * La moneta è stata segnata SOLO con il tocco della Simple mode ("No finish", e per le Regular senza anno): la card

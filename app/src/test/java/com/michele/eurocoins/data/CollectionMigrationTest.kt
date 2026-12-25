@@ -26,8 +26,10 @@ class CollectionMigrationTest {
         return "CREATE TABLE `${table}_new` (${match.groupValues[1]})"
     }
 
-    /** Lo schema della versione 11: quello di oggi senza la colonna `copies`, arrivata con la 12 -> 13. */
-    private fun roomCreateSqlV11(table: String) = roomCreateSql(table).replace("`copies` INTEGER NOT NULL DEFAULT 1, ", "")
+    /** Lo schema della versione 11: quello di oggi senza le colonne arrivate con la 12 -> 13 e la 13 -> 14. */
+    private fun roomCreateSqlV11(table: String) = roomCreateSql(table).replace(
+        "`copies` INTEGER NOT NULL DEFAULT 1, `coinNote` TEXT NOT NULL DEFAULT '', `others` TEXT NOT NULL DEFAULT '', ", "",
+    )
 
     @Test
     fun theNewTablesAreExactlyWhatRoomExpects() {
@@ -107,8 +109,34 @@ class CollectionMigrationTest {
     }
 
     @Test
-    fun migration12To13GivesTheSchemaRoomExpects() = withV12 { migrated ->
-        MIGRATION_12_13_STATEMENTS.forEach { migrated.run(it) }
+    fun migration13To14GivesEveryCopyThePriceAndDateOfItsEntry() = withV12 { db ->
+        MIGRATION_12_13_STATEMENTS.forEach { db.run(it) }
+        db.run("UPDATE collection_items SET copies = 3 WHERE coinKey = 'a' AND quality = 'STANDARD'")
+        db.run("UPDATE collection_items SET copies = 2 WHERE coinKey = 'b'")
+        db.run("UPDATE regular_collection_items SET copies = 99 WHERE variety = 'EFS'")
+        val items = db.rows("SELECT * FROM collection_items ORDER BY addedAt")
+        val regular = db.rows("SELECT * FROM regular_collection_items ORDER BY addedAt")
+        MIGRATION_13_14_STATEMENTS.forEach { db.run(it) }
+
+        // Le colonne di prima non cambiano e nessuna moneta ha già una nota sua.
+        val itemsAfter = db.rows("SELECT * FROM collection_items ORDER BY addedAt")
+        val regularAfter = db.rows("SELECT * FROM regular_collection_items ORDER BY addedAt")
+        assertEquals(items.map { it + "" }, itemsAfter.map { it.dropLast(1) })
+        assertEquals(regular.map { it + "" }, regularAfter.map { it.dropLast(1) })
+        val converters = CoinCopyConverters()
+        assertEquals(
+            listOf(List(2) { CoinCopy(350, 20_000L) }, emptyList(), listOf(CoinCopy())),
+            itemsAfter.map { converters.othersFromString(it.last() as String) },
+        )
+        assertEquals(
+            listOf(List(98) { CoinCopy(100, 20_001L) }, emptyList()),
+            regularAfter.map { converters.othersFromString(it.last() as String) },
+        )
+    }
+
+    @Test
+    fun theMigrationsUpToTodayGiveTheSchemaRoomExpects() = withV12 { migrated ->
+        (MIGRATION_12_13_STATEMENTS + MIGRATION_13_14_STATEMENTS).forEach { migrated.run(it) }
         DriverManager.getConnection("jdbc:sqlite::memory:").use { fresh ->
             for (table in listOf("collection_items", "regular_collection_items", "collection_notes", "regular_collection_notes")) {
                 fresh.run(roomCreateSql(table).replace("`${table}_new`", "`$table`"))

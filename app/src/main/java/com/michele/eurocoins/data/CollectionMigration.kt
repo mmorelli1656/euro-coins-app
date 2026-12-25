@@ -59,3 +59,20 @@ internal val MIGRATION_12_13_STATEMENTS: List<String> = listOf(
     COLLECTION_NOTES_CREATE_SQL,
     REGULAR_COLLECTION_NOTES_CREATE_SQL,
 )
+
+/** Il JSON di `copies` - 1 monete ([CoinCopy]) con il prezzo e la data della voce: SQLite non ha un "ripeti", lo fa `replace`. */
+private const val OTHERS_FROM_COPIES =
+    "'[' || substr(replace(hex(zeroblob(`copies` - 1)), '00', " +
+        "',{\"priceCents\":' || ifnull(`priceCents`, 'null') || ',\"purchasedOn\":' || ifnull(`purchasedOn`, 'null') || '}'), 2) || ']'"
+
+/**
+ * Migrazione 13 -> 14: prezzo, data e nota di ogni singola moneta. Due colonne nuove con DEFAULT vuoto, nessuna riga
+ * riscritta tranne quelle con più copie: prezzo e data valevano per ognuna, quindi si ripetono su tutte.
+ */
+internal val MIGRATION_13_14_STATEMENTS: List<String> = listOf("collection_items", "regular_collection_items").flatMap {
+    listOf(
+        "ALTER TABLE `$it` ADD COLUMN `coinNote` TEXT NOT NULL DEFAULT ''",
+        "ALTER TABLE `$it` ADD COLUMN `others` TEXT NOT NULL DEFAULT ''",
+        "UPDATE `$it` SET `others` = $OTHERS_FROM_COPIES WHERE `copies` > 1",
+    )
+}
