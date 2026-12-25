@@ -175,7 +175,8 @@ private fun DuplicateRow(item: DuplicateItem, isRegular: Boolean, onOpen: (Spent
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(item.finish, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
+            val spent = item.totalCents?.let { " · ${euro(it)}" }.orEmpty()
+            Text(item.finish + spent, style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant, maxLines = 1)
         }
         Text(
             text = "×${item.copies}",

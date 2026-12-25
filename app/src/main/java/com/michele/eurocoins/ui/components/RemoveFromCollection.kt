@@ -54,7 +54,7 @@ internal fun regularRemovalMessage(
     years: List<YearOption>,
     /** Zecche con lettera tra le voci che si perdono (vuota = nessuna): si nominano in una frase a parte. */
     mints: Collection<String> = emptyList(),
-    /** Le copie di ogni voce che si perde e quante note: vedi [extrasSentence]. */
+    /** Le copie di ogni voce che si perde e quante note (quella generale e quelle delle singole monete): vedi [extrasSentence]. */
     copies: List<Int> = emptyList(),
     notes: Int = 0,
 ): String {
@@ -104,9 +104,9 @@ internal fun commemorativeRemovalMessageFor(
     title: String,
     finishes: Collection<MintFinish>,
     copies: List<Int> = emptyList(),
-    hasNote: Boolean = false,
+    notes: Int = 0,
 ): String {
-    val extras = extrasSentence(copies, if (hasNote) 1 else 0)
+    val extras = extrasSentence(copies, notes)
     // Solo la voce della Simple mode: "No finish" non è un nome da elencare ("This removes No finish for …").
     if (finishes.isNotEmpty() && finishes.all { it.quality == CoinQuality.NO_FINISH && it.mint == NO_MINT }) {
         return "This removes $title from your collection.$extras"

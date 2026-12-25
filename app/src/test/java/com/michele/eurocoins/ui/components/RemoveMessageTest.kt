@@ -109,7 +109,7 @@ class RemoveMessageTest {
         fun marks(vararg q: CoinQuality) = q.map { MintFinish(NO_MINT, it) }
         assertEquals(
             "This removes Standard and BU for X. That is 4 coins in all. Your note is removed too.",
-            commemorativeRemovalMessageFor("X", marks(CoinQuality.STANDARD, CoinQuality.BU), copies = listOf(3, 1), hasNote = true),
+            commemorativeRemovalMessageFor("X", marks(CoinQuality.STANDARD, CoinQuality.BU), copies = listOf(3, 1), notes = 1),
         )
         assertEquals(
             "This removes X from your collection. That is 2 coins in all.",

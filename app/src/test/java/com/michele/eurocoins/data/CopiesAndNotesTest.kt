@@ -163,12 +163,6 @@ class CopiesAndNotesTest {
     }
 
     @Test
-    fun theCopiesOfNoFinishMoveToTheFinishThatReplacesIt() {
-        assertEquals(3, copiesWhenTicked(own = 1, noFinishTicked = true, noFinishCopies = 3))
-        assertEquals(2, copiesWhenTicked(own = 2, noFinishTicked = false, noFinishCopies = 3))
-    }
-
-    @Test
     fun duplicatesAreOneRowPerEntryAndSpareCountsBeyondTheFirst() {
         val d = duplicatesOf(
             coins = emptyList(),

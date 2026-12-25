@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
@@ -417,7 +418,7 @@ fun RegularIssuesScreen(
                 years = target.items.map { YearOption(it.anno, it.variety) },
                 mints = target.items.map { it.mint },
                 copies = target.items.map { it.copies },
-                notes = notes.forItems(target.items).size,
+                notes = notes.forItems(target.items).size + target.items.coinNotes(),
             ),
             onConfirm = {
                 viewModel.onRemoveAll(target)

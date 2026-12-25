@@ -10,7 +10,6 @@ import com.michele.eurocoins.data.quickTapFor
 import com.michele.eurocoins.ui.components.CollectionControl
 import com.michele.eurocoins.ui.components.LocalQuickAdd
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,6 +67,7 @@ import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.displayTema
+import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.ui.components.CoinThumbnailRing
 import com.michele.eurocoins.ui.components.InfoNote
@@ -184,7 +184,7 @@ fun CoinListContent(
                 coin.displayTema(),
                 owned.map { MintFinish(it.mint, it.quality) },
                 copies = owned.map { it.copies },
-                hasNote = notes.forCoin(coin.stableKey) != null,
+                notes = owned.coinNotes() + if (notes.forCoin(coin.stableKey) != null) 1 else 0,
             ),
             onConfirm = {
                 // La conferma toglie TUTTO ciò che la riga vede, anche le voci con zecca.

@@ -90,37 +90,45 @@ val LocalCollectionNotes = compositionLocalOf { CollectionNotes.Empty }
 
 /**
  * Tondo "×1" delle card di finitura, tra il nome e il calendario: grigio con una copia (la maggioranza, non deve attirare
- * l'occhio), menta da due in su. Il tocco apre un riquadro piccolo con − e +, quindi la card non cambia altezza. Scartata
- * l'opzione B (contatori sempre in vista sotto le finiture): allungava il pannello a tutti per una cosa che usano in pochi.
- *
+ * l'occhio), menta da due in su. Il tocco apre la pagina delle monete. Scartata l'opzione B (contatori sempre in vista sotto
+ * le finiture): allungava il pannello a tutti per una cosa che usano in pochi.
+ */
+@Composable
+fun CopiesCircle(copies: Int, finish: String, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val many = copies > 1
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(if (many) colors.secondaryContainer else colors.surface)
+            .clickable(role = Role.Button, onClickLabel = "Change copies", onClick = onClick)
+            .semantics { contentDescription = "$finish: ${copiesLabel(copies)}" },
+    ) {
+        Text(
+            text = "×$copies",
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = if (many) FontWeight.Medium else FontWeight.Normal,
+            color = if (many) colors.onSecondaryContainer else colors.onSurfaceVariant,
+            maxLines = 1,
+            softWrap = false,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
+    }
+}
+
+/**
+ * Il tondo di "No finish", che ha solo un numero e nessun dato da scrivere: il tocco apre un riquadro piccolo con − e +.
  * [onLockedTap] non nullo = senza Pro: il numero già registrato si legge, il tocco apre l'invito.
  */
 @Composable
-fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, hasPrice: Boolean, onLockedTap: (() -> Unit)? = null) {
+fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, onLockedTap: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
-    val many = copies > 1
     val dark = colors.surface.luminance() < 0.5f
     Box {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(if (many) colors.secondaryContainer else colors.surface)
-                .clickable(role = Role.Button, onClickLabel = "Change copies") { onLockedTap?.invoke() ?: run { open = true } }
-                .semantics { contentDescription = "$finish: ${copiesLabel(copies)}" },
-        ) {
-            Text(
-                text = "×$copies",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (many) FontWeight.Medium else FontWeight.Normal,
-                color = if (many) colors.onSecondaryContainer else colors.onSurfaceVariant,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier.clearAndSetSemantics {},
-            )
-        }
+        CopiesCircle(copies, finish, onClick = onLockedTap ?: { open = true })
         DropdownMenu(
             expanded = open,
             onDismissRequest = { open = false },
@@ -147,8 +155,6 @@ fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, hasPrice:
                         Icon(Icons.Filled.Add, contentDescription = "One copy more")
                     }
                 }
-                // "No finish" non ha prezzo: la riga non avrebbe senso.
-                if (hasPrice) Text("Price is for one coin", style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
             }
         }
     }
@@ -203,7 +209,15 @@ fun DuplicateBadge(count: Int, modifier: Modifier = Modifier) {
  * c'è una finitura spuntata ([enabled]): una nota vive sulla moneta che si possiede, e senza voci non si salverebbe.
  */
 @Composable
-fun NoteField(value: String, onValueChange: (String) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
+fun NoteField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+    /** Dentro la card di una singola moneta: senza i margini di una card sua. */
+    inCard: Boolean = false,
+    description: String = "Note",
+) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface)
     // Da solo il campo porta in vista la riga del cursore e non il proprio bordo: con la tastiera aperta il fondo si tagliava.
@@ -224,9 +238,9 @@ fun NoteField(value: String, onValueChange: (String) -> Unit, enabled: Boolean, 
             .bringIntoViewRequester(intoView)
             .onFocusChanged { focused = it.isFocused }
             .alpha(if (enabled) 1f else 0.38f)
-            .semantics { contentDescription = "Note" },
+            .semantics { contentDescription = description },
         decorationBox = { inner ->
-            NoteBox {
+            NoteBox(inCard) {
                 Box {
                     if (value.isEmpty()) Text("Add a note", style = style, color = colors.onSurfaceVariant)
                     inner()
@@ -243,7 +257,7 @@ fun NoteReadOnly(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun NoteBox(content: @Composable () -> Unit) {
+private fun NoteBox(inCard: Boolean = false, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -253,7 +267,7 @@ private fun NoteBox(content: @Composable () -> Unit) {
             .clip(RoundedCornerShape(14.dp))
             .background(colors.surface)
             .heightIn(min = 48.dp)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = if (inCard) 0.dp else 14.dp, vertical = 12.dp),
     ) {
         Icon(Icons.AutoMirrored.Outlined.StickyNote2, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
         content()

@@ -77,9 +77,3 @@ fun duplicatesOf(
  * e 2004 dice ×2 e non ×4, che farebbe credere a quattro copie della stessa moneta.
  */
 fun duplicateCount(copies: List<Int>): Int = copies.filter { it > 1 }.sum()
-
-/**
- * Le copie di una finitura vera appena spuntata: se nella stessa zecca (e anno) era spuntato "No finish", ne prende il
- * numero, perché sono le stesse monete di cui ora si dice la finitura. Altrimenti resta [own].
- */
-fun copiesWhenTicked(own: Int, noFinishTicked: Boolean, noFinishCopies: Int): Int = if (noFinishTicked) noFinishCopies else own

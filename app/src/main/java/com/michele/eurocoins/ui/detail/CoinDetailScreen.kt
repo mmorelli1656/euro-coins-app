@@ -1,7 +1,7 @@
 package com.michele.eurocoins.ui.detail
 
 import com.michele.eurocoins.ui.components.NoteLine
-import com.michele.eurocoins.ui.components.CopiesTag
+import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.Animatable
@@ -98,7 +98,6 @@ import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.displayTema
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.anyPurchaseDate
-import com.michele.eurocoins.ui.components.PurchaseDateLine
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLetterBadges
@@ -118,16 +117,10 @@ import com.michele.eurocoins.data.numistaUrl
 import com.michele.eurocoins.data.displayMint
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.ui.components.CollectionSheet
-import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.theme.BackgroundDark
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.PriceFieldDark
-import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
-import com.michele.eurocoins.ui.theme.PriceFieldLight
-import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.ui.theme.OwnedBadgeLight
 import com.michele.eurocoins.ui.theme.VerdigrisDark
-import com.michele.eurocoins.ui.theme.linkColor
 import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -718,10 +711,7 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
 
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
-    // Bordo verdigris (stato "posseduta", come badge OWNED e spunte); righe e pillole lilla/viola (finiture).
-    val accent = if (dark) PriceFieldDark else PriceFieldLight
-    val inkColor = if (dark) PriceFieldFocusDark else PriceFieldFocusLight
-    val anyDate = anyPurchaseDate(items.map { it.purchasedOn })
+    val anyDate = anyPurchaseDate(items.filter { it.copies == 1 }.map { it.purchasedOn })
     OwnedCollectionFrame(dark) {
         // Solo le finiture possedute: una pillola per riga, nome a sinistra e prezzo a destra
         // (trattino se assente o 0,00, per tenere la colonna allineata). Solo bordo verde, mai
@@ -749,48 +739,12 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
         ) {
             // Una riga per finitura e per zecca: la voce senza zecca per prima, poi per lettera.
             items.sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal })).forEach { item ->
-                val cents = item.priceCents?.takeIf { it > 0 }
-                // Rettangolo a 14 dp come le altre card del dettaglio e la FinishCard del pannello
-                // di modifica, non più una pillola ovale: la riga non è cliccabile (solo "Edit
-                // collection" apre il pannello), e in tutta l'app la pillola è riservata a
-                // controlli azionabili (pulsanti, filtri, selettori) o etichette/badge — usarla
-                // qui per un dato statico suggeriva "si tocca" quando non è così.
-                val rowShape = RoundedCornerShape(14.dp)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(if (anyDate) 58.dp else 44.dp)
-                        .clip(rowShape)
-                        .background(colors.surface)
-                        .border(2.dp, accent, rowShape)
-                        .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(
-                                text = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.onSurface,
-                            )
-                            CopiesTag(item.copies)
-                        }
-                        // La data di QUESTA finitura. Se almeno una finitura ne ha una, tutte le righe hanno la
-                        // seconda riga ("No date" in grigio dove manca), così le card hanno la stessa altezza;
-                        // se nessuna ha la data la card resta com'era, senza "No date" ripetuto per niente.
-                        if (anyDate) PurchaseDateLine(item.purchasedOn)
-                    }
-                    // "No finish" non ha prezzo (il pannello non lo chiede): niente trattino, che direbbe "manca".
-                    if (item.quality != CoinQuality.NO_FINISH) {
-                        Text(
-                            text = cents?.let { "€${formatPrice(it)}" } ?: NO_VALUE,
-                            style = sansTitleMedium(),
-                            fontWeight = FontWeight.Bold,
-                            color = if (cents != null) inkColor else inkColor.copy(alpha = 0.7f),
-                        )
-                    }
-                }
+                CollectionEntryRow(
+                    label = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
+                    quality = item.quality,
+                    item = item,
+                    withDate = anyDate,
+                )
             }
         }
         note?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }

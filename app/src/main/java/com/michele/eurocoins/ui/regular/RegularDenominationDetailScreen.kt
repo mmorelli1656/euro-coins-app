@@ -1,7 +1,7 @@
 package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.ui.components.NoteLine
-import com.michele.eurocoins.ui.components.CopiesTag
+import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import com.michele.eurocoins.ui.components.PillSegmented
-import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.ui.components.EfsHint
 import com.michele.eurocoins.ui.components.EfsInfoDialog
 import com.michele.eurocoins.data.YearOption
@@ -117,14 +116,10 @@ import com.michele.eurocoins.ui.detail.OwnedCollectionFrame
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.ui.components.MintLettersProPrompt
 import com.michele.eurocoins.ui.components.ProLockedRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.michele.eurocoins.data.MintLevel
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.anyPurchaseDate
 import com.michele.eurocoins.ui.components.InfoNote
-import com.michele.eurocoins.ui.components.PurchaseDateLine
 import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.data.displayCoinDescription
 import com.michele.eurocoins.data.designerCredit
@@ -140,7 +135,6 @@ import com.michele.eurocoins.data.formatCardMintage
 import com.michele.eurocoins.data.groupMintagesByYear
 import com.michele.eurocoins.data.summarizeMintages
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
-import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.detail.DetailCard
 import com.michele.eurocoins.ui.detail.DetailsSection
 import com.michele.eurocoins.ui.detail.SourceCredits
@@ -153,11 +147,7 @@ import com.michele.eurocoins.ui.detail.OwnedBadge
 import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
-import com.michele.eurocoins.ui.theme.PriceFieldDark
-import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
-import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.PriceFieldLight
 import com.michele.eurocoins.ui.theme.appBarColors
 import java.text.NumberFormat
 import java.util.Locale
@@ -838,11 +828,9 @@ private fun RegularCollectionCard(
         OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
         return
     }
-    val accent = if (dark) PriceFieldDark else PriceFieldLight
-    val inkColor = if (dark) PriceFieldFocusDark else PriceFieldFocusLight
     // Altezza delle righe uguale per TUTTI gli anni (se una sola data esiste in qualunque anno): cambiando
     // anno la card non deve saltare.
-    val anyDate = anyPurchaseDate(items.map { it.purchasedOn })
+    val anyDate = anyPurchaseDate(items.filter { it.copies == 1 }.map { it.purchasedOn })
     // Anni (e varietà) in collezione in ordine CRONOLOGICO, dal più vecchio: come la griglia degli anni del
     // pannello e il "also: …" accanto, e prevedibile (un selettore di anni non deve avere un ordine casuale).
     val years = remember(items) {
@@ -928,47 +916,17 @@ private fun RegularCollectionCard(
                 .filter { !showYears || YearOption(it.anno, it.variety) == current }
                 .sortedWith(compareBy({ it.quality.ordinal }, { it.anno }, { it.variety }, { it.mint }))
                 .forEach { item ->
-                    val cents = item.priceCents?.takeIf { it > 0 }
-                    val rowShape = RoundedCornerShape(14.dp)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (anyDate) 58.dp else 44.dp)
-                            .clip(rowShape)
-                            .background(colors.surface)
-                            .border(2.dp, accent, rowShape)
-                            .padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
-                                    // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
-                                    text = buildString {
-                                        append(item.quality.label)
-                                        if (!showYears) append(" · ${YearOption(item.anno, item.variety).chipLabel()}")
-                                        if (item.mint != NO_MINT) append(" · ${item.mint}")
-                                    },
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    fontWeight = FontWeight.Medium,
-                                    color = colors.onSurface,
-                                )
-                                CopiesTag(item.copies)
-                            }
-                            // La data di QUESTA finitura di QUESTA annata: come nelle commemorative, la seconda riga
-                            // c'è su tutte le righe se almeno una ha la data ("No date" in grigio dove manca).
-                            if (anyDate) PurchaseDateLine(item.purchasedOn)
-                        }
-                        // "No finish" non ha prezzo: niente trattino (come in CollectionCard).
-                        if (item.quality != CoinQuality.NO_FINISH) {
-                            Text(
-                                text = cents?.let { "€${formatPrice(it)}" } ?: NO_VALUE,
-                                style = sansTitleMedium(),
-                                fontWeight = FontWeight.Bold,
-                                color = if (cents != null) inkColor else inkColor.copy(alpha = 0.7f),
-                            )
-                        }
-                    }
+                    CollectionEntryRow(
+                        // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
+                        label = buildString {
+                            append(item.quality.label)
+                            if (!showYears) append(" · ${YearOption(item.anno, item.variety).chipLabel()}")
+                            if (item.mint != NO_MINT) append(" · ${item.mint}")
+                        },
+                        quality = item.quality,
+                        item = item,
+                        withDate = anyDate,
+                    )
                 }
         }
         // La nota dell'anno scelto: ogni anno è una moneta diversa.
