@@ -39,6 +39,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.lerp
 import kotlinx.coroutines.launch
 
 private val PillShape = RoundedCornerShape(50)
@@ -57,6 +58,9 @@ private val ShadowFar = Color(0x0F0E1A14)
  * sul telefono): la menta `D3E8DC` sulla traccia `E4E9E3` quasi non si vedeva e la scelta si leggeva solo dal testo. Nello
  * scuro resta menta: lì si stacca bene.
  *
+ * Con [position] (le schede che si cambiano con uno swipe) la pillola non ha una molla sua: segue il valore, letto nel
+ * disegno, e sta tra i due segmenti vicini in proporzione (2026-12-25).
+ *
  * La pillola si disegna dietro i segmenti (`drawBehind`, letta nella fase di disegno: niente ricomposizione mentre
  * scorre) sulla posizione misurata di ogni segmento, quindi funziona anche con larghezze diverse ([weights]). Alla
  * prima misura sta già al suo posto (nessuna animazione d'apertura); dopo scorre con una molla smorzata.
@@ -68,6 +72,8 @@ fun PillSegmentedRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     weights: List<Float>? = null,
+    /** Posizione continua della pillola (indice con la virgola), per seguire il dito; null = scorre da sola su [selectedIndex]. */
+    position: (() -> Float)? = null,
     label: @Composable (index: Int, selected: Boolean) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -98,7 +104,17 @@ fun PillSegmentedRow(
             .padding(3.dp)
             .drawBehind {
                 // Prima della prima animazione la pillola sta direttamente sulla misura: nessun fotogramma senza scelta.
-                val (px, pw) = if (placed) x.value to w.value else (bounds[selectedIndex] ?: return@drawBehind)
+                val (px, pw) = when {
+                    position != null -> {
+                        val at = position().coerceIn(0f, (count - 1).toFloat())
+                        val from = bounds[at.toInt()] ?: return@drawBehind
+                        val to = bounds[at.toInt() + 1] ?: from
+                        val t = at - at.toInt()
+                        lerp(from.first, to.first, t) to lerp(from.second, to.second, t)
+                    }
+                    placed -> x.value to w.value
+                    else -> bounds[selectedIndex] ?: return@drawBehind
+                }
                 val radius = CornerRadius(size.height / 2)
                 if (light) {
                     // Ombra finta in due strati (niente `shadow()` di sistema: andrebbe su un layer per segmento e scorrerebbe male).
@@ -151,6 +167,7 @@ fun <T> PillSegmented(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
     weights: List<Float>? = null,
+    position: (() -> Float)? = null,
 ) {
     PillSegmentedRow(
         count = options.size,
@@ -158,5 +175,6 @@ fun <T> PillSegmented(
         onSelect = { onSelect(options[it]) },
         modifier = modifier,
         weights = weights,
+        position = position,
     ) { index, _ -> Text(label(options[index]), maxLines = 1) }
 }

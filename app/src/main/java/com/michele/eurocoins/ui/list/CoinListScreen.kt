@@ -152,6 +152,8 @@ fun CoinListContent(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     headerNote: String? = null,
+    /** Cambia = la lista riparte dall'inizio (es. "Search all coins" verso una scheda All già scorsa). */
+    scrollResetKey: Any = Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     val quickAdd = LocalQuickAdd.current
@@ -189,7 +191,7 @@ fun CoinListContent(
     val filtering = state.query.isNotBlank() || state.options.isActive
     // Stato nuovo a ogni cambio d'ordinamento: con le chiavi stabili la lista
     // altrimenti "segue" la moneta ancorata nella nuova sequenza e salta.
-    val listState = key(state.options.orderKey) { rememberLazyListState() }
+    val listState = key(state.options.orderKey, scrollResetKey) { rememberLazyListState() }
     // Indice 0 della lista è l'intestazione "N coins": la moneta i è l'elemento i + 1.
     val thumbnailUrls = remember(state.coins) { state.coins.map { if (it.hasImage()) it.urlImmagineFonte else null } }
     PrefetchThumbnails(listState = listState, urls = thumbnailUrls, transformations = CoinThumbnailTransformations, firstIndex = 1)

@@ -3141,6 +3141,20 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   **Nota sul processo**: l'utente chiede un mockup di ogni modifica grafica
   PRIMA del codice (vedi memoria), e i mockup animati vanno fatti col pulsante
   "Riavvia animazione" (era sparito in un giro e l'ha richiesto).
+- **Swipe tra le schede** (2026-12-25, approvato senza mockup: un gesto si giudica sul telefono). Commemorative, Regular
+  Issues e Insights hanno un `HorizontalPager` piatto (niente "mazzo", quello è del dettaglio), senza giro continuo né
+  indicatori; la pillola del selettore segue il dito (`position` di `PillSegmentedRow`, letta nel disegno; senza, la
+  pillola scorre con la sua molla come prima: Impostazioni, Statistics e dettaglio non cambiano). **Comanda solo il
+  pager** (`rememberTabPagerState`): il ViewModel riceve la scheda a movimento finito e non la rimanda indietro,
+  altrimenti un tocco da Years ad All passerebbe per Countries e rimbalzerebbe. Etichette, barra di ricerca e filtri
+  cambiano a metà strada (dopo un tocco, subito sulla destinazione); al cambio la tastiera si chiude. Ogni scheda ricorda
+  lo scorrimento, anche in Insights (prima ripartiva dall'alto); "Search all coins" riporta invece la lista All in cima
+  (`scrollResetKey`). In Insights nessun conflitto: nelle tre schede non c'è nulla che scorra di lato, e Statistics da
+  Free resta sfocata anche a metà gesto. Ogni pagina resta sorgente di Haze per conto suo (più sorgenti nello stesso
+  stato): il vetro sfoca anche durante lo scorrimento. Release R8 firmata con la chiave di debug: meno dell'1% di
+  fotogrammi in ritardo, anche verso All con 616 monete, quindi niente pagine precomposte. **Trappola nelle prove**:
+  `adb shell "run-as … sh -c 'cat > shared_prefs/…'"` resta in attesa di input e blocca la chat; le preferenze si
+  scrivono con `adb push` in `/data/local/tmp/` e `run-as … cp`, ad app chiusa.
 
 ## Backlog e decisioni aperte
 

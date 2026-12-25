@@ -127,6 +127,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
+- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights si cambiano anche con uno swipe
+  (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Designer**: in interfaccia solo "Designer" (mai l'incisore); un nome "probabile" ha l'icona di attenzione in oro.
 
 ## Aspetto (restyling del 2026-12-19, ramo `palette`)

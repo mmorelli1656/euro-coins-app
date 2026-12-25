@@ -15,6 +15,7 @@ fun <T> ModeSelector(
     label: (T) -> String,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
+    position: (() -> Float)? = null,
 ) {
-    PillSegmented(options = modes, selected = selected, label = label, onSelect = onSelected, modifier = modifier)
+    PillSegmented(options = modes, selected = selected, label = label, onSelect = onSelected, modifier = modifier, position = position)
 }
