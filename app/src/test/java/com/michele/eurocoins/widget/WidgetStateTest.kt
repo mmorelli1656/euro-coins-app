@@ -89,6 +89,16 @@ class WidgetStateTest {
     }
 
     @Test
+    fun `su Xiaomi nome, anello e numeri stanno nel widget quadrato`() {
+        val height = usableHeightDp(183, "Xiaomi")
+        val layout = widgetLayout(159, height)
+        assertTrue(layout.showTitle)
+        // Margini 8 + 8, titolo e numeri 26 ciascuno, anello col suo margine sotto: tutto nei 160 dp veri.
+        assertTrue(16 + 26 + 26 + layout.ringDp + layout.plusPaddingDp <= 160f)
+        assertEquals(183, usableHeightDp(183, "Google"))
+    }
+
+    @Test
     fun `ogni tocco ha la sua azione`() {
         val actions = WidgetRequest.entries.map { it.action }
         assertEquals(actions.size, actions.toSet().size)

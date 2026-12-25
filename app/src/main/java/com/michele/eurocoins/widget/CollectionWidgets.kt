@@ -145,7 +145,7 @@ object CollectionWidgets {
         val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 }
             ?: (DEFAULT_WIDTH_DP * kind.catalogs.size)
         val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
-        return width to height
+        return width to usableHeightDp(height, Build.MANUFACTURER)
     }
 
     private enum class Kind(val provider: Class<*>, val catalogs: List<Catalog>) {
