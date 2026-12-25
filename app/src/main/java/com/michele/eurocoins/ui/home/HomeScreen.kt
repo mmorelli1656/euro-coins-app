@@ -47,12 +47,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -341,6 +344,39 @@ private fun RegularIssuesStatsLine(color: Color, coins: String, countries: Strin
     )
 }
 
+/**
+ * Luce morbida dietro le monete (2026-12-25, scelta del proprietario su mockup): un'ellisse bianca tenue, larga il 62% e
+ * alta il 58% della scheda, centrata sulla fascia e sfumata a zero. Stacca le monete dal verde, soprattutto quelle color
+ * rame. Il raggio verticale non supera mai il centro della fascia: la luce non tocca né il bordo in alto né i testi
+ * sotto, che restano sul verde pieno. Sta sotto monete e ombre; ferma, ricalcolata solo se cambiano le misure.
+ */
+private fun Modifier.coinGlow(alpha: Float, bandHeight: () -> Int): Modifier = drawWithCache {
+    val centerY = bandHeight() / 2f
+    val center = Offset(size.width / 2f, centerY)
+    val radiusX = size.width * GlowWidth / 2f
+    val radiusY = minOf(size.height * GlowHeight / 2f, centerY)
+    if (radiusX <= 0f || radiusY <= 0f) return@drawWithCache onDrawBehind {}
+    // Coda lunga (e non una retta fino a zero): senza un bordo netto dove la luce finisce.
+    val brush = Brush.radialGradient(
+        0f to Color.White.copy(alpha = alpha),
+        0.35f to Color.White.copy(alpha = alpha * 0.72f),
+        0.65f to Color.White.copy(alpha = alpha * 0.30f),
+        0.85f to Color.White.copy(alpha = alpha * 0.08f),
+        1f to Color.Transparent,
+        center = center,
+        radius = radiusX,
+    )
+    // Il gradiente radiale è tondo: l'ellisse si ottiene schiacciandolo in verticale.
+    onDrawBehind {
+        scale(scaleX = 1f, scaleY = radiusY / radiusX, pivot = center) { drawCircle(brush, radius = radiusX, center = center) }
+    }
+}
+
+private const val GlowWidth = 0.62f
+private const val GlowHeight = 0.58f
+private const val GlowAlphaDark = 0.24f
+private const val GlowAlphaLight = 0.30f
+
 /** Struttura condivisa: fascia di monete (occupa lo spazio che avanza), titolo, statistiche, footer. */
 @Composable
 private fun CardContent(
@@ -350,13 +386,17 @@ private fun CardContent(
     stats: @Composable () -> Unit,
     footer: @Composable () -> Unit,
     minHeight: Dp,
+    /** Opacità al centro della luce dietro le monete (vedi [coinGlow]). */
+    glow: Float,
 ) {
     // Altezza almeno [minHeight]: in una colonna a max illimitato (dentro lo scroll) il `weight` prende proprio quel
     // minimo. Dal restyling A (2026-12-19) l'avanzo va alla FASCIA, con le monete centrate dentro e della stessa misura
     // di prima (vedi [CoinBand]): senza il velo chiaro, l'avanzo tra i testi lasciava ~80 dp vuoti sotto le monete,
     // che sembravano staccate dal resto. Non è la vecchia "fascia che prende tutto" con le monete che crescono.
-    Column(modifier = Modifier.fillMaxWidth().heightIn(min = minHeight)) {
-        band(Modifier.weight(1f).heightIn(min = BandHeight))
+    // Altezza della fascia, nota dopo la misura: serve solo al disegno della luce, quindi non ricompone.
+    var bandHeight by remember { mutableIntStateOf(0) }
+    Column(modifier = Modifier.fillMaxWidth().heightIn(min = minHeight).coinGlow(glow) { bandHeight }) {
+        band(Modifier.weight(1f).heightIn(min = BandHeight).onSizeChanged { bandHeight = it.height })
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -428,6 +468,7 @@ private fun CommemorativeCard(
                 )
             },
             minHeight = minHeight,
+            glow = if (dark) GlowAlphaDark else GlowAlphaLight,
         )
     }
 }
@@ -532,6 +573,7 @@ private fun RegularIssuesCard(
                 )
             },
             minHeight = minHeight,
+            glow = if (dark) GlowAlphaDark else GlowAlphaLight,
         )
     }
 }
