@@ -5,17 +5,11 @@
     <color name="widget_phone_fill_light">@android:color/system_accent1_100</color>
     <color name="widget_phone_on_fill_light">@android:color/system_accent1_900</color>
     <color name="widget_phone_ring_light">@android:color/system_accent1_600</color>
-    <color name="widget_phone_plus_fill_light">@android:color/system_accent1_600</color>
-    <color name="widget_phone_plus_ink_light">@android:color/system_accent1_0</color>
     <color name="widget_phone_fill_dark">@android:color/system_accent2_800</color>
     <color name="widget_phone_on_fill_dark">@android:color/system_accent1_100</color>
     <color name="widget_phone_ring_dark">@android:color/system_accent1_200</color>
-    <color name="widget_phone_plus_fill_dark">@android:color/system_accent1_200</color>
-    <color name="widget_phone_plus_ink_dark">@android:color/system_accent1_800</color>
 
     <color name="widget_phone_fill">@color/widget_phone_fill_light</color>
     <color name="widget_phone_on_fill">@color/widget_phone_on_fill_light</color>
     <color name="widget_phone_ring">@color/widget_phone_ring_light</color>
-    <color name="widget_phone_plus_fill">@color/widget_phone_plus_fill_light</color>
-    <color name="widget_phone_plus_ink">@color/widget_phone_plus_ink_light</color>
 </resources>

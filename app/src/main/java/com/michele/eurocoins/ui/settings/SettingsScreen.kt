@@ -6,7 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.TableView
 import androidx.compose.runtime.rememberCoroutineScope
-import com.michele.eurocoins.widget.WidgetBackground
+import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
 import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.data.collectionCsvFileName
 import com.michele.eurocoins.ui.components.CsvExportProPrompt
@@ -282,15 +282,13 @@ fun SettingsScreen(
                             }
                             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                         }
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Background", style = MaterialTheme.typography.titleMedium)
-                            SegmentedChoice(
-                                options = WidgetBackground.entries,
-                                selected = widgetStyle.background,
-                                label = { it.label },
-                                onSelect = { settingsViewModel.setWidgetStyle(widgetStyle.copy(background = it)) },
-                            )
-                        }
+                        // Si salva quando si lascia il dito: a ogni scatto ridisegnerebbe i widget.
+                        var opacity by remember(widgetStyle.opacity) { mutableIntStateOf(widgetStyle.opacity) }
+                        WidgetBackgroundSlider(
+                            percent = opacity,
+                            onChange = { opacity = it },
+                            onChangeFinished = { settingsViewModel.setWidgetStyle(widgetStyle.copy(opacity = opacity)) },
+                        )
                     }
 
                     // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.

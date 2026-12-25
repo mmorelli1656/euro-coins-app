@@ -11,9 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -37,7 +34,6 @@ import com.michele.eurocoins.ui.settings.SetupTour
 import com.michele.eurocoins.ui.settings.SettingsViewModel
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.backup.BackupViewModel
-import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.browse.BrowseScreen
 import com.michele.eurocoins.ui.browse.BrowseViewModel
 import com.michele.eurocoins.data.BadgeTarget
@@ -62,15 +58,12 @@ import com.michele.eurocoins.ui.regular.RegularPagerSession
 import com.michele.eurocoins.ui.regular.RegularIssueCountryScreen
 import com.michele.eurocoins.ui.regular.RegularIssueCountryViewModel
 import com.michele.eurocoins.ui.regular.RegularIssuesScreen
-import com.michele.eurocoins.ui.regular.RegularBrowseMode
 import com.michele.eurocoins.ui.regular.RegularIssuesViewModel
 import com.michele.eurocoins.ui.theme.ThemePreference
 import com.michele.eurocoins.widget.WidgetRequest
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
-// `search` (facoltativo): scheda All con la tastiera aperta sulla ricerca (il "+" di un widget).
-private const val ROUTE_BROWSE_PATTERN = "browse?search={search}"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
 private const val ROUTE_DUPLICATES = "insights/duplicates"
@@ -82,15 +75,13 @@ private const val ROUTE_COINS = "coins/{kind}/{value}?missing={missing}&quality=
 private const val ROUTE_DETAIL = "detail/{coinId}"
 private const val ROUTE_REGULAR_ISSUES = "regular-issues"
 // `owned` (facoltativo): si apre sulla scheda All già su "Owned" (da Insights, "Your collection").
-// `search` come in Commemorative.
-private const val ROUTE_REGULAR_ISSUES_PATTERN = "regular-issues?owned={owned}&search={search}"
+private const val ROUTE_REGULAR_ISSUES_PATTERN = "regular-issues?owned={owned}"
 // `series` (facoltativo, 1-based): la schermata si apre già su quella serie.
 private const val ROUTE_REGULAR_ISSUE_COUNTRY = "regular-issues/{paese}?series={series}"
 private const val ROUTE_REGULAR_DENOMINATION = "regular-issues/{paese}/{ordine}/{taglio}"
 // Un taglio in tutti i paesi (elenco), non il dettaglio di un taglio di una serie.
 private const val ROUTE_REGULAR_DENOMINATION_LIST = "regular-denominations/{taglio}?missing={missing}"
 private const val ARG_TOUR = "tour"
-private const val ARG_SEARCH = "search"
 private const val ARG_KIND = "kind"
 private const val ARG_VALUE = "value"
 private const val ARG_MISSING = "missing"
@@ -271,14 +262,7 @@ fun EuroCoinsNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
-        composable(
-            route = ROUTE_BROWSE_PATTERN,
-            arguments = listOf(navArgument(ARG_SEARCH) { type = NavType.BoolType; defaultValue = false }),
-        ) { backStackEntry ->
-            val search = backStackEntry.arguments?.getBoolean(ARG_SEARCH) ?: false
-            // Il "+" del widget apre la scheda iniziale scelta nelle Impostazioni; la tastiera solo se quella scheda è All,
-            // dove si cerca la moneta. Salvato con la schermata: tornando da un dettaglio la tastiera non si riapre.
-            var focusSearch by rememberSaveable { mutableStateOf(search && userSettings.defaultTab.value == BrowseMode.ALL) }
+        composable(ROUTE_BROWSE) {
             val browseViewModel: BrowseViewModel = viewModel(
                 factory = viewModelFactory { initializer { BrowseViewModel(repository, userSettings.defaultTab.value) } },
             )
@@ -300,8 +284,6 @@ fun EuroCoinsNavHost(
                     openDetail(id)
                 },
                 onBack = { navController.popBackStack() },
-                focusSearch = focusSearch,
-                onSearchFocused = { focusSearch = false },
             )
         }
         composable(
@@ -364,14 +346,9 @@ fun EuroCoinsNavHost(
         }
         composable(
             route = ROUTE_REGULAR_ISSUES_PATTERN,
-            arguments = listOf(
-                navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false },
-                navArgument(ARG_SEARCH) { type = NavType.BoolType; defaultValue = false },
-            ),
+            arguments = listOf(navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false }),
         ) { backStackEntry ->
             val owned = backStackEntry.arguments?.getBoolean(ARG_OWNED) ?: false
-            val search = backStackEntry.arguments?.getBoolean(ARG_SEARCH) ?: false
-            var focusSearch by rememberSaveable { mutableStateOf(search && userSettings.defaultRegularTab.value == RegularBrowseMode.ALL) }
             val viewModel: RegularIssuesViewModel = viewModel(
                 factory = viewModelFactory {
                     initializer { RegularIssuesViewModel(regularIssueRepository, userSettings.defaultRegularTab.value, startOwned = owned) }
@@ -394,8 +371,6 @@ fun EuroCoinsNavHost(
                     )
                 },
                 onBack = { navController.popBackStack() },
-                focusSearch = focusSearch,
-                onSearchFocused = { focusSearch = false },
             )
         }
         composable(
@@ -501,9 +476,7 @@ fun EuroCoinsNavHost(
         val request = widgetRequest ?: return@LaunchedEffect
         val route = when (request) {
             WidgetRequest.OPEN_COMMEMORATIVE -> ROUTE_BROWSE
-            WidgetRequest.ADD_COMMEMORATIVE -> "$ROUTE_BROWSE?$ARG_SEARCH=true"
             WidgetRequest.OPEN_REGULAR -> ROUTE_REGULAR_ISSUES
-            WidgetRequest.ADD_REGULAR -> "$ROUTE_REGULAR_ISSUES?$ARG_SEARCH=true"
         }
         navController.navigate(route) { popUpTo(ROUTE_HOME) }
         onWidgetRequestHandled()

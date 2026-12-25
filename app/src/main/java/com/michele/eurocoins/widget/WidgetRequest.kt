@@ -6,9 +6,7 @@ package com.michele.eurocoins.widget
  */
 enum class WidgetRequest {
     OPEN_COMMEMORATIVE,
-    ADD_COMMEMORATIVE,
-    OPEN_REGULAR,
-    ADD_REGULAR;
+    OPEN_REGULAR;
 
     val action: String get() = "com.michele.eurocoins.widget.$name"
 

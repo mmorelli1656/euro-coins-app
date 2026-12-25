@@ -14,21 +14,21 @@ enum class WidgetColors(val label: String) {
     }
 }
 
-/** Quanto è pieno il fondo del widget. Tre scalini e nessun cursore: sotto il 60% i numeri si leggono male. */
-enum class WidgetBackground(val label: String, val alpha: Int) {
-    SOLID("Solid", 255),
-    MOSTLY("80%", 204),
-    HALF("60%", 153),
-}
+/** Sotto il 40% il fondo quasi non c'è più e su uno sfondo chiaro le scritte si perdono. */
+const val MIN_WIDGET_OPACITY = 40
 
 /** L'aspetto scelto nelle Impostazioni, uguale per tutti i widget. */
 data class WidgetStyle(
     val colors: WidgetColors = WidgetColors.EURO_COINS,
-    val background: WidgetBackground = WidgetBackground.SOLID,
-)
+    /** Quanto è pieno il fondo, in percentuale: da [MIN_WIDGET_OPACITY] a 100. */
+    val opacity: Int = 100,
+) {
+    /** Lo stesso valore come alpha di Android (0-255). */
+    val alpha: Int get() = opacity * 255 / 100
+}
 
-/** Lo stile salvato come nomi: ciò che manca o non si riconosce vale il predefinito. */
-fun widgetStyleOf(colors: String?, background: String?): WidgetStyle = WidgetStyle(
+/** Lo stile salvato: ciò che manca o non si riconosce vale il predefinito, il fondo resta nei limiti. */
+fun widgetStyleOf(colors: String?, opacity: Int): WidgetStyle = WidgetStyle(
     colors = WidgetColors.entries.firstOrNull { it.name == colors } ?: WidgetColors.EURO_COINS,
-    background = WidgetBackground.entries.firstOrNull { it.name == background } ?: WidgetBackground.SOLID,
+    opacity = opacity.coerceIn(MIN_WIDGET_OPACITY, 100),
 )

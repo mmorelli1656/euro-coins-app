@@ -61,7 +61,7 @@ function Get-RoundRect([double]$x, [double]$y, [double]$w, [double]$h, [double]$
     "M$(Num ($x + $r)),$(Num $y)h$(Num ($w - 2 * $r))a$r,$r 0 0 1 $r,$($r)v$(Num ($h - 2 * $r))a$r,$r 0 0 1 -$r,$($r)h-$(Num ($w - 2 * $r))a$r,$r 0 0 1 -$r,-$($r)v-$(Num ($h - 2 * $r))a$r,$r 0 0 1 $r,-$($r)z"
 }
 
-# L'anello di lato $size centrato in ($cx, $cy), con la percentuale e il "+".
+# L'anello di lato $size centrato in ($cx, $cy), con la percentuale.
 function Get-Ring([double]$cx, [double]$cy, [double]$size, [double]$fraction) {
     $u = $size / 64
     $stroke = 4 * $u
@@ -91,11 +91,6 @@ function Get-Ring([double]$cx, [double]$cy, [double]$size, [double]$fraction) {
     $labelSize = $size * 0.2
     Get-Fill (Get-TextPath @(@{ face = $bold; text = $text; size = $labelSize }) $cx ($cy + $labelSize * 0.355)) "widget_on_fill_dark"
 
-    $px = $cx + $r * 0.7071
-    $py = $cy + $r * 0.7071
-    Get-Fill (Get-Circle $px $py 21) "widget_fill"
-    Get-Fill (Get-Circle $px $py 17) "widget_plus_fill"
-    Get-Fill ((Get-RoundRect ($px - 8) ($py - 1.25) 16 2.5 1) + (Get-RoundRect ($px - 1.25) ($py - 8) 2.5 16 1)) "widget_plus_ink"
 }
 
 # Un catalogo (nome, anello, numeri) centrato in $cx.

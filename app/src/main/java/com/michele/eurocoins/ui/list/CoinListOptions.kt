@@ -85,8 +85,6 @@ fun BoxScope.CoinListSearchBar(
     placeholder: String,
     hazeState: HazeState,
     barState: FloatingBarState,
-    focusSearch: Boolean = false,
-    onSearchFocused: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     var showFilters by remember { mutableStateOf(false) }
@@ -100,8 +98,6 @@ fun BoxScope.CoinListSearchBar(
         hazeState = hazeState,
         barState = barState,
         modifier = Modifier.align(Alignment.BottomCenter),
-        focusSearch = focusSearch,
-        onSearchFocused = onSearchFocused,
     )
 
     if (showFilters) {

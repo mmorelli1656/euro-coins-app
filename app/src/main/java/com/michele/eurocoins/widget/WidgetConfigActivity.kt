@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,6 +47,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
 import com.michele.eurocoins.EuroCoinsApplication
 import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
 import com.michele.eurocoins.ui.theme.appBarColors
 import com.michele.eurocoins.ui.theme.EuroCoinsTheme
 import com.michele.eurocoins.ui.theme.ThemeMode
@@ -82,7 +84,7 @@ class WidgetConfigActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             var colors by rememberSaveable { mutableStateOf(initial.colors) }
-            var background by rememberSaveable { mutableStateOf(initial.background) }
+            var opacity by rememberSaveable { mutableIntStateOf(initial.opacity) }
             var state by remember { mutableStateOf<WidgetState?>(null) }
             LaunchedEffect(Unit) { state = app.loadedWidgetState() }
             // Con "Phone" anche i controlli della schermata prendono i colori del telefono: si vede cosa si sta scegliendo.
@@ -90,11 +92,11 @@ class WidgetConfigActivity : ComponentActivity() {
                 ConfigScreen(
                     id = id,
                     state = state,
-                    style = WidgetStyle(colors, background),
+                    style = WidgetStyle(colors, opacity),
                     onColors = { colors = it },
-                    onBackground = { background = it },
+                    onOpacity = { opacity = it },
                     onSave = {
-                        WidgetStyles.set(this, id, WidgetStyle(colors, background))
+                        WidgetStyles.set(this, id, WidgetStyle(colors, opacity))
                         lifecycleScope.launch {
                             CollectionWidgets.updateOne(app, id, app.loadedWidgetState())
                             setResult(RESULT_OK, result)
@@ -114,7 +116,7 @@ private fun ConfigScreen(
     state: WidgetState?,
     style: WidgetStyle,
     onColors: (WidgetColors) -> Unit,
-    onBackground: (WidgetBackground) -> Unit,
+    onOpacity: (Int) -> Unit,
     onSave: () -> Unit,
 ) {
     Scaffold(
@@ -148,8 +150,7 @@ private fun ConfigScreen(
                     Text("Colors", style = MaterialTheme.typography.titleMedium)
                     PillSegmented(options = WidgetColors.entries, selected = style.colors, label = { it.label }, onSelect = onColors)
                 }
-                Text("Background", style = MaterialTheme.typography.titleMedium)
-                PillSegmented(options = WidgetBackground.entries, selected = style.background, label = { it.label }, onSelect = onBackground)
+                WidgetBackgroundSlider(percent = style.opacity, onChange = onOpacity)
             }
         }
     }

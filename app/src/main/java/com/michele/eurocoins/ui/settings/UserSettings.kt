@@ -1,9 +1,8 @@
 package com.michele.eurocoins.ui.settings
 
-import com.michele.eurocoins.widget.WidgetBackground
-import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.widget.WidgetStyle
 import com.michele.eurocoins.widget.WidgetStyles
+import com.michele.eurocoins.widget.widgetStyleOf
 import android.content.Context
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.StatsLayout
@@ -57,12 +56,7 @@ class UserSettings(context: Context) {
     val rotateHomeCoins: StateFlow<Boolean> = _rotateHomeCoins.asStateFlow()
 
     private val _widgetStyle = MutableStateFlow(
-        WidgetStyle(
-            colors = WidgetColors.entries.firstOrNull { it.name == prefs.getString(KEY_WIDGET_COLORS, null) }
-                ?: WidgetColors.EURO_COINS,
-            background = WidgetBackground.entries.firstOrNull { it.name == prefs.getString(KEY_WIDGET_BACKGROUND, null) }
-                ?: WidgetBackground.SOLID,
-        ),
+        widgetStyleOf(prefs.getString(KEY_WIDGET_COLORS, null), prefs.getInt(KEY_WIDGET_OPACITY, 100)),
     )
 
     /** Colori e trasparenza dei widget della schermata del telefono. */
@@ -73,7 +67,7 @@ class UserSettings(context: Context) {
         if (style == _widgetStyle.value) return
         // Prima di pubblicare il nuovo valore: chi ascolta ridisegna subito.
         WidgetStyles.clear(appContext)
-        prefs.edit().putString(KEY_WIDGET_COLORS, style.colors.name).putString(KEY_WIDGET_BACKGROUND, style.background.name).apply()
+        prefs.edit().putString(KEY_WIDGET_COLORS, style.colors.name).putInt(KEY_WIDGET_OPACITY, style.opacity).apply()
         _widgetStyle.value = style
     }
 
@@ -233,7 +227,7 @@ class UserSettings(context: Context) {
         const val KEY_QUICK_ADD = "quick_add"
         const val KEY_SHOW_MINTS = "show_mints"
         const val KEY_WIDGET_COLORS = "widget_colors"
-        const val KEY_WIDGET_BACKGROUND = "widget_background"
+        const val KEY_WIDGET_OPACITY = "widget_opacity"
         const val KEY_STATS_LAYOUT = "stats_layout"
         const val KEY_SETUP_TOUR = "setup_tour"
         const val KEY_LAST_SHOWCASE = "last_showcase"

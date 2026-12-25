@@ -5,8 +5,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Typeface
 import com.michele.eurocoins.data.Progress
@@ -24,8 +22,6 @@ private const val TRACK_MASK = 0x38FFFFFF
 /** Percentuale: 14 dp nell'anello da 64 della Home, qui un po' più piccola perché non tocchi il "+". */
 private const val LABEL_RATIO = 0.2f
 
-/** Raggio dello stacco attorno al "+" (cerchio di 34 dp più 4 dp): lì l'anello si cancella. */
-private const val GAP_RADIUS_DP = 21f
 
 /** Le due parti dell'anello, da colorare diversamente. */
 internal class RingMasks(
@@ -38,9 +34,9 @@ internal class RingMasks(
 /**
  * L'anello della Home disegnato fermo (nei widget non si possono usare Canvas di Compose né animazioni): stessa
  * geometria ([ringShape]), scalata da 64 a [sizeDp]. [progress] `null` = solo la traccia, senza percentuale
- * (catalogo non ancora letto). [plusCenterDp] è il centro del "+" (uguale in x e y), dove resta un buco.
+ * (catalogo non ancora letto).
  */
-internal fun ringMasks(resources: Resources, sizeDp: Int, progress: Progress?, plusCenterDp: Float): RingMasks {
+internal fun ringMasks(resources: Resources, sizeDp: Int, progress: Progress?): RingMasks {
     val metrics = resources.displayMetrics
     val size = (sizeDp * metrics.density).roundToInt()
     fun bitmap() = Bitmap.createBitmap(metrics, size, size, Bitmap.Config.ARGB_8888)
@@ -84,10 +80,5 @@ internal fun ringMasks(resources: Resources, sizeDp: Int, progress: Progress?, p
         }
         inkCanvas.drawText(progress.widgetPercent(), center, center - (text.ascent() + text.descent()) / 2f, text)
     }
-
-    val hole = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
-    val plus = plusCenterDp * metrics.density
-    inkCanvas.drawCircle(plus, plus, GAP_RADIUS_DP * metrics.density, hole)
-    waveCanvas.drawCircle(plus, plus, GAP_RADIUS_DP * metrics.density, hole)
     return RingMasks(ink, wave)
 }

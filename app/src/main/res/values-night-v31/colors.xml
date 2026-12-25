@@ -3,6 +3,4 @@
     <color name="widget_phone_fill">@color/widget_phone_fill_dark</color>
     <color name="widget_phone_on_fill">@color/widget_phone_on_fill_dark</color>
     <color name="widget_phone_ring">@color/widget_phone_ring_dark</color>
-    <color name="widget_phone_plus_fill">@color/widget_phone_plus_fill_dark</color>
-    <color name="widget_phone_plus_ink">@color/widget_phone_plus_ink_dark</color>
 </resources>

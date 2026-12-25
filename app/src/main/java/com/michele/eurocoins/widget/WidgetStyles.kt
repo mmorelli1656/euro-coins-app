@@ -14,11 +14,11 @@ internal object WidgetStyles {
     fun get(context: Context, id: Int): WidgetStyle? {
         val prefs = prefs(context)
         val colors = prefs.getString("colors_$id", null) ?: return null
-        return widgetStyleOf(colors, prefs.getString("background_$id", null))
+        return widgetStyleOf(colors, prefs.getInt("opacity_$id", 100))
     }
 
     fun set(context: Context, id: Int, style: WidgetStyle) {
-        prefs(context).edit().putString("colors_$id", style.colors.name).putString("background_$id", style.background.name).apply()
+        prefs(context).edit().putString("colors_$id", style.colors.name).putInt("opacity_$id", style.opacity).apply()
     }
 
     /** Si è cambiato lo stile dalle Impostazioni: vale per tutti, anche per chi ne aveva uno suo. */
@@ -28,7 +28,7 @@ internal object WidgetStyles {
 
     fun remove(context: Context, ids: IntArray) {
         val edit = prefs(context).edit()
-        ids.forEach { edit.remove("colors_$it").remove("background_$it") }
+        ids.forEach { edit.remove("colors_$it").remove("opacity_$it") }
         edit.apply()
     }
 }

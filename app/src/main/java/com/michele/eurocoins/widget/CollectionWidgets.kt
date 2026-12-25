@@ -11,7 +11,6 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.RelativeSizeSpan
 import android.text.style.StyleSpan
-import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
@@ -20,18 +19,16 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.theme.ThemeMode
 
-/** Uno dei due cataloghi di un widget: testi e cosa fa il tocco. */
 /** Nel link di modifica di Xiaomi, quale widget. */
 internal const val XIAOMI_ID_PARAMETER = "miuiWidgetId"
 
+/** Uno dei due cataloghi di un widget: testi e cosa fa il tocco. */
 private enum class Catalog(
     val title: String,
     val open: WidgetRequest,
-    val add: WidgetRequest,
-    val addDescription: String,
 ) {
-    COMMEMORATIVE("Commemorative", WidgetRequest.OPEN_COMMEMORATIVE, WidgetRequest.ADD_COMMEMORATIVE, "Add a Commemorative coin"),
-    REGULAR("Regular Issues", WidgetRequest.OPEN_REGULAR, WidgetRequest.ADD_REGULAR, "Add a Regular Issues coin"),
+    COMMEMORATIVE("Commemorative", WidgetRequest.OPEN_COMMEMORATIVE),
+    REGULAR("Regular Issues", WidgetRequest.OPEN_REGULAR),
 }
 
 /** I colori di un widget, come risorse: così il launcher le risolve con il suo tema (e il suo sfondo). */
@@ -39,8 +36,6 @@ private class Palette(
     @ColorRes val fill: Int,
     @ColorRes val onFill: Int,
     @ColorRes val ring: Int,
-    @ColorRes val plusFill: Int,
-    @ColorRes val plusInk: Int,
 )
 
 /** La tavolozza per i colori scelti e il tema dell'app; con System le risorse cambiano da sole con il telefono. */
@@ -49,19 +44,16 @@ private fun palette(colors: WidgetColors, theme: ThemeMode): Palette =
         when (theme) {
             ThemeMode.SYSTEM -> Palette(
                 R.color.widget_phone_fill, R.color.widget_phone_on_fill, R.color.widget_phone_ring,
-                R.color.widget_phone_plus_fill, R.color.widget_phone_plus_ink,
             )
             ThemeMode.LIGHT -> Palette(
                 R.color.widget_phone_fill_light, R.color.widget_phone_on_fill_light, R.color.widget_phone_ring_light,
-                R.color.widget_phone_plus_fill_light, R.color.widget_phone_plus_ink_light,
             )
             ThemeMode.DARK -> Palette(
                 R.color.widget_phone_fill_dark, R.color.widget_phone_on_fill_dark, R.color.widget_phone_ring_dark,
-                R.color.widget_phone_plus_fill_dark, R.color.widget_phone_plus_ink_dark,
             )
         }
     } else {
-        // Anello e "+" di Euro Coins sono uguali nei due temi: cambiano solo fondo e testi.
+        // L'anello di Euro Coins è uguale nei due temi: cambiano solo fondo e testi.
         val fill = when (theme) {
             ThemeMode.SYSTEM -> R.color.widget_fill
             ThemeMode.LIGHT -> R.color.widget_fill_light
@@ -72,7 +64,7 @@ private fun palette(colors: WidgetColors, theme: ThemeMode): Palette =
             ThemeMode.LIGHT -> R.color.widget_on_fill_light
             ThemeMode.DARK -> R.color.widget_on_fill_dark
         }
-        Palette(fill, onFill, R.color.widget_ring, R.color.widget_plus_fill, R.color.widget_plus_ink)
+        Palette(fill, onFill, R.color.widget_ring)
     }
 
 /** Misure di un widget senza informazioni dal launcher. */
@@ -170,7 +162,7 @@ object CollectionWidgets {
 
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)
         frame.tint(context, R.id.widget_background, colors.fill, theme)
-        frame.setInt(R.id.widget_background, "setImageAlpha", style.background.alpha)
+        frame.setInt(R.id.widget_background, "setImageAlpha", style.alpha)
         val both = kind.catalogs.size == 2
         frame.setViewVisibility(R.id.widget_divider, if (both) View.VISIBLE else View.GONE)
         frame.setViewVisibility(R.id.widget_slot_b, if (both) View.VISIBLE else View.GONE)
@@ -198,18 +190,14 @@ object CollectionWidgets {
         views.setTextViewText(R.id.widget_title, catalog.title)
         views.setViewVisibility(R.id.widget_title, if (layout.showTitle) View.VISIBLE else View.GONE)
         views.setTextViewText(R.id.widget_count, progress?.let(::countText) ?: "—")
-        val masks = ringMasks(context.resources, layout.ringDp, progress, layout.plusCenterDp)
+        val masks = ringMasks(context.resources, layout.ringDp, progress)
         views.setImageViewBitmap(R.id.widget_ring_ink, masks.ink)
         views.setImageViewBitmap(R.id.widget_ring_wave, masks.wave)
-        val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, layout.plusPaddingDp, context.resources.displayMetrics).toInt()
-        views.setViewPadding(R.id.widget_ring_box, padding, 0, padding, padding)
 
         views.color(context, R.id.widget_title, "setTextColor", colors.onFill, theme)
         views.color(context, R.id.widget_count, "setTextColor", colors.onFill, theme)
         views.tint(context, R.id.widget_ring_ink, colors.onFill, theme)
         views.tint(context, R.id.widget_ring_wave, colors.ring, theme)
-        views.tint(context, R.id.widget_add_circle, colors.plusFill, theme)
-        views.tint(context, R.id.widget_add_cross, colors.plusInk, theme)
 
         views.setContentDescription(
             R.id.widget_half,
@@ -219,10 +207,8 @@ object CollectionWidgets {
                 "${catalog.title}: ${progress.owned} of ${progress.total} collected, ${progress.widgetPercent()}. Open"
             },
         )
-        views.setContentDescription(R.id.widget_add, catalog.addDescription)
 
         views.setOnClickPendingIntent(R.id.widget_half, openApp(context, catalog.open))
-        views.setOnClickPendingIntent(R.id.widget_add, openApp(context, catalog.add))
         return views
     }
 

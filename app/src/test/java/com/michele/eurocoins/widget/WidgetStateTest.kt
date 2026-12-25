@@ -73,29 +73,29 @@ class WidgetStateTest {
     }
 
     @Test
-    fun `l'anello sta nel riquadro e il + sul suo bordo`() {
+    fun `l'anello sta nel riquadro`() {
         for ((width, height) in listOf(170 to 190, 171 to 180, 140 to 160, 110 to 110, 250 to 260)) {
-            val layout = widgetLayout(width, height)
-            assertTrue(layout.ringDp in MIN_RING_DP..MAX_RING_DP)
-            assertTrue(layout.plusPaddingDp >= 0f)
+            assertTrue(widgetLayout(width, height).ringDp in MIN_RING_DP..MAX_RING_DP)
         }
-        // Il centro del "+" (24 dp dal bordo del riquadro) sta a 45° sul raggio medio dell'anello.
-        val ring = 96
-        val padding = plusPadding(ring)
-        val plusFromRingCentre = ring + 2 * padding - 24f - (padding + ring / 2f)
-        assertEquals(com.michele.eurocoins.ui.components.ringRadius(ring.toFloat(), ring / 64f) * 0.7071f, plusFromRingCentre, 0.01f)
         assertFalse(widgetLayout(150, 130).showTitle)
         assertTrue(widgetLayout(170, 180).showTitle)
     }
 
     @Test
     fun `su Xiaomi nome, anello e numeri stanno nel widget quadrato`() {
-        val height = usableHeightDp(183, "Xiaomi")
-        val layout = widgetLayout(159, height)
+        val layout = widgetLayout(159, usableHeightDp(183, "Xiaomi"))
         assertTrue(layout.showTitle)
-        // Margini 8 + 8, titolo e numeri 26 ciascuno, anello col suo margine sotto: tutto nei 160 dp veri.
-        assertTrue(16 + 26 + 26 + layout.ringDp + layout.plusPaddingDp <= 160f)
+        // Margini 8 + 8, titolo e numeri 26 ciascuno, anello: tutto nei 160 dp veri.
+        assertTrue(16 + 26 + 26 + layout.ringDp <= 160)
         assertEquals(183, usableHeightDp(183, "Google"))
+    }
+
+    @Test
+    fun `lo sfondo salvato resta nei limiti dello slider`() {
+        assertEquals(MIN_WIDGET_OPACITY, widgetStyleOf(null, 0).opacity)
+        assertEquals(100, widgetStyleOf(null, 250).opacity)
+        assertEquals(WidgetStyle(WidgetColors.PHONE, 70), widgetStyleOf("PHONE", 70))
+        assertEquals(255, WidgetStyle().alpha)
     }
 
     @Test
@@ -104,6 +104,6 @@ class WidgetStateTest {
         assertEquals(actions.size, actions.toSet().size)
         WidgetRequest.entries.forEach { assertEquals(it, WidgetRequest.fromAction(it.action)) }
         assertEquals(null, WidgetRequest.fromAction("android.intent.action.MAIN"))
-        assertNotEquals(WidgetRequest.OPEN_REGULAR.action, WidgetRequest.ADD_REGULAR.action)
+        assertNotEquals(WidgetRequest.OPEN_REGULAR.action, WidgetRequest.OPEN_COMMEMORATIVE.action)
     }
 }
