@@ -87,21 +87,64 @@ object CollectionWidgets {
         }
     }
 
+    /** Vero se [id] è un widget di Euro Coins. */
+    fun isOurs(context: Context, id: Int): Boolean = kindOf(context, id) != null
+
+    fun updateOne(context: Context, id: Int, state: WidgetState?) {
+        val manager = AppWidgetManager.getInstance(context) ?: return
+        val kind = kindOf(context, id) ?: return
+        manager.updateAppWidget(id, build(context, manager, id, kind, state))
+    }
+
+    /** Il widget [id] con lo stile [style] non ancora salvato, per la sua schermata di scelta. */
+    fun preview(context: Context, id: Int, state: WidgetState?, style: WidgetStyle): RemoteViews? {
+        val manager = AppWidgetManager.getInstance(context) ?: return null
+        val kind = kindOf(context, id) ?: return null
+        return build(context, manager, id, kind, state, style)
+    }
+
+    /** Larghezza e altezza in dp del widget [id] sulla schermata del telefono, per l'anteprima. */
+    fun previewSize(context: Context, id: Int): Pair<Int, Int> {
+        val manager = AppWidgetManager.getInstance(context)
+        val kind = kindOf(context, id)
+        if (manager == null || kind == null) return DEFAULT_WIDTH_DP to DEFAULT_HEIGHT_DP
+        val (width, height) = size(manager, id, kind)
+        // Il riquadro dell'anteprima ha 16 dp di margine per parte, dentro altri 16 della pagina.
+        return minOf(width, context.resources.configuration.screenWidthDp - 64) to height
+    }
+
+    private fun kindOf(context: Context, id: Int): Kind? {
+        val provider = AppWidgetManager.getInstance(context)?.getAppWidgetInfo(id)?.provider ?: return null
+        return Kind.entries.firstOrNull { provider.packageName == context.packageName && provider.className == it.provider.name }
+    }
+
+    /** Il launcher tiene le misure in verticale come "larghezza minima" e "altezza massima". */
+    private fun size(manager: AppWidgetManager, id: Int, kind: Kind): Pair<Int, Int> {
+        val options = manager.getAppWidgetOptions(id)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 }
+            ?: (DEFAULT_WIDTH_DP * kind.catalogs.size)
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
+        return width to height
+    }
+
     private enum class Kind(val provider: Class<*>, val catalogs: List<Catalog>) {
         COMMEMORATIVE(CommemorativeWidgetProvider::class.java, listOf(Catalog.COMMEMORATIVE)),
         REGULAR(RegularIssuesWidgetProvider::class.java, listOf(Catalog.REGULAR)),
         BOTH(BothCatalogsWidgetProvider::class.java, listOf(Catalog.COMMEMORATIVE, Catalog.REGULAR)),
     }
 
-    private fun build(context: Context, manager: AppWidgetManager, id: Int, kind: Kind, state: WidgetState?): RemoteViews {
-        // Il launcher tiene le misure in verticale come "larghezza minima" e "altezza massima".
-        val options = manager.getAppWidgetOptions(id)
-        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 }
-            ?: (DEFAULT_WIDTH_DP * kind.catalogs.size)
-        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_HEIGHT_DP
+    private fun build(
+        context: Context,
+        manager: AppWidgetManager,
+        id: Int,
+        kind: Kind,
+        state: WidgetState?,
+        chosen: WidgetStyle? = null,
+    ): RemoteViews {
+        val (width, height) = size(manager, id, kind)
         val layout = widgetLayout(width / kind.catalogs.size, height)
         val theme = state?.theme ?: ThemeMode.SYSTEM
-        val style = state?.style ?: WidgetStyle()
+        val style = chosen ?: WidgetStyles.get(context, id) ?: state?.style ?: WidgetStyle()
         val colors = palette(style.colors, theme)
 
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)

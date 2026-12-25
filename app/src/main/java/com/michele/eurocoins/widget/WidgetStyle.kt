@@ -26,3 +26,9 @@ data class WidgetStyle(
     val colors: WidgetColors = WidgetColors.EURO_COINS,
     val background: WidgetBackground = WidgetBackground.SOLID,
 )
+
+/** Lo stile salvato come nomi: ciò che manca o non si riconosce vale il predefinito. */
+fun widgetStyleOf(colors: String?, background: String?): WidgetStyle = WidgetStyle(
+    colors = WidgetColors.entries.firstOrNull { it.name == colors } ?: WidgetColors.EURO_COINS,
+    background = WidgetBackground.entries.firstOrNull { it.name == background } ?: WidgetBackground.SOLID,
+)

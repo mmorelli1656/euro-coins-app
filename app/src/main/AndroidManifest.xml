@@ -23,6 +23,17 @@
             </intent-filter>
         </activity>
 
+        <!-- Colori e sfondo di un widget: la apre il launcher, quindi è esportata (accetta solo i nostri widget). -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:theme="@style/Theme.EuroCoins">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Widget della schermata del telefono. Non esportati: li chiama solo il sistema. -->
         <receiver
             android:name=".widget.CommemorativeWidgetProvider"

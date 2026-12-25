@@ -27,6 +27,8 @@ abstract class CollectionWidgetProvider : AppWidgetProvider() {
         newOptions: Bundle,
     ) = refresh(context)
 
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) = WidgetStyles.remove(context, appWidgetIds)
+
     private fun refresh(context: Context) {
         val app = context.applicationContext as EuroCoinsApplication
         val pending = goAsync()
