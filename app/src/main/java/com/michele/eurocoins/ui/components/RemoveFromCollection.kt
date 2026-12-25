@@ -54,6 +54,9 @@ internal fun regularRemovalMessage(
     years: List<YearOption>,
     /** Zecche con lettera tra le voci che si perdono (vuota = nessuna): si nominano in una frase a parte. */
     mints: Collection<String> = emptyList(),
+    /** Le copie di ogni voce che si perde e quante note: vedi [extrasSentence]. */
+    copies: List<Int> = emptyList(),
+    notes: Int = 0,
 ): String {
     // Si contano e si elencano solo gli anni veri: la voce senza anno (Simple mode) non è un anno e non ha dettagli da
     // perdere. Prima entrava nel conto ("all 2 years … no year and 2026"). Da sola: "This removes 2 euro for …".
@@ -71,11 +74,19 @@ internal fun regularRemovalMessage(
                 labels.take(MAX_LISTED_YEARS).joinToString(", ") + "…"
     }
     val letters = mints.filter { it != NO_MINT }.distinct().sorted()
-    return when (letters.size) {
+    val withMints = when (letters.size) {
         0 -> base
         1 -> "$base Mint ${letters[0]} is included."
         else -> "$base Mints ${joinLabels(letters)} are included."
     }
+    return withMints + extrasSentence(copies, notes)
+}
+
+/** " That is 5 coins in all. Your note is removed too.": solo se ci sono doppioni o note, altrimenti niente. */
+private fun extrasSentence(copies: List<Int>, notes: Int): String = buildString {
+    if (copies.any { it > 1 }) append(" That is ${copies.sum()} coins in all.")
+    if (notes == 1) append(" Your note is removed too.")
+    if (notes > 1) append(" Your notes are removed too.")
 }
 
 /** "Standard", "Standard and BU", "Standard, Standard (D) and BU (D)": un elenco per il testo di una conferma. */
@@ -89,13 +100,19 @@ private fun joinLabels(labels: List<String>): String = when (labels.size) {
  * Testo di conferma di una commemorativa: quali finiture si perdono. La voce senza zecca si nomina con la sola
  * finitura, quelle con zecca con la lettera ("Standard (D)").
  */
-internal fun commemorativeRemovalMessageFor(title: String, finishes: Collection<MintFinish>): String {
+internal fun commemorativeRemovalMessageFor(
+    title: String,
+    finishes: Collection<MintFinish>,
+    copies: List<Int> = emptyList(),
+    hasNote: Boolean = false,
+): String {
+    val extras = extrasSentence(copies, if (hasNote) 1 else 0)
     // Solo la voce della Simple mode: "No finish" non è un nome da elencare ("This removes No finish for …").
     if (finishes.isNotEmpty() && finishes.all { it.quality == CoinQuality.NO_FINISH && it.mint == NO_MINT }) {
-        return "This removes $title from your collection."
+        return "This removes $title from your collection.$extras"
     }
     val labels = finishes.distinct()
         .sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal }))
         .map { if (it.mint == NO_MINT) it.quality.label else "${it.quality.label} (${it.mint})" }
-    return "This removes ${joinLabels(labels)} for $title."
+    return "This removes ${joinLabels(labels)} for $title.$extras"
 }

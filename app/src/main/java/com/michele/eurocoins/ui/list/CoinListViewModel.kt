@@ -172,8 +172,8 @@ class CoinListViewModel(
     }
 
     /** [editableMints]: le zecche che il pannello può cambiare (`null` = tutte), vedi `CollectionSheet`. */
-    fun onSaveCollection(coin: Coin, entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?) {
-        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints) }
+    fun onSaveCollection(coin: Coin, entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?, note: String?) {
+        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints, note) }
     }
 
     /** Conferma di rimozione del Quick add: toglie tutte le voci della moneta, anche quelle con zecca. */

@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.michele.eurocoins.data.copiesWhenTicked
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -119,9 +122,10 @@ fun CollectionSheet(
     /**
      * Cosa salvare: le finiture spuntate per (zecca, finitura) e le zecche che il pannello può cambiare (`null` =
      * tutte). Senza Pro il pannello vede e cambia solo "No mint": le voci con zecca non entrano nella bozza e il
-     * salvataggio le lascia intatte (un Pro scaduto non fa perdere ciò che l'utente aveva registrato).
+     * salvataggio le lascia intatte (un Pro scaduto non fa perdere ciò che l'utente aveva registrato). `note`: la nota
+     * della moneta, `null` = resta com'è (senza Pro).
      */
-    onSave: (Map<MintFinish, FinishEntry>, Set<String>?) -> Unit,
+    onSave: (Map<MintFinish, FinishEntry>, Set<String>?, note: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val access = LocalProAccess.current
@@ -154,6 +158,15 @@ fun CollectionSheet(
             items.forEach { this[MintFinish(it.mint, it.quality)] = formatPrice(it.priceCents) }
         }
     }
+    // Copie (una per finitura e zecca) e nota (una per moneta): senza Pro si leggono soltanto.
+    val copies = remember(coin.stableKey) {
+        mutableStateMapOf<MintFinish, Int>().apply { items.forEach { this[MintFinish(it.mint, it.quality)] = it.copies } }
+    }
+    val savedNote = LocalCollectionNotes.current.forCoin(coin.stableKey).orEmpty()
+    var note by remember(coin.stableKey) { mutableStateOf(savedNote) }
+    var showExtrasPrompt by remember { mutableStateOf(false) }
+    // Le voci con zecca che questo pannello non vede restano salvate, e con loro la nota.
+    val hiddenRemain = !canEditMints && currentItems.any { it.mint != NO_MINT }
     var confirmRemove by remember(coin.stableKey) { mutableStateOf(false) }
     // Si apre sulla zecca che ha qualcosa: "No mint" se c'è la voce semplice (o niente), altrimenti la prima lettera.
     // Senza Pro sempre "No mint" (le altre sono bloccate).
@@ -170,10 +183,18 @@ fun CollectionSheet(
     if (showProPrompt) {
         MintRecordProPrompt(onDismiss = { showProPrompt = false }, onGoPro = access.onGoPro)
     }
+    if (showExtrasPrompt) {
+        CopiesAndNotesProPrompt(onDismiss = { showExtrasPrompt = false }, onGoPro = access.onGoPro)
+    }
     if (confirmRemove) {
         RemoveConfirmDialog(
-            message = commemorativeRemovalMessageFor(coin.displayTema(), items.map { MintFinish(it.mint, it.quality) }),
-            onConfirm = { confirmRemove = false; onSave(emptyMap(), editableMints) },
+            message = commemorativeRemovalMessageFor(
+                coin.displayTema(),
+                items.map { MintFinish(it.mint, it.quality) },
+                copies = items.map { it.copies },
+                hasNote = savedNote.isNotEmpty() && !hiddenRemain,
+            ),
+            onConfirm = { confirmRemove = false; onSave(emptyMap(), editableMints, null) },
             onDismiss = { confirmRemove = false },
         )
     }
@@ -222,25 +243,43 @@ fun CollectionSheet(
                 Spacer(Modifier.height(8.dp))
             }
 
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // "No finish" (il tocco della Simple mode) compare solo se la moneta l'ha già salvata in questa zecca.
-                val hasNoFinish = items.any { it.mint == selectedMint && it.quality == CoinQuality.NO_FINISH }
-                panelFinishes(hasNoFinish).forEach { quality ->
-                    val key = MintFinish(selectedMint, quality)
-                    FinishCard(
-                        quality = quality,
-                        checked = checked[key] == true,
-                        price = prices[key].orEmpty(),
-                        onCheckedChange = {
-                            checked[key] = it
-                            // Una finitura vera sostituisce "No finish", e viceversa.
-                            if (it) finishesExcludedBy(quality).forEach { other -> checked[MintFinish(selectedMint, other)] = false }
-                        },
-                        onPriceChange = { prices[key] = it },
-                        date = dates[key],
-                        onDateChange = { dates[key] = it },
-                    )
+            // Le card e la nota scorrono se con la tastiera aperta (o caratteri grandi) non ci stanno; i pulsanti restano fermi.
+            Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // "No finish" (il tocco della Simple mode) compare solo se la moneta l'ha già salvata in questa zecca.
+                    val hasNoFinish = items.any { it.mint == selectedMint && it.quality == CoinQuality.NO_FINISH }
+                    panelFinishes(hasNoFinish).forEach { quality ->
+                        val key = MintFinish(selectedMint, quality)
+                        FinishCard(
+                            quality = quality,
+                            checked = checked[key] == true,
+                            price = prices[key].orEmpty(),
+                            onCheckedChange = {
+                                // Le monete di "No finish" sono le stesse di cui ora si dice la finitura: il numero passa a questa.
+                                if (it && quality != CoinQuality.NO_FINISH) {
+                                    val noFinish = MintFinish(selectedMint, CoinQuality.NO_FINISH)
+                                    copies[key] = copiesWhenTicked(copies[key] ?: 1, checked[noFinish] == true, copies[noFinish] ?: 1)
+                                }
+                                checked[key] = it
+                                // Una finitura vera sostituisce "No finish", e viceversa.
+                                if (it) finishesExcludedBy(quality).forEach { other -> checked[MintFinish(selectedMint, other)] = false }
+                            },
+                            onPriceChange = { prices[key] = it },
+                            date = dates[key],
+                            onDateChange = { dates[key] = it },
+                            copies = copies[key] ?: 1,
+                            onCopiesChange = { copies[key] = it },
+                            onCopiesLockedTap = { showExtrasPrompt = true },
+                        )
+                    }
                 }
+                NoteSection(
+                    note = note,
+                    onNoteChange = { note = it },
+                    enabled = hiddenRemain || checked.any { it.value },
+                    hasSavedExtras = savedNote.isNotEmpty() || currentItems.any { it.copies > 1 },
+                    onLockedTap = { showExtrasPrompt = true },
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -257,13 +296,18 @@ fun CollectionSheet(
                 Button(
                     // Spento finché non c'è nulla da salvare: moneta non ancora in collezione e nessuna finitura
                     // spuntata. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.
-                    enabled = canSaveCollection(hasSaved = items.isNotEmpty(), anyChecked = checked.any { it.value }),
+                    // Con le sole voci di zecca nascoste si può comunque cambiare la nota.
+                    enabled = canSaveCollection(hasSaved = items.isNotEmpty(), anyChecked = checked.any { it.value }) ||
+                        (hiddenRemain && note != savedNote),
                     onClick = {
-                        onSave(
-                            checked.filterValues { it }.keys
-                                .associateWith { FinishEntry(parsePriceCents(prices[it].orEmpty()), dates[it]) },
-                            editableMints,
-                        )
+                        val entries = checked.filterValues { it }.keys
+                            .associateWith { FinishEntry(parsePriceCents(prices[it].orEmpty()), dates[it], copies[it] ?: 1) }
+                        // Tutto deselezionato toglie la moneta, e con lei la nota scritta a mano: prima lo si dice.
+                        if (entries.isEmpty() && savedNote.isNotEmpty() && !hiddenRemain) {
+                            confirmRemove = true
+                        } else {
+                            onSave(entries, editableMints, if (access.isPro) note else null)
+                        }
                     },
                 ) { Text("Save") }
             }
@@ -292,7 +336,12 @@ fun FinishCard(
     /** Data di acquisto di QUESTA finitura (una per card). */
     date: Long?,
     onDateChange: (Long?) -> Unit,
+    /** Quante copie di questa finitura. Il tondo c'è con il Pro, o se ce n'è già più di una (Pro perso: si legge soltanto). */
+    copies: Int,
+    onCopiesChange: (Int) -> Unit,
+    onCopiesLockedTap: () -> Unit,
 ) {
+    val isPro = LocalProAccess.current.isPro
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     // Solo bordo, mai fondo pieno: con la spunta verde già presente, il lilla a tutta card era
@@ -345,6 +394,19 @@ fun FinishCard(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        // Il numero di copie: solo con la finitura spuntata, e con il Pro lo spazio resta riservato come per la data. Chi non
+        // ha il Pro e non ha doppioni vede la card di sempre.
+        if (checked && (isPro || copies > 1)) {
+            CopiesButton(
+                copies = copies,
+                onChange = onCopiesChange,
+                finish = quality.label,
+                hasPrice = quality != CoinQuality.NO_FINISH,
+                onLockedTap = if (isPro) null else onCopiesLockedTap,
+            )
+        } else if (isPro) {
+            Spacer(Modifier.size(40.dp))
         }
         // Pulsante della data (tondo da 40 dp): solo con la finitura spuntata; senza, lo spazio resta riservato
         // così le scritte non cambiano larghezza a ogni tocco (stessa logica del campo prezzo, sempre presente).

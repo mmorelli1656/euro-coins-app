@@ -6,6 +6,7 @@ package com.michele.eurocoins.data
  */
 enum class StatsCard(val key: String) {
     COLLECTION("collection"),
+    DUPLICATES("duplicates"),
     PROGRESS("progress"),
     MILESTONES("milestones"),
     BADGES("badges"),

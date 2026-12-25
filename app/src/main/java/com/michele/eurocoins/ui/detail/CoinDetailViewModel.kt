@@ -43,9 +43,9 @@ class CoinDetailViewModel(
     }
 
     /** [editableMints]: le zecche che il pannello può cambiare (`null` = tutte), vedi `CollectionSheet`. */
-    fun onSaveCollection(entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?) {
+    fun onSaveCollection(entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?, note: String?) {
         val coin = _coin.value ?: return
-        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints) }
+        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints, note) }
     }
 
     /**

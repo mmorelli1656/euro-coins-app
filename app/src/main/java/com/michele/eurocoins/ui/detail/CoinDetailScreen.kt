@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.detail
 
+import com.michele.eurocoins.ui.components.NoteLine
+import com.michele.eurocoins.ui.components.CopiesTag
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -113,6 +116,7 @@ import com.michele.eurocoins.data.displayImageLicense
 import com.michele.eurocoins.data.displaySourceName
 import com.michele.eurocoins.data.numistaUrl
 import com.michele.eurocoins.data.displayMint
+import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.ui.components.CollectionSheet
 import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.theme.BackgroundDark
@@ -200,8 +204,8 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
         CollectionSheet(
             coin = currentCoin,
             currentItems = items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(entries, editableMints)
+            onSave = { entries, editableMints, note ->
+                viewModel.onSaveCollection(entries, editableMints, note)
                 showSheet = false
             },
             onDismiss = { showSheet = false },
@@ -224,6 +228,7 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
             MintageCard(currentCoin)
             CollectionCard(
                 items = items,
+                note = LocalCollectionNotes.current.forCoin(currentCoin.stableKey),
                 paese = currentCoin.paese,
                 onEdit = { showSheet = true },
                 onQuickToggle = viewModel::onQuickToggle,
@@ -679,7 +684,7 @@ fun FooterLine(text: String) {
  * Lo stesso pannello dell'elenco si apre da entrambi i pulsanti.
  */
 @Composable
-private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit) {
+private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit) {
     // Simple mode: il pannello non si apre mai. "Add to collection" aggiunge "No finish", una moneta segnata solo così
     // dice "In your collection", una con dettagli li mostra in sola lettura (vedi più sotto).
     val simpleMode = LocalQuickAdd.current
@@ -704,7 +709,8 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
         }
         return
     }
-    if (simpleMode && items.isOnlyNoFinish()) {
+    // Con una nota si mostra la card con i dettagli, che la fa leggere (e la voce non è più "semplice").
+    if (simpleMode && note == null && items.isOnlyNoFinish()) {
         val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
         OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
         return
@@ -761,12 +767,15 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.onSurface,
-                        )
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                text = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = colors.onSurface,
+                            )
+                            CopiesTag(item.copies)
+                        }
                         // La data di QUESTA finitura. Se almeno una finitura ne ha una, tutte le righe hanno la
                         // seconda riga ("No date" in grigio dove manca), così le card hanno la stessa altezza;
                         // se nessuna ha la data la card resta com'era, senza "No date" ripetuto per niente.
@@ -784,6 +793,7 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
                 }
             }
         }
+        note?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
         if (simpleMode) {
             // Simple mode: i dettagli si leggono ma non si modificano (mockup approvato), e la nota dice come farlo.
             InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))

@@ -81,6 +81,17 @@ fun CsvExportProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     )
 }
 
+/** Invito al Pro per le copie e le note, dalla riga in fondo al pannello della collezione. */
+@Composable
+fun CopiesAndNotesProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
+    ProFeaturePrompt(
+        title = "Copies and notes",
+        text = "Count your duplicates and write a note on each coin. Part of Euro Coins Pro.",
+        onDismiss = onDismiss,
+        onGoPro = onGoPro,
+    )
+}
+
 @Composable
 private fun ProFeaturePrompt(title: String, text: String, onDismiss: () -> Unit, onGoPro: () -> Unit) {
     AlertDialog(

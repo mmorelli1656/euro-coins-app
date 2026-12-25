@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.ui.components.DuplicateBadge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -65,6 +66,8 @@ internal fun RegularCoinRow(
     owned: Boolean,
     onClick: () -> Unit,
     onEditCollection: () -> Unit,
+    /** Il "×N" sull'angolo della foto, 0 = niente (vedi `duplicateCount`). */
+    duplicates: Int,
     // Vero per un attimo se la lista è scorsa da sola fino a questa riga (ritorno dal dettaglio a pagine).
     highlighted: Boolean = false,
 ) {
@@ -81,8 +84,9 @@ internal fun RegularCoinRow(
             .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(ListThumbnailSize).clip(CircleShape), contentAlignment = Alignment.Center) {
+        Box(modifier = Modifier.size(ListThumbnailSize), contentAlignment = Alignment.Center) {
             DenominationThumbnail(image)
+            DuplicateBadge(duplicates, Modifier.align(Alignment.BottomEnd))
         }
         Column(
             modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 2.dp, bottom = 2.dp).weight(1f),

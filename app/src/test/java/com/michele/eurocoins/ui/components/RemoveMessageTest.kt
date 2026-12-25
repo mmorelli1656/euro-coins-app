@@ -103,4 +103,22 @@ class RemoveMessageTest {
         )
         assertEquals("This removes 1 euro for X.", regularRemovalMessage("1 euro", "X", listOf(YearOption(NO_YEAR))))
     }
+
+    @Test
+    fun copiesAndNotesAreNamedBeforeTheyAreLost() {
+        fun marks(vararg q: CoinQuality) = q.map { MintFinish(NO_MINT, it) }
+        assertEquals(
+            "This removes Standard and BU for X. That is 4 coins in all. Your note is removed too.",
+            commemorativeRemovalMessageFor("X", marks(CoinQuality.STANDARD, CoinQuality.BU), copies = listOf(3, 1), hasNote = true),
+        )
+        assertEquals(
+            "This removes X from your collection. That is 2 coins in all.",
+            commemorativeRemovalMessageFor("X", marks(CoinQuality.NO_FINISH), copies = listOf(2)),
+        )
+        assertEquals("This removes Standard for X.", commemorativeRemovalMessageFor("X", marks(CoinQuality.STANDARD), copies = listOf(1)))
+        assertEquals(
+            "This removes 2025 of 2 euro for Croatia · Series 1. Your note is removed too.",
+            regularRemovalMessage("2 euro", "Croatia · Series 1", listOf(YearOption(2025)), copies = listOf(1), notes = 1),
+        )
+    }
 }

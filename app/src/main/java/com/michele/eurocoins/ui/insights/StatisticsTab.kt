@@ -93,6 +93,7 @@ internal fun StatisticsTab(
     onSpentItem: (SpentTarget) -> Unit,
     onCommemorativeOwned: () -> Unit,
     onRegularOwned: () -> Unit,
+    onDuplicates: () -> Unit,
     onBadgeGo: (BadgeTarget) -> Unit,
     layout: StatsLayout,
     onCustomize: () -> Unit,
@@ -100,7 +101,7 @@ internal fun StatisticsTab(
 ) {
     // Room non ha ancora risposto: niente da mostrare.
     if (stats == null) return
-    StatisticsCards(stats, onCommemorativeCountry, onRegularCountry, onRegularSeries, onYear, onValue, onFinish, onSpentItem, onCommemorativeOwned, onRegularOwned, onBadgeGo, layout, onCustomize, goals)
+    StatisticsCards(stats, onCommemorativeCountry, onRegularCountry, onRegularSeries, onYear, onValue, onFinish, onSpentItem, onCommemorativeOwned, onRegularOwned, onDuplicates, onBadgeGo, layout, onCustomize, goals)
     // In FONDO alla pagina e non in alto (2026-11-01): i comandi si tengono a portata di pollice, e arrivati in fondo il pollice è già
     // lì. Con tutte le card spente c'è già il pulsante nel messaggio, quindi qui non serve un secondo.
     if (layout.visible.isNotEmpty()) {
@@ -126,6 +127,7 @@ private fun StatisticsCards(
     onSpentItem: (SpentTarget) -> Unit,
     onCommemorativeOwned: () -> Unit,
     onRegularOwned: () -> Unit,
+    onDuplicates: () -> Unit,
     onBadgeGo: (BadgeTarget) -> Unit,
     layout: StatsLayout,
     onCustomize: () -> Unit,
@@ -138,6 +140,8 @@ private fun StatisticsCards(
         layout.visible.forEach { card ->
             when (card) {
                 StatsCard.COLLECTION -> YourCollectionCard(stats, onCommemorativeOwned, onRegularOwned)
+                // Senza doppioni la card non esce, come Expenses senza prezzi: non avrebbe niente da aprire.
+                StatsCard.DUPLICATES -> if (!stats.duplicates.isEmpty) DuplicatesCard(stats.duplicates, onDuplicates)
                 StatsCard.PROGRESS -> ProgressCard(stats, onCommemorativeCountry, onRegularCountry, onYear, onValue)
                 StatsCard.MILESTONES -> MilestonesCard(stats, goals, onBadgeGo)
                 StatsCard.BADGES -> BadgesCard(stats.badges, onBadgeGo)
@@ -236,6 +240,7 @@ internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modif
                     onSpentItem = {},
                     onCommemorativeOwned = {},
                     onRegularOwned = {},
+                    onDuplicates = {},
                     onBadgeGo = {},
                     layout = StatsLayout(),
                     onCustomize = {},

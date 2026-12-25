@@ -589,6 +589,14 @@ private fun ProCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
+                if (!isPro) {
+                    Text(
+                        "Duplicates and notes",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
             if (isPro) {
                 Icon(Icons.Filled.Check, contentDescription = "Active", tint = primary)

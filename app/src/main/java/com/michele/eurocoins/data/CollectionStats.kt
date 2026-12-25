@@ -67,8 +67,10 @@ data class SpendingStats(
     val itemsInYears: Int,
     /** Tutte le voci con un prezzo, dalla più cara: il podio ne mostra tre, il pannello "See all" tutte. */
     val ranking: List<SpentItem> = emptyList(),
+    /** Le monete con un prezzo contando le copie: il prezzo vale per una moneta, quindi la media si fa su queste. */
+    val coinsWithPrice: Int = itemsWithPrice,
 ) {
-    val averageCents: Long get() = if (itemsWithPrice == 0) 0 else totalCents / itemsWithPrice
+    val averageCents: Long get() = if (coinsWithPrice == 0) 0 else totalCents / coinsWithPrice
 }
 
 /**
@@ -112,6 +114,8 @@ data class CollectionStats(
     val milestones: Milestones,
     val finishes: FinishCounts,
     val spending: SpendingStats?,
+    /** Le voci con più copie: una pagina a sé, aperta dalla card "Duplicates". I totali qui sopra contano le monete diverse. */
+    val duplicates: Duplicates = Duplicates(emptyList(), emptyList()),
     /** Una riga per serie Regular (un taglio vale se ha qualcosa), per gli obiettivi personali: vedi [goalRows]. */
     val seriesStats: List<SeriesStat> = emptyList(),
     /** Le medaglie, derivate da tutto il resto (vedi [badgesOf]); vuote finché non sono calcolate. */
@@ -208,6 +212,7 @@ fun collectionStats(
         ),
         finishes = FinishCounts(finish(CoinQuality.STANDARD), finish(CoinQuality.BU), finish(CoinQuality.PROOF)),
         spending = spendingOf(items, regularItems, coins, series),
+        duplicates = duplicatesOf(coins, items, series, regularItems),
         seriesStats = seriesMissing.map {
             SeriesStat(it.series.stableKey, it.series.paese, it.number, seriesLabel(it.series, it.number), Progress(it.rows - it.missing, it.rows))
         },
@@ -233,23 +238,30 @@ internal fun spendingOf(
     coins: List<Coin> = emptyList(),
     series: List<RegularIssueSeries> = emptyList(),
 ): SpendingStats? {
-    // (prezzo, giorno di acquisto) di ogni voce. Un prezzo a 0 vale "non indicato", come altrove nell'app.
-    val entries = items.map { it.priceCents to it.purchasedOn } + regularItems.map { it.priceCents to it.purchasedOn }
-    val priced = entries.filter { (price, _) -> price != null && price > 0 }
+    // Un prezzo a 0 vale "non indicato", come altrove nell'app. Il prezzo è di UNA moneta: la spesa è prezzo per copie.
+    val entries = items.map { SpentEntry(it.priceCents, it.copies, it.purchasedOn) } +
+        regularItems.map { SpentEntry(it.priceCents, it.copies, it.purchasedOn) }
+    val priced = entries.filter { it.totalCents > 0 }
     if (priced.isEmpty()) return null
-    val dated = priced.filter { (_, day) -> day != null }
+    val dated = priced.filter { it.day != null }
     val byYear = dated
-        .groupBy { (_, day) -> LocalDate.ofEpochDay(day!!).year }
-        .map { (year, list) -> year to list.sumOf { (price, _) -> price!!.toLong() } }
+        .groupBy { LocalDate.ofEpochDay(it.day!!).year }
+        .map { (year, list) -> year to list.sumOf { it.totalCents } }
         .sortedBy { it.first }
     return SpendingStats(
-        totalCents = priced.sumOf { (price, _) -> price!!.toLong() },
+        totalCents = priced.sumOf { it.totalCents },
         itemsWithPrice = priced.size,
         totalItems = entries.size,
         byYear = byYear,
         itemsInYears = dated.size,
         ranking = spentRanking(items, regularItems, coins, series),
+        coinsWithPrice = priced.sumOf { it.copies },
     )
+}
+
+/** Prezzo di una moneta, copie e giorno di acquisto di una voce. */
+private class SpentEntry(price: Int?, val copies: Int, val day: Long?) {
+    val totalCents: Long = (price ?: 0).coerceAtLeast(0).toLong() * copies
 }
 
 /**
@@ -276,7 +288,7 @@ internal fun viewedDenomination(
     return SpentTarget.Denomination(owner.paese, viewed.ordineCronologico, item.taglio)
 }
 
-private fun mintSuffix(mint: String) = if (mint == NO_MINT) "" else " · $mint"
+internal fun mintSuffix(mint: String) = if (mint == NO_MINT) "" else " · $mint"
 
 /** Le voci con prezzo, dalla più cara; a pari prezzo la più recente (data di acquisto) e poi il nome, per un ordine stabile. */
 private fun spentRanking(

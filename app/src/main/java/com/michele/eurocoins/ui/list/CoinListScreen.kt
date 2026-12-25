@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.list
 
+import com.michele.eurocoins.ui.components.DuplicateBadge
+import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
@@ -165,19 +168,23 @@ fun CoinListContent(
         CollectionSheet(
             coin = coin,
             currentItems = state.collection[coin.stableKey].orEmpty(),
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(coin, entries, editableMints)
+            onSave = { entries, editableMints, note ->
+                viewModel.onSaveCollection(coin, entries, editableMints, note)
                 editing = null
             },
             onDismiss = { editing = null },
         )
     }
 
+    val notes = LocalCollectionNotes.current
     removing?.let { coin ->
+        val owned = state.collection[coin.stableKey].orEmpty()
         RemoveConfirmDialog(
             message = commemorativeRemovalMessageFor(
                 coin.displayTema(),
-                state.collection[coin.stableKey].orEmpty().map { MintFinish(it.mint, it.quality) },
+                owned.map { MintFinish(it.mint, it.quality) },
+                copies = owned.map { it.copies },
+                hasNote = notes.forCoin(coin.stableKey) != null,
             ),
             onConfirm = {
                 // La conferma toglie TUTTO ciò che la riga vede, anche le voci con zecca.
@@ -230,13 +237,14 @@ fun CoinListContent(
             CoinRow(
                 coin = coin,
                 owned = coin.stableKey in state.collection,
+                duplicates = duplicateCount(state.collection[coin.stableKey].orEmpty().map { it.copies }),
                 highlighted = highlight.key == coin.id,
                 onClick = { onCoinClick(coin.id) },
                 onEditCollection = {
                     val items = state.collection[coin.stableKey].orEmpty()
                     when {
                         !quickAdd -> editing = coin
-                        quickTapFor(items) == QuickTap.CONFIRM_REMOVE -> removing = coin
+                        quickTapFor(items, hasNote = notes.forCoin(coin.stableKey) != null) == QuickTap.CONFIRM_REMOVE -> removing = coin
                         else -> viewModel.onQuickToggle(coin, items)
                     }
                 },
@@ -263,6 +271,8 @@ private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
 private fun CoinRow(
     coin: Coin,
     owned: Boolean,
+    /** Il "×N" sull'angolo della foto, 0 = niente (vedi `duplicateCount`). */
+    duplicates: Int,
     // Vero per un attimo se la lista è scorsa da sola fino a questa riga (ritorno dal dettaglio a pagine).
     highlighted: Boolean = false,
     onClick: () -> Unit,
@@ -286,13 +296,9 @@ private fun CoinRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // La miniatura non ha un tocco proprio: segue la riga e apre il dettaglio.
-        Box(
-            modifier = Modifier
-                .size(ListThumbnailSize)
-                .clip(CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(modifier = Modifier.size(ListThumbnailSize), contentAlignment = Alignment.Center) {
             CoinThumbnail(coin)
+            DuplicateBadge(duplicates, Modifier.align(Alignment.BottomEnd))
         }
         // Altezza della card fissa ([ListRowHeight]): il testo (sottotitolo + titolo a 2 righe) è centrato e
         // sta con 2 dp di margine sopra e sotto.

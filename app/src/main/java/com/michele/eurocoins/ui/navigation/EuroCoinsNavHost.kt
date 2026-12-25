@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.navigation
 
+import com.michele.eurocoins.ui.insights.DuplicatesScreen
 import android.net.Uri
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -63,6 +64,7 @@ private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
+private const val ROUTE_DUPLICATES = "insights/duplicates"
 private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
 // `missing` (facoltativo, falso se manca): la lista si apre già filtrata su "Missing".
 // `quality` (facoltativo): la lista parte su "Owned" in quella finitura (nome di `CoinQuality`).
@@ -122,6 +124,20 @@ fun EuroCoinsNavHost(
     val regularPagerSession: RegularPagerSession = viewModel()
 
     fun openDetail(id: Long) = navController.navigate("detail/$id")
+
+    // Una voce di "Most expensive" (e certe medaglie): il dettaglio di quella moneta, a pagina sola (nessuna lista di provenienza).
+    val openSpent = { target: SpentTarget ->
+        when (target) {
+            is SpentTarget.Commemorative -> {
+                pagerSession.openSingle()
+                navController.navigate("detail/${target.coinId}")
+            }
+            is SpentTarget.Denomination -> {
+                regularPagerSession.open(listOf(RegularPageKey(target.paese, target.ordine, target.taglio)), onShown = {})
+                navController.navigate("regular-issues/${Uri.encode(target.paese)}/${target.ordine}/${Uri.encode(target.taglio)}")
+            }
+        }
+    }
 
     // Fade-through: la schermata che esce sfuma in fretta, quella nuova entra dopo una breve pausa con
     // una frenata morbida alla fine (è la parte che dà la sensazione "burrosa"). Nella pausa si vede il
@@ -194,19 +210,6 @@ fun EuroCoinsNavHost(
                 val kind = if (joint) KIND_YEAR_COMMON else KIND_YEAR
                 navController.navigate("coins/$kind/$year?$ARG_MISSING=true")
             }
-            // Una voce di "Most expensive" (e certe medaglie): il dettaglio di quella moneta, a pagina sola (nessuna lista di provenienza).
-            val openSpent = { target: SpentTarget ->
-                when (target) {
-                    is SpentTarget.Commemorative -> {
-                        pagerSession.openSingle()
-                        navController.navigate("detail/${target.coinId}")
-                    }
-                    is SpentTarget.Denomination -> {
-                        regularPagerSession.open(listOf(RegularPageKey(target.paese, target.ordine, target.taglio)), onShown = {})
-                        navController.navigate("regular-issues/${Uri.encode(target.paese)}/${target.ordine}/${Uri.encode(target.taglio)}")
-                    }
-                }
-            }
             InsightsScreen(
                 viewModel = viewModel,
                 onCommemorativeCountryClick = openCommemorativeCountry,
@@ -217,6 +220,7 @@ fun EuroCoinsNavHost(
                 // Una riga di "Your collection": ciò che si possiede in quel catalogo (le commemorative nella scheda All, le Regular nella sua).
                 onCommemorativeOwnedClick = { navController.navigate("coins/$KIND_ALL/all?$ARG_OWNED=true") },
                 onRegularOwnedClick = { navController.navigate("regular-issues?$ARG_OWNED=true") },
+                onDuplicatesClick = { navController.navigate(ROUTE_DUPLICATES) },
                 // Una finitura di "By finish": tutte le commemorative possedute in quella finitura.
                 onFinishClick = { quality -> navController.navigate("coins/$KIND_ALL/all?$ARG_QUALITY=${quality.name}") },
                 onSpentItemClick = openSpent,
@@ -234,6 +238,12 @@ fun EuroCoinsNavHost(
                 },
                 onBack = { navController.popBackStack() },
             )
+        }
+        composable(ROUTE_DUPLICATES) {
+            val viewModel: InsightsViewModel = viewModel(
+                factory = viewModelFactory { initializer { InsightsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
+            )
+            DuplicatesScreen(viewModel = viewModel, onOpen = openSpent, onBack = { navController.popBackStack() })
         }
         composable(ROUTE_SETTINGS_CATALOGS) {
             val settingsViewModel: SettingsViewModel = viewModel(

@@ -1,5 +1,7 @@
 package com.michele.eurocoins
 
+import com.michele.eurocoins.ui.components.CollectionNotes
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -88,7 +90,11 @@ class MainActivity : ComponentActivity() {
                     val proAccess = remember(pro.isPro, navController) {
                         ProAccess(isPro = pro.isPro, onGoPro = { navController.openSettings() })
                     }
+                    val coinNotes by app.repository.notes.collectAsState(app.repository.notesNow)
+                    val regularNotes by app.regularIssueRepository.notes.collectAsState(app.regularIssueRepository.notesNow)
+                    val notes = remember(coinNotes, regularNotes) { CollectionNotes(coinNotes, regularNotes) }
                     CompositionLocalProvider(
+                        LocalCollectionNotes provides notes,
                         LocalSwipeHint provides app.swipeHint,
                         LocalQuickAdd provides quickAdd,
                         // Senza Pro la funzione si vede sempre (bloccata, con gli inviti): l'interruttore è del Pro e non si può toccare.

@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.ui.components.NoteLine
+import com.michele.eurocoins.ui.components.CopiesTag
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -268,8 +271,8 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
             seriesNumber = state.seriesNumber,
             denomination = image,
             currentItems = state.items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(entries, editableMints)
+            onSave = { entries, editableMints, notes ->
+                viewModel.onSaveCollection(entries, editableMints, notes)
                 showSheet = false
             },
             onDismiss = { showSheet = false },
@@ -830,7 +833,8 @@ private fun RegularCollectionCard(
 
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
-    if (simpleMode && items.isOnlyNoFinishRegular()) {
+    val notes = LocalCollectionNotes.current.forItems(items)
+    if (simpleMode && notes.isEmpty() && items.isOnlyNoFinishRegular()) {
         OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
         return
     }
@@ -937,17 +941,20 @@ private fun RegularCollectionCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
-                                text = buildString {
-                                    append(item.quality.label)
-                                    if (!showYears) append(" · ${YearOption(item.anno, item.variety).chipLabel()}")
-                                    if (item.mint != NO_MINT) append(" · ${item.mint}")
-                                },
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.onSurface,
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
+                                    text = buildString {
+                                        append(item.quality.label)
+                                        if (!showYears) append(" · ${YearOption(item.anno, item.variety).chipLabel()}")
+                                        if (item.mint != NO_MINT) append(" · ${item.mint}")
+                                    },
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    fontWeight = FontWeight.Medium,
+                                    color = colors.onSurface,
+                                )
+                                CopiesTag(item.copies)
+                            }
                             // La data di QUESTA finitura di QUESTA annata: come nelle commemorative, la seconda riga
                             // c'è su tutte le righe se almeno una ha la data ("No date" in grigio dove manca).
                             if (anyDate) PurchaseDateLine(item.purchasedOn)
@@ -964,6 +971,8 @@ private fun RegularCollectionCard(
                     }
                 }
         }
+        // La nota dell'anno scelto: ogni anno è una moneta diversa.
+        notes[current]?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
         if (simpleMode) {
             // Simple mode: i dettagli (anni compresi) si leggono e si sfogliano, ma non si modificano.
             InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))

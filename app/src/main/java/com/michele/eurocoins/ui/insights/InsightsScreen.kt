@@ -76,6 +76,8 @@ fun InsightsScreen(
     onCommemorativeOwnedClick: () -> Unit,
     /** Apre ciò che si possiede nelle Regular Issues (scheda All su Owned). */
     onRegularOwnedClick: () -> Unit,
+    /** Apre la pagina con le voci che hanno più copie. */
+    onDuplicatesClick: () -> Unit,
     /** Il tasto di una medaglia non ancora conquistata: la destinazione la risolve la navigazione. */
     onBadgeClick: (BadgeTarget) -> Unit,
     onBack: () -> Unit,
@@ -152,6 +154,7 @@ fun InsightsScreen(
                                 onSpentItem = onSpentItemClick,
                                 onCommemorativeOwned = onCommemorativeOwnedClick,
                                 onRegularOwned = onRegularOwnedClick,
+                                onDuplicates = onDuplicatesClick,
                                 onBadgeGo = onBadgeClick,
                                 layout = layout,
                                 onCustomize = { customizing = true },

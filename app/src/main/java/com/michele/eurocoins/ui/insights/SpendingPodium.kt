@@ -135,7 +135,7 @@ private fun PodiumColumn(
         modifier = modifier.openOnTap(item, onOpen),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        SpentCoin(item, coin)
+        CoinDisc(item.imageUrl, item.isRegular, "${item.country} ${item.what}", coin)
         Text(
             text = item.country,
             style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
@@ -204,7 +204,7 @@ private fun SpentRow(rank: Int, item: SpentItem, showDivider: Boolean, onOpen: (
             textAlign = TextAlign.Center,
             modifier = Modifier.size(width = 22.dp, height = 20.dp),
         )
-        SpentCoin(item, 44.dp)
+        CoinDisc(item.imageUrl, item.isRegular, "${item.country} ${item.what}", 44.dp)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = "${item.country} · ${item.what}",
@@ -238,21 +238,21 @@ private fun Modifier.openOnTap(item: SpentItem, onOpen: (SpentTarget) -> Unit): 
 
 /** La foto del lato nazionale in un cerchio, con lo stesso trattamento (nitidezza, anello, segnaposto) degli elenchi. */
 @Composable
-private fun SpentCoin(item: SpentItem, size: Dp) {
+internal fun CoinDisc(imageUrl: String?, isRegular: Boolean, description: String, size: Dp) {
     Box(modifier = Modifier.size(size).clip(CircleShape), contentAlignment = Alignment.Center) {
-        val url = item.imageUrl
+        val url = imageUrl
         if (url == null) {
             SpentPlaceholder(withEuro = true)
         } else {
             val context = LocalContext.current
             val sizePx = with(LocalDensity.current) { size.roundToPx() }
-            val request = remember(url, sizePx, item.isRegular) {
-                val transformations = if (item.isRegular) RegularThumbnailTransformations else listOf(ThumbnailSharpen)
+            val request = remember(url, sizePx, isRegular) {
+                val transformations = if (isRegular) RegularThumbnailTransformations else listOf(ThumbnailSharpen)
                 thumbnailRequest(context, url, sizePx, transformations)
             }
             SubcomposeAsyncImage(
                 model = request,
-                contentDescription = "${item.country} ${item.what}",
+                contentDescription = description,
                 contentScale = ContentScale.Crop,
                 filterQuality = ThumbnailFilterQuality,
                 colorFilter = ThumbnailColorFilter,

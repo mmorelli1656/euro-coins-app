@@ -113,4 +113,42 @@ class CopiesAndNotesTest {
         assertTrue(efs.hasNote(notes[1]))
         assertFalse(regular(2002, key = "G|1").hasNote(notes[1]))
     }
+
+    @Test
+    fun theListBadgeAddsOnlyTheEntriesWithMoreCopies() {
+        assertEquals(0, duplicateCount(emptyList()))
+        assertEquals(0, duplicateCount(listOf(1, 1)))
+        assertEquals(2, duplicateCount(listOf(2, 1, 1)))
+        assertEquals(5, duplicateCount(listOf(3, 2)))
+    }
+
+    @Test
+    fun theCopiesOfNoFinishMoveToTheFinishThatReplacesIt() {
+        assertEquals(3, copiesWhenTicked(own = 1, noFinishTicked = true, noFinishCopies = 3))
+        assertEquals(2, copiesWhenTicked(own = 2, noFinishTicked = false, noFinishCopies = 3))
+    }
+
+    @Test
+    fun duplicatesAreOneRowPerEntryAndSpareCountsBeyondTheFirst() {
+        val d = duplicatesOf(
+            coins = emptyList(),
+            items = listOf(item(copies = 3, mint = "D"), item(CoinQuality.BU)),
+            series = emptyList(),
+            regularItems = listOf(regular(2003, copies = 2), regular(2002, copies = 4), regular(NO_YEAR, copies = 2), regular(2005)),
+        )
+        // Fuori catalogo (microstato nascosto) la riga c'è lo stesso, con i dati salvati e senza dettaglio da aprire.
+        assertEquals(listOf(DuplicateItem("Germania · 2023", "T", "Standard · D", null, 3, null)), d.commemorative)
+        assertEquals(listOf("Germania" to 2, "Germania · 2002" to 4, "Germania · 2003" to 2), d.regular.map { it.where to it.copies })
+        assertEquals(2 + 1 + 3 + 1, d.spare)
+        assertTrue(duplicatesOf(emptyList(), listOf(item()), emptyList(), emptyList()).isEmpty)
+    }
+
+    @Test
+    fun thePriceIsForOneCoinSoSpendingMultipliesByTheCopies() {
+        val s = spendingOf(listOf(item(copies = 3).copy(priceCents = 200), item(CoinQuality.BU).copy(priceCents = 1000)), listOf(regular(2002, copies = 9)))!!
+        assertEquals(1600L, s.totalCents)
+        assertEquals(400L, s.averageCents) // 16 euro per 4 monete
+        assertEquals(listOf(1000, 200), s.ranking.map { it.priceCents })
+        assertEquals(2, s.itemsWithPrice)
+    }
 }
