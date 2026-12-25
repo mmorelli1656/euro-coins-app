@@ -39,3 +39,23 @@ internal val MIGRATION_10_11_STATEMENTS: List<String> = listOf(
     "DROP TABLE `regular_collection_items`",
     "ALTER TABLE `regular_collection_items_new` RENAME TO `regular_collection_items`",
 )
+
+/**
+ * Migrazione 12 -> 13: numero di copie e note (2026-12-25). `copies` è una colonna nuova con DEFAULT 1 (dichiarato anche
+ * nelle entity), quindi basta un `ALTER`: nessuna voce si riscrive e tutte quelle esistenti valgono una copia. Le note
+ * stanno in due tabelle nuove. Provata su SQLite vero in [CollectionMigrationTest].
+ */
+internal const val COLLECTION_NOTES_CREATE_SQL =
+    "CREATE TABLE IF NOT EXISTS `collection_notes` (`coinKey` TEXT NOT NULL, `note` TEXT NOT NULL, PRIMARY KEY(`coinKey`))"
+
+internal const val REGULAR_COLLECTION_NOTES_CREATE_SQL =
+    "CREATE TABLE IF NOT EXISTS `regular_collection_notes` (" +
+        "`seriesKey` TEXT NOT NULL, `taglio` TEXT NOT NULL, `anno` INTEGER NOT NULL, `variety` TEXT NOT NULL, " +
+        "`note` TEXT NOT NULL, PRIMARY KEY(`seriesKey`, `taglio`, `anno`, `variety`))"
+
+internal val MIGRATION_12_13_STATEMENTS: List<String> = listOf(
+    "ALTER TABLE `collection_items` ADD COLUMN `copies` INTEGER NOT NULL DEFAULT 1",
+    "ALTER TABLE `regular_collection_items` ADD COLUMN `copies` INTEGER NOT NULL DEFAULT 1",
+    COLLECTION_NOTES_CREATE_SQL,
+    REGULAR_COLLECTION_NOTES_CREATE_SQL,
+)

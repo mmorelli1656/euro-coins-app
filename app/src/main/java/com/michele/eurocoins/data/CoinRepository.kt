@@ -46,6 +46,14 @@ class CoinRepository(
     val collectionItems: SharedFlow<List<CollectionItem>> = collectionDao.observeAll()
         .shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
+    /** Le note dell'utente, per chiave della moneta. */
+    val notes: SharedFlow<Map<String, String>> = collectionDao.observeNotes()
+        .map { notes -> notes.associate { it.coinKey to it.note } }
+        .shareIn(scope, SharingStarted.Eagerly, replay = 1)
+
+    /** Ultime note lette, vuote se Room non ha ancora risposto. */
+    val notesNow: Map<String, String> get() = notes.replayCache.firstOrNull().orEmpty()
+
     /** Chiavi delle monete possedute in almeno una qualità. */
     val ownedKeys: Flow<Set<String>> = collectionItems.map { items -> items.map { it.coinKey }.toSet() }
 
@@ -65,7 +73,7 @@ class CoinRepository(
     suspend fun exportSnapshot(): Pair<List<Coin>, List<CollectionItem>> =
         dao.observeAll().first().inCatalogOrder() to collectionDao.getAll()
 
-    /** Svuota la collezione dell'utente; il catalogo `coins` non viene toccato. */
+    /** Svuota la collezione dell'utente, note comprese; il catalogo `coins` non viene toccato. */
     suspend fun resetCollection() = collectionDao.deleteAll()
 
     /**
@@ -76,8 +84,15 @@ class CoinRepository(
      * [editableMints]: le zecche che il pannello può cambiare (`null` = tutte); le voci delle altre restano
      * com'erano. Vedi [planCommemorativeSave] per il perché: un pannello che vede solo "No mint" non deve
      * cancellare le voci con zecca.
+     *
+     * [note]: la nota della moneta; `null` = resta com'è (senza Pro), vuota = si toglie.
      */
-    suspend fun saveCollection(coin: Coin, entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>? = null) {
+    suspend fun saveCollection(
+        coin: Coin,
+        entries: Map<MintFinish, FinishEntry>,
+        editableMints: Set<String>? = null,
+        note: String? = null,
+    ) {
         val key = coin.stableKey
         collectionDao.replaceForCoin(
             key,
@@ -91,6 +106,7 @@ class CoinRepository(
                 tema = coin.tema,
                 now = System.currentTimeMillis(),
             ),
+            note?.let(::cleanNote),
         )
     }
 
@@ -100,7 +116,7 @@ class CoinRepository(
      * gestisce la schermata mostrando la conferma di rimozione.
      */
     suspend fun quickToggle(coin: Coin, items: List<CollectionItem>) {
-        when (quickTapFor(items)) {
+        when (quickTapFor(items, hasNote = collectionDao.noteFor(coin.stableKey) != null)) {
             QuickTap.ADD -> saveCollection(
                 coin,
                 mapOf(MintFinish(NO_MINT, CoinQuality.NO_FINISH) to FinishEntry(priceCents = null, purchasedOn = null)),

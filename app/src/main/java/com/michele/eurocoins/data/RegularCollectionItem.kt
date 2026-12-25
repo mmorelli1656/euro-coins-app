@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 
 /**
@@ -36,6 +37,9 @@ data class RegularCollectionItem(
     val purchasedOn: Long? = null,
     val paese: String,
     val addedAt: Long,
+    /** Quante copie di questa voce (stesso anno, finitura, varietà e zecca): vedi [CollectionItem.copies]. */
+    @ColumnInfo(defaultValue = "1")
+    val copies: Int = 1,
 )
 
 /** Un'annata inserita nel pannello di collezione, prima di essere salvata come [RegularCollectionItem]. */
@@ -46,4 +50,6 @@ data class RegularCollectionEntry(
     val variety: String = "",
     val purchasedOn: Long? = null,
     val mint: String = NO_MINT,
+    /** `null` = tiene il numero che la voce ha già (1 se è nuova): vedi [FinishEntry.copies]. */
+    val copies: Int? = null,
 )

@@ -116,6 +116,8 @@ dependencies {
     implementation(libs.billing.ktx)
 
     testImplementation(libs.junit)
+    // SQLite vero nei test JVM, per provare le migrazioni (stessa versione che usa il compilatore di Room, già in cache)
+    testImplementation(libs.sqlite.jdbc)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

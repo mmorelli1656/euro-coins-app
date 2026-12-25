@@ -33,14 +33,14 @@ enum class QuickTap {
  */
 private fun CoinQuality.isSimpleFinish(): Boolean = this == CoinQuality.NO_FINISH || this == CoinQuality.STANDARD
 
-/** Una voce commemorativa senza niente di scritto a mano: finitura semplice, senza zecca, prezzo né data. */
+/** Una voce commemorativa senza niente di scritto a mano: finitura semplice, una copia, senza zecca, prezzo né data. */
 fun CollectionItem.isSimple(): Boolean =
-    quality.isSimpleFinish() && mint == NO_MINT && priceCents == null && purchasedOn == null
+    quality.isSimpleFinish() && mint == NO_MINT && priceCents == null && purchasedOn == null && copies == 1
 
 /** Come [CollectionItem.isSimple] per le Regular: in più senza anno né varietà. */
 fun RegularCollectionItem.isSimple(): Boolean =
     anno == NO_YEAR && variety.isEmpty() && quality.isSimpleFinish() && mint == NO_MINT &&
-        priceCents == null && purchasedOn == null
+        priceCents == null && purchasedOn == null && copies == 1
 
 /**
  * La moneta è stata segnata SOLO con il tocco della Simple mode ("No finish", e per le Regular senza anno): la card
@@ -56,22 +56,22 @@ fun List<RegularCollectionItem>.isOnlyNoFinishRegular(): Boolean =
 /**
  * Tocco su una commemorativa: nulla → si aggiunge "No finish" ([CoinQuality.NO_FINISH]); solo voci semplici
  * ([CollectionItem.isSimple]) → si toglie; altrimenti si chiede conferma, perché togliere cancellerebbe ciò che
- * l'utente ha scritto (una zecca registrata è un dettaglio come il prezzo).
+ * l'utente ha scritto (una zecca registrata è un dettaglio come il prezzo, e così più copie o una nota, [hasNote]).
  */
-fun quickTapFor(items: List<CollectionItem>): QuickTap = when {
+fun quickTapFor(items: List<CollectionItem>, hasNote: Boolean = false): QuickTap = when {
     items.isEmpty() -> QuickTap.ADD
-    items.all { it.isSimple() } -> QuickTap.REMOVE
+    !hasNote && items.all { it.isSimple() } -> QuickTap.REMOVE
     else -> QuickTap.CONFIRM_REMOVE
 }
 
 /**
  * Come [quickTapFor] per una riga Regular: [items] sono quelle della riga ([rowItems]). La voce semplice è senza
  * finitura (o Standard) e senza anno, zecca, prezzo né data; un anno vero, la varietà EFS, una zecca, BU o Proof,
- * un prezzo o una data sono dettagli.
+ * un prezzo o una data, più copie o una nota ([hasNote]: su una qualunque delle annate della riga) sono dettagli.
  */
-fun quickTapForRegular(items: List<RegularCollectionItem>): QuickTap = when {
+fun quickTapForRegular(items: List<RegularCollectionItem>, hasNote: Boolean = false): QuickTap = when {
     items.isEmpty() -> QuickTap.ADD
-    items.all { it.isSimple() } -> QuickTap.REMOVE
+    !hasNote && items.all { it.isSimple() } -> QuickTap.REMOVE
     else -> QuickTap.CONFIRM_REMOVE
 }
 

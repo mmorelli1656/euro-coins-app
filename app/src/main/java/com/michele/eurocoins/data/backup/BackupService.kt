@@ -77,11 +77,11 @@ class BackupService(
             ?: throw BackupException(if (usePrevious) "No previous version found on this Google account." else "No backup found on this Google account.")
         val file = BackupFile.decode(drive.download(token, info.id))
         val items = file.items.mapNotNull { it.toCollectionItem() }
-        collectionDao.replaceAll(items)
+        collectionDao.replaceAll(items, notes = null)
         var restored = items.size
         if (file.includesRegularIssues) {
             val regularItems = file.regularItems.mapNotNull { it.toCollectionItem() }
-            regularCollectionDao.replaceAll(regularItems)
+            regularCollectionDao.replaceAll(regularItems, notes = null)
             restored += regularItems.size
         }
         // Gli obiettivi si sostituiscono solo se il file li porta (versione 6): un backup più vecchio non deve cancellare quelli del telefono.

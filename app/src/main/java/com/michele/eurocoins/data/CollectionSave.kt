@@ -10,7 +10,8 @@ package com.michele.eurocoins.data
  * tutte le voci della moneta cancellerebbe quelle con zecca che l'utente aveva registrato (e un Pro scaduto non
  * deve far perdere dati).
  *
- * La data di aggiunta delle voci già esistenti (stessa zecca e finitura) si conserva.
+ * La data di aggiunta delle voci già esistenti (stessa zecca e finitura) si conserva, e così il numero di copie se
+ * l'entry non lo indica ([FinishEntry.copies]).
  */
 fun planCommemorativeSave(
     existing: List<CollectionItem>,
@@ -36,10 +37,14 @@ fun planCommemorativeSave(
             paese = paese,
             tema = tema,
             addedAt = before[key]?.addedAt ?: now,
+            copies = copiesToSave(entry.copies, before[key]?.copies),
         )
     }
     return kept + written
 }
+
+/** Il numero di copie da scrivere: quello indicato, altrimenti quello che la voce aveva già, altrimenti 1. */
+private fun copiesToSave(entered: Int?, saved: Int?): Int = (entered ?: saved ?: 1).coerceIn(1, MAX_COPIES)
 
 /** Una scrittura di [RegularIssueRepository.saveCollection]: tutte le voci di (serie, taglio) dopo il salvataggio. */
 data class RegularSaveWrite(val seriesKey: String, val items: List<RegularCollectionItem>)
@@ -108,6 +113,7 @@ private fun regularItems(
 ): List<RegularCollectionItem> {
     val before = existing.associateBy { listOf(it.anno, it.quality, it.variety, it.mint) }
     return entries.map { entry ->
+        val saved = before[listOf(entry.anno, entry.quality, entry.variety, entry.mint)]
         RegularCollectionItem(
             seriesKey = seriesKey,
             taglio = taglio,
@@ -118,7 +124,8 @@ private fun regularItems(
             priceCents = entry.priceCents,
             purchasedOn = entry.purchasedOn,
             paese = paese,
-            addedAt = before[listOf(entry.anno, entry.quality, entry.variety, entry.mint)]?.addedAt ?: now,
+            addedAt = saved?.addedAt ?: now,
+            copies = copiesToSave(entry.copies, saved?.copies),
         )
     }
 }
