@@ -15,12 +15,48 @@
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustNothing"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.EuroCoins">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Widget della schermata del telefono. Non esportati: li chiama solo il sistema. -->
+        <receiver
+            android:name=".widget.CommemorativeWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_commemorative_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_commemorative_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.RegularIssuesWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_regular_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_regular_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.BothCatalogsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_both_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_both_info" />
+        </receiver>
     </application>
 
 </manifest>

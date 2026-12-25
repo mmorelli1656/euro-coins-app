@@ -3,6 +3,7 @@ package com.michele.eurocoins
 import com.michele.eurocoins.ui.components.CollectionNotes
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -16,6 +17,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -34,8 +37,18 @@ import com.michele.eurocoins.ui.navigation.EuroCoinsNavHost
 import com.michele.eurocoins.ui.navigation.openSettings
 import com.michele.eurocoins.ui.theme.EuroCoinsTheme
 import com.michele.eurocoins.ui.theme.ThemeMode
+import com.michele.eurocoins.widget.WidgetRequest
 
 class MainActivity : ComponentActivity() {
+
+    /** Il tocco su un widget ancora da eseguire: lo consuma la navigazione, una volta sola. */
+    private var widgetRequest by mutableStateOf<WidgetRequest?>(null)
+
+    /** App già aperta (in qualunque schermata): il widget arriva qui, non crea una seconda activity (singleTop). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        WidgetRequest.fromAction(intent.action)?.let { widgetRequest = it }
+    }
 
     /** L'utente lascia l'app: se la collezione è cambiata dall'ultimo backup parte il salvataggio automatico (se acceso). */
     override fun onStop() {
@@ -46,6 +59,12 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
+        // Solo al primo avvio di questa activity: dopo una ricreazione, o riaperta dai recenti, l'intent è ancora quello
+        // vecchio e riporterebbe al catalogo.
+        if (savedInstanceState == null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            widgetRequest = WidgetRequest.fromAction(intent.action)
+        }
 
         val app = application as EuroCoinsApplication
         // Decodifica delle foto della Home già adesso, in parallelo alla prima composizione.
@@ -113,6 +132,8 @@ class MainActivity : ComponentActivity() {
                             userSettings = app.userSettings,
                             goalStore = app.goalStore,
                             billing = app.proBilling,
+                            widgetRequest = widgetRequest,
+                            onWidgetRequestHandled = { widgetRequest = null },
                         )
                     }
                 }

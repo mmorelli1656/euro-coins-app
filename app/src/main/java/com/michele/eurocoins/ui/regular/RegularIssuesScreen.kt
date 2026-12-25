@@ -87,6 +87,9 @@ fun RegularIssuesScreen(
     /** Dettaglio di un taglio dalla scheda All: serie GUARDATA e taglio. */
     onRowClick: (series: RegularIssueSeries, taglio: String) -> Unit,
     onBack: () -> Unit,
+    /** Come in `BrowseScreen`: tastiera aperta sulla ricerca della scheda All (il "+" del widget). */
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val hazeState = remember { HazeState() }
@@ -301,6 +304,8 @@ fun RegularIssuesScreen(
                     hazeState = hazeState,
                     barState = barState,
                     modifier = Modifier.align(Alignment.BottomCenter),
+                    focusSearch = focusSearch,
+                    onSearchFocused = onSearchFocused,
                 )
             }
         }

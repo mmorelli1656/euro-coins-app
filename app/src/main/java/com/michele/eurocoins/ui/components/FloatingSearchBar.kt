@@ -43,6 +43,8 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.focusRequester
@@ -57,6 +59,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -66,6 +69,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.first
 
 private val BarHeight = 72.dp
 private val BarBottomMargin = 24.dp
@@ -149,6 +153,9 @@ fun FloatingSearchBar(
     hazeState: HazeState,
     barState: FloatingBarState,
     modifier: Modifier = Modifier,
+    /** Si apre con il campo attivo e la tastiera su (il "+" del widget); [onSearchFocused] lo consuma, una volta sola. */
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {},
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
     // Tema scuro: fondo molto opaco (0.84), altrimenti il solo blur lascia leggibile il testo
@@ -168,6 +175,16 @@ fun FloatingSearchBar(
     // (Years, Countries, All, elenco), e la cancellazione passa da qui.
     var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
     val keyboard = LocalSoftwareKeyboardController.current
+    if (focusSearch) {
+        // La tastiera si apre solo su una finestra che ha già il fuoco: avviando l'app dal widget arriva dopo la composizione.
+        val windowInfo = LocalWindowInfo.current
+        LaunchedEffect(Unit) {
+            snapshotFlow { windowInfo.isWindowFocused }.first { it }
+            focusRequester.requestFocus()
+            keyboard?.show()
+            onSearchFocused()
+        }
+    }
 
     // Sollevamento sopra barra di navigazione o tastiera. Usa direttamente gli
     // insets: il sistema li anima insieme alla tastiera, quindi la barra parte

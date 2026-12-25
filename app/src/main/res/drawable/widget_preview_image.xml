@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Anteprima per i launcher che non usano previewLayout (un'immagine non può avere testi). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="150dp" android:height="150dp" android:gravity="center">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/widget_fill" />
+            <corners android:radius="24dp" />
+        </shape>
+    </item>
+    <item android:width="96dp" android:height="96dp" android:gravity="center" android:drawable="@drawable/widget_preview_ring" />
+    <item android:width="42dp" android:height="42dp" android:gravity="center" android:left="60dp" android:top="60dp" android:drawable="@drawable/widget_plus" />
+</layer-list>

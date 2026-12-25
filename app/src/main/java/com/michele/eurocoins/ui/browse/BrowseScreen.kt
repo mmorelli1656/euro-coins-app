@@ -83,6 +83,9 @@ fun BrowseScreen(
     onCountryClick: (String) -> Unit,
     onCoinClick: (Long) -> Unit,
     onBack: () -> Unit,
+    /** Apre la tastiera sulla ricerca della scheda All (il "+" del widget): vedi `FloatingSearchBar.focusSearch`. */
+    focusSearch: Boolean = false,
+    onSearchFocused: () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val hazeState = remember { HazeState() }
@@ -237,6 +240,8 @@ fun BrowseScreen(
                     placeholder = "Theme, country, year…",
                     hazeState = hazeState,
                     barState = barState,
+                    focusSearch = focusSearch,
+                    onSearchFocused = onSearchFocused,
                 )
             }
         }

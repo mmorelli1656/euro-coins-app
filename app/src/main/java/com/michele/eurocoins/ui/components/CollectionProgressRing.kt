@@ -40,29 +40,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.Progress
 import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlin.math.sin
 
-// Geometria dell'anello "wavy" in stile Material 3 Expressive (CircularWavyProgressIndicator, che nella 1.3.2 non
-// c'è): tratto ondulato per la parte fatta, traccia piatta e tenue per quella che manca, separate da uno spazio.
-private val RingSize = 64.dp
-private val RingStroke = 4.dp
-
-/** Ampiezza dell'onda a riposo e al picco di velocità del riempimento (vedi [ProgressAnimation.agitation]). */
-private val RingAmplitudeRest = 1.3.dp
-private val RingAmplitudeMax = 1.9.dp
-
-/** Lunghezza d'onda lungo la circonferenza: il numero di onde si arrotonda a un intero, così il giro si chiude. */
-private val RingWavelength = 15.dp
-
-/** Spazio tra la fine del tratto fatto e l'inizio della traccia (oltre ai cappucci tondi). */
-private val RingGap = 4.dp
-
-/** Passo di campionamento lungo l'arco. */
-private val RingStep = 1.5.dp
+// La geometria dell'onda sta in RingGeometry.kt, condivisa con i widget della schermata del telefono.
+private val RingSize = RING_SIZE_DP.dp
 
 /** Tetto al font di sistema per la percentuale dentro l'anello (lo stesso delle etichette delle medaglie). */
 private const val MAX_PERCENT_FONT_SCALE = 1.15f
@@ -150,7 +132,7 @@ fun CollectionProgressRing(
 
 /**
  * L'anello: parte in alto e gira in senso orario. Il tratto fatto è un'onda (raggio che oscilla attorno al raggio
- * medio), la traccia è un arco piatto che riprende dopo [RingGap]. L'ampiezza si spegne vicino a 0% e a 100% (come
+ * medio), la traccia è un arco piatto che riprende dopo uno spazio. L'ampiezza si spegne vicino a 0% e a 100% (come
  * nell'indicatore di Material): a 100% resta un cerchio pieno e liscio. Come la barra "liquido", tutto ciò che varia
  * per fotogramma è letto nel blocco di disegno e il [Path] è uno solo, riusato.
  */
@@ -171,61 +153,35 @@ private fun WavyRing(
     val path = remember { Path() }
 
     Canvas(modifier = modifier) {
-        val strokePx = RingStroke.toPx()
-        val maxAmpPx = RingAmplitudeMax.toPx()
-        val radius = min(size.width, size.height) / 2f - strokePx / 2f - maxAmpPx
+        val stroke = Stroke(width = RING_STROKE_DP.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         val center = Offset(size.width / 2f, size.height / 2f)
-        val stroke = Stroke(width = strokePx, cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val arcTopLeft = Offset(center.x - radius, center.y - radius)
-        val arcSize = Size(radius * 2f, radius * 2f)
-
         val fraction = if (progress.total == 0) 0f else (animation.shownOwned / progress.total).coerceIn(0f, 1f)
-        val startDeg = -90f
+        val shape = ringShape(fraction, min(size.width, size.height), density, animation.agitation)
+        val radius = shape.radius
 
-        // 0%: solo la traccia, un cerchio intero.
-        if (fraction <= 0.0005f) {
-            drawCircle(color = trackColor, radius = radius, center = center, style = Stroke(width = strokePx))
-            return@Canvas
+        when (shape.kind) {
+            // 0%: solo la traccia, un cerchio intero.
+            RingKind.EMPTY -> drawCircle(color = trackColor, radius = radius, center = center, style = Stroke(width = stroke.width))
+            // 100%: cerchio pieno, liscio.
+            RingKind.FULL -> drawCircle(color = color, radius = radius, center = center, style = Stroke(width = stroke.width))
+            RingKind.PARTIAL -> {
+                if (shape.trackSweepDeg > 0f) {
+                    drawArc(
+                        color = trackColor,
+                        startAngle = shape.trackStartDeg,
+                        sweepAngle = shape.trackSweepDeg,
+                        useCenter = false,
+                        topLeft = Offset(center.x - radius, center.y - radius),
+                        size = Size(radius * 2f, radius * 2f),
+                        style = stroke,
+                    )
+                }
+                path.reset()
+                shape.forEachWavePoint(center.x, center.y, wavePhase = 2f * PI.toFloat() * phase.value) { x, y, first ->
+                    if (first) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                drawPath(path = path, color = color, style = stroke)
+            }
         }
-        // 100%: cerchio pieno, liscio.
-        if (fraction >= 1f - 0.0005f) {
-            drawCircle(color = color, radius = radius, center = center, style = Stroke(width = strokePx))
-            return@Canvas
-        }
-
-        val sweepRad = 2f * PI.toFloat() * fraction
-        // Spazio in angolo tra fatto e traccia, cappucci tondi compresi (mezzo tratto per parte).
-        val gapRad = (RingGap.toPx() + strokePx) / radius
-        val trackSweepRad = 2f * PI.toFloat() - sweepRad - 2f * gapRad
-        if (trackSweepRad > 0f) {
-            drawArc(
-                color = trackColor,
-                startAngle = startDeg + Math.toDegrees((sweepRad + gapRad).toDouble()).toFloat(),
-                sweepAngle = Math.toDegrees(trackSweepRad.toDouble()).toFloat(),
-                useCenter = false,
-                topLeft = arcTopLeft,
-                size = arcSize,
-                style = stroke,
-            )
-        }
-
-        // Ampiezza: riposo → massimo con l'agitazione del riempimento, spenta vicino agli estremi.
-        val restPx = RingAmplitudeRest.toPx()
-        val edgeFade = min(1f, fraction / 0.1f) * min(1f, (1f - fraction) / 0.05f)
-        val ampPx = (restPx + (maxAmpPx - restPx) * animation.agitation) * edgeFade
-        val waves = max(6, (2f * PI.toFloat() * radius / RingWavelength.toPx()).roundToInt())
-        val startRad = startDeg / 180f * PI.toFloat()
-        val steps = max(8, (sweepRad * radius / RingStep.toPx()).roundToInt())
-        val wavePhase = 2f * PI.toFloat() * phase.value
-
-        path.reset()
-        for (i in 0..steps) {
-            val t = sweepRad * i / steps
-            val r = radius + ampPx * sin(waves * t - wavePhase)
-            val x = center.x + r * cos(startRad + t)
-            val y = center.y + r * sin(startRad + t)
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-        }
-        drawPath(path = path, color = color, style = stroke)
     }
 }
