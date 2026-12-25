@@ -2329,9 +2329,12 @@ lingua da servire.
   annunciato, diviso (Croazia Vukovar 490 000 + 5 000 + 5 000 = i 500 000 della banca centrale): stessa regola del 2026-10-09.
   `mint_letters.json` ha le due tedesche in più (35). Asset aggiornato con `scripts/update-commemorative-year.ps1`, 584 vecchie
   identiche campo per campo.
-  **Limite noto**: per le due italiane (e Lussemburgo, Malta, Piccolo Principe) la riga Standard dice "—" anche se la BCE dà un
-  totale (Italia 3 000 000), perché il numero BCE compare solo quando Numista non ha nessuna finitura (regola di sempre: le due
-  fonti non si fondono).
+  **Limite noto**: per 9 monete (Italia x2, Lussemburgo x2, Malta x2, Piccolo Principe, Monaco, Belgio) la riga Standard dice "—"
+  anche se la BCE dà un totale (Italia 3 000 000), perché il numero BCE compare solo quando Numista non ha nessuna finitura
+  (regola di sempre: le due fonti non si fondono). Per tutte e 22 Numista ne ha almeno una: **le tirature 2026 visibili sono
+  quindi tutte di Numista**. Per la Finlandia Yle la loro somma (180 000) è il volume annunciato, la BCE dice 204 000.
+  **Riga "Total (ECB)" sotto le finiture: bocciata dal proprietario il 2026-12-25** dopo un mockup: si vedrebbero totali diversi
+  (in 125 monete su 447 la somma Numista supera il totale BCE, es. Belgio 157 000 contro 132 000).
   **Collezione**: fonte e titolo delle 19 sono cambiati, quindi sarebbe cambiata `Coin.stableKey`. Scelta la **chiave
   congelata** (`FROZEN_COIN_KEYS`): la moneta tiene la prima chiave pubblicata e nel database, nell'istantanea e nei backup non
   si riscrive niente. Scartata la riscrittura delle chiavi (migrazione Room o ripopolamento): tocca dati veri, va ripetuta nel

@@ -159,7 +159,8 @@ posto delle due schede (2026-12-20); barra "liquido" piena; ritaglio a cerchio d
 per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le monete della stessa famiglia in Coins; card
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
 pallini o frecce come indicatore di pagina; animazione "alla Tinder"; Undo flottante; doppia collezione semplice e
-dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a Designer.
+dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a Designer; riga "Total (ECB)" nella card
+Mintages (2026-12-25: totali diversi da quelli Numista).
 
 ## Rilascio
 
