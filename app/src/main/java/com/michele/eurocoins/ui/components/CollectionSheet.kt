@@ -370,7 +370,7 @@ internal fun FinishCard(
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (tight) 4.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (tight && !many) 4.dp else 8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(CardHeight)
