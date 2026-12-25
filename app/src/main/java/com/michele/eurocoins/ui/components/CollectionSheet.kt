@@ -344,6 +344,9 @@ fun FinishCard(
     val isPro = LocalProAccess.current.isPro
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
+    // Con i caratteri di sistema ingranditi e il tondo delle copie "Standard" non ci starebbe (57 dp su 87 a 1.3): si
+    // stringono gli spazi e il campo del prezzo, invece di alzare la card a chi ingrandisce il testo.
+    val tight = isPro && LocalDensity.current.fontScale > 1.1f
     // Solo bordo, mai fondo pieno: con la spunta verde già presente, il lilla a tutta card era
     // ridondante ("pesante" secondo l'utente) e competeva con il verde come segnale di stato.
     // Bordo pieno (non più al 40% di opacità) e più spesso (2.5 dp, era 1.5): su fondo bianco un
@@ -355,7 +358,7 @@ fun FinishCard(
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (tight) 4.dp else 8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(CardHeight)
@@ -363,14 +366,15 @@ fun FinishCard(
             .background(colors.surface)
             .border(2.5.dp, borderColor, shape)
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange)
-            .padding(horizontal = 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (tight) 10.dp else 12.dp, vertical = 8.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
+            // Con le copie servono tutti i dp: anche solo 4 di margine a destra tagliavano "Uncirculated".
             modifier = Modifier
                 .weight(1f, fill = true)
                 .fillMaxHeight()
-                .padding(end = 4.dp),
+                .padding(end = if (isPro) 0.dp else 4.dp),
         ) {
             // Casella compatta: l'intera card è già `toggleable`, quindi i 48 dp di area di tocco minima di Material
             // (che toglievano 28 dp alle scritte) non servono. Con il pulsante della data e il prezzo, su un telefono da
@@ -384,7 +388,12 @@ fun FinishCard(
                 Text(text = quality.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
                 // Seconda riga: la data di QUESTA finitura se la card è spuntata e ce l'ha, altrimenti il sottotitolo
                 // ("Circulation"...). La data si conserva in bozza anche se si toglie e rimette la spunta.
-                val shownDate = if (checked && date != null) formatPurchaseDate(date) else null
+                // Stretta (vedi [tight]) la data perderebbe proprio l'anno: "25 Dec ’26" invece di "25 Dec 2…".
+                val shownDate = if (checked && date != null) {
+                    formatPurchaseDate(date).let { if (tight) it.dropLast(4) + "’" + it.takeLast(2) else it }
+                } else {
+                    null
+                }
                 Text(
                     text = shownDate ?: quality.descriptor,
                     style = MaterialTheme.typography.bodySmall,
@@ -422,6 +431,7 @@ fun FinishCard(
                 onValueChange = { onPriceChange(sanitizePrice(it)) },
                 enabled = checked,
                 description = "Price paid for ${quality.label} (€)",
+                compact = tight,
             )
         }
     }
@@ -450,6 +460,8 @@ fun PriceField(
     onValueChange: (String) -> Unit,
     enabled: Boolean,
     description: String,
+    /** Più stretto di una cifra (999.99): un prezzo più lungo scorre dentro la pillola. */
+    compact: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
@@ -488,7 +500,7 @@ fun PriceField(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val textWidth = with(density) {
-        measurer.measure(PriceSample, textStyle).size.width.toDp() + 2.dp
+        measurer.measure(if (compact) PriceSample.drop(1) else PriceSample, textStyle).size.width.toDp() + 2.dp
     }
 
     BasicTextField(

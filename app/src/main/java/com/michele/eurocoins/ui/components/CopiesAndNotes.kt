@@ -1,5 +1,14 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -91,6 +100,7 @@ fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, hasPrice:
     val colors = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
     val many = copies > 1
+    val dark = colors.surface.luminance() < 0.5f
     Box {
         Box(
             contentAlignment = Alignment.Center,
@@ -115,7 +125,9 @@ fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, hasPrice:
             expanded = open,
             onDismissRequest = { open = false },
             shape = RoundedCornerShape(16.dp),
-            containerColor = colors.surface,
+            // Nello scuro `surface` è lo stesso fondo delle card su cui il riquadro si apre: più chiaro, e con un filo di bordo.
+            containerColor = if (dark) colors.surfaceContainerHighest else colors.surface,
+            border = BorderStroke(1.dp, if (dark) colors.outline else colors.outlineVariant),
         ) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -194,6 +206,11 @@ fun DuplicateBadge(count: Int, modifier: Modifier = Modifier) {
 fun NoteField(value: String, onValueChange: (String) -> Unit, enabled: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface)
+    // Da solo il campo porta in vista la riga del cursore e non il proprio bordo: con la tastiera aperta il fondo si tagliava.
+    val intoView = remember { BringIntoViewRequester() }
+    var focused by remember { mutableStateOf(false) }
+    val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
+    LaunchedEffect(focused, value, keyboard) { if (focused) intoView.bringIntoView() }
     BasicTextField(
         value = value,
         onValueChange = { onValueChange(it.replace('\n', ' ').take(MAX_NOTE_LENGTH)) },
@@ -202,7 +219,12 @@ fun NoteField(value: String, onValueChange: (String) -> Unit, enabled: Boolean, 
         maxLines = 3,
         cursorBrush = SolidColor(colors.primary),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-        modifier = modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.38f).semantics { contentDescription = "Note" },
+        modifier = modifier
+            .fillMaxWidth()
+            .bringIntoViewRequester(intoView)
+            .onFocusChanged { focused = it.isFocused }
+            .alpha(if (enabled) 1f else 0.38f)
+            .semantics { contentDescription = "Note" },
         decorationBox = { inner ->
             NoteBox {
                 Box {
