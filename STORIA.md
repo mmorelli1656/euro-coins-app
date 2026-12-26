@@ -2571,6 +2571,12 @@ anniversary of the membership of Grand Duke Henri to the International Olympic C
 il dato. La chiave nasce dal titolo, quindi c'è una riga in `FROZEN_COIN_KEYS`: chi ha la moneta la tiene, e un backup vecchio la
 ritrova (`PublishedCoinKeysTest.theLuxembourg2023CoinWithTheWrongTitleIsStillOwned`).
 
+**Provato sul telefono**: serie 6 del Vaticano, commemorative vaticane (Marconi senza pavimento), Lussemburgo 2023 in italiano e
+inglese, tema chiaro e scuro, Home (616 e 328); lo scaricamento in anticipo è arrivato in fondo, foto CFN comprese. Collezione
+identica riga per riga (94 e 206 voci) dopo il ripopolamento del catalogo. Sulla release R8 solo Home ed elenco del 2026.
+**Non provato dal vivo**: Lussemburgo 2023 già in collezione e un ripristino da Drive (il proprietario non ha quella moneta: ci
+sono solo i test).
+
 - **616 monete dal 2026-12-23** (584 + 32 del 2026). La BCE ha pubblicato la pagina 2026 con 22 monete: 19 sono quelle che
   avevamo dagli emittenti nazionali, 3 sono nuove (Monaco Valentinois, Belgio 100 anni NMBS/SNCB, Lituania indipendenza
   energetica). I 19 abbinamenti sono stati verificati uno per uno (soggetto, descrizione, e la foto guardata) e

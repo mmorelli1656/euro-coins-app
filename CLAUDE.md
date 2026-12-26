@@ -244,6 +244,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
   widget nelle due lingue, il file CSV salvato, TalkBack e la scelta della lingua nell'app installata da Play. Fuori dal
   repo restano in inglese la scheda di Google Play e la privacy policy: da tradurre a parte.
+- **Foto del Vaticano dal CFN e titolo di Lussemburgo 2023** (2026-12-26, ramo `claude/vatican-coins-ba1403`, provato sul
+  telefono, non ancora in `main`). Le Regular restano 328: le 8 righe c'erano già senza foto.
 - **Dati da correggere** (visti traducendo): sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
 - **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
   prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
