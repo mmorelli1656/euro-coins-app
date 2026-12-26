@@ -1195,7 +1195,7 @@ suggerimento di Milestones (c'è solo senza obiettivi, e toglierli avrebbe cambi
 e così anche CSV e zecche. Tornati completi, anche su due o tre righe: cosa manca in Simple mode, "Your collection as a
 spreadsheet", le lettere A D F G J e, con il Pro, che nascondere le zecche non toglie i dati. Un sottotesto si accorcia solo se
 non toglie un'informazione. Restano tolti "Tap…" accanto a una freccia, "Danger zone" e "Opens first in…" (lo dice il titolo).
-La card **Duplicates** ora c'è sempre: senza doppioni spariva, e il proprietario l'ha cercata senza trovarla.
+La card **Duplicates** ora c'è sempre: senza doppioni spariva, e il proprietario l'ha cercata senza trovarla. Visti sul telefono in italiano, chiaro.
 
 ### Backup su Google Drive
 
