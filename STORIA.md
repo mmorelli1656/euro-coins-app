@@ -430,6 +430,9 @@ niente del cambio.
 | Dettaglio, foto dal disco | 25-34 ms | 28-34 ms |
 | Conversione degli originali | - | 810 in circa 15 s, 23 ms di scrittura a foto |
 
+**Qualità decisa il 2026-12-26**: visto il confronto prima/dopo, il proprietario non distingue a occhio e si è affidato al parere
+di chi ha fatto il lavoro: 85. Se un giorno sembrasse poco, 90 costa circa 12 MB in più e un nuovo scaricamento a telefono.
+
 Provati: conversione e poi Home, elenchi e dettaglio in modalità aereo; interruzione a metà e ripresa; Francia 1 euro 2022
 (fondo nero) e Vaticano 2026 (foglio bianco); chiaro e scuro. I bordi dei ritagli Regular cambiano al massimo dell'1% (2% su una
 foto di 143 px). **Non provati dal vivo**: un'installazione da zero, i soli dati mobili, i microstati nascosti e rimostrati, un tablet.
