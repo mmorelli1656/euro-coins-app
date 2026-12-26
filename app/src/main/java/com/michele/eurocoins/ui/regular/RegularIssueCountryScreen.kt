@@ -5,6 +5,7 @@ import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.regularRemovalMessage
@@ -47,6 +48,7 @@ import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.displayDescription
 import com.michele.eurocoins.data.displayTextSource
 import com.michele.eurocoins.data.seriesPeriod
+import com.michele.eurocoins.data.ownNote
 import com.michele.eurocoins.data.seriesTextLabel
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
@@ -190,7 +192,7 @@ fun RegularIssueCountryScreen(
  * La descrizione della serie in una card espandibile (`NotesCard`, la stessa di ABOUT THIS COIN
  * nel dettaglio commemorative: 4 righe + "Show more"), sotto i tagli. La fonte resta SEMPRE visibile
  * sotto la card, anche chiusa: l'attribuzione non deve dipendere da un tocco. Senza descrizione
- * non compare niente.
+ * non compare niente. Una nota nostra ([ownNote]) sta SOPRA la card, fuori dal testo della fonte e lontano dal suo credito.
  */
 @Composable
 private fun SeriesAbout(
@@ -202,6 +204,7 @@ private fun SeriesAbout(
     val description = series.displayDescription()
     if (description.isBlank()) return
     Column(modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 4.dp)) {
+        series.ownNote()?.let { InfoNote(it, modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp)) }
         NotesCard(description, scrollState, viewport, label = textLabel)
         // Fonte del testo sopra: EC per quasi tutte le serie, altrove la fonte che lo ha fornito
         // (BCL, CFN, Monaco Tribune). Qui e non nel dettaglio del taglio, dove questo testo non c'è.

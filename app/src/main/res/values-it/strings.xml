@@ -87,6 +87,7 @@
 
     <!-- RegularIssueText -->
     <string name="series_title">Serie %1$s</string>
+    <string name="belgium_series_note">Nel 2008 il re ha un ritratto diverso; dal 2009 torna quello di prima. Per questo alcuni contano quattro serie.</string>
     <string name="series_position">%1$s di %2$s</string>
     <string name="choose_series">Scegli la serie</string>
     <string name="series_no_coins">Nessuna moneta</string>
@@ -243,6 +244,12 @@
     <string name="state_owned">segnata come posseduta</string>
     <string name="state_selected">selezionata</string>
     <string name="state_pro">fa parte di Pro</string>
+    <string name="mint_look">Cerca la lettera sulla moneta</string>
+    <string name="mint_look_where">Dov’è?</string>
+    <string name="mint_look_label">Dov’è la lettera della zecca?</string>
+    <string name="mint_info_title">Zecche tedesche</string>
+    <string name="mint_info_photo">La lettera D su una moneta tedesca da 1 euro, da vicino</string>
+    <string name="mint_info_text">Una piccola lettera dice dove è stata coniata. Qui è la **D**, accanto all’anno.</string>
 
     <!-- RegularCollectionSheet -->
     <string name="year">Anno</string>
@@ -311,6 +318,9 @@
     <string name="efs_look">Cerca una lettera in una stella</string>
     <string name="whats_efs">Cos’è EFS?</string>
     <string name="efs_text">Le monete greche del 2002 coniate all’estero hanno una lettera in una stella: **E** Spagna, **F** Francia, **S** Suomi (Finlandia). Quelle di Atene no.</string>
+    <string name="photo">Foto</string>
+    <string name="efs_photo">La lettera S in una stella, da vicino</string>
+    <string name="efs_photo_license">CC BY-SA 4.0, ritagliata</string>
     <string name="got_it">Ho capito</string>
 
     <!-- WidgetBackgroundSlider -->
@@ -546,6 +556,16 @@
     <!-- InsightsScreen -->
     <string name="tab_history">Storia</string>
     <string name="tab_coins">Monete</string>
+    <string name="tab_finishes">Finiture</string>
+
+    <!-- FinishesTab -->
+    <string name="finishes_same_coin">La stessa moneta in FDC e in Proof.</string>
+    <string name="finishes_proof_dark">Il Proof è a specchio: riflette, quindi lo sfondo può sembrare scuro.</string>
+    <string name="finishes_standard_text">La moneta di tutti i giorni. Può avere segni già da nuova.</string>
+    <string name="finishes_bu_text">Fior di conio: mai usata, di solito venduta in confezione.</string>
+    <string name="finishes_proof_text">Fondo a specchio e figure opache. La più curata, in poche copie.</string>
+    <string name="finishes_photo_of">Foto %1$s</string>
+    <string name="finishes_coin">2 euro Vaticano 2026</string>
 
     <!-- BadgesCard -->
     <string name="badge_first_coin">Prima moneta</string>

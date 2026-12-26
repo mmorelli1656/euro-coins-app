@@ -4,6 +4,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -34,6 +35,8 @@ import com.michele.eurocoins.data.greekEfsLetterFor
 import com.michele.eurocoins.data.greekEfsLetterGroups
 import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.detail.SourceCredits
+import com.michele.eurocoins.ui.detail.SourceItem
 
 /**
  * La riga di aiuto che compare SOLO con la varietà EFS scelta (Grecia 2002), sotto i chip dell'anno: dice già la
@@ -47,11 +50,23 @@ import com.michele.eurocoins.text.str
 @Composable
 fun EfsHint(taglio: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val letter = taglio?.let(::greekEfsLetterFor)?.letter
+    HintRow(
+        text = if (letter != null) markedText(str(R.string.efs_look_letter, letter)) else AnnotatedString(str(R.string.efs_look)),
+        question = str(R.string.whats_efs),
+        onClickLabel = str(R.string.what_is_efs_label),
+        onClick = onClick,
+        modifier = modifier,
+    )
+}
+
+/** La riga di aiuto di un pannello: la "i", una frase e la domanda nel colore dei link, che apre la spiegazione. Vedi [EfsHint]. */
+@Composable
+internal fun HintRow(text: AnnotatedString, question: String, onClickLabel: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
-            .clickable(role = Role.Button, onClickLabel = str(R.string.what_is_efs_label), onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = onClickLabel, onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -63,17 +78,11 @@ fun EfsHint(taglio: String?, onClick: () -> Unit, modifier: Modifier = Modifier)
         )
         Text(
             text = buildAnnotatedString {
-                if (letter != null) {
-                    append(markedText(str(R.string.efs_look_letter, letter)))
-                } else {
-                    append(str(R.string.efs_look))
-                }
+                append(text)
                 // Il segnale che si tocca: la domanda nel colore dei link dell'app (verdigris), come "Edit collection" e
                 // "Show more". Dice da sola che c'è una risposta, e "Minted abroad" sta nel dialog.
                 append(" · ")
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)) {
-                    append(str(R.string.whats_efs))
-                }
+                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)) { append(question) }
             },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -81,12 +90,24 @@ fun EfsHint(taglio: String?, onClick: () -> Unit, modifier: Modifier = Modifier)
     }
 }
 
+/** La foto da vicino in cima a una spiegazione: dice dov'è la lettera meglio di una frase. */
+@Composable
+internal fun ColumnScope.DialogPhoto(photo: CoinCropPhoto, contentDescription: String) {
+    CoinCrop(photo, contentDescription, Modifier.size(120.dp).align(Alignment.CenterHorizontally))
+}
+
+/** I crediti della foto di una spiegazione, nello stesso formato dei dettagli: l'autore con il link alla pagina, poi la licenza. */
+@Composable
+internal fun DialogPhotoCredit(author: String, photo: CoinCropPhoto, license: String?) {
+    SourceCredits(sources = listOf(SourceItem(str(R.string.photo), author, photo.page)), licenseLine = license)
+}
+
 /**
  * Cosa significa "EFS" e dove cercare la lettera su ogni taglio (2026-10-11, accorciato dopo il primo giro:
  * "troppo testo, deve capirsi più rapidamente"). Una frase con E, F, S in grassetto e la tabella raggruppata per
  * lettera (cinque tagli su otto portano la F), con la riga del taglio che si ha davanti ([taglio]) evidenziata:
  * la risposta a "quale lettera guardo" sta già nella riga [EfsHint], qui non si ripete. Non dice su quale stella
- * cade la lettera: il dato non c'è e non si inventa.
+ * cade la lettera: il dato non c'è e non si inventa. In cima la stella con la "S" da vicino (2026-12-26).
  */
 @Composable
 fun EfsInfoDialog(taglio: String?, onDismiss: () -> Unit) {
@@ -101,6 +122,7 @@ fun EfsInfoDialog(taglio: String?, onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+                DialogPhoto(GREEK_STAR_PHOTO, contentDescription = str(R.string.efs_photo))
                 Text(
                     markedText(str(R.string.efs_text)),
                 )
@@ -135,8 +157,19 @@ fun EfsInfoDialog(taglio: String?, onDismiss: () -> Unit) {
                         }
                     }
                 }
+                DialogPhotoCredit(author = "Robin Boitard", photo = GREEK_STAR_PHOTO, license = str(R.string.efs_photo_license))
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.got_it)) } },
     )
 }
+
+/**
+ * La stella con la "S" della 2 € greca del 2002 (641×661): le foto BCE della Grecia non mostrano nessuna lettera. Foto di
+ * Robin Boitard da Wikimedia Commons, CC BY-SA 4.0: autore, licenza e "ritagliata" devono restare scritti sotto.
+ */
+private val GREEK_STAR_PHOTO = CoinCropPhoto(
+    url = "https://upload.wikimedia.org/wikipedia/commons/2/21/Pi%C3%A8ce_de_2_%E2%82%AC_grecque_2002_S.jpg",
+    width = 641f, height = 661f, centerX = 320.3f, centerY = 599.6f, radius = 30.8f,
+    page = "https://commons.wikimedia.org/wiki/File:Pi%C3%A8ce_de_2_%E2%82%AC_grecque_2002_S.jpg",
+)

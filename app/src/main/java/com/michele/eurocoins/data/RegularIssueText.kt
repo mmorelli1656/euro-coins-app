@@ -44,6 +44,13 @@ fun RegularIssueSeries.displayDescription(): String =
         .trim()
 
 /**
+ * Una frase NOSTRA su una serie, da mostrare separata dal testo della fonte e mai attribuita a lei. Oggi solo il Belgio
+ * 2008-2013 (2026-12-26): nel 2008 il re ha un ritratto diverso e dal 2009 torna quello di prima, così altrove le serie
+ * belghe sono quattro. Qui restano tre, con le loro chiavi.
+ */
+fun RegularIssueSeries.ownNote(): String? = if (stableKey == "Belgio|2") str(R.string.belgium_series_note) else null
+
+/**
  * Titolo della serie in UI: sempre "Series N", mai l'intestazione della fonte (`intestazioneRaw`:
  * "2022 – second series 1 and 2 euro coins", "Coat of arms / Leo XIV"...), lunga e disomogenea da
  * paese a paese. [number] è la posizione (1-based) della serie nella lista del paese, NON

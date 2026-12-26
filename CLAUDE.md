@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (504 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (506 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -157,11 +157,16 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Statistics** (Pro): pagina sua, a un tocco dalla Home (2026-12-26, `StatisticsScreen`, rotta `statistics`; prima era la terza
   scheda di Insights). Card personalizzabili ("Customize" in fondo, a portata di pollice); da Free pagina sfocata con l'invito,
   "non si deve leggere nulla". Ogni card deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
-- **Insights** ("Scopri"): History e Coins, libere: parlano dell'euro, non della collezione. Una scheda in più = una voce di `InsightsTab`.
+- **Insights** ("Scopri"): History, Coins e Finishes, libere: parlano dell'euro, non della collezione. Una scheda in più = una voce di `InsightsTab`.
+- **Finishes** ("Finiture", 2026-12-26): solo Standard / BU / Proof, con due foto della STESSA moneta (2 € Vaticano 2026, CFN).
+- **Lettere sulle monete** (2026-12-26): la foto sta dove si sceglie la lettera, nel riquadro di "What's EFS?" (Grecia 2002) e in quello di
+  "Where?" sotto le zecche tedesche (aperto anche senza Pro). La stella greca è di Robin Boitard, CC BY-SA 4.0: **autore, licenza e "ritagliata"
+  restano sempre scritti sotto**. Wikimedia rifiuta il nome di rete predefinito: si passa da `CoinCrop`.
+- **Belgio**: le serie restano 3; nella serie 2 una frase NOSTRA (`ownNote`), fuori dal testo della fonte e mai attribuita a lei.
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
-- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins) si cambiano anche con uno swipe
+- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Scelta della serie** (2026-12-26, pagina di un paese delle Regular): il titolo "Series 4" è una scheda con la pillola
   menta "4 of 6" (posizione) che apre un pannello dal basso con periodo e monete possedute per serie (stesso conto della
@@ -210,7 +215,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 ## Da non riproporre (il perché in STORIA.md)
 
-Mosaico 2×2 o schede basse nella Home; una scheda bassa di Statistics nella Home (2026-12-26); "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
+Mosaico 2×2 o schede basse nella Home; in Insights una scheda "Guida" con casi particolari (Belgio, microstati, emissioni comuni) o le lettere di zecca dentro Finishes (2026-12-26); una scheda bassa di Statistics nella Home (2026-12-26); "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
 posto delle due schede (2026-12-20); barra "liquido" piena; ritaglio a cerchio della foto del dettaglio; filtro
 per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le monete della stessa famiglia in Coins; card
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
@@ -263,6 +268,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
 - **Statistics a un tocco dalla Home** (2026-12-26, ramo `claude/stats-home-514cdc`, da unire a `main` solo con il sì del
   proprietario): racconto e prove in STORIA.md § Statistics a un tocco dalla Home.
+- **Finiture, foto delle lettere e nota sul Belgio** (2026-12-26, ramo `claude/finishes-tab`, che parte da quello di Statistics: da
+  unire a `main` solo con il sì del proprietario). Racconto in STORIA.md § Finiture e lettere sulle monete. Non ancora viste sul telefono.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.

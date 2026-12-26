@@ -437,6 +437,28 @@ segue l'argomento: **History e Coins parlano dell'euro, Statistics della propria
   paese, provata), la pagina Duplicates (nessun doppione nella collezione vera), TalkBack dal vivo (i nomi dei cerchi ci
   sono nelle due lingue) e una release R8.
 
+### Finiture e lettere sulle monete (2026-12-26)
+
+Il pannello della collezione chiede di scegliere tra Standard, BU e Proof, e per Germania e Grecia 2002 anche una lettera, ma
+nell'app non c'era scritto che cosa fossero né dove guardare.
+
+- **Scheda "Finishes" di Insights** (`FinishesTab`): due foto affiancate, una frase per finitura. Le foto sono della stessa moneta e
+  della stessa fonte (2 € Vaticano 2026 dal CFN): due monete o due luci diverse non sarebbero un confronto onesto. Quelle grandi
+  (circa 500 e 620 KB), perché nelle piccole la moneta è di 340 px. Si caricano solo aprendo la scheda, non con `PhotoDownloader`.
+- **Il nome**: la prima proposta era "Guida", con anche i "casi particolari". Il proprietario ha preferito "Finiture" e solo quelle:
+  "Guida" è vago; i microstati sono già in History, le emissioni comuni si spiegano nella pagina della moneta, il Belgio sta
+  meglio nella sua serie e le zecche non c'entrano con le finiture.
+- **Le lettere si spiegano dove si scelgono** (mockup approvato): la foto della stella in cima a "What's EFS?" e, sotto i chip delle
+  zecche tedesche, una riga uguale ("Look for the letter on the coin · Where?", `MintLetterHint`) con la "D" da vicino e le
+  città. Si apre anche senza Pro. La frase parla solo della moneta in foto: sulle commemorative la lettera può stare altrove.
+- **Fonte della stella**: le foto BCE della Grecia non mostrano la lettera. Quella di Wikimedia Commons è di Robin Boitard,
+  CC BY-SA 4.0, approvata dal proprietario con autore e licenza in vista. Scartate le foto di Numista, dei negozi e dei
+  collezionisti senza licenza. Wikimedia risponde 403 al nome di rete predefinito di OkHttp: `CoinCrop` ne manda uno generico
+  dell'app, senza dati personali. Come le altre foto è un hotlink: il ritaglio si fa disegnando, non si salva niente.
+- **Belgio**: nel 2008 il re ha un ritratto diverso e dal 2009 torna quello di prima, così altrove le serie sono quattro. Qui restano
+  tre (cambiarle toccherebbe le chiavi della collezione) e la serie 2 ha una frase nostra (`ownNote`) sopra la card della
+  descrizione, lontano dal credito della fonte. `SeriesOwnNoteTest` controlla che compaia solo lì.
+
 ## Collezione utente
 
 Ogni moneta ha una **casella** nell'elenco (vuota / piena con spunta). Un

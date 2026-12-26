@@ -30,6 +30,7 @@ import com.michele.eurocoins.ui.theme.appBarColors
 private enum class InsightsTab(@param:StringRes private val labelRes: Int) {
     HISTORY(R.string.tab_history),
     COINS(R.string.tab_coins),
+    FINISHES(R.string.tab_finishes),
     ;
 
     val label: String get() = str(labelRes)
@@ -38,7 +39,7 @@ private enum class InsightsTab(@param:StringRes private val labelRes: Int) {
 /**
  * Insights (2026-10-25): l'euro da leggere e da toccare, a schede come Years / Countries / All. **History** (si apre per
  * prima): la storia dell'euro, la mappa del lato comune al 2007, gli stati per accordo. **Coins**: di che metalli sono fatte
- * le monete. Statistics, che parla della propria collezione, dal 2026-12-26 è una pagina sua ([StatisticsScreen]). Ogni
+ * le monete. **Finishes** (2026-12-26): Standard, BU e Proof a confronto. Statistics, che parla della propria collezione, dal 2026-12-26 è una pagina sua ([StatisticsScreen]). Ogni
  * scheda ha le sue fonti. Il selettore sta fermo in alto mentre il contenuto scorre; le schede si cambiano anche con uno swipe.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,6 +82,7 @@ fun InsightsScreen(onBack: () -> Unit) {
                     when (InsightsTab.entries[page]) {
                         InsightsTab.HISTORY -> HistoryTab()
                         InsightsTab.COINS -> CoinsTab()
+                        InsightsTab.FINISHES -> FinishesTab()
                     }
                 }
             }

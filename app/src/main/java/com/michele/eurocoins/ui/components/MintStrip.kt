@@ -41,6 +41,8 @@ fun mintChipLabel(mint: String): String = if (mint == NO_MINT) str(R.string.no_m
  *
  * [locked] = senza Pro: la riga resta visibile con il lucchetto (le lettere già registrate si vedono, vedi i
  * puntini) ma un tocco apre l'invito al Pro ([onLockedTap]) invece di scegliere la zecca.
+ *
+ * Sotto i chip c'è [MintLetterHint], che dice dove cercare la lettera.
  */
 @Composable
 fun MintStrip(
@@ -117,4 +119,5 @@ fun MintStrip(
             }
         }
     }
+    MintLetterHint(paese = paese, selected = selected)
 }

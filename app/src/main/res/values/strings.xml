@@ -87,6 +87,7 @@
 
     <!-- RegularIssueText -->
     <string name="series_title">Series %1$s</string>
+    <string name="belgium_series_note">The 2008 coins show a different portrait of the King; from 2009 the earlier one is back. That is why some count four series.</string>
     <string name="series_position">%1$s of %2$s</string>
     <string name="choose_series">Choose series</string>
     <string name="series_no_coins">No coins</string>
@@ -243,6 +244,12 @@
     <string name="state_owned">marked as owned</string>
     <string name="state_selected">selected</string>
     <string name="state_pro">part of Pro</string>
+    <string name="mint_look">Look for the letter on the coin</string>
+    <string name="mint_look_where">Where?</string>
+    <string name="mint_look_label">Where is the mint letter?</string>
+    <string name="mint_info_title">German mints</string>
+    <string name="mint_info_photo">The letter D on a German 1 euro coin, close up</string>
+    <string name="mint_info_text">A small letter says where the coin was made. Here it is the **D**, next to the year.</string>
 
     <!-- RegularCollectionSheet -->
     <string name="year">Year</string>
@@ -311,6 +318,9 @@
     <string name="efs_look">Look for a letter in a star</string>
     <string name="whats_efs">What\'s EFS?</string>
     <string name="efs_text">Greek 2002 coins minted abroad carry a letter in a star: **E** Spain, **F** France, **S** Suomi (Finland). Athens coins have none.</string>
+    <string name="photo">Photo</string>
+    <string name="efs_photo">The letter S in a star, close up</string>
+    <string name="efs_photo_license">CC BY-SA 4.0, cropped</string>
     <string name="got_it">Got it</string>
 
     <!-- WidgetBackgroundSlider -->
@@ -545,6 +555,16 @@
     <!-- InsightsScreen -->
     <string name="tab_history">History</string>
     <string name="tab_coins">Coins</string>
+    <string name="tab_finishes">Finishes</string>
+
+    <!-- FinishesTab -->
+    <string name="finishes_same_coin">The same coin in BU and in Proof.</string>
+    <string name="finishes_proof_dark">Proof is like a mirror: it reflects, so the background can look dark.</string>
+    <string name="finishes_standard_text">The everyday coin. It can have marks even when new.</string>
+    <string name="finishes_bu_text">Brilliant uncirculated: never used, usually sold in a pack.</string>
+    <string name="finishes_proof_text">Mirror background and matt figures. The finest one, made in small numbers.</string>
+    <string name="finishes_photo_of">%1$s photo</string>
+    <string name="finishes_coin">2 euro Vatican City 2026</string>
 
     <!-- BadgesCard -->
     <string name="badge_first_coin">First coin</string>
