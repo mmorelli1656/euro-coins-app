@@ -430,6 +430,12 @@ segue l'argomento: **History e Coins parlano dell'euro, Statistics della propria
 - **"Customize" resta in fondo alla pagina**, come deciso il 2026-11-01 (a portata di pollice), non nella barra.
 - **Codice**: `InsightsViewModel` è diventato `StatisticsViewModel` (serve solo a Statistics e Duplicates), `StatisticsTab.kt` è
   `StatisticsContent.kt`. `InsightsScreen` non ha più un ViewModel. Calcoli, preferenze e database non cambiano.
+- **Provato sul telefono (2026-12-26, build debug)**: Home in italiano chiara, e scura con font 1.3 (il titolo avanza molto
+  spazio anche a 360 dp), Home inglese; Statistics con il Pro (chiara, scura con font 1.3) e da Free (chiara e scura), "Go Pro" apre il pannello e
+  indietro torna alla pagina; lista di un paese, obiettivo e moneta delle Spese: al ritorno la pagina è alla stessa altezza;
+  "Customize"; Insights con lo swipe tra le due schede. **Non provati**: il tasto dentro una medaglia (stessa destinazione della riga del
+  paese, provata), la pagina Duplicates (nessun doppione nella collezione vera), TalkBack dal vivo (i nomi dei cerchi ci
+  sono nelle due lingue) e una release R8.
 
 ## Collezione utente
 
