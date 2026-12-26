@@ -94,6 +94,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   stampa un riepilogo da leggere). `-ExcludeNumista` = piano B senza dati Numista. Zecche tedesche:
   `assets/mint_letters.json` da `scripts\export-mint-letters.ps1` (asset opzionale).
 - Gli script leggono la CARTELLA della pipeline, qualunque ramo sia in checkout.
+- **Cosa c'è di nuovo** (2026-12-26): nella pipeline `scripts/check_updates.py` confronta una volta al mese le pagine BCE col
+  dataset e scrive un riepilogo, senza modificare nulla: aggiornare il catalogo si decide dopo (NOTES.md § Controllo mensile). Lo lancia
+  l'attività pianificata `controllo-monete-mensile` dell'app Claude, il 2 di ogni mese alle 18.
 - **Seeding**: a ogni avvio l'hash SHA-256 dell'asset decide se ripopolare il catalogo (`ensureSeeded`). Gli id delle
   monete si rigenerano: i dati utente si agganciano a chiavi naturali (`Coin.stableKey`, `RegularIssueSeries.stableKey`).
   Se una migrazione aggiunge una colonna già presente nel JSON, alzare `CoinRepository.SEED_VERSION`.
