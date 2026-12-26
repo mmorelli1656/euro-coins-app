@@ -2,7 +2,7 @@ package com.michele.eurocoins.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DarkMode
@@ -201,7 +201,7 @@ fun SettingsScreen(
                         RowDivider()
                         // Microstati, scheda iniziale e zecche tedesche stanno in una sottopagina: si toccano una volta sola.
                         ActionRow(
-                            icon = Icons.AutoMirrored.Outlined.MenuBook,
+                            icon = Icons.Outlined.AutoStories,
                             title = str(R.string.catalogs),
                             subtitle = catalogsHiddenNote(
                                 hideCommemorative = hideCommemorativeMicrostates,

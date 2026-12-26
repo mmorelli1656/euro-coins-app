@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /**
  * I pezzi delle Impostazioni (riordino del 2026-12-26, disegno approvato): titoli piccoli e grigi, UNA card per gruppo e
@@ -170,7 +171,7 @@ internal fun ChoiceRow(icon: ImageVector, title: String, choice: @Composable () 
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             RowIcon(icon)
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(title, style = rowTitleStyle())
         }
         choice()
     }
@@ -191,7 +192,7 @@ private fun RowTexts(
     announceSubtitle: Boolean = false,
 ) {
     Column(modifier = modifier) {
-        Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor)
+        Text(title, style = rowTitleStyle(), color = titleColor)
         if (subtitle != null) {
             Text(
                 text = subtitle,
@@ -206,3 +207,7 @@ private fun RowTexts(
 private val RowShape = RoundedCornerShape(14.dp)
 private val RowMinHeight = 60.dp
 private val RowPadding = PaddingValues(horizontal = 14.dp, vertical = 11.dp)
+
+/** Un punto in meno di `titleMedium`: tra icona e interruttore "Monete diverse ogni giorno" deve stare su una riga. */
+@Composable
+private fun rowTitleStyle() = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)

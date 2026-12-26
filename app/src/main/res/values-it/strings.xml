@@ -669,7 +669,7 @@
     <!-- SettingsScreen -->
     <string name="section_account">Account e backup</string>
     <string name="simple_mode">Modalità semplice</string>
-    <string name="simple_mode_text">Un tocco segna la moneta, senza dettagli</string>
+    <string name="simple_mode_text">Un tocco, senza dettagli</string>
     <string name="appearance">Aspetto</string>
     <string name="rotate_coins">Monete diverse ogni giorno</string>
     <string name="rotate_coins_text">Nella schermata iniziale</string>

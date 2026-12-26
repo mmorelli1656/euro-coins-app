@@ -1185,6 +1185,12 @@ freccia. La regola è in CLAUDE.md § Aspetto, i segni in `ui/components/TapSign
 mancanti, Simple mode nel dettaglio, base della spesa). Restano il punto esclamativo oro del designer incerto e il triangolo rosso.
 Scartati: un'icona grigia davanti alle note (un simbolo che non dice niente), la freccia su ogni pulsante che apre un pannello.
 
+**Provato sul telefono** (2026-12-26, build debug): Impostazioni e Cataloghi (chiaro in italiano; scuro in inglese con font 1.3; con
+e senza Pro), guida iniziale (le righe spente non rispondono), History, Statistics, lista 2026, dettaglio di una commemorativa
+tedesca e di una Regular. Corretti lì: titolo delle righe a 16 sp, "Un tocco, senza dettagli" (andavano a capo) e il libro di
+Cataloghi, `AutoStories` al posto di `MenuBook` (mezza pagina piena, pesava più delle altre icone). Non visti: il "+" del
+suggerimento di Milestones (c'è solo senza obiettivi, e toglierli avrebbe cambiato il backup vero) e TalkBack dal vivo.
+
 ### Backup su Google Drive
 
 Sezione "Account and backup" della schermata Impostazioni (ingranaggio in
