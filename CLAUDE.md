@@ -259,7 +259,7 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5` unito a `main` con il sì del proprietario):
   regole in § Aspetto, racconto in STORIA.md. Non visti dal vero il "+" del suggerimento di Milestones, la card Duplicates con
   doppioni veri e il grassetto nel sottotesto di Simple mode.
-- **Foto più leggere** (2026-12-26, ramo `claude/light-photos-c82630`, NON ancora unito): dati dell'app da circa 180 a 63,5 MB, stessi
+- **Foto più leggere** (2026-12-26, ramo `claude/light-photos-c82630`, unito a `main` con il sì del proprietario): dati dell'app da circa 180 a 63,5 MB, stessi
   tempi. Non provati dal vivo: installazione da zero, soli dati mobili, microstati nascosti e rimostrati. STORIA.md § Foto più leggere.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
