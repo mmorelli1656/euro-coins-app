@@ -55,7 +55,7 @@ data class RegularDenominationListUiState(
 class RegularDenominationListViewModel(
     private val repository: RegularIssueRepository,
     private val taglio: String,
-    /** La lista parte già su "Missing" (da Insights, card Progress: tocco su un taglio = cosa manca). */
+    /** La lista parte già su "Missing" (da Statistics, card Progress: tocco su un taglio = cosa manca). */
     startMissing: Boolean = false,
 ) : ViewModel() {
 

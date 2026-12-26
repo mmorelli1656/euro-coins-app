@@ -633,7 +633,7 @@
         <item quantity="other">%1$s items with a price, highest first</item>
     </plurals>
 
-    <!-- StatisticsTab -->
+    <!-- StatisticsScreen -->
     <string name="no_cards">No cards to show</string>
     <string name="no_cards_text">Turn some back on whenever you like.</string>
     <string name="stats_pro">Statistics is part of Pro</string>

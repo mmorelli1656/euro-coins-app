@@ -63,7 +63,7 @@ data class RegularIssueCountryUiState(
 class RegularIssueCountryViewModel(
     private val repository: RegularIssueRepository,
     private val paese: String,
-    /** Serie da mostrare all'apertura (0-based; da Insights, "Closest Spain, Series 3"). */
+    /** Serie da mostrare all'apertura (0-based; da Statistics, "Closest Spain, Series 3"). */
     startIndex: Int = 0,
 ) : ViewModel() {
 

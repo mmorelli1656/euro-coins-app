@@ -413,6 +413,24 @@ Tre widget gratis: Commemorative e Regular Issues (2×2), Both (4×2), con il no
 - **Animazioni** (l'ondina che si carica): chieste il 2026-12-26, sconsigliate e non fatte. `RemoteViews` non anima
   liberamente e l'app non sa quando il widget viene guardato.
 
+### Statistics a un tocco dalla Home (2026-12-26)
+
+Statistics, la funzione principale del Pro, era la terza scheda di Insights, che si apre sempre su History: due passaggi, e
+nessun segno in Home che esistesse. Ora ha un cerchio suo nella barra della Home e una pagina sua (`StatisticsScreen`, rotta
+`statistics`; `statistics/duplicates` per i doppioni). Insights resta con History e Coins e lo swipe tra le due. La divisione
+segue l'argomento: **History e Coins parlano dell'euro, Statistics della propria collezione**.
+
+- **Cerchi**: Insights (libro, `MenuBook`), Statistics (barre, `BarChart`, la stessa icona del pannello Pro), Impostazioni. La
+  vecchia icona di Insights era un grafico: accanto a quella di Statistics si sarebbero confuse. Nel mockup approvato il
+  cerchio di Statistics era menta; nel codice è uguale agli altri, perché nell'app la menta vuol dire "scelto" e da Free un
+  cerchio colorato sembrerebbe pubblicità.
+- **Scartata la versione 2 del mockup**, una scheda bassa di Statistics sotto le due verdi: toglie spazio alle monete e da Free
+  sembrerebbe pubblicità.
+- **Nessun lucchetto in Home** da Free: la pagina sfocata con l'invito dice già che è del Pro.
+- **"Customize" resta in fondo alla pagina**, come deciso il 2026-11-01 (a portata di pollice), non nella barra.
+- **Codice**: `InsightsViewModel` è diventato `StatisticsViewModel` (serve solo a Statistics e Duplicates), `StatisticsTab.kt` è
+  `StatisticsContent.kt`. `InsightsScreen` non ha più un ViewModel. Calcoli, preferenze e database non cambiano.
+
 ## Collezione utente
 
 Ogni moneta ha una **casella** nell'elenco (vuota / piena con spunta). Un
@@ -765,6 +783,9 @@ della sezione Collection), con 220 dp di spazio in fondo per la scheda del passo
   indietro a metà percorso.
 
 ### Insights (2026-10-25, unito a `main` il 2026-11-02)
+
+**Dal 2026-12-26 Statistics non è più qui**: è una pagina sua (§ Statistics a un tocco dalla Home). Sotto, dove si legge "scheda
+Statistics", ora è la pagina; il contenuto delle card è lo stesso.
 
 Pagina raggiunta dall'icona grafico accanto all'ingranaggio della Home (`ROUTE_INSIGHTS`, `ui/insights/`), con **tre
 schede a segmenti** (stessa grammatica di Years / Countries / All): **History** (si apre per prima: la storia, gli stati
@@ -3474,7 +3495,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   (`scrollResetKey`). In Insights nessun conflitto: nelle tre schede non c'è nulla che scorra di lato, e Statistics da
   Free resta sfocata anche a metà gesto. Ogni pagina resta sorgente di Haze per conto suo (più sorgenti nello stesso
   stato): il vetro sfoca anche durante lo scorrimento. Release R8 firmata con la chiave di debug: meno dell'1% di
-  fotogrammi in ritardo, anche verso All con 616 monete, quindi niente pagine precomposte. **Trappola nelle prove**:
+  fotogrammi in ritardo, anche verso All con 616 monete, quindi niente pagine precomposte. (Dal 2026-12-26 le schede di Insights sono due: Statistics è una pagina a sé.) **Trappola nelle prove**:
   `adb shell "run-as … sh -c 'cat > shared_prefs/…'"` resta in attesa di input e blocca la chat; le preferenze si
   scrivono con `adb push` in `/data/local/tmp/` e `run-as … cp`, ad app chiusa.
 

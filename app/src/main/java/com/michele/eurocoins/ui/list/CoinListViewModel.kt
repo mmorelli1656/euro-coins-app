@@ -40,11 +40,11 @@ sealed interface CoinFilter {
 class CoinListViewModel(
     private val repository: CoinRepository,
     private val filter: CoinFilter,
-    /** La lista parte già filtrata su "Missing" (da Insights, "By country": tocco su un paese = cosa manca). */
+    /** La lista parte già filtrata su "Missing" (da Statistics, "By country": tocco su un paese = cosa manca). */
     startMissing: Boolean = false,
-    /** La lista parte già su "Owned" in questa finitura (da Insights, "By finish": tocco su Standard / BU / Proof). */
+    /** La lista parte già su "Owned" in questa finitura (da Statistics, "By finish": tocco su Standard / BU / Proof). */
     startQuality: CoinQuality? = null,
-    /** La lista parte già su "Owned", in qualunque finitura (da Insights, "Your collection": tocco su Commemorative). */
+    /** La lista parte già su "Owned", in qualunque finitura (da Statistics, "Your collection": tocco su Commemorative). */
     startOwned: Boolean = false,
 ) : ViewModel() {
 

@@ -148,18 +148,20 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   vuota; "No finish" ha solo il numero. In più una nota generale per moneta (nelle Regular per anno e varietà). La spesa somma
   le singole monete. "×N" nelle liste conta solo le voci doppie; card e pagina "Duplicates" in Statistics ("spare" = copie
   oltre la prima). I totali contano monete diverse, mai copie. CSV: una riga per moneta. Senza Pro si legge e non si cambia.
-- **Pro** (acquisto una tantum `euro_coins_pro`, 2,99 €): sblocca **Statistics** (Insights), **zecche tedesche A D F G J**
+- **Pro** (acquisto una tantum `euro_coins_pro`, 2,99 €): sblocca **Statistics**, **zecche tedesche A D F G J**
   (tirature e registrazione per lettera), **doppioni e note** ed **export CSV**. **Niente pubblicità dal 2026-12-19** (tolti AdMob e UMP).
   Perdere il Pro non nasconde né cancella mai dati registrati. Nelle build di sviluppo, Impostazioni → Developer → "Pro
   source" Play / Pro / Free (l'account del proprietario ha già comprato il Pro di prova).
 - **Pannello Pro** (`ProSheet`, 2026-12-26): l'unico posto da cui si compra. Lo aprono la scheda "Go Pro" delle Impostazioni
   (prezzo compreso) e ogni invito dell'app, senza lasciare la schermata; cinque righe con icone dello stesso stile (mai emoji).
-- **Insights**: History, Coins, Statistics (Pro; card personalizzabili; da Free pagina sfocata con l'invito, "non si deve
-  leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
+- **Statistics** (Pro): pagina sua, a un tocco dalla Home (2026-12-26, `StatisticsScreen`, rotta `statistics`; prima era la terza
+  scheda di Insights). Card personalizzabili ("Customize" in fondo, a portata di pollice); da Free pagina sfocata con l'invito,
+  "non si deve leggere nulla". Ogni card deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
+- **Insights** ("Scopri"): History e Coins, libere: parlano dell'euro, non della collezione. Una scheda in più = una voce di `InsightsTab`.
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
-- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights si cambiano anche con uno swipe
+- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Scelta della serie** (2026-12-26, pagina di un paese delle Regular): il titolo "Series 4" è una scheda con la pillola
   menta "4 of 6" (posizione) che apre un pannello dal basso con periodo e monete possedute per serie (stesso conto della
@@ -197,7 +199,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
   Scaricare un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
-  alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. Insights e Impostazioni in cerchi tonali.
+  alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. In alto tre cerchi
+  tonali UGUALI: Insights (libro), Statistics (barre), Impostazioni. Statistics non è menta: la menta vuol dire "scelto" (2026-12-26).
   Dietro le monete una luce morbida (ellisse bianca sfumata, 2026-12-25).
 - **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 616 / collected" a sinistra e a destra un anello
   ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
@@ -207,7 +210,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 ## Da non riproporre (il perché in STORIA.md)
 
-Mosaico 2×2 o schede basse nella Home; "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
+Mosaico 2×2 o schede basse nella Home; una scheda bassa di Statistics nella Home (2026-12-26); "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
 posto delle due schede (2026-12-20); barra "liquido" piena; ritaglio a cerchio della foto del dettaglio; filtro
 per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le monete della stessa famiglia in Coins; card
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
@@ -258,6 +261,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   doppioni veri e il grassetto nel sottotesto di Simple mode.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
+- **Statistics a un tocco dalla Home** (2026-12-26, ramo `claude/stats-home-514cdc`, da unire a `main` solo con il sì del
+  proprietario): racconto e prove in STORIA.md § Statistics a un tocco dalla Home.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.

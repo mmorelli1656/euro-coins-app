@@ -21,12 +21,12 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * I numeri della scheda Statistics (Pro). Si ricalcolano a ogni cambio di catalogo o collezione (una moneta aggiunta
+ * I numeri di Statistics (Pro), per la pagina e per "Duplicates". Si ricalcolano a ogni cambio di catalogo o collezione (una moneta aggiunta
  * mentre la pagina è aperta si vede subito) e fuori dal thread principale: sono conti su qualche centinaio di righe.
  * Lo stato iniziale è già completo se i repository hanno già letto Room (come `CoinListViewModel`), così aprendo la
- * scheda non passa da uno schermo vuoto.
+ * pagina non passa da uno schermo vuoto.
  */
-class InsightsViewModel(
+class StatisticsViewModel(
     private val repository: CoinRepository,
     private val regularIssueRepository: RegularIssueRepository,
     private val userSettings: UserSettings,

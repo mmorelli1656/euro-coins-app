@@ -634,7 +634,7 @@
         <item quantity="other">%1$s monete con prezzo, dalla più cara</item>
     </plurals>
 
-    <!-- StatisticsTab -->
+    <!-- StatisticsScreen -->
     <string name="no_cards">Nessuna scheda</string>
     <string name="no_cards_text">Puoi riaccenderle quando vuoi.</string>
     <string name="stats_pro">Le statistiche fanno parte di Pro</string>
