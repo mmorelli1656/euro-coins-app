@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.key
@@ -55,21 +54,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImagePainter
-import coil3.compose.SubcomposeAsyncImage
-import coil3.compose.SubcomposeAsyncImageContent
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.displayTema
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.stableKey
-import com.michele.eurocoins.ui.components.CoinThumbnailRing
 import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.CollectionSheet
 import com.michele.eurocoins.ui.components.ListThumbnailSize
@@ -77,14 +71,13 @@ import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ListPlaceholderCircle
 import com.michele.eurocoins.ui.components.ListEuroPlaceholder
 import com.michele.eurocoins.ui.components.PrefetchThumbnails
+import com.michele.eurocoins.ui.components.CoinThumbnailPhoto
+import com.michele.eurocoins.photos.CoinThumbnail
+import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.ui.components.rememberThumbnailPx
-import com.michele.eurocoins.ui.components.thumbnailRequest
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
 import com.michele.eurocoins.ui.components.returnHighlight
-import com.michele.eurocoins.ui.components.ThumbnailColorFilter
-import com.michele.eurocoins.ui.components.ThumbnailFilterQuality
-import com.michele.eurocoins.ui.components.ThumbnailSharpen
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
@@ -201,7 +194,7 @@ fun CoinListContent(
     val listState = key(state.options.orderKey, scrollResetKey) { rememberLazyListState() }
     // Indice 0 della lista è l'intestazione "N coins": la moneta i è l'elemento i + 1.
     val thumbnailUrls = remember(state.coins) { state.coins.map { if (it.hasImage()) it.urlImmagineFonte else null } }
-    PrefetchThumbnails(listState = listState, urls = thumbnailUrls, transformations = CoinThumbnailTransformations, firstIndex = 1)
+    PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.COMMEMORATIVE, firstIndex = 1)
     val scrollTarget by viewModel.scrollTo.collectAsState()
     val highlight = rememberReturnHighlight<Long>()
     // Indice 0 della lista è l'intestazione "N coins": la moneta i è l'elemento i + 1.
@@ -260,9 +253,6 @@ fun CoinListContent(
  */
 private const val IN_PROGRESS_YEAR = 2026
 private const val IN_PROGRESS_NOTE = "More coins and details are on the way."
-
-/** Trasformazioni della miniatura, nello stesso ordine per la riga e per il precaricamento (stessa chiave di cache in memoria). */
-private val CoinThumbnailTransformations = listOf<coil3.transform.Transformation>(ThumbnailSharpen)
 
 /** Foto pubblicata dalla fonte (non placeholder e con URL): distinta dal caso "caricamento fallito a runtime". */
 private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
@@ -355,29 +345,12 @@ private fun CoinThumbnail(coin: Coin) {
         if (!coin.hasImage()) {
             ListEuroPlaceholder()
         } else {
-            val context = LocalContext.current
-            // ThumbnailSharpen: riduce alla misura della miniatura e rende nitido (vedi la classe).
-            val sizePx = rememberThumbnailPx()
-            val request = remember(coin.urlImmagineFonte, sizePx) {
-                thumbnailRequest(context, coin.urlImmagineFonte!!, sizePx, CoinThumbnailTransformations)
-            }
-            SubcomposeAsyncImage(
-                model = request,
+            CoinThumbnailPhoto(
+                thumbnail = CoinThumbnail(coin.urlImmagineFonte!!, rememberThumbnailPx(), ThumbnailStyle.COMMEMORATIVE),
                 contentDescription = coin.tema,
-                contentScale = ContentScale.Crop,
-                filterQuality = ThumbnailFilterQuality,
-                colorFilter = ThumbnailColorFilter,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                when (painter.state.collectAsState().value) {
-                    is AsyncImagePainter.State.Success -> {
-                        SubcomposeAsyncImageContent()
-                        CoinThumbnailRing()
-                    }
-                    is AsyncImagePainter.State.Error -> ListEuroPlaceholder()
-                    else -> ListPlaceholderCircle()
-                }
-            }
+                waiting = { ListPlaceholderCircle() },
+                missing = { ListEuroPlaceholder() },
+            )
         }
     }
 }

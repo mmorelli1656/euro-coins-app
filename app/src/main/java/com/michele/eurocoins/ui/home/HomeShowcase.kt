@@ -3,12 +3,13 @@ package com.michele.eurocoins.ui.home
 import android.content.Context
 import coil3.SingletonImageLoader
 import coil3.request.ImageRequest
-import coil3.request.transformations
-import coil3.size.Size
-import coil3.transform.Transformation
+import coil3.request.crossfade
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.RegularIssueSeries
-import com.michele.eurocoins.ui.regular.RegularIssueImageTrim
+import com.michele.eurocoins.photos.CoinThumbnail
+import com.michele.eurocoins.photos.ThumbnailStyle
+import com.michele.eurocoins.ui.components.PHOTO_FADE_MS
+import com.michele.eurocoins.ui.components.thumbnailRequest
 import com.michele.eurocoins.ui.settings.UserSettings
 import java.time.LocalDate
 import kotlin.random.Random
@@ -17,14 +18,19 @@ import kotlin.random.Random
 const val SHOWCASE_SIZE = 4
 
 /**
- * Richiesta Coil di una foto della fascia, costruita sempre qui: `HomeScreen` e il precaricamento
- * di [preloadHomeShowcase] devono produrre la STESSA chiave di cache in memoria (dati + dimensione +
- * trasformazioni). La dimensione è fissa (`Size.ORIGINAL`) e non quella del layout: così il
- * precaricamento non deve conoscerla e `AsyncImage` non aspetta la misura per partire; la foto
- * (270 o 540 px) la scala poi Compose nel cerchio, che è comunque di ~260-340 px.
+ * Lato delle foto della fascia: quello delle foto BCE più comuni (270 o 540 px, mai ingrandite). Il cerchio è di ~260-340 px
+ * e la riduzione finale la fa Compose. Fisso e non preso dal layout, che all'avvio non c'è ancora.
  */
-fun showcaseRequest(context: Context, url: String, transformations: List<Transformation> = emptyList()): ImageRequest =
-    ImageRequest.Builder(context).data(url).size(Size.ORIGINAL).transformations(transformations).build()
+private const val SHOWCASE_PX = 540
+
+/**
+ * Richiesta Coil di una foto della fascia, costruita sempre qui: `HomeScreen` e il precaricamento di [preloadHomeShowcase]
+ * devono produrre la STESSA chiave di cache in memoria. È una copia pronta ([CoinThumbnail]) e non l'originale: con tutte le
+ * foto scaricate, aprire la cache di Coil costa da solo ~25 ms (il suo indice) e il primo fotogramma usciva senza monete. La
+ * dissolvenza c'è solo se la foto arriva dalla rete o dal disco: Coil la salta se è già in memoria.
+ */
+fun showcaseRequest(context: Context, url: String, style: ThumbnailStyle): ImageRequest =
+    thumbnailRequest(context, CoinThumbnail(url, SHOWCASE_PX, style)).newBuilder(context).crossfade(PHOTO_FADE_MS).build()
 
 /**
  * Foto note al primo fotogramma, senza il database: il set di oggi se già calcolato (ieri o
@@ -47,9 +53,9 @@ fun firstFrameRegularIssueShowcaseUrls(settings: UserSettings): List<String?> =
  */
 fun preloadHomeShowcase(context: Context, settings: UserSettings) {
     val loader = SingletonImageLoader.get(context)
-    firstFrameShowcaseUrls(settings).take(SHOWCASE_SIZE).forEach { loader.enqueue(showcaseRequest(context, it)) }
+    firstFrameShowcaseUrls(settings).take(SHOWCASE_SIZE).forEach { loader.enqueue(showcaseRequest(context, it, ThumbnailStyle.HOME)) }
     firstFrameRegularIssueShowcaseUrls(settings).take(SHOWCASE_SIZE).filterNotNull().forEach {
-        loader.enqueue(showcaseRequest(context, it, listOf(RegularIssueImageTrim)))
+        loader.enqueue(showcaseRequest(context, it, ThumbnailStyle.HOME_REGULAR))
     }
 }
 

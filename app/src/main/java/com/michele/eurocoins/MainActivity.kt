@@ -22,12 +22,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
 import com.michele.eurocoins.ui.home.preloadHomeShowcase
 import androidx.navigation.compose.rememberNavController
+import com.michele.eurocoins.ui.components.ListThumbnailSize
 import com.michele.eurocoins.ui.components.LocalMintLetters
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalQuickAdd
@@ -76,6 +78,11 @@ class MainActivity : ComponentActivity() {
         val billing = app.proBilling
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { billing.refresh() }
+        }
+
+        val thumbnailPx = with(Density(this)) { ListThumbnailSize.roundToPx() }
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { app.photoDownloader.run(thumbnailPx) }
         }
 
         setContent {
