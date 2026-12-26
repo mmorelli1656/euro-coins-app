@@ -41,12 +41,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.SpentItem
 import com.michele.eurocoins.data.SpentTarget
 import com.michele.eurocoins.data.formatPurchaseDate
-import com.michele.eurocoins.ui.components.CoinThumbnailPhoto
 import com.michele.eurocoins.photos.CoinThumbnail
 import com.michele.eurocoins.photos.ThumbnailStyle
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.CoinThumbnailPhoto
 
 /** Con meno di tre voci con prezzo il podio non si fa: le righe stanno già tutte nella card. */
 private const val PODIUM_MIN_ITEMS = 3
@@ -65,7 +68,7 @@ internal fun MostExpensive(ranking: List<SpentItem>, onOpen: (SpentTarget) -> Un
     val locked = LocalLockedStats.current
     Column(modifier = Modifier.fillMaxWidth().padding(top = 18.dp)) {
         Text(
-            text = "Most expensive",
+            text = str(R.string.most_expensive),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.Center,
@@ -74,7 +77,7 @@ internal fun MostExpensive(ranking: List<SpentItem>, onOpen: (SpentTarget) -> Un
         if (ranking.size >= PODIUM_MIN_ITEMS) {
             Podium(ranking.take(PODIUM_MIN_ITEMS), onOpen)
             Text(
-                text = "See all ${ranking.size}",
+                text = str(R.string.see_all_count, ranking.size),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,
@@ -276,13 +279,13 @@ private fun MostExpensiveSheet(ranking: List<SpentItem>, onOpen: (SpentTarget) -
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(
-                text = "Most expensive",
+                text = str(R.string.most_expensive),
                 style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                text = "${ranking.size} items with a price, highest first",
+                text = plural(R.plurals.ranking_items, ranking.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

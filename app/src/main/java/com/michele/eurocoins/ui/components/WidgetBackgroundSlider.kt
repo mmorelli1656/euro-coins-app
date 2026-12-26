@@ -11,6 +11,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlin.math.roundToInt
 
 /** Quanto è pieno il fondo di un widget, da 0 a 100%, nella schermata del widget. */
@@ -18,14 +20,14 @@ import kotlin.math.roundToInt
 fun WidgetBackgroundSlider(percent: Int, onChange: (Int) -> Unit) {
     Column {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Background", style = MaterialTheme.typography.titleMedium)
+            Text(str(R.string.background), style = MaterialTheme.typography.titleMedium)
             Text("$percent%", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
         }
         Slider(
             value = percent.toFloat(),
             onValueChange = { onChange(it.roundToInt()) },
             valueRange = 0f..100f,
-            modifier = Modifier.semantics { contentDescription = "Widget background" },
+            modifier = Modifier.semantics { contentDescription = str(R.string.widget_background) },
         )
     }
 }

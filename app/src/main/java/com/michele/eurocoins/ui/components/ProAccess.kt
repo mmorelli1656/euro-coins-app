@@ -22,7 +22,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.MintLetters
+import com.michele.eurocoins.text.str
 
 /**
  * Se l'utente ha il Pro e cosa fare se non ce l'ha. Fornito da `MainActivity`: le schermate non sanno niente di Play
@@ -52,8 +54,8 @@ val LocalShowMints = compositionLocalOf { true }
 @Composable
 fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
-        title = "Mintage by mint",
-        text = "See how many coins each German mint struck, for every coin and year. Part of Euro Coins Pro.",
+        title = str(R.string.pro_mintage_title),
+        text = str(R.string.pro_mintage_text),
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -63,8 +65,8 @@ fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
 @Composable
 fun MintRecordProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
-        title = "Record the mint",
-        text = "Keep track of which German mint each of your coins comes from, with its own price and date. Part of Euro Coins Pro.",
+        title = str(R.string.pro_mint_title),
+        text = str(R.string.pro_mint_text),
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -74,8 +76,8 @@ fun MintRecordProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
 @Composable
 fun CsvExportProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
-        title = "Export to CSV",
-        text = "Your whole collection in one file, for Excel, Google Sheets or Numbers. Part of Euro Coins Pro.",
+        title = str(R.string.pro_csv_title),
+        text = str(R.string.pro_csv_text),
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -85,8 +87,8 @@ fun CsvExportProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
 @Composable
 fun CopiesAndNotesProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
-        title = "Copies and notes",
-        text = "Count your duplicates and write a note on each coin. Part of Euro Coins Pro.",
+        title = str(R.string.pro_copies_title),
+        text = str(R.string.pro_copies_text),
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -106,9 +108,9 @@ private fun ProFeaturePrompt(title: String, text: String, onDismiss: () -> Unit,
                     onGoPro()
                 },
                 shape = RoundedCornerShape(50),
-            ) { Text("Go Pro") }
+            ) { Text(str(R.string.go_pro)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Not now") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.not_now)) } },
     )
 }
 

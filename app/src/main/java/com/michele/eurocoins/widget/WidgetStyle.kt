@@ -1,12 +1,17 @@
 package com.michele.eurocoins.widget
 
 import android.os.Build
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 
 /** I colori dei widget: il verde delle schede della Home, o quelli che Android ricava dallo sfondo del telefono. */
-enum class WidgetColors(val label: String) {
-    EURO_COINS("Euro Coins"),
-    PHONE("Phone"),
+enum class WidgetColors(@param:StringRes private val labelRes: Int) {
+    EURO_COINS(R.string.app_name),
+    PHONE(R.string.widget_colors_phone),
     ;
+
+    val label: String get() = str(labelRes)
 
     companion object {
         /** I colori del telefono esistono solo da Android 12: sotto la scelta non si mostra. */

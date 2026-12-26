@@ -1,7 +1,10 @@
 package com.michele.eurocoins.ui.regular
 
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.ModeSelector
@@ -110,10 +113,10 @@ fun RegularIssuesScreen(
         topBar = {
             TopAppBar(
                 colors = appBarColors(),
-                title = { Text("Regular Issues") },
+                title = { Text(str(R.string.regular_issues)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
             )
@@ -133,9 +136,9 @@ fun RegularIssuesScreen(
                     selected = mode,
                     label = { mode ->
                         when (mode) {
-                            RegularBrowseMode.COUNTRIES -> "Countries"
-                            RegularBrowseMode.DENOMINATIONS -> "Values"
-                            RegularBrowseMode.ALL -> "All"
+                            RegularBrowseMode.COUNTRIES -> str(R.string.countries)
+                            RegularBrowseMode.DENOMINATIONS -> str(R.string.values)
+                            RegularBrowseMode.ALL -> str(R.string.tab_all)
                         }
                     },
                     onSelected = { tabs.select(it.ordinal) },
@@ -163,7 +166,7 @@ fun RegularIssuesScreen(
                                             modifier = Modifier.padding(top = 4.dp),
                                         )
                                         Text(
-                                            "${card.seriesCount} series",
+                                            str(R.string.series_count, card.seriesCount),
                                             style = MaterialTheme.typography.labelMedium,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(top = 10.dp),
@@ -175,8 +178,8 @@ fun RegularIssuesScreen(
                             }
                             if (state.loaded && state.countries.isEmpty()) {
                                 NoMatch(
-                                    what = "countries",
-                                    hint = "Countries can be filtered by name only.",
+                                    noMatch = R.string.no_countries_match, noMatchFilter = R.string.no_countries_filter,
+                                    hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                 )
                             }
@@ -202,8 +205,8 @@ fun RegularIssuesScreen(
                             }
                             if (state.loaded && state.denominations.isEmpty()) {
                                 NoMatch(
-                                    what = "denominations",
-                                    hint = "Denominations can be filtered by value, like “2 euro” or “cent”.",
+                                    noMatch = R.string.no_values_match, noMatchFilter = R.string.no_values_filter,
+                                    hint = str(R.string.values_hint),
                                     query = state.prefs.denominationsQuery.trim(),
                                 )
                             }
@@ -262,8 +265,8 @@ fun RegularIssuesScreen(
                             }
                             if (state.loaded && state.all.isEmpty()) {
                                 NoMatch(
-                                    what = "coins",
-                                    hint = "Search by country, value like “2 euro”, series or year.",
+                                    noMatch = R.string.no_coins_match, noMatchFilter = R.string.no_coins_filter,
+                                    hint = str(R.string.all_hint),
                                     query = state.prefs.allQuery.trim(),
                                 )
                             }
@@ -276,7 +279,7 @@ fun RegularIssuesScreen(
                 RegularBrowseMode.COUNTRIES -> FloatingSearchBar(
                     query = viewModel.countriesQueryNow,
                     onQueryChange = viewModel::setCountriesQuery,
-                    placeholder = "Filter by country…",
+                    placeholder = str(R.string.filter_by_country),
                     filterActive = state.prefs.countriesFilterActive,
                     onFilterClick = { showFilters = true },
                     hazeState = hazeState,
@@ -286,7 +289,7 @@ fun RegularIssuesScreen(
                 RegularBrowseMode.DENOMINATIONS -> FloatingSearchBar(
                     query = viewModel.denominationsQueryNow,
                     onQueryChange = viewModel::setDenominationsQuery,
-                    placeholder = "Filter by value…",
+                    placeholder = str(R.string.filter_by_value),
                     filterActive = state.prefs.denominationsFilterActive,
                     onFilterClick = { showFilters = true },
                     hazeState = hazeState,
@@ -296,7 +299,7 @@ fun RegularIssuesScreen(
                 RegularBrowseMode.ALL -> FloatingSearchBar(
                     query = viewModel.allQueryNow,
                     onQueryChange = viewModel::setAllQuery,
-                    placeholder = "Country, value, series…",
+                    placeholder = str(R.string.search_country_value_series),
                     filterActive = state.prefs.allFilterActive,
                     onFilterClick = { showFilters = true },
                     hazeState = hazeState,
@@ -314,14 +317,14 @@ fun RegularIssuesScreen(
                 onDismiss = { showFilters = false },
             ) {
                 ChoiceSection(
-                    title = "Sort by name",
+                    title = str(R.string.sort_by_name),
                     options = listOf(true, false),
                     selected = state.prefs.countriesAscending,
-                    label = { if (it) "A → Z" else "Z → A" },
+                    label = { if (it) str(R.string.a_z) else str(R.string.z_a) },
                     onSelect = viewModel::setCountriesAscending,
                 )
                 ChoiceSection(
-                    title = "Collection",
+                    title = str(R.string.collection),
                     options = CompletionFilter.entries,
                     selected = state.prefs.countriesCompletion,
                     label = { it.label },
@@ -333,14 +336,14 @@ fun RegularIssuesScreen(
                 onDismiss = { showFilters = false },
             ) {
                 ChoiceSection(
-                    title = "Sort by value",
+                    title = str(R.string.sort_by_value),
                     options = listOf(true, false),
                     selected = state.prefs.denominationsLargestFirst,
-                    label = { if (it) "Largest first" else "Smallest first" },
+                    label = { if (it) str(R.string.largest_first) else str(R.string.smallest_first) },
                     onSelect = viewModel::setDenominationsLargestFirst,
                 )
                 ChoiceSection(
-                    title = "Collection",
+                    title = str(R.string.collection),
                     options = CompletionFilter.entries,
                     selected = state.prefs.denominationsCompletion,
                     label = { it.label },
@@ -351,31 +354,31 @@ fun RegularIssuesScreen(
                 onReset = viewModel::resetAll,
                 onDismiss = { showFilters = false },
             ) {
-                FilterGroupHeader("Sort")
+                FilterGroupHeader(str(R.string.sort_header))
                 ChoiceSection(
-                    title = "Sort first by",
+                    title = str(R.string.sort_first_by),
                     options = RegularAllGroup.entries,
                     selected = state.prefs.allOrder.group,
                     label = { it.label },
                     onSelect = viewModel::setAllGroup,
                 )
                 ChoiceSection(
-                    title = "Country order",
+                    title = str(R.string.country_order),
                     options = listOf(true, false),
                     selected = state.prefs.allOrder.countryAscending,
-                    label = { if (it) "A → Z" else "Z → A" },
+                    label = { if (it) str(R.string.a_z) else str(R.string.z_a) },
                     onSelect = viewModel::setAllCountryAscending,
                 )
                 ChoiceSection(
-                    title = "Value order",
+                    title = str(R.string.value_order),
                     options = listOf(true, false),
                     selected = state.prefs.allOrder.largestFirst,
-                    label = { if (it) "Largest first" else "Smallest first" },
+                    label = { if (it) str(R.string.largest_first) else str(R.string.smallest_first) },
                     onSelect = viewModel::setAllLargestFirst,
                 )
-                FilterGroupHeader("Filter")
+                FilterGroupHeader(str(R.string.filter_header))
                 ChoiceSection(
-                    title = "Collection",
+                    title = str(R.string.collection),
                     options = OwnershipFilter.entries,
                     selected = state.prefs.allOwnership,
                     label = { it.label },
@@ -383,7 +386,7 @@ fun RegularIssuesScreen(
                 )
                 if (state.prefs.allOwnership == OwnershipFilter.OWNED) {
                     MultiChoiceSection(
-                        title = "Owned quality",
+                        title = str(R.string.owned_quality),
                         options = CoinQuality.FINISHES,
                         selected = state.prefs.allQualities,
                         label = { it.label },
@@ -435,14 +438,14 @@ fun RegularIssuesScreen(
  * pulsante "Search all" sulle griglie: l'avviso resta semplice, la scheda All si sceglie dal selettore.
  */
 @Composable
-private fun NoMatch(what: String, hint: String, query: String) {
+private fun NoMatch(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, hint: String, query: String) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
-            if (query.isEmpty()) "No $what match this filter" else "No $what match “$query”",
+            if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query),
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )

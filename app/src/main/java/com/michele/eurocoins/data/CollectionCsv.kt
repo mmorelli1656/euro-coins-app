@@ -1,5 +1,7 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import java.text.DecimalFormatSymbols
 import java.time.Instant
 import java.time.LocalDate
@@ -42,10 +44,7 @@ internal data class CsvFormat(val separator: Char, val decimal: Char) {
     }
 }
 
-internal val CSV_HEADER = listOf(
-    "Catalog", "Country", "Year", "Coin", "Series", "Finish", "Mint", "Variety", "Copy", "Price (EUR)", "Date", "Added", "Coin note",
-    "Note",
-)
+internal fun csvHeader(): List<String> = str(R.string.csv_header).split('|')
 
 /** Una riga del file, già nel testo che compare (stringa vuota = nessun valore). */
 internal data class CsvRow(val cells: List<String>)
@@ -76,7 +75,7 @@ internal fun collectionCsvRows(
             val coin = coinOrder[item.coinKey]?.second
             item.coins().mapIndexed { i, copy ->
                 CsvRow(listOf(
-                    "Commemorative",
+                    str(R.string.csv_commemorative),
                     coin?.displayCountry() ?: item.paese,
                     (coin?.anno ?: item.anno).toString(),
                     coin?.displayTema() ?: item.tema,
@@ -110,7 +109,7 @@ internal fun collectionCsvRows(
         )
         sortKey to item.coins().mapIndexed { i, copy ->
             CsvRow(listOf(
-                "Regular Issues",
+                str(R.string.csv_regular),
                 sortKey.country,
                 if (item.anno == NO_YEAR) "" else item.anno.toString(),
                 item.taglio,
@@ -145,7 +144,7 @@ private data class RegularSortKey(val country: String, val series: Int, val deno
 /** Il file intero: BOM, intestazione e righe, separate da CRLF come chiede RFC 4180, con il separatore di [format]. */
 internal fun collectionCsv(rows: List<CsvRow>, format: CsvFormat = CsvFormat.COMMA): String = buildString {
     append('﻿')
-    append(CSV_HEADER.joinToString(format.separator.toString()) { csvCell(it, format.separator) })
+    append(csvHeader().joinToString(format.separator.toString()) { csvCell(it, format.separator) })
     append("\r\n")
     rows.forEach { row ->
         append(row.cells.joinToString(format.separator.toString()) { csvCell(it, format.separator) })
@@ -154,7 +153,7 @@ internal fun collectionCsv(rows: List<CsvRow>, format: CsvFormat = CsvFormat.COM
 }
 
 /** Nome proposto nel "Salva con nome": la data dice quale copia è la più recente. */
-internal fun collectionCsvFileName(today: LocalDate): String = "euro-coins-collection-$today.csv"
+internal fun collectionCsvFileName(today: LocalDate): String = str(R.string.csv_file_name, today)
 
 /** Virgolette solo dove servono (separatore, virgolette, a capo), raddoppiando quelle interne. */
 internal fun csvCell(value: String, separator: Char = ','): String =

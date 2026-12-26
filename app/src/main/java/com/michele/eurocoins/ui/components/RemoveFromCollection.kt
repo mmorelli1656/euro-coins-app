@@ -5,11 +5,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.NO_YEAR
 import com.michele.eurocoins.data.YearOption
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 
 /**
  * "Remove" dei pannelli della collezione (commemorative e Regular Issues): toglie dalla collezione TUTTO ciò che il
@@ -22,7 +25,7 @@ import com.michele.eurocoins.data.YearOption
 @Composable
 fun RemoveButton(onClick: () -> Unit) {
     TextButton(onClick = onClick) {
-        Text("Remove", color = MaterialTheme.colorScheme.error)
+        Text(str(R.string.remove), color = MaterialTheme.colorScheme.error)
     }
 }
 
@@ -32,12 +35,12 @@ fun RemoveConfirmDialog(message: String, onConfirm: () -> Unit, onDismiss: () ->
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         onDismissRequest = onDismiss,
-        title = { DialogTitle("Remove from collection?") },
+        title = { DialogTitle(str(R.string.remove_question)) },
         text = { Text(message) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm) { Text(str(R.string.remove), color = MaterialTheme.colorScheme.error) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -64,36 +67,32 @@ internal fun regularRemovalMessage(
         .sortedWith(compareBy({ it.year }, { it.variety }))
         .map { if (it.variety.isEmpty()) "${it.year}" else "${it.year} ${it.variety}" }
     val base = when {
-        labels.isEmpty() -> "This removes $denomination for $where."
-        labels.size == 1 -> "This removes ${labels[0]} of $denomination for $where."
+        labels.isEmpty() -> str(R.string.removes_value, denomination, where)
+        labels.size == 1 -> str(R.string.removes_year, labels[0], denomination, where)
         labels.size <= MAX_LISTED_YEARS ->
-            "This removes all ${labels.size} years of $denomination for $where: " +
-                labels.dropLast(1).joinToString(", ") + " and " + labels.last() + "."
+            str(R.string.removes_years, labels.size, denomination, where, joinLabels(labels))
         else ->
-            "This removes all ${labels.size} years of $denomination for $where: " +
-                labels.take(MAX_LISTED_YEARS).joinToString(", ") + "…"
+            str(R.string.removes_many_years, labels.size, denomination, where, labels.take(MAX_LISTED_YEARS).joinToString(", "))
     }
     val letters = mints.filter { it != NO_MINT }.distinct().sorted()
     val withMints = when (letters.size) {
         0 -> base
-        1 -> "$base Mint ${letters[0]} is included."
-        else -> "$base Mints ${joinLabels(letters)} are included."
+        else -> base + " " + plural(R.plurals.removes_mints, letters.size, joinLabels(letters))
     }
     return withMints + extrasSentence(copies, notes)
 }
 
 /** " That is 5 coins in all. Your note is removed too.": solo se ci sono doppioni o note, altrimenti niente. */
 private fun extrasSentence(copies: List<Int>, notes: Int): String = buildString {
-    if (copies.any { it > 1 }) append(" That is ${copies.sum()} coins in all.")
-    if (notes == 1) append(" Your note is removed too.")
-    if (notes > 1) append(" Your notes are removed too.")
+    if (copies.any { it > 1 }) append(" " + plural(R.plurals.removes_total, copies.sum()))
+    if (notes > 0) append(" " + plural(R.plurals.removes_notes, notes))
 }
 
 /** "Standard", "Standard and BU", "Standard, Standard (D) and BU (D)": un elenco per il testo di una conferma. */
 private fun joinLabels(labels: List<String>): String = when (labels.size) {
     0 -> ""
     1 -> labels[0]
-    else -> labels.dropLast(1).joinToString(", ") + " and " + labels.last()
+    else -> str(R.string.two_numbers, labels.dropLast(1).joinToString(", "), labels.last())
 }
 
 /**
@@ -109,10 +108,10 @@ internal fun commemorativeRemovalMessageFor(
     val extras = extrasSentence(copies, notes)
     // Solo la voce della Simple mode: "No finish" non è un nome da elencare ("This removes No finish for …").
     if (finishes.isNotEmpty() && finishes.all { it.quality == CoinQuality.NO_FINISH && it.mint == NO_MINT }) {
-        return "This removes $title from your collection.$extras"
+        return str(R.string.removes_coin, title) + extras
     }
     val labels = finishes.distinct()
         .sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal }))
         .map { if (it.mint == NO_MINT) it.quality.label else "${it.quality.label} (${it.mint})" }
-    return "This removes ${joinLabels(labels)} for $title.$extras"
+    return str(R.string.removes_finishes, joinLabels(labels), title) + extras
 }

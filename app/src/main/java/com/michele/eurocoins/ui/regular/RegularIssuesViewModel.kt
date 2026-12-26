@@ -14,6 +14,7 @@ import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.allDenominationRows
+import com.michele.eurocoins.data.countryMatches
 import com.michele.eurocoins.data.denominationProgress
 import com.michele.eurocoins.data.denominationRows
 import com.michele.eurocoins.data.displayCountry
@@ -141,7 +142,7 @@ class RegularIssuesViewModel(
                 )
             }
             .filter { it.progress.matches(p.countriesCompletion) }
-            .filter { p.countriesQuery.isBlank() || it.name.contains(p.countriesQuery.trim(), ignoreCase = true) }
+            .filter { p.countriesQuery.isBlank() || countryMatches(it.paese, p.countriesQuery) }
             .let { list -> if (p.countriesAscending) list.sortedBy { it.name } else list.sortedByDescending { it.name } }
         val rows = denominationRows(series, collection)
         val denominations = REGULAR_DENOMINATIONS
@@ -233,8 +234,8 @@ class RegularIssuesViewModel(
     }
 }
 
-/** "euro", "2 euro", "2euro", "cent" trovano il taglio senza badare a maiuscole e spazi. */
+/** "euro", "2 euro", "2euro", "cent", "5 centesimi" trovano il taglio senza badare a maiuscole e spazi. */
 internal fun matchesDenomination(taglio: String, query: String): Boolean {
-    val q = query.trim().replace(" ", "")
+    val q = query.trim().replace(" ", "").replace(Regex("centesim[io]", RegexOption.IGNORE_CASE), "cent")
     return q.isEmpty() || taglio.replace(" ", "").contains(q, ignoreCase = true)
 }

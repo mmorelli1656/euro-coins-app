@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /**
  * Testo inglese della licenza dell'immagine per la UI. La pipeline salva
  * `licenzaImmagine` in italiano (valori dell'enum `LicenzaImmagine`), e a
@@ -12,9 +15,9 @@ package com.michele.eurocoins.data
  * far crashare, quindi si nota subito e basta aggiungere una riga. La
  * soluzione definitiva è che la pipeline emetta anche il testo inglese.
  */
-private val IMAGE_LICENSE_NAMES = mapOf(
-    "Copyright zecca emittente (uso editoriale)" to "Copyright of the issuing mint (editorial use)",
-    "Sconosciuta - da verificare" to "Unknown, to be verified",
+private val IMAGE_LICENSE_NAMES: Map<String, Int> = mapOf(
+    "Copyright zecca emittente (uso editoriale)" to R.string.license_mint,
+    "Sconosciuta - da verificare" to R.string.license_unknown,
 )
 
 fun Coin.displayImageLicense(): String = displayImageLicense(licenzaImmagine)
@@ -22,4 +25,4 @@ fun Coin.displayImageLicense(): String = displayImageLicense(licenzaImmagine)
 /** Stessa mappa delle commemorative: `RegularIssueImage.licenzaImmagine` usa gli stessi valori italiani della pipeline. */
 fun RegularIssueImage.displayImageLicense(): String = displayImageLicense(licenzaImmagine)
 
-private fun displayImageLicense(raw: String): String = IMAGE_LICENSE_NAMES[raw] ?: raw
+private fun displayImageLicense(raw: String): String = IMAGE_LICENSE_NAMES[raw]?.let { str(it) } ?: raw

@@ -1,9 +1,16 @@
 package com.michele.eurocoins.data
 
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /** Cosa viene prima nell'elenco "All": le righe si raggruppano per paese o per taglio. */
-enum class RegularAllGroup(val label: String) {
-    COUNTRY("Country"),
-    VALUE("Value"),
+enum class RegularAllGroup(@param:StringRes private val labelRes: Int) {
+    COUNTRY(R.string.all_group_country),
+    VALUE(R.string.all_group_value),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 /**
@@ -43,8 +50,8 @@ fun allDenominationRows(
 fun DenominationRow.ownsAnyQuality(qualities: Set<CoinQuality>): Boolean =
     qualities.isEmpty() || items.any { it.quality in qualities }
 
-private val DENOMINATION_IN_QUERY = Regex("""(\d+)\s*(euro|cent)s?""", RegexOption.IGNORE_CASE)
-private val SERIES_IN_QUERY = Regex("""series\s*(\d+)""", RegexOption.IGNORE_CASE)
+private val DENOMINATION_IN_QUERY = Regex("""(\d+)\s*(euro|cent)(?:esim[io]|s)?""", RegexOption.IGNORE_CASE)
+private val SERIES_IN_QUERY = Regex("""serie?s?\s*(\d+)""", RegexOption.IGNORE_CASE)
 
 /**
  * Ricerca nell'elenco "All": paese, serie, periodo ("2022") e taglio. Una serie ("series 2") e un taglio
@@ -68,7 +75,7 @@ fun DenominationRow.matchesAllQuery(query: String): Boolean {
         rest = rest.removeRange(wanted.range).trim()
         if (rest.isEmpty()) return true
     }
-    val fields = listOf(countryName, paese, seriesLabel, denomination.image.taglio)
-    fun has(text: String) = fields.any { it.contains(text, ignoreCase = true) }
+    val fields = (countrySearchNames(paese) + seriesSearchNames() + denomination.image.taglio).map { it.forSearch() }
+    fun has(text: String) = text.forSearch().let { t -> fields.any { it.contains(t) } }
     return has(rest) || rest.split(Regex("\\s+")).all(::has)
 }

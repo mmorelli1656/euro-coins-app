@@ -31,14 +31,15 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
+import com.michele.eurocoins.text.markedText
+import com.michele.eurocoins.text.str
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -100,16 +101,13 @@ fun CollectionProgressRing(
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
             Text(
-                buildAnnotatedString {
-                    withStyle(SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)) { append("$shownOwned") }
-                    append(" of ${progress.total}")
-                },
+                markedText(str(R.string.ring_owned_of, shownOwned, progress.total), SpanStyle(fontSize = 24.sp, fontWeight = FontWeight.Bold)),
                 color = labelColor,
                 fontSize = 15.sp,
                 maxLines = 1,
                 modifier = pulseModifier,
             )
-            Text("collected", color = labelColor.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
+            Text(str(R.string.collected), color = labelColor.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
         }
         Box(modifier = Modifier.size(RingSize), contentAlignment = Alignment.Center) {
             WavyRing(progress = progress, animation = animation, color = color, trackColor = trackColor, modifier = Modifier.fillMaxSize())

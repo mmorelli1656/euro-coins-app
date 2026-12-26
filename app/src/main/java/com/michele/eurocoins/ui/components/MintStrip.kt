@@ -23,11 +23,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.mintLetterCity
+import com.michele.eurocoins.text.str
 
 /** Etichetta del chip: "No mint" per la zecca non indicata, altrimenti la lettera. */
-fun mintChipLabel(mint: String): String = if (mint == NO_MINT) "No mint" else mint
+fun mintChipLabel(mint: String): String = if (mint == NO_MINT) str(R.string.no_mint) else mint
 
 /**
  * Scelta della zecca nei pannelli di collezione (fase 3 delle zecche tedesche, mockup del 2026-10-11): una riga
@@ -57,11 +59,11 @@ fun MintStrip(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = modifier.fillMaxWidth(),
     ) {
-        Text(text = "Mint", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+        Text(text = str(R.string.mint), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
         if (locked) {
             Icon(
                 imageVector = Icons.Filled.Lock,
-                contentDescription = "Part of Pro",
+                contentDescription = str(R.string.part_of_pro),
                 tint = colors.onSurfaceVariant,
                 modifier = Modifier.size(14.dp),
             )
@@ -95,11 +97,11 @@ fun MintStrip(
                     },
                     modifier = Modifier.fillMaxWidth().semantics {
                         contentDescription = buildString {
-                            append(if (mint == NO_MINT) "No mint recorded" else "Mint $mint")
+                            append(if (mint == NO_MINT) str(R.string.no_mint_recorded) else str(R.string.mint_letter, mint))
                             city?.let { append(", $it") }
-                            if (hasData) append(", marked as owned")
-                            if (isSelected) append(", selected")
-                            if (locked) append(", part of Pro")
+                            if (hasData) append(", " + str(R.string.state_owned))
+                            if (isSelected) append(", " + str(R.string.state_selected))
+                            if (locked) append(", " + str(R.string.state_pro))
                         }
                     },
                 )

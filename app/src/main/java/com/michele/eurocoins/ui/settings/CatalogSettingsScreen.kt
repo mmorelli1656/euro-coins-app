@@ -23,6 +23,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.backup.SettingsCard
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.components.InfoNote
@@ -32,16 +34,16 @@ import com.michele.eurocoins.ui.theme.appBarColors
 
 /** Etichetta della scheda iniziale di Commemorative, come nel selettore e nel riepilogo della riga. */
 internal fun BrowseMode.settingsLabel(): String = when (this) {
-    BrowseMode.YEARS -> "Years"
-    BrowseMode.COUNTRIES -> "Countries"
-    BrowseMode.ALL -> "All"
+    BrowseMode.YEARS -> str(R.string.years)
+    BrowseMode.COUNTRIES -> str(R.string.countries)
+    BrowseMode.ALL -> str(R.string.tab_all)
 }
 
 /** Etichetta della scheda iniziale di Regular Issues ("Values" è la scheda Denominations, vedi il selettore). */
 internal fun RegularBrowseMode.settingsLabel(): String = when (this) {
-    RegularBrowseMode.COUNTRIES -> "Countries"
-    RegularBrowseMode.DENOMINATIONS -> "Values"
-    RegularBrowseMode.ALL -> "All"
+    RegularBrowseMode.COUNTRIES -> str(R.string.countries)
+    RegularBrowseMode.DENOMINATIONS -> str(R.string.values)
+    RegularBrowseMode.ALL -> str(R.string.tab_all)
 }
 
 /**
@@ -53,7 +55,7 @@ internal fun RegularBrowseMode.settingsLabel(): String = when (this) {
  * Tra "German" e "mints" c'è uno spazio NON separabile (U+00A0): sul telefono la frase va a capo dopo "and" e
  * senza, a capo dopo "German", "mints" restava da solo sulla seconda riga.
  */
-internal const val CATALOGS_ROW_TITLE = "Microstates, start tab and German mints"
+internal val CATALOGS_ROW_TITLE: String get() = str(R.string.catalogs_row)
 
 /**
  * Riga di avviso sotto il titolo: SOLO ciò che è nascosto (microstati, zecche tedesche), perché cambia ciò che si
@@ -65,12 +67,12 @@ internal fun catalogsHiddenNote(
     germanMintsHidden: Boolean,
 ): String? {
     val microstates = when {
-        hideCommemorative && hideRegular -> "Microstates hidden in both"
-        hideCommemorative -> "Microstates hidden in Commemorative"
-        hideRegular -> "Microstates hidden in Regular Issues"
+        hideCommemorative && hideRegular -> str(R.string.micro_hidden_both)
+        hideCommemorative -> str(R.string.micro_hidden_commemorative)
+        hideRegular -> str(R.string.micro_hidden_regular)
         else -> null
     }
-    return listOfNotNull(microstates, "German mints hidden".takeIf { germanMintsHidden })
+    return listOfNotNull(microstates, str(R.string.mints_hidden).takeIf { germanMintsHidden })
         .takeIf { it.isNotEmpty() }?.joinToString("\n")
 }
 
@@ -97,9 +99,9 @@ fun CatalogSettingsScreen(
         topBar = {
             TopAppBar(
                 colors = appBarColors(),
-                title = { Text("Catalogs") },
+                title = { Text(str(R.string.catalogs)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
                 },
             )
         },
@@ -113,9 +115,9 @@ fun CatalogSettingsScreen(
         ) {
             // Una sezione per catalogo, ciascuna con le sue due impostazioni (interruttore, poi selettore):
             // i microstati si nascondono in modo indipendente e la scheda iniziale è quella del catalogo.
-            SectionHeader("Commemorative", first = true)
+            SectionHeader(str(R.string.commemorative), first = true)
             CatalogCard(
-                catalogName = "Commemorative",
+                catalogName = str(R.string.commemorative),
                 hideMicrostates = hideCommemorativeMicrostates,
                 onHideMicrostatesChange = settingsViewModel::setHideCommemorativeMicrostates,
                 options = BrowseMode.entries,
@@ -124,9 +126,9 @@ fun CatalogSettingsScreen(
                 onSelect = settingsViewModel::setDefaultTab,
             )
 
-            SectionHeader("Regular Issues")
+            SectionHeader(str(R.string.regular_issues))
             CatalogCard(
-                catalogName = "Regular Issues",
+                catalogName = str(R.string.regular_issues),
                 hideMicrostates = hideRegularMicrostates,
                 onHideMicrostatesChange = settingsViewModel::setHideRegularMicrostates,
                 options = RegularBrowseMode.entries,
@@ -138,15 +140,15 @@ fun CatalogSettingsScreen(
             // Le zecche tedesche valgono per ENTRAMBI i cataloghi, quindi una card a sé e non dentro una delle due.
             // Sta qui e non in "Collection" (2026-10-12): come "Hide microstates" mostra o nasconde una parte dei
             // cataloghi, non è un comportamento come Quick add. Opzione del Pro: senza, bloccata.
-            SectionHeader("German mints")
+            SectionHeader(str(R.string.pro_mints))
             // Da bloccata tutta la card apre il pannello del Pro: la nota dice "Go Pro to unlock." e deve portare da qualche parte.
             val goPro = LocalProAccess.current.onGoPro
             SettingsCard(
-                modifier = if (isPro) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Go Pro", onClick = goPro),
+                modifier = if (isPro) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = str(R.string.go_pro), onClick = goPro),
             ) {
                 SwitchRow(
-                    title = "Show mints",
-                    subtitle = "Mint letters on German coins",
+                    title = str(R.string.show_mints),
+                    subtitle = str(R.string.show_mints_text),
                     // Senza Pro il valore effettivo è sempre "acceso" (la funzione si vede, bloccata, con gli inviti).
                     checked = showMints || !isPro,
                     onCheckedChange = settingsViewModel::setShowMints,
@@ -154,11 +156,9 @@ fun CatalogSettingsScreen(
                 )
                 InfoNote(
                     text = if (isPro) {
-                        "Record which mint (A, D, F, G, J) each coin comes from and see mintages by mint. " +
-                            "Hiding it keeps what you saved."
+                        str(R.string.mints_note_pro)
                     } else {
-                        "Record which mint (A, D, F, G, J) each coin comes from and see mintages by mint. " +
-                            "Go Pro to unlock."
+                        str(R.string.mints_note_free)
                     },
                     modifier = Modifier.padding(top = 8.dp),
                 )

@@ -1,11 +1,13 @@
 package com.michele.eurocoins
 
 import android.app.Application
+import android.content.res.Configuration
 import android.content.Context
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.michele.eurocoins.data.CoinDatabase
 import com.michele.eurocoins.data.CoinRepository
+import com.michele.eurocoins.data.CoinTexts
 import com.michele.eurocoins.data.GoalStore
 import com.michele.eurocoins.data.MintLetters
 import com.michele.eurocoins.data.RegularIssueRepository
@@ -17,6 +19,9 @@ import com.michele.eurocoins.data.backup.GoogleAccountManager
 import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.photos.CoinPhotos
 import com.michele.eurocoins.photos.PhotoDownloader
+import com.michele.eurocoins.text.AndroidTextSource
+import com.michele.eurocoins.text.LanguagePreference
+import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.detail.SwipeHint
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.theme.ThemePreference
@@ -43,19 +48,33 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
     // CollectionWidgetProvider).
     override fun onCreate() {
         super.onCreate()
+        // Prima di tutto: ogni testo dell'app passa di qui.
+        installTexts()
+        scope.launch(Dispatchers.IO) { CoinTexts.load(assets) }
         scope.launch {
             widgetStates().filter { it.loaded }.distinctUntilChanged().collect { CollectionWidgets.update(this@EuroCoinsApplication, it) }
         }
     }
 
+    /** Il telefono ha cambiato lingua con l'app viva. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        installTexts()
+    }
+
+    private fun installTexts() = Texts.install(AndroidTextSource(this, languagePreference.choice.value?.code))
+
     private fun widgetStates(): Flow<WidgetState> = combine(
-        repository.coins,
-        repository.ownedKeys,
-        regularIssueRepository.series,
-        regularIssueRepository.collectionItems,
-        themePreference.mode,
-        ::widgetState,
-    )
+        combine(
+            repository.coins,
+            repository.ownedKeys,
+            regularIssueRepository.series,
+            regularIssueRepository.collectionItems,
+            themePreference.mode,
+            ::widgetState,
+        ),
+        Texts.language,
+    ) { state, language -> state.copy(language = language) }
 
     /** Lo stato dei widget con il catalogo letto, popolandolo se l'app non è mai stata aperta (o è stata aggiornata). */
     suspend fun loadedWidgetState(): WidgetState {
@@ -88,6 +107,8 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
     val accountManager: GoogleAccountManager by lazy { GoogleAccountManager(this) }
 
     val themePreference: ThemePreference by lazy { ThemePreference(this) }
+
+    val languagePreference: LanguagePreference by lazy { LanguagePreference(this) }
 
     val userSettings: UserSettings by lazy { UserSettings(this) }
 

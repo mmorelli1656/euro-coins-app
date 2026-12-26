@@ -1,11 +1,12 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** `yearMintLabels()` con dati sintetici: quando le etichette compaiono e come si distinguono i livelli. */
-class RegularYearMintsTest {
+class RegularYearMintsTest : WithTexts() {
 
     private fun certain(anno: Int, vararg zecche: String) = RegularIssueYearMint(anno, zecche = zecche.toList())
     private fun probable(anno: Int, vararg zecche: String) = RegularIssueYearMint(anno, probabili = zecche.toList())

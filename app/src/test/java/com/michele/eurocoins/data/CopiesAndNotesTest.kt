@@ -1,12 +1,13 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Copie e note (Pro, 2026-12-25): nessun salvataggio che non le conosce deve azzerarle. */
-class CopiesAndNotesTest {
+class CopiesAndNotesTest : WithTexts() {
 
     private fun item(quality: CoinQuality = CoinQuality.STANDARD, mint: String = NO_MINT, copies: Int = 1) =
         CollectionItem("k", quality, mint, anno = 2023, paese = "Germania", tema = "T", addedAt = 5L, copies = copies)

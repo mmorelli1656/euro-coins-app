@@ -1,12 +1,13 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class SeriesPeriodTest {
+class SeriesPeriodTest : WithTexts() {
 
     private val all: List<RegularIssueSeries> = Json { ignoreUnknownKeys = true }
         .decodeFromString<List<RegularIssueSeriesJson>>(File("src/main/assets/regular_issues.json").readText())
@@ -58,7 +59,7 @@ class SeriesPeriodTest {
     }
 }
 
-class SeriesTextLabelTest {
+class SeriesTextLabelTest : WithTexts() {
 
     private val all: List<RegularIssueSeries> = Json { ignoreUnknownKeys = true }
         .decodeFromString<List<RegularIssueSeriesJson>>(File("src/main/assets/regular_issues.json").readText())

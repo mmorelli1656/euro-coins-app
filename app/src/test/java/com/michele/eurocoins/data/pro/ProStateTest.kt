@@ -1,9 +1,10 @@
 package com.michele.eurocoins.data.pro
 
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class ProStateTest {
+class ProStateTest : WithTexts() {
     private val pro = "euro_coins_pro"
 
     private fun purchase(vararg ids: String, purchased: Boolean = false, pending: Boolean = false) =

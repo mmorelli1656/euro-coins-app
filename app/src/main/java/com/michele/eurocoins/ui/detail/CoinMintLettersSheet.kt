@@ -32,18 +32,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MintLetterShare
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.displayTema
 import com.michele.eurocoins.data.mintLetterCity
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.LocalMintLetters
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLettersProPrompt
 import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * Sotto i tre numeri di MINTAGES di una commemorativa: "View by mint" (Pro), che apre le tirature per lettera di
@@ -70,13 +72,13 @@ fun CoinMintLettersEntry(coin: Coin) {
     Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.Center) {
         if (access.isPro) {
             TextButton(onClick = { open = true }) {
-                Text("View by mint")
+                Text(str(R.string.view_by_mint))
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.padding(start = 4.dp).size(18.dp))
             }
         } else {
             FilledTonalButton(onClick = { open = true }) {
                 Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.padding(end = 6.dp).size(16.dp))
-                Text("View by mint")
+                Text(str(R.string.view_by_mint))
             }
         }
     }
@@ -90,7 +92,7 @@ fun CoinMintLettersEntry(coin: Coin) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDismiss: () -> Unit) {
-    val numberFormat = remember { NumberFormat.getIntegerInstance(Locale.ENGLISH) }
+    val numberFormat = remember { NumberFormat.getIntegerInstance(Texts.locale) }
     fun format(value: Long?) = value?.let(numberFormat::format) ?: NO_VALUE
     fun total(quality: CoinQuality): Long? =
         shares.mapNotNull { it.mintageFor(quality) }.takeIf { it.isNotEmpty() }?.sum()
@@ -107,7 +109,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             Text(
-                text = "Mintages by mint",
+                text = str(R.string.mintages_by_mint),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -124,7 +126,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
             )
             Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                HeaderCell("Mint", Modifier.width(MINT_COLUMN_WIDTH), center = false)
+                HeaderCell(str(R.string.mint), Modifier.width(MINT_COLUMN_WIDTH), center = false)
                 CoinQuality.FINISHES.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -154,12 +156,12 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
             }
             ValuesRow(
-                label = { Text("Total", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) },
+                label = { Text(str(R.string.total), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) },
                 values = CoinQuality.FINISHES.map { format(total(it)) },
                 bold = true,
             )
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
-                Text("Close")
+                Text(str(R.string.close))
             }
         }
     }

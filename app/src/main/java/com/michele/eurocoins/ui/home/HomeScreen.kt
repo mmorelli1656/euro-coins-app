@@ -30,6 +30,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import com.michele.eurocoins.text.markedText
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import com.michele.eurocoins.ui.theme.TileDark
@@ -63,10 +65,7 @@ import com.michele.eurocoins.photos.inBackground
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -163,10 +162,10 @@ fun HomeScreen(
                         contentColor = MaterialTheme.colorScheme.onSurface,
                     )
                     FilledTonalIconButton(onClick = onInsightsClick, colors = tonal) {
-                        Icon(Icons.Outlined.Insights, contentDescription = "Insights")
+                        Icon(Icons.Outlined.Insights, contentDescription = str(R.string.insights))
                     }
                     FilledTonalIconButton(onClick = onSettingsClick, colors = tonal, modifier = Modifier.padding(end = 8.dp)) {
-                        Icon(Icons.Filled.Settings, contentDescription = "Settings")
+                        Icon(Icons.Filled.Settings, contentDescription = str(R.string.settings))
                     }
                 },
             )
@@ -297,15 +296,8 @@ private const val CoinShadowAlpha = 0.34f
  */
 @Composable
 private fun StatsLine(color: Color, coins: String, countries: String, years: String) {
-    val bold = SpanStyle(fontWeight = FontWeight.Bold)
     Text(
-        text = buildAnnotatedString {
-            withStyle(bold) { append(coins) }
-            append(" coins · ")
-            withStyle(bold) { append(countries) }
-            append(" countries · ")
-            withStyle(bold) { append(years) }
-        },
+        text = markedText(str(R.string.home_stats, coins, countries, years)),
         // 15 sp: a 16 sp la riga (~290 dp) supera la larghezza utile della scheda sui telefoni stretti.
         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
         color = color,
@@ -322,16 +314,8 @@ private fun StatsLine(color: Color, coins: String, countries: String, years: Str
  */
 @Composable
 private fun RegularIssuesStatsLine(color: Color, coins: String, countries: String, series: String) {
-    val bold = SpanStyle(fontWeight = FontWeight.Bold)
     Text(
-        text = buildAnnotatedString {
-            withStyle(bold) { append(coins) }
-            append(" coins · ")
-            withStyle(bold) { append(countries) }
-            append(" countries · ")
-            withStyle(bold) { append(series) }
-            append(" series")
-        },
+        text = markedText(str(R.string.home_regular_stats, coins, countries, series)),
         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
         color = color,
         maxLines = 2,
@@ -446,7 +430,7 @@ private fun CommemorativeCard(
                     )
                 }
             },
-            title = "Commemorative",
+            title = str(R.string.commemorative),
             titleColor = onFill,
             stats = {
                 val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
@@ -552,7 +536,7 @@ private fun RegularIssuesCard(
                     )
                 }
             },
-            title = "Regular Issues",
+            title = str(R.string.regular_issues),
             titleColor = onFill,
             stats = {
                 RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")

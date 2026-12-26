@@ -53,20 +53,22 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.data.StatsLayout
+import com.michele.eurocoins.text.str
 import kotlin.math.roundToInt
 
 /** Il titolo e il simbolo di ogni card: una sola fonte, usata dalle card e da questo pannello, così non divergono. */
 internal val StatsCard.title: String
     get() = when (this) {
-        StatsCard.COLLECTION -> "Your collection"
-        StatsCard.DUPLICATES -> "Duplicates"
-        StatsCard.PROGRESS -> "Progress"
-        StatsCard.MILESTONES -> "Milestones"
-        StatsCard.BADGES -> "Badges"
-        StatsCard.SHINE -> "Shine"
-        StatsCard.EXPENSES -> "Expenses"
+        StatsCard.COLLECTION -> str(R.string.card_collection)
+        StatsCard.DUPLICATES -> str(R.string.duplicates)
+        StatsCard.PROGRESS -> str(R.string.card_progress)
+        StatsCard.MILESTONES -> str(R.string.card_milestones)
+        StatsCard.BADGES -> str(R.string.card_badges)
+        StatsCard.SHINE -> str(R.string.card_shine)
+        StatsCard.EXPENSES -> str(R.string.card_expenses)
     }
 
 internal val StatsCard.icon: ImageVector
@@ -118,14 +120,14 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.weight(1f))
                 Text(
-                    text = "Customize",
+                    text = str(R.string.customize),
                     style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default),
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(2f),
                 )
                 val canReset = !working.isDefault
                 Text(
-                    text = "Reset",
+                    text = str(R.string.reset),
                     style = MaterialTheme.typography.bodyLarge,
                     color = if (canReset) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
                     textAlign = TextAlign.End,
@@ -137,7 +139,7 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
                 )
             }
             Text(
-                text = "Show, hide and reorder the cards.",
+                text = str(R.string.customize_text),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -153,8 +155,8 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
                             .graphicsLayer { translationY = if (isDragging) dragOffset else 0f }
                             .semantics {
                                 customActions = listOf(
-                                    CustomAccessibilityAction("Move up") { currentApply(currentWorking.move(card, index - 1)); true },
-                                    CustomAccessibilityAction("Move down") { currentApply(currentWorking.move(card, index + 1)); true },
+                                    CustomAccessibilityAction(str(R.string.move_up)) { currentApply(currentWorking.move(card, index - 1)); true },
+                                    CustomAccessibilityAction(str(R.string.move_down)) { currentApply(currentWorking.move(card, index + 1)); true },
                                 )
                             },
                     ) {
@@ -187,7 +189,7 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
                                         }
                                     },
                             ) {
-                                Icon(Icons.Filled.Menu, contentDescription = "Reorder ${card.title}", tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Icon(Icons.Filled.Menu, contentDescription = str(R.string.reorder_named, card.title), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             Icon(card.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
                             Text(card.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

@@ -39,7 +39,7 @@ class RegularIssueRepository(
      * immagini che non vanno mostrate ([withUsableImages]): applicato in lettura e non al seeding perché
      * l'asset non cambia, quindi non ripopolerebbe un database già seminato.
      */
-    val series: SharedFlow<List<RegularIssueSeries>> = combine(dao.observeAll(), hideMicrostates) { all, hide ->
+    val series: SharedFlow<List<RegularIssueSeries>> = combine(dao.observeAll(), hideMicrostates, CoinTexts.ready) { all, hide, _ ->
         (if (hide) all.filterNot { it.paese in MICROSTATE_PAESI } else all).map { it.withUsableImages() }
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 

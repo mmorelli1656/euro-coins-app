@@ -6,6 +6,7 @@ import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.data.backup.backupStatus
 import com.michele.eurocoins.data.backup.toBackupItem
 import com.michele.eurocoins.data.backup.toCollectionItem
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -15,7 +16,7 @@ import org.junit.Test
  * La zecca nella chiave delle voci di collezione (fase 3 delle zecche tedesche): il salvataggio che non
  * cancella le voci che il pannello non vede, il Quick add, il backup e il confronto con l'ultimo backup.
  */
-class CollectionMintsTest {
+class CollectionMintsTest : WithTexts() {
 
     private fun item(quality: CoinQuality, mint: String = NO_MINT, price: Int? = null, addedAt: Long = 1L) =
         CollectionItem(

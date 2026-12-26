@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.list
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -9,7 +10,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinQuality
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.ChoiceSection
 import com.michele.eurocoins.ui.components.FilterGroupHeader
 import com.michele.eurocoins.ui.components.FilterSheet
@@ -18,10 +21,13 @@ import com.michele.eurocoins.ui.components.FloatingSearchBar
 import com.michele.eurocoins.ui.components.MultiChoiceSection
 import dev.chrisbanes.haze.HazeState
 
-enum class OwnershipFilter(val label: String) {
-    ALL("All"),
-    OWNED("Owned"),
-    MISSING("Missing"),
+enum class OwnershipFilter(@param:StringRes private val labelRes: Int) {
+    ALL(R.string.tab_all),
+    OWNED(R.string.filter_owned),
+    MISSING(R.string.filter_missing),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 /**
@@ -31,18 +37,24 @@ enum class OwnershipFilter(val label: String) {
  * lista di anno, "Newest first" in una di paese). Resta come valore interno "l'utente non ha scelto", così `CoinListOptions()`
  * resta il predefinito, il Reset funziona e il pallino del FILTER non si accende per una scelta che non cambia nulla.
  */
-enum class CoinSort(val label: String) {
-    DEFAULT("Default"),
-    YEAR_DESC("Newest first"),
-    YEAR_ASC("Oldest first"),
-    COUNTRY_AZ("Country A → Z"),
-    COUNTRY_ZA("Country Z → A"),
+enum class CoinSort(@param:StringRes private val labelRes: Int) {
+    DEFAULT(R.string.sort_default),
+    YEAR_DESC(R.string.newest_first),
+    YEAR_ASC(R.string.oldest_first),
+    COUNTRY_AZ(R.string.sort_country_az),
+    COUNTRY_ZA(R.string.sort_country_za),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 /** Cosa viene prima nell'elenco "All": le monete si raggruppano per anno o per paese. */
-enum class CoinGroup(val label: String) {
-    YEAR("Year"),
-    COUNTRY("Country"),
+enum class CoinGroup(@param:StringRes private val labelRes: Int) {
+    YEAR(R.string.year),
+    COUNTRY(R.string.all_group_country),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 data class CoinListOptions(
@@ -108,32 +120,32 @@ fun BoxScope.CoinListSearchBar(
         ) {
             if (viewModel.sortChoices.isEmpty()) {
                 // "All": due assi (paese e anno), quindi tre scelte indipendenti invece di un solo ordine.
-                FilterGroupHeader("Sort")
+                FilterGroupHeader(str(R.string.sort_header))
                 ChoiceSection(
-                    title = "Sort first by",
+                    title = str(R.string.sort_first_by),
                     options = CoinGroup.entries,
                     selected = options.group,
                     label = { it.label },
                     onSelect = { viewModel.onOptionsChange(options.copy(group = it)) },
                 )
                 ChoiceSection(
-                    title = "Country order",
+                    title = str(R.string.country_order),
                     options = listOf(true, false),
                     selected = options.countryAscending,
-                    label = { if (it) "A → Z" else "Z → A" },
+                    label = { if (it) str(R.string.a_z) else str(R.string.z_a) },
                     onSelect = { viewModel.onOptionsChange(options.copy(countryAscending = it)) },
                 )
                 ChoiceSection(
-                    title = "Year order",
+                    title = str(R.string.year_order),
                     options = listOf(true, false),
                     selected = options.newestFirst,
-                    label = { if (it) "Newest first" else "Oldest first" },
+                    label = { if (it) str(R.string.newest_first) else str(R.string.oldest_first) },
                     onSelect = { viewModel.onOptionsChange(options.copy(newestFirst = it)) },
                 )
-                FilterGroupHeader("Filter")
+                FilterGroupHeader(str(R.string.filter_header))
             } else {
                 ChoiceSection(
-                    title = "Sort by",
+                    title = str(R.string.sort_by),
                     options = viewModel.sortChoices,
                     selected = if (options.sort == CoinSort.DEFAULT) viewModel.defaultSort else options.sort,
                     label = { it.label },
@@ -141,7 +153,7 @@ fun BoxScope.CoinListSearchBar(
                 )
             }
             ChoiceSection(
-                title = "Collection",
+                title = str(R.string.collection),
                 options = OwnershipFilter.entries,
                 selected = options.ownership,
                 label = { it.label },
@@ -158,7 +170,7 @@ fun BoxScope.CoinListSearchBar(
             )
             if (options.ownership == OwnershipFilter.OWNED) {
                 MultiChoiceSection(
-                    title = "Owned quality",
+                    title = str(R.string.owned_quality),
                     options = CoinQuality.FINISHES,
                     selected = options.qualities,
                     label = { it.label },

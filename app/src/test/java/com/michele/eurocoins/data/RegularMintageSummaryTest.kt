@@ -1,9 +1,10 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class RegularMintageSummaryTest {
+class RegularMintageSummaryTest : WithTexts() {
 
     @Test
     fun noDataReturnsNullSummary() {

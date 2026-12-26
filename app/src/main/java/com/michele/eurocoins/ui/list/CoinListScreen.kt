@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.list
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.DuplicateBadge
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
@@ -102,7 +105,7 @@ fun CoinListScreen(
                 title = { Text(state.title) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
             )
@@ -124,9 +127,9 @@ fun CoinListScreen(
             CoinListSearchBar(
                 viewModel = viewModel,
                 placeholder = when (filter) {
-                    CoinFilter.All -> "Theme, country, year…"
-                    is CoinFilter.Year -> "Theme or country…"
-                    is CoinFilter.Country -> "Theme or year…"
+                    CoinFilter.All -> str(R.string.search_theme_country_year)
+                    is CoinFilter.Year -> str(R.string.search_theme_country)
+                    is CoinFilter.Country -> str(R.string.search_theme_year)
                 },
                 hazeState = hazeState,
                 barState = barState,
@@ -218,7 +221,7 @@ fun CoinListContent(
         item {
             Column {
                 Text(
-                    text = "${state.coins.size} ${if (state.coins.size == 1) "coin" else "coins"}" + if (filtering) " found" else "",
+                    text = plural(if (filtering) R.plurals.coins_found else R.plurals.coins_count, state.coins.size),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -252,7 +255,7 @@ fun CoinListContent(
  * si toglie la nota (basta cancellare queste due costanti e il parametro `headerNote`).
  */
 private const val IN_PROGRESS_YEAR = 2026
-private const val IN_PROGRESS_NOTE = "More coins and details are on the way."
+private val IN_PROGRESS_NOTE: String get() = str(R.string.in_progress_note)
 
 /** Foto pubblicata dalla fonte (non placeholder e con URL): distinta dal caso "caricamento fallito a runtime". */
 private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
@@ -306,7 +309,7 @@ private fun CoinRow(
                 if (coin.emissioneComune) {
                     Icon(
                         imageVector = Icons.Filled.Public,
-                        contentDescription = "Joint issue, minted by all Eurozone countries",
+                        contentDescription = str(R.string.joint_description),
                         // Stesso colore della riga "Paese · Anno" accanto: si legge come parte
                         // dell'etichetta, non come un nuovo accento aggiunto solo qui.
                         tint = MaterialTheme.colorScheme.primary,
@@ -347,7 +350,7 @@ private fun CoinThumbnail(coin: Coin) {
         } else {
             CoinThumbnailPhoto(
                 thumbnail = CoinThumbnail(coin.urlImmagineFonte!!, rememberThumbnailPx(), ThumbnailStyle.COMMEMORATIVE),
-                contentDescription = coin.tema,
+                contentDescription = coin.displayTema(),
                 waiting = { ListPlaceholderCircle() },
                 missing = { ListEuroPlaceholder() },
             )

@@ -1,5 +1,10 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.data.CoinTexts
+import com.michele.eurocoins.data.RegularIssueSeries
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.NoteLine
 import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
@@ -119,7 +124,6 @@ import com.michele.eurocoins.ui.components.ProLockedRow
 import com.michele.eurocoins.data.MintLevel
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.anyPurchaseDate
-import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.data.displayCoinDescription
 import com.michele.eurocoins.data.designerCredit
@@ -150,7 +154,6 @@ import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.theme.InkLight
 import com.michele.eurocoins.ui.theme.appBarColors
 import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * Dettaglio di un taglio: stessa struttura del dettaglio Commemorative
@@ -212,13 +215,13 @@ fun RegularDenominationDetailScreen(
                 colors = appBarColors(),
                 title = {
                     Text(
-                        currentState.series?.let { "${currentState.countryName} · Series ${currentState.seriesNumber}" }
+                        currentState.series?.let { str(R.string.country_series, currentState.countryName, currentState.seriesNumber) }
                             ?: currentState.countryName,
                     )
                 },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
                 actions = {
@@ -298,8 +301,8 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
                 },
                 onQuickToggle = viewModel::onQuickToggle,
             )
-            image.displayCoinDescription()?.let { NotesCard(it, scrollState, { viewport }) }
-            DenominationCreditFooter(image)
+            image.displayCoinDescription(series)?.let { NotesCard(it, scrollState, { viewport }) }
+            DenominationCreditFooter(series, image)
         }
     }
 }
@@ -321,7 +324,7 @@ private fun DenominationHero(image: RegularIssueImage, owned: Boolean) {
             contentAlignment = Alignment.Center,
         ) {
             if (image.urlImmagineFonte == null) {
-                HeroPlaceholder("Image not yet published by the source")
+                HeroPlaceholder(str(R.string.image_not_published))
             } else {
                 val context = LocalContext.current
                 SubcomposeAsyncImage(
@@ -337,7 +340,7 @@ private fun DenominationHero(image: RegularIssueImage, owned: Boolean) {
                 ) {
                     when (painter.state.collectAsState().value) {
                         is AsyncImagePainter.State.Success -> SubcomposeAsyncImageContent()
-                        is AsyncImagePainter.State.Error -> HeroPlaceholder("Couldn't load this image")
+                        is AsyncImagePainter.State.Error -> HeroPlaceholder(str(R.string.image_not_loaded))
                         else -> Unit
                     }
                 }
@@ -372,7 +375,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
     // Compatta ("14.2 B", "10.1 M", "19.0 k") solo se "View by year" esiste: lì i numeri sono esatti (vedi formatCardMintage).
     val compact = distinctYears > 1
     DetailCard {
-        SectionLabel("Mintages")
+        SectionLabel(str(R.string.mintages))
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             CoinQuality.FINISHES.forEach { quality ->
@@ -397,7 +400,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
         // da soli sembrano un errore, la nota dice che è un dato che manca.
         if (image.tirature.isEmpty()) {
             InfoNote(
-                text = "Mintage data isn't available yet.",
+                text = str(R.string.mintages_missing),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 horizontalArrangement = Arrangement.Center,
             )
@@ -407,7 +410,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
                 onClick = onViewByYear,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
             ) {
-                Text("View by year")
+                Text(str(R.string.view_by_year))
                 Spacer(Modifier.width(4.dp))
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
             }
@@ -416,7 +419,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
             modifier = Modifier.padding(vertical = 14.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         )
-        SectionLabel("Details")
+        SectionLabel(str(R.string.details))
         Spacer(Modifier.height(10.dp))
         val designer = image.designerCredit()
         DetailsSection(
@@ -468,7 +471,7 @@ private fun RegularMintageHistorySheet(
         }
     }
     val hasProbable = mintLabels.values.any { it.level == MintLevel.PROBABLE }
-    val numberFormat = remember { NumberFormat.getIntegerInstance(Locale.ENGLISH) }
+    val numberFormat = remember { NumberFormat.getIntegerInstance(Texts.locale) }
 
     // Zecche affiancate (Pro, oggi solo la Germania: variante C del mockup del 2026-10-11): una colonna per
     // lettera, una qualità alla volta. Dove il taglio non ha lettere `letterTable` è nulla e vale la tabella dei
@@ -499,7 +502,7 @@ private fun RegularMintageHistorySheet(
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             Text(
-                text = "Mintages by year",
+                text = str(R.string.mintages_by_year),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -510,7 +513,7 @@ private fun RegularMintageHistorySheet(
                 modifier = Modifier.padding(top = 2.dp),
             )
             Text(
-                text = "$countryName · Series $seriesNumber",
+                text = str(R.string.country_series, countryName, seriesNumber),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
@@ -520,14 +523,14 @@ private fun RegularMintageHistorySheet(
             Column(modifier = Modifier.protectFromSheetDrag()) {
                 if (letterTable != null && !access.isPro) {
                     ProLockedRow(
-                        text = "Go Pro to split by mint (${letterTable.letters.joinToString(", ")})",
+                        text = str(R.string.go_pro_mints, letterTable.letters.joinToString(", ")),
                         onClick = { showProPrompt = true },
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
                 if (matrix == null) {
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                        MintageHeaderCell("Year", modifier = Modifier.weight(0.6f), center = false)
+                        MintageHeaderCell(str(R.string.year), modifier = Modifier.weight(0.6f), center = false)
                         CoinQuality.FINISHES.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -563,7 +566,7 @@ private fun RegularMintageHistorySheet(
                     }
                     if (parts.isNotEmpty()) {
                         Text(
-                            text = "Split by mint where the source reports it. BU pieces made for sets may be counted with the national mint.",
+                            text = str(R.string.split_note),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 8.dp),
@@ -571,7 +574,7 @@ private fun RegularMintageHistorySheet(
                     }
                     if (hasProbable) {
                         Text(
-                            text = "? Probable: from Wikipedia or inferred from official data, not confirmed.",
+                            text = str(R.string.probable_note),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(top = 8.dp),
@@ -581,7 +584,7 @@ private fun RegularMintageHistorySheet(
                     MintLetterMatrix(table = matrix, paese = paese, quality = letterQuality, onQuality = { letterQuality = it })
                 }
                 TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
-                    Text("Close")
+                    Text(str(R.string.close))
                 }
             }
         }
@@ -620,9 +623,9 @@ private fun MintLetterMatrix(
     MatrixLine(
         modifier = Modifier.padding(bottom = 2.dp),
         verticalPadding = 4.dp,
-        year = { MintageHeaderCell("Year", modifier = Modifier, center = false) },
+        year = { MintageHeaderCell(str(R.string.year), modifier = Modifier, center = false) },
         cells = table.letters.map { letter -> { MintageHeaderCell(letter, modifier = Modifier, center = true) } },
-        total = { MintageHeaderCell("Total", modifier = Modifier, center = true) },
+        total = { MintageHeaderCell(str(R.string.total), modifier = Modifier, center = true) },
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
     LazyColumn(modifier = Modifier.keepScrollInside().heightIn(max = 360.dp)) {
@@ -658,7 +661,7 @@ private fun MintLetterMatrix(
     // (la Germania aveva scorte; in quegli anni solo set da collezione). Verificato su tutti i 62 anni vuoti.
     if (quality == CoinQuality.STANDARD) {
         Text(
-            text = "— means none were struck for circulation.",
+            text = str(R.string.none_struck_note),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp),
@@ -752,7 +755,7 @@ private fun MintPeriodLabel(label: YearMintLabel) {
             .padding(horizontal = 10.dp, vertical = 3.dp),
     ) {
         Text(
-            text = "Mint · ",
+            text = str(R.string.mint) + " · ",
             style = MaterialTheme.typography.labelMedium,
             color = colors.onSurfaceVariant,
         )
@@ -801,9 +804,9 @@ private fun RegularCollectionCard(
     val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
-            SectionLabel("Collection")
+            SectionLabel(str(R.string.collection))
             Text(
-                text = "Not in your collection yet",
+                text = str(R.string.not_in_collection),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -815,7 +818,7 @@ private fun RegularCollectionCard(
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Add to collection")
+                Text(str(R.string.add_to_collection))
             }
         }
         return
@@ -884,7 +887,7 @@ private fun RegularCollectionCard(
                                 expanded = true
                             }
                         },
-                        label = { Text(if (showAll) "Less" else "+${years.size - shown.size}") },
+                        label = { Text(if (showAll) str(R.string.less) else "+${years.size - shown.size}") },
                     )
                 }
             }
@@ -941,7 +944,7 @@ private fun RegularCollectionCard(
             ) {
                 Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Edit collection")
+                Text(str(R.string.edit_collection))
             }
         }
     }
@@ -959,24 +962,24 @@ private const val YearChipsCollapsed = 8
  * questa schermata: è accreditato dove compare, in `RegularIssueCountryScreen`.
  */
 @Composable
-private fun DenominationCreditFooter(image: RegularIssueImage) {
+private fun DenominationCreditFooter(series: RegularIssueSeries, image: RegularIssueImage) {
     val imageSource = image.fonteDati.takeIf { it.isNotBlank() }
-    val textSource = image.descrizioneFonte?.takeIf { it == "ecb" }
+    val textSource = (CoinTexts.of(series, image.taglio)?.source ?: image.descrizioneFonte)?.takeIf { it == "ecb" }
     val sources = buildList {
         when {
             imageSource != null && textSource == imageSource ->
-                add(SourceItem("Source", displaySourceName(imageSource), image.urlImmagineFonte))
+                add(SourceItem(str(R.string.source), displaySourceName(imageSource), image.urlImmagineFonte))
             else -> {
-                textSource?.let { add(SourceItem("Text", displaySourceName(it))) }
-                imageSource?.let { add(SourceItem("Image", displaySourceName(it), image.urlImmagineFonte)) }
+                textSource?.let { add(SourceItem(str(R.string.credit_text_label), displaySourceName(it))) }
+                imageSource?.let { add(SourceItem(str(R.string.credit_image_label), displaySourceName(it), image.urlImmagineFonte)) }
             }
         }
-        image.numistaId?.let { add(SourceItem("Data", "Numista N#$it", numistaUrl(it))) }
+        image.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
     }
     // Un taglio senza immagine (serie 2026 del Vaticano) non ha licenza da mostrare.
     val license = if (image.licenzaImmagine.isBlank()) null else listOfNotNull(
-        "License: ${image.displayImageLicense()}",
-        image.attribuzioneImmagineRaw?.let { "Credit: $it" },
+        str(R.string.license, image.displayImageLicense()),
+        image.attribuzioneImmagineRaw?.let { str(R.string.credit, it) },
     ).joinToString(" · ")
     SourceCredits(sources = sources, licenseLine = license)
 }

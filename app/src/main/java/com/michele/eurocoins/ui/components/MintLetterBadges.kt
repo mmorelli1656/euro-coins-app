@@ -17,7 +17,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.mintLetterCity
+import com.michele.eurocoins.text.str
 
 /**
  * Le zecche di una moneta con lettera (oggi la Germania) come cerchi: pieni dove l'utente la possiede, vuoti dove
@@ -50,7 +52,7 @@ fun MintLetterBadges(
                     )
                     .semantics {
                         val city = mintLetterCity(paese, letter)
-                        contentDescription = "Mint $letter" + (city?.let { ", $it" } ?: "") + if (has) ", owned" else ", not owned"
+                        contentDescription = listOfNotNull(str(R.string.mint_letter, letter), city, str(if (has) R.string.mint_owned else R.string.mint_not_owned)).joinToString(", ")
                     },
             ) {
                 Text(
@@ -62,7 +64,7 @@ fun MintLetterBadges(
             }
         }
         Text(
-            text = "$count of ${letters.size} mints",
+            text = str(R.string.mints_owned_of, count, letters.size),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp),

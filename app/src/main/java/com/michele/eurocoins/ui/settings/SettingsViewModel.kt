@@ -4,6 +4,12 @@ import android.content.ContentResolver
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.AppLanguage
+import com.michele.eurocoins.text.LanguagePreference
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.CsvFormat
@@ -30,6 +36,7 @@ class SettingsViewModel(
     private val regularIssueRepository: RegularIssueRepository,
     private val settings: UserSettings,
     private val themePreference: ThemePreference,
+    private val languagePreference: LanguagePreference,
 ) : ViewModel() {
 
     val hideCommemorativeMicrostates: StateFlow<Boolean> = settings.hideCommemorativeMicrostates
@@ -40,6 +47,8 @@ class SettingsViewModel(
     val quickAdd: StateFlow<Boolean> = settings.quickAdd
     val showMints: StateFlow<Boolean> = settings.showMints
     val themeMode: StateFlow<ThemeMode> = themePreference.mode
+    /** La lingua che si VEDE, scelta o del telefono: nel selettore una delle due è sempre accesa. */
+    val language: StateFlow<String> = Texts.language
 
     /**
      * Monete possedute (commemorative in almeno una qualità, tagli di Regular Issues in almeno
@@ -56,6 +65,7 @@ class SettingsViewModel(
     fun setQuickAdd(value: Boolean) = settings.setQuickAdd(value)
     fun setShowMints(value: Boolean) = settings.setShowMints(value)
     fun setThemeMode(mode: ThemeMode) = themePreference.set(mode)
+    fun setLanguage(language: AppLanguage) = languagePreference.set(language)
 
     /** Sezione Developer (solo debug): il percorso di primo avvio ricompare sulla Home. */
     fun restartSetupTour() = settings.restartSetupTour()
@@ -99,7 +109,7 @@ class SettingsViewModel(
                 }
                 ExportMessage(exportedText(rows), isError = false)
             } catch (e: Exception) {
-                ExportMessage("Couldn't save the file. Try again.", isError = true)
+                ExportMessage(str(R.string.csv_failed), isError = true)
             }
         }
     }
@@ -108,7 +118,7 @@ class SettingsViewModel(
 data class ExportMessage(val text: String, val isError: Boolean)
 
 /** "Saved 1 entry." / "Saved 298 entries.": voci, non monete (una moneta in due finiture sono due righe). */
-internal fun exportedText(rows: Int): String = if (rows == 1) "Saved 1 entry." else "Saved $rows entries."
+internal fun exportedText(rows: Int): String = plural(R.plurals.csv_saved, rows)
 
 /** Quanto possiede l'utente nelle due sezioni: serve al messaggio del reset. */
 data class OwnedCounts(val commemorative: Int, val regular: Int) {
@@ -121,7 +131,7 @@ data class OwnedCounts(val commemorative: Int, val regular: Int) {
      * ripristino ([com.michele.eurocoins.ui.components.CountsBox]), con il totale.
      */
     fun rows(): List<Pair<String, String>> = listOfNotNull(
-        commemorative.takeIf { it > 0 }?.let { "Commemorative" to it.toString() },
-        regular.takeIf { it > 0 }?.let { "Regular Issues" to it.toString() },
+        commemorative.takeIf { it > 0 }?.let { str(R.string.commemorative) to it.toString() },
+        regular.takeIf { it > 0 }?.let { str(R.string.regular_issues) to it.toString() },
     )
 }

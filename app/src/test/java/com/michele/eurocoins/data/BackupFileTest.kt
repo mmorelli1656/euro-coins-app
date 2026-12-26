@@ -5,6 +5,7 @@ import com.michele.eurocoins.data.backup.BackupFile
 import com.michele.eurocoins.data.backup.BackupItem
 import com.michele.eurocoins.data.backup.toBackupItem
 import com.michele.eurocoins.data.backup.toCollectionItem
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -12,7 +13,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
 
-class BackupFileTest {
+class BackupFileTest : WithTexts() {
 
     private val regular = RegularCollectionItem(
         seriesKey = "Greece|1",

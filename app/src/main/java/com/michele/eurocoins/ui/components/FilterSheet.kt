@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 
 /**
  * Pannello dal basso del pulsante FILTER. Le scelte si applicano subito (si
@@ -63,11 +65,11 @@ fun FilterSheet(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text("Filter & sort", style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default))
-                TextButton(onClick = onReset, modifier = Modifier.align(Alignment.CenterEnd)) { Text("Reset") }
+                Text(str(R.string.filter_and_sort), style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default))
+                TextButton(onClick = onReset, modifier = Modifier.align(Alignment.CenterEnd)) { Text(str(R.string.reset)) }
             }
             content()
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text("Done") }
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
         }
     }
 }

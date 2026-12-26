@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -7,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class CatalogOrderTest {
+class CatalogOrderTest : WithTexts() {
 
     private val coins: List<Coin> = Json { ignoreUnknownKeys = true }
         .decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())

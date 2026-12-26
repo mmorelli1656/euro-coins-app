@@ -59,7 +59,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.canSaveCollection
 import com.michele.eurocoins.data.Coin
@@ -75,6 +78,9 @@ import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.stableKey
+import com.michele.eurocoins.text.localDecimals
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
@@ -83,10 +89,10 @@ import com.michele.eurocoins.ui.theme.PriceFieldLight
 /** Sottotitolo di ogni finitura nel pannello (testo nostro, in inglese). */
 private val CoinQuality.descriptor: String
     get() = when (this) {
-        CoinQuality.STANDARD -> "Circulation"
-        CoinQuality.BU -> "Uncirculated"
-        CoinQuality.PROOF -> "Mirror finish"
-        CoinQuality.NO_FINISH -> "Added in Simple mode"
+        CoinQuality.STANDARD -> str(R.string.finish_standard)
+        CoinQuality.BU -> str(R.string.finish_bu)
+        CoinQuality.PROOF -> str(R.string.finish_proof)
+        CoinQuality.NO_FINISH -> str(R.string.finish_none)
     }
 
 private val CardHeight = 64.dp
@@ -236,7 +242,7 @@ fun CollectionSheet(
             }
         } else {
             Text(
-                text = "My collection",
+                text = str(R.string.my_collection),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -314,7 +320,7 @@ fun CollectionSheet(
                     RemoveButton(onClick = { confirmRemove = true })
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
                 Button(
                     // Spento finché non c'è nulla da salvare: moneta non ancora in collezione e nessuna finitura
                     // spuntata. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.
@@ -330,7 +336,7 @@ fun CollectionSheet(
                             else -> save()
                         }
                     },
-                ) { Text("Save") }
+                ) { Text(str(R.string.save)) }
             }
         }
     }
@@ -370,6 +376,8 @@ internal fun FinishCard(
     // Con i caratteri di sistema ingranditi e il tondo delle copie "Standard" non ci starebbe (57 dp su 87 a 1.3): si
     // stringono gli spazi e il campo del prezzo, invece di alzare la card a chi ingrandisce il testo.
     val tight = isPro && LocalDensity.current.fontScale > 1.1f
+    // Fuori dall'inglese i sottotitoli sono più lunghi ("Fondo specchio"): si stringono solo gli spazi, il prezzo resta largo.
+    val snug = tight || (isPro && Texts.language.value != Texts.ENGLISH)
     // Solo bordo, mai fondo pieno: con la spunta verde già presente, il lilla a tutta card era
     // ridondante ("pesante" secondo l'utente) e competeva con il verde come segnale di stato.
     // Bordo pieno (non più al 40% di opacità) e più spesso (2.5 dp, era 1.5): su fondo bianco un
@@ -381,7 +389,7 @@ internal fun FinishCard(
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (tight && !many) 4.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(CardHeight)
@@ -389,10 +397,10 @@ internal fun FinishCard(
             .background(colors.surface)
             .border(2.5.dp, borderColor, shape)
             .then(
-                if (many) Modifier.clickable(role = Role.Button, onClickLabel = "See the coins", onClick = onOpenCoins)
+                if (many) Modifier.clickable(role = Role.Button, onClickLabel = str(R.string.see_the_coins), onClick = onOpenCoins)
                 else Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
             )
-            .padding(horizontal = if (tight) 10.dp else 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (snug) 10.dp else 12.dp, vertical = 8.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -428,6 +436,8 @@ internal fun FinishCard(
                 Text(
                     text = shownDate ?: if (many) coinsLabel(coins.size) else quality.descriptor,
                     style = MaterialTheme.typography.bodySmall,
+                    // Via anche la spaziatura di Material tra le lettere (0,4 sp).
+                    letterSpacing = if (snug) 0.sp else TextUnit.Unspecified,
                     fontWeight = if (shownDate != null) FontWeight.Medium else null,
                     color = if (shownDate != null) colors.onSurface else colors.onSurfaceVariant,
                     maxLines = 1,
@@ -469,7 +479,7 @@ internal fun FinishCard(
                 value = coin.price,
                 onValueChange = { onCoinsChange(coins.replacing(coin.copy(price = sanitizePrice(it)))) },
                 enabled = checked,
-                description = "Price paid for ${quality.label} (€)",
+                description = str(R.string.price_paid_for, quality.label),
                 compact = tight,
             )
         }
@@ -574,7 +584,7 @@ fun PriceField(
                         // Al 50% dell'inchiostro: prima era `onSurfaceVariant`, che nel tema è lo stesso colore delle
                         // cifre, e un "0.00" vuoto accanto a un "3.00" vero si leggeva uguale. La larghezza non cambia
                         // (la Box è fissa, vedi `textWidth`).
-                        Text(text = "0.00", style = textStyle, color = colors.onSurface.copy(alpha = PlaceholderAlpha))
+                        Text(text = localDecimals("0.00"), style = textStyle, color = colors.onSurface.copy(alpha = PlaceholderAlpha))
                     }
                     inner()
                 }
@@ -601,5 +611,5 @@ fun sanitizePrice(input: String): String {
         .filter(Char::isDigit).take(4)
     if (separator < 0) return integer
     val decimals = input.substring(separator + 1).filter(Char::isDigit).take(2)
-    return "$integer.$decimals"
+    return localDecimals("$integer.$decimals")
 }

@@ -1,5 +1,7 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import java.util.Locale
 
 /**
@@ -8,19 +10,20 @@ import java.util.Locale
  * lo slug in maiuscolo, per notarlo e aggiungere una riga qui.
  */
 fun displaySourceName(fonte: String): String = when (fonte.lowercase(Locale.ENGLISH)) {
-    "ecb" -> "ECB"
+    "ecb" -> str(R.string.source_ecb)
     "bcl" -> "BCL"
-    "ec_national_sides" -> "European Commission"
-    "vaticanstate_cfn" -> "Vatican City State (CFN)"
+    "ec_national_sides" -> str(R.string.source_ec)
+    "vaticanstate_cfn" -> str(R.string.source_vatican)
     "monaco_tribune" -> "Monaco Tribune"
     // Commemorative 2026 che la BCE non ha ancora pubblicato: banca centrale/zecca/ministero del paese.
-    "emittente_nazionale" -> "National issuer"
-    "eurlex_notice" -> "EU Official Journal"
+    "emittente_nazionale" -> str(R.string.source_national)
+    "eurlex_notice" -> str(R.string.source_eurlex)
     else -> fonte.uppercase(Locale.ENGLISH)
 }
 
-/** Fonte del testo introduttivo della serie, mostrato nella schermata del paese. */
-fun RegularIssueSeries.displayTextSource(): String = displaySourceName(fonteDati)
+/** Fonte del testo introduttivo della serie, mostrato nella schermata del paese: una traduzione viene dalla BCE o, se l'abbiamo fatta noi, ha la fonte dell'originale. */
+fun RegularIssueSeries.displayTextSource(): String =
+    displaySourceName(CoinTexts.of(this)?.source?.takeIf { it == "ecb" } ?: fonteDati)
 
 /** Pagina del type Numista, per il link accanto al N#. */
 fun numistaUrl(numistaId: Int): String = "https://en.numista.com/$numistaId"

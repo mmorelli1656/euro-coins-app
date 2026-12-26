@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /**
  * La frase standard della Commissione europea sul bordo esterno ("The coin's outer ring depicts the
  * 12 stars of the European flag."): identica in 7 serie su 41 (Andorra, Belgio, Lituania, Paesi
@@ -34,7 +37,7 @@ private val EDGE_LETTERING_BOILERPLATE = Regex("""\s*""" + EDGE_SENTENCE)
  * nel database, e l'asset non cambia (quindi nessun ripopolamento).
  */
 fun RegularIssueSeries.displayDescription(): String =
-    descrizione
+    (CoinTexts.of(this)?.text ?: descrizione)
         .replace(OUTER_RING_BOILERPLATE, "")
         .replace(EDGE_LETTERING_TAIL, ".")
         .replace(EDGE_LETTERING_BOILERPLATE, "")
@@ -47,7 +50,7 @@ fun RegularIssueSeries.displayDescription(): String =
  * `numeroSerieIpotesi`: quel campo raggruppa varianti minori sotto lo stesso numero (Belgio: 2002 e
  * 2008 sono entrambe "1") e può ripetersi, due chip dicevano entrambi "Series 1".
  */
-fun seriesTitle(number: Int): String = "Series $number"
+fun seriesTitle(number: Int): String = str(R.string.series_title, number)
 
 /** Primo anno di circolazione dell'euro: le monete datate 1999-2001 (Belgio, Francia...) non fanno partire una serie prima. */
 private const val FIRST_CIRCULATION_YEAR = 2002
@@ -58,7 +61,7 @@ data class SeriesPeriod(val from: Int?, val to: Int?) {
     val label: String?
         get() = when {
             from == null -> null
-            to == null -> "$from – today"
+            to == null -> str(R.string.series_open, from.toString())
             to == from -> "$from"
             else -> "$from – $to"
         }
@@ -105,9 +108,9 @@ fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssu
     val ordered = allForCountry.sortedBy { it.ordineCronologico }
     val text = series.displayDescription()
     val numbers = ordered.mapIndexedNotNull { index, s -> (index + 1).takeIf { s.displayDescription() == text } }
-    if (numbers.size < 2) return "About this series"
+    if (numbers.size < 2) return str(R.string.about_series)
     val consecutive = numbers.zipWithNext().all { (a, b) -> b == a + 1 }
-    return if (consecutive) "About series ${numbers.first()}–${numbers.last()}" else "About series ${numbers.joinToString(", ")}"
+    return if (consecutive) str(R.string.about_series_range, numbers.first(), numbers.last()) else str(R.string.about_series_list, numbers.joinToString(", "))
 }
 
 /**
@@ -125,10 +128,11 @@ private val LINE_BREAKS = Regex("""\s*[\r\n]+\s*""")
  * nell'export completo) e uno della BCE finisce con una parentesi: in una card di testo giustificato
  * la frase tronca sembra un errore. Si aggiunge il punto solo dove manca ".", "!" o "?" (anche se
  * seguito da una chiusura di virgolette o parentesi: `."` e `.)` sono già a posto); null se il taglio
- * non ha testo. Solo in visualizzazione, il dato resta com'è.
+ * non ha testo. Solo in visualizzazione, il dato resta com'è. [owner] è la serie che contiene l'immagine: serve a trovare la
+ * traduzione.
  */
-fun RegularIssueImage.displayCoinDescription(): String? {
-    val text = descrizione?.replace(LINE_BREAKS, " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+fun RegularIssueImage.displayCoinDescription(owner: RegularIssueSeries? = null): String? {
+    val text = (owner?.let { CoinTexts.of(it, taglio)?.text } ?: descrizione)?.replace(LINE_BREAKS, " ")?.trim()?.takeIf { it.isNotEmpty() } ?: return null
     val closers = "\"”’)"
     val core = text.trimEnd { it in closers }
     return if (core.isNotEmpty() && core.last() in ".!?") text else "$text."

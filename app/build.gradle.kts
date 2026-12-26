@@ -70,6 +70,16 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    // Le lingue dell'app: senza, le librerie (Material, Play Services) porterebbero i loro testi in decine di lingue
+    // e un telefono tedesco vedrebbe "Abbrechen" in mezzo all'inglese. Una lingua nuova si aggiunge anche qui.
+    androidResources {
+        localeFilters += listOf("en", "it")
+    }
+    // Google Play manderebbe al telefono solo i testi della SUA lingua: su un telefono inglese "Italiano" nelle Impostazioni
+    // non cambierebbe niente. Vale solo per il .aab, quindi con un APK locale il difetto non si vedrebbe.
+    bundle {
+        language { enableSplit = false }
+    }
     buildFeatures {
         compose = true
         buildConfig = true

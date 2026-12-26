@@ -58,6 +58,7 @@ import com.michele.eurocoins.ui.regular.RegularIssueCountryScreen
 import com.michele.eurocoins.ui.regular.RegularIssueCountryViewModel
 import com.michele.eurocoins.ui.regular.RegularIssuesScreen
 import com.michele.eurocoins.ui.regular.RegularIssuesViewModel
+import com.michele.eurocoins.text.LanguagePreference
 import com.michele.eurocoins.ui.theme.ThemePreference
 import com.michele.eurocoins.widget.WidgetRequest
 
@@ -110,6 +111,7 @@ fun EuroCoinsNavHost(
     accountManager: GoogleAccountManager,
     autoBackup: AutoBackup,
     themePreference: ThemePreference,
+    languagePreference: LanguagePreference,
     userSettings: UserSettings,
     goalStore: GoalStore,
     billing: ProBilling,
@@ -182,7 +184,7 @@ fun EuroCoinsNavHost(
                 factory = viewModelFactory { initializer { BackupViewModel(backupService, accountManager, autoBackup) } },
             )
             val settingsViewModel: SettingsViewModel = viewModel(
-                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference) } },
+                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference) } },
             )
             SettingsScreen(
                 settingsViewModel = settingsViewModel,
@@ -247,7 +249,7 @@ fun EuroCoinsNavHost(
         composable(ROUTE_SETTINGS_CATALOGS) {
             val settingsViewModel: SettingsViewModel = viewModel(
                 key = "settings-catalogs",
-                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference) } },
+                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference) } },
             )
             val proState by billing.state.collectAsState()
             CatalogSettingsScreen(

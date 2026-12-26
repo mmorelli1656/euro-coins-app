@@ -33,12 +33,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.FIRST_PURCHASE_YEAR
 import com.michele.eurocoins.data.epochDayToPickerMillis
 import com.michele.eurocoins.data.formatPurchaseDate
 import com.michele.eurocoins.data.isSelectablePurchaseDay
 import com.michele.eurocoins.data.pickerMillisToEpochDay
 import com.michele.eurocoins.data.purchaseDateLabel
+import com.michele.eurocoins.text.str
 import java.time.LocalDate
 
 /**
@@ -72,9 +74,9 @@ fun PurchaseDateButton(
             .clip(CircleShape)
             .background(if (set) colors.primary else colors.primary.copy(alpha = 0.08f))
             .then(if (set) Modifier else Modifier.border(1.5.dp, colors.primary, CircleShape))
-            .clickable(role = Role.Button, onClickLabel = if (set) "Change date" else "Add date") { open = true }
+            .clickable(role = Role.Button, onClickLabel = if (set) str(R.string.change_date) else str(R.string.add_date)) { open = true }
             .semantics {
-                contentDescription = if (epochDay != null) "$finish date: ${formatPurchaseDate(epochDay)}" else "Add date for $finish"
+                contentDescription = if (epochDay != null) str(R.string.date_of_finish, finish, formatPurchaseDate(epochDay)) else str(R.string.add_date_for, finish)
             },
     ) {
         Icon(
@@ -148,12 +150,12 @@ private fun PurchaseDatePickerDialog(initial: Long?, onDismiss: () -> Unit, onCo
         confirmButton = {
             TextButton(
                 onClick = { state.selectedDateMillis?.let { onConfirm(pickerMillisToEpochDay(it)) } ?: onDismiss() },
-            ) { Text("OK") }
+            ) { Text(str(R.string.ok)) }
         },
         dismissButton = {
             // "Remove" solo se c'è già una data: toglierla non ha altro posto ora che il pulsante è un tondo.
-            if (initial != null) TextButton(onClick = onRemove) { Text("Remove") }
-            TextButton(onClick = onDismiss) { Text("Cancel") }
+            if (initial != null) TextButton(onClick = onRemove) { Text(str(R.string.remove)) }
+            TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
         },
         colors = colors,
     ) {

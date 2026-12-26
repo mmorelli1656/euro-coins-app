@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinCopy
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionItem
@@ -13,6 +14,7 @@ import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularCollectionNote
 import com.michele.eurocoins.data.coins
 import com.michele.eurocoins.data.padded
+import com.michele.eurocoins.text.str
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -139,10 +141,10 @@ data class BackupFile(
             val file = try {
                 json.decodeFromString(serializer(), text)
             } catch (e: Exception) {
-                throw BackupException("The backup file is corrupted or not a valid backup.", e)
+                throw BackupException(str(R.string.error_backup_corrupted), e)
             }
             if (file.schemaVersion > SCHEMA_VERSION) {
-                throw BackupException("This backup was made by a newer version of the app. Update the app to restore it.")
+                throw BackupException(str(R.string.error_backup_newer))
             }
             return file
         }

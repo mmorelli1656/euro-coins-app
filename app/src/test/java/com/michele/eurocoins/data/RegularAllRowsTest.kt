@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -7,7 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class RegularAllRowsTest {
+class RegularAllRowsTest : WithTexts() {
 
     private val series: List<RegularIssueSeries> = Json { ignoreUnknownKeys = true }
         .decodeFromString<List<RegularIssueSeriesJson>>(File("src/main/assets/regular_issues.json").readText())
@@ -122,5 +123,15 @@ class RegularAllRowsTest {
         assertTrue(search("cent").all { it.denomination.image.taglio.endsWith("cent") })
         assertEquals(6 * series.size, search("cent").size)
         assertEquals(0, search("zzz").size)
+    }
+
+    @Test
+    fun theSameWordsWorkInItalianToo() {
+        fun keys(query: String) = search(query).map { it.viewedSeries.stableKey to it.denomination.image.taglio }
+        assertEquals(keys("germany"), keys("germania"))
+        assertEquals(keys("series 2"), keys("serie 2"))
+        assertEquals(keys("vatican series 1"), keys("citta serie 1"))
+        assertEquals(keys("5 cent"), keys("5 centesimi"))
+        assertTrue(keys("5 cent").isNotEmpty())
     }
 }

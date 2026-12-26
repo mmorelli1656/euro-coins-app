@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /** Codice della varietà EFS (stringa salvata in `RegularCollectionItem.variety`; `""` = moneta normale). */
 const val VARIETY_EFS = "EFS"
 
@@ -32,11 +35,11 @@ private const val GREEK_EFS_YEAR = 2002
 fun RegularIssueSeries.varietyFor(taglio: String, year: Int): RegularVariety? {
     if (paese != "Grecia" || ordineCronologico != 1 || year != GREEK_EFS_YEAR) return null
     val letter = GREEK_EFS_LETTER[taglio] ?: return null
-    return RegularVariety(VARIETY_EFS, "EFS variety", "letter $letter in the star")
+    return RegularVariety(VARIETY_EFS, str(R.string.efs_variety), str(R.string.efs_letter, letter))
 }
 
 /** Zecca estera che ha coniato i pezzi con una certa lettera, come la si nomina nella spiegazione. */
-private val GREEK_EFS_MINT = mapOf("F" to "Paris", "E" to "Madrid", "S" to "Finland")
+private val GREEK_EFS_MINT = mapOf("F" to R.string.efs_mint_paris, "E" to R.string.efs_mint_madrid, "S" to R.string.efs_mint_finland)
 
 /**
  * I tagli che portano la stessa lettera dell'EFS: "1, 2, 5, 10, 50 cent" → F, Parigi. Raggruppati perché cinque tagli
@@ -49,7 +52,7 @@ data class EfsLetterGroup(val taglios: List<String>, val letter: String, val min
         get() {
             val unit = taglios.first().substringAfter(' ')
             val numbers = taglios.map { it.substringBefore(' ') }
-            val list = if (numbers.size == 2) "${numbers[0]} and ${numbers[1]}" else numbers.joinToString(", ")
+            val list = if (numbers.size == 2) str(R.string.two_numbers, numbers[0], numbers[1]) else numbers.joinToString(", ")
             return "$list $unit"
         }
 }
@@ -57,7 +60,7 @@ data class EfsLetterGroup(val taglios: List<String>, val letter: String, val min
 /** Le tre righe di "dove cercare" (F, E, S), nell'ordine in cui compaiono tra i tagli. */
 fun greekEfsLetterGroups(): List<EfsLetterGroup> =
     GREEK_EFS_LETTER.entries.groupBy({ it.value }, { it.key }).map { (letter, taglios) ->
-        EfsLetterGroup(taglios, letter, GREEK_EFS_MINT.getValue(letter))
+        EfsLetterGroup(taglios, letter, str(GREEK_EFS_MINT.getValue(letter)))
     }
 
 /** Il gruppo di [taglio] (la lettera da cercare sulla sua moneta), o null se non è un taglio dell'EFS. */

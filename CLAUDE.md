@@ -17,11 +17,16 @@ pacchetti in STORIA.md § Struttura del progetto.
 
 ## Convenzioni di lavoro
 
-- **Lingua**: chat con il proprietario, commenti/KDoc, CLAUDE.md, STORIA.md e commit in **italiano**. Testi dell'app in
-  **inglese**, scritti direttamente nel codice Compose (niente `strings.xml` multilingua).
+- **Lingua**: chat con il proprietario, commenti/KDoc, CLAUDE.md, STORIA.md e commit in **italiano**. L'app è in **inglese
+  (base) e italiano**, secondo la lingua del telefono (altre lingue = inglese) o la voce "Lingua" delle Impostazioni
+  (`LanguagePreference`). Nel .aab le lingue non si dividono (`enableSplit = false`), o la scelta non avrebbe i testi.
+- **Testo nuovo**: una riga in `res/values/strings.xml` E una in `res/values-it/strings.xml` (plurali in `<plurals>`), mai nel
+  codice; si legge con `str(R.string.x, …)` o `plural(…)` da qualunque punto (`text/Texts.kt`). Prezzi, decimali e ordinali con
+  `text/Formats.kt`, date con `Texts.locale`. Una `val` di primo livello con un testo dentro vuole `get()`, o resta nella lingua
+  di partenza. `TextsTest` fallisce se manca una lingua. Glossario e lingua nuova: STORIA.md § Lingua.
 - **Testi dell'app**: corti, una riga, niente a capo; parole semplici (niente slang né giochi di parole, chi legge può sapere
   poco inglese); in minuscolo con l'iniziale maiuscola (niente MAIUSCOLO); mai "Bought" (una moneta si trova, si riceve, si
-  eredita).
+  eredita); in italiano mai "comprata".
 - **Rami**: dal 2026-10-07 l'app è su Google Play. **Mai merge o push su `main` senza una richiesta esplicita del
   proprietario in QUELLA chat.** Ogni chat lavora sul suo ramo (o worktree). Un ramo unito a `main` si cancella (locale,
   remoto, worktree). Tag solo locali da non pubblicare: `archive/closed-test-vc2`, `archive/main-pre-squash`.
@@ -43,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (473 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (492 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -96,6 +101,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Se cambia il modo di prepararle si alza `THUMBNAILS_VERSION`. Tutte le foto (899, 158 MB) si scaricano in anticipo ad app
   aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`). Stato del segnaposto:
   `painter.state.collectAsState()`, MAI `.value`.
+- **Testi italiani delle monete**: `assets/texts_it.json` (`CoinTexts`), dalle pagine italiane della BCE; tradotti da noi solo
+  quelli elencati in `TranslatedTextsTest`. Sono solo da mostrare: `tema` resta inglese perché da lì viene la chiave. Dopo ogni
+  aggiornamento del catalogo: `scripts/build_translations.py` nella pipeline, poi `scripts\export-texts.ps1` (il test dice cosa manca).
 - **Licenze**: foto BCE "uso editoriale" e dati Numista nell'asset e nel repo PUBBLICO: rischio noto, accettato dal
   proprietario (2026-10-05/06). Nell'app restano sempre "Data: Numista N#…" e il link.
 - Trappole del dataset (STORIA.md § Cose da sapere sul dataset): per 7 paesi la tiratura BCE è un contingente; le tirature
@@ -229,6 +237,12 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
+- **App in italiano** (2026-12-26, unita a `main`): interfaccia, widget, testi BCE, ricerca nelle due lingue, voce "Lingua"
+  (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
+  widget nelle due lingue, il file CSV salvato, TalkBack e la scelta della lingua nell'app installata da Play. Fuori dal
+  repo restano in inglese la scheda di Google Play e la privacy policy: da tradurre a parte.
+- **Dati da correggere** (visti traducendo): il titolo inglese della moneta Lussemburgo 2023 del Granduca Henri è solo
+  "Luxembourg" (serve una riga di chiave congelata); sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
 - **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
   prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
   con i colori del telefono; widget a posto dopo il riavvio. Collezione identica prima e dopo.
@@ -236,7 +250,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   installata da Play), TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non
   compare: in quel caso si toglie il link `miuiEditUri`).
 - **Noto, non toccato**: la finestra di Reset conta le Regular per serie e taglio, la Home per riga: i numeri differiscono.
-- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, non unito a `main` né pushato: serve il sì. Finché
+- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026 e i testi italiani (`italian-texts`,
+  unito lì il 2026-12-26), non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
 - **Commemorative 2026 ancora da completare**: 10 senza foto né tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
   Finlandia Pietilä, Portogallo Gulbenkian). Quando la BCE aggiorna la pagina: passi in NOTES.md della pipeline

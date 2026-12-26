@@ -1,6 +1,8 @@
 package com.michele.eurocoins.data
 
 import android.content.res.AssetManager
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -101,18 +103,18 @@ class MintLetters private constructor(json: MintLettersJson) {
  * Città della zecca per lettera, per paese (chiave = `paese` stabile del dataset). Solo per mostrare
  * "A · Berlin": il dato porta la lettera, la città è un fatto noto e fisso.
  */
-private val MINT_LETTER_CITIES: Map<String, Map<String, String>> = mapOf(
+private val MINT_LETTER_CITIES: Map<String, Map<String, Int>> = mapOf(
     "Germania" to mapOf(
-        "A" to "Berlin",
-        "D" to "Munich",
-        "F" to "Stuttgart",
-        "G" to "Karlsruhe",
-        "J" to "Hamburg",
+        "A" to R.string.city_berlin,
+        "D" to R.string.city_munich,
+        "F" to R.string.city_stuttgart,
+        "G" to R.string.city_karlsruhe,
+        "J" to R.string.city_hamburg,
     ),
 )
 
 /** "Berlin" per ("Germania", "A"); `null` se il paese o la lettera non sono in tabella. */
-fun mintLetterCity(paese: String, lettera: String): String? = MINT_LETTER_CITIES[paese]?.get(lettera)
+fun mintLetterCity(paese: String, lettera: String): String? = MINT_LETTER_CITIES[paese]?.get(lettera)?.let { str(it) }
 
 /**
  * Le lettere di zecca di un paese, in ordine ("A", "D", "F", "G", "J" per la Germania); vuota per i paesi

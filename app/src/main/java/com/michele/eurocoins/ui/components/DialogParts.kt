@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 
 /**
  * Pezzi comuni ai dialog che riguardano la collezione intera: "Replace your collection?" (ripristino) e "Reset
@@ -29,7 +32,7 @@ import androidx.compose.ui.unit.sp
  */
 
 /** "1 coin" / "283 coins". */
-fun coinsText(count: Int): String = "$count ${if (count == 1) "coin" else "coins"}"
+fun coinsText(count: Int): String = plural(R.plurals.coins_count, count)
 
 /**
  * Riquadro con bordo: un titolo piccolo in maiuscolo ("The backup contains", "This removes"), una riga per catalogo
@@ -68,7 +71,7 @@ fun CountsBox(
             modifier = Modifier.padding(vertical = 4.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
         )
-        CountRow("Total", total, bold = true)
+        CountRow(str(R.string.total), total, bold = true)
     }
 }
 

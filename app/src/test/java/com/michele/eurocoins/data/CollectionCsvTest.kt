@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -11,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** L'export CSV della collezione (Pro), sul catalogo vero. */
-class CollectionCsvTest {
+class CollectionCsvTest : WithTexts() {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val coins: List<Coin> = json.decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())
@@ -40,8 +41,8 @@ class CollectionCsvTest {
     @Test
     fun theHeaderComesFirstAfterTheBomWithCrlfLines() {
         val text = collectionCsv(emptyList())
-        assertEquals("﻿" + CSV_HEADER.joinToString(",") + "\r\n", text)
-        assertEquals(14, CSV_HEADER.size)
+        assertEquals("﻿" + csvHeader().joinToString(",") + "\r\n", text)
+        assertEquals(14, csvHeader().size)
     }
 
     @Test
@@ -169,8 +170,8 @@ class CollectionCsvTest {
             notes = mapOf(coin.stableKey to "Paris, page 4"),
             regularNotes = listOf(RegularCollectionNote(s.stableKey, "1 euro", 2010, "", "From a friend")),
         ).map { it.cells }
-        assertTrue(out.all { it.size == CSV_HEADER.size })
-        fun column(name: String) = out.map { it[CSV_HEADER.indexOf(name)] }
+        assertTrue(out.all { it.size == csvHeader().size })
+        fun column(name: String) = out.map { it[csvHeader().indexOf(name)] }
         assertEquals(listOf("1", "2", "3", "1", "1", "2", "1"), column("Copy"))
         assertEquals(listOf("1.00", "2.50", "", "", "", "", ""), column("Price (EUR)"))
         assertEquals(listOf("2026-03-12", "", "", "2026-03-12", "", "", ""), column("Date"))

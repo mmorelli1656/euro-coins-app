@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -12,7 +13,7 @@ import org.junit.Test
  * `MintNames.kt`: una zecca nuova dalla pipeline comparirebbe nel dettaglio col nome grezzo,
  * diverso da tutte le altre. Le regolari hanno lo stesso controllo in `RegularIssuesAssetTest`.
  */
-class MintNamesTest {
+class MintNamesTest : WithTexts() {
 
     // Gradle esegue gli unit test con la cartella del modulo (app/) come directory corrente.
     private val coins: List<Coin> = Json { ignoreUnknownKeys = true }

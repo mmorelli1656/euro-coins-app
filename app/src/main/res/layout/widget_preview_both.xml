@@ -20,7 +20,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="1"
-            android:text="Commemorative"
+            android:text="@string/commemorative"
             android:textColor="@color/widget_on_fill"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -55,7 +55,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="1"
-            android:text="154 of 616"
+            android:text="@string/widget_preview_commemorative"
             android:textColor="@color/widget_on_fill"
             android:textSize="14sp" />
     </LinearLayout>
@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="1"
-            android:text="Regular Issues"
+            android:text="@string/regular_issues"
             android:textColor="@color/widget_on_fill"
             android:textSize="14sp"
             android:textStyle="bold" />
@@ -115,7 +115,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="1"
-            android:text="82 of 328"
+            android:text="@string/widget_preview_regular"
             android:textColor="@color/widget_on_fill"
             android:textSize="14sp" />
     </LinearLayout>

@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.regular
 
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.YearOption
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -8,8 +10,11 @@ import com.michele.eurocoins.data.RegularCollectionEntry
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.RegularIssueSeries
+import com.michele.eurocoins.data.countryMatches
+import com.michele.eurocoins.data.seriesSearchNames
 import com.michele.eurocoins.data.denominationRows
 import com.michele.eurocoins.data.stableKey
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -21,10 +26,13 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Filtro sul possesso di una riga dell'elenco di un taglio. */
-enum class OwnershipFilter(val label: String) {
-    ALL("All"),
-    OWNED("Owned"),
-    MISSING("Missing"),
+enum class OwnershipFilter(@param:StringRes private val labelRes: Int) {
+    ALL(R.string.tab_all),
+    OWNED(R.string.filter_owned),
+    MISSING(R.string.filter_missing),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 data class RegularDenominationListUiState(
@@ -135,6 +143,5 @@ class RegularDenominationListViewModel(
 
 /** Paese ("france"), serie ("series 2", "2") o periodo ("2022") della riga. */
 private fun DenominationRow.matches(needle: String): Boolean =
-    countryName.contains(needle, ignoreCase = true) ||
-        seriesLabel.contains(needle, ignoreCase = true) ||
-        paese.contains(needle, ignoreCase = true)
+    countryMatches(paese, needle) ||
+        seriesSearchNames().any { it.contains(needle, ignoreCase = true) }
