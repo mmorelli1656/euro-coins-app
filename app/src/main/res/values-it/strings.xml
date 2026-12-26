@@ -657,31 +657,27 @@
     <string name="per_year">Per anno, da %1$s monete con prezzo e data.</string>
 
     <!-- CatalogSettingsScreen -->
-    <string name="catalogs_row">Microstati, scheda iniziale e zecche tedesche</string>
+    <string name="catalogs_row">Microstati, scheda iniziale, zecche</string>
     <string name="micro_hidden_both">Microstati nascosti in entrambi</string>
     <string name="micro_hidden_commemorative">Microstati nascosti nelle Commemorative</string>
     <string name="micro_hidden_regular">Microstati nascosti nelle Ordinarie</string>
     <string name="mints_hidden">Zecche tedesche nascoste</string>
     <string name="catalogs">Cataloghi</string>
     <string name="show_mints">Mostra le zecche</string>
-    <string name="show_mints_text">Lettere di zecca sulle monete tedesche</string>
-    <string name="mints_note_pro">Segna la zecca (A, D, F, G, J) di ogni moneta e vedi le tirature per zecca. Se la nascondi, i dati salvati restano.</string>
-    <string name="mints_note_free">Segna la zecca (A, D, F, G, J) di ogni moneta e vedi le tirature per zecca. Si sblocca con Pro.</string>
+    <string name="show_mints_text">Registra la zecca e vedi le tirature di ognuna</string>
 
     <!-- SettingsScreen -->
     <string name="section_account">Account e backup</string>
     <string name="simple_mode">Modalità semplice</string>
-    <string name="simple_mode_text">Segna solo quali monete hai</string>
-    <string name="simple_mode_info">Un tocco aggiunge o toglie una moneta. Spegnila per aggiungere **finitura, anno, prezzo e data**.</string>
+    <string name="simple_mode_text">Un tocco segna la moneta, senza dettagli</string>
     <string name="appearance">Aspetto</string>
-    <string name="rotate_coins">Monete a rotazione</string>
-    <string name="rotate_coins_text">Ogni giorno monete diverse nella schermata iniziale.</string>
+    <string name="rotate_coins">Monete diverse ogni giorno</string>
+    <string name="rotate_coins_text">Nella schermata iniziale</string>
     <string name="theme">Tema</string>
     <string name="language_title">Lingua</string>
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colori</string>
-    <string name="danger_zone">Zona pericolosa</string>
     <string name="skip">Salta</string>
     <string name="next">Avanti</string>
     <string name="reset_question">Azzerare la collezione?</string>
@@ -690,7 +686,6 @@
     <string name="hide_microstates">Nascondi i microstati</string>
     <string name="hide_microstates_text">Andorra, Monaco, San Marino, Vaticano</string>
     <string name="default_tab">Scheda iniziale</string>
-    <string name="default_tab_text">Si apre per prima in %1$s</string>
     <string name="developer">Sviluppatore</string>
     <string name="debug_only">Solo per le prove</string>
     <string name="pro_source">Origine del Pro</string>
@@ -718,7 +713,6 @@
     </plurals>
     <string name="reset_backup_old">Ciò che hai aggiunto dopo l’ultimo backup del %1$s non si può ripristinare.</string>
     <string name="reset_no_backup">Non c’è un backup su Google Drive: non si può tornare indietro.</string>
-    <string name="csv_row_text">La collezione in un foglio di calcolo</string>
     <string name="debug_free">Gratis</string>
 
     <!-- SettingsViewModel -->

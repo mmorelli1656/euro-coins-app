@@ -38,7 +38,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -604,16 +603,14 @@ internal fun euro(cents: Long): String = formatEuro(cents.coerceAtLeast(0L))
 @Composable
 private fun SpendingCard(s: SpendingStats, onSpentItem: (SpentTarget) -> Unit) {
     StatCard(StatsCard.EXPENSES.title, StatsCard.EXPENSES.icon) {
-        Row(modifier = Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.primary)
-            Hint(
-                if (s.itemsWithPrice < s.totalItems) {
-                    str(R.string.based_on_some, s.itemsWithPrice, s.totalItems)
-                } else {
-                    str(R.string.based_on_all, s.totalItems)
-                },
-            )
-        }
+        Hint(
+            if (s.itemsWithPrice < s.totalItems) {
+                str(R.string.based_on_some, s.itemsWithPrice, s.totalItems)
+            } else {
+                str(R.string.based_on_all, s.totalItems)
+            },
+            Modifier.padding(top = 6.dp),
+        )
         // IntrinsicSize.Min: con il font ingrandito "Average per item" va a capo e i due riquadri restano alti uguali.
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 12.dp),

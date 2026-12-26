@@ -1,9 +1,11 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
@@ -21,6 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.MintLetters
@@ -139,5 +142,22 @@ fun ProLockedRow(text: String, onClick: () -> Unit, modifier: Modifier = Modifie
             )
             Icon(Icons.Filled.ChevronRight, contentDescription = null)
         }
+    }
+}
+
+/** Pillola menta "Pro" con il lucchetto, al posto della freccia o dell'interruttore di una riga che senza Pro è bloccata. */
+@Composable
+fun ProPill() {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(50))
+            .background(colors.secondaryContainer)
+            .padding(horizontal = 10.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(14.dp), tint = colors.onSecondaryContainer)
+        Text("Pro", style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
     }
 }

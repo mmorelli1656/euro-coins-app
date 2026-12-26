@@ -126,6 +126,7 @@ fun BackupSection(viewModel: BackupViewModel) {
                     subtitle = if (state.hasSnapshot) str(R.string.backup_auto_on) else str(R.string.backup_auto_later),
                     checked = state.autoBackup,
                     onCheckedChange = viewModel::setAutoBackup,
+                    padding = PaddingValues(0.dp),
                 )
             }
         }

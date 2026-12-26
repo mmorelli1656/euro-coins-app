@@ -1036,6 +1036,24 @@ velo sulla pagina. Testi, posizione, misure e sfocatura invariati. Provato in ch
 
 ### Impostazioni
 
+**Riordino del 2026-12-26 (disegno approvato dal proprietario: "un po' caotiche", soprattutto sottotesti e note con i
+simbolini)**. Dove non coincide con i paragrafi sotto vale questo. Prima: cinque titoli da 20 sp (due con una riga sola),
+icone solo su alcune righe, Simple mode spiegata due volte, Reset tutto rosso con il bordo. Ora quattro blocchi: **Account and
+backup** con sotto la scheda del Pro; **Collection**, UNA card con Simple mode, Catalogs ed Export to CSV; **Appearance** (Theme,
+Language, "Different coins every day"); **Reset collection** in fondo, da sola e senza titolo, rossi solo icona e nome. I pezzi
+stanno in `ui/settings/SettingsRows.kt` (`SettingsGroup`, `ActionRow`, `SwitchRow`, `ChoiceRow`): icona a tratto grigia per ogni
+riga, al massimo un sottotitolo, filetto allineato ai nomi, titoli dei gruppi a 13 sp in grigio. Grigie e non verdi le icone:
+in una pagina con interruttori verdi e selettori menta il verde deve restare a ciò che è acceso.
+- **Righe con interruttore**: si tocca tutta la riga e TalkBack legge un interruttore solo con il suo nome (prima l'interruttore
+  non aveva nome).
+- **CSV**: l'esito ("Saved 298 entries.") compare come sottotitolo della riga, in rosso se fallisce, e TalkBack lo legge da solo.
+- **Catalogs**: il sottotitolo dice cosa c'è dentro o, se qualcosa è nascosto, quello (`catalogsHiddenNote`).
+- **Sottopagina Catalogs**: stesso stile. La nota lunga delle zecche è una frase, "Record the mint and see mintages for each";
+  da Free al posto dell'interruttore spento c'è la pillola "Pro" con il lucchetto, la stessa del CSV, e la riga apre il Pro.
+- **Percorso guidato**: evidenzia SOLO la riga di Simple mode, non tutta la card: Catalogs e CSV sono attenuate e non si toccano,
+  o porterebbero fuori dal percorso. Per questo la card non ritaglia il contenuto (la cornice esce di 4 dp) e lo fa ogni riga.
+- **Scartati**: la nota con la "i" sotto Simple mode, "Danger zone" (la conferma protegge già), la sezione Catalogs con una riga sola.
+
 Schermata principale (`SettingsScreen`), sezioni: Account and backup (con la card Go Pro
 sotto, senza titolo proprio; § Pro e pubblicità), **Collection** (Quick add, § omonima sotto), **Catalogs** (una sola riga
 che apre la sottopagina `CatalogSettingsScreen`, vedi sotto), Appearance, Danger zone.

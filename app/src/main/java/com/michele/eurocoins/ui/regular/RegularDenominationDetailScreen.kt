@@ -395,7 +395,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
             InfoNote(
                 text = str(R.string.mintages_missing),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                horizontalArrangement = Arrangement.Center,
+                textAlign = TextAlign.Center,
             )
         }
         if (distinctYears > 1) {
