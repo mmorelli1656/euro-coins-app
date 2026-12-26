@@ -95,9 +95,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
-import coil3.request.ImageRequest
-import coil3.request.transformations
-import com.michele.eurocoins.ui.components.DetailSharpen
+import com.michele.eurocoins.photos.detailPhotoRequest
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.displayTema
 import com.michele.eurocoins.data.CoinQuality
@@ -117,6 +115,7 @@ import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.designerCredit
 import com.michele.eurocoins.data.displayImageLicense
 import com.michele.eurocoins.data.displaySourceName
+import com.michele.eurocoins.data.imageSource
 import com.michele.eurocoins.data.numistaUrl
 import com.michele.eurocoins.data.displayMint
 import com.michele.eurocoins.data.stableKey
@@ -261,12 +260,7 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
             if (hasImage) {
                 val context = LocalContext.current
                 // DetailSharpen: nitidezza leggera alla risoluzione originale (la foto è ingrandita).
-                val request = remember(coin.urlImmagineFonte) {
-                    ImageRequest.Builder(context)
-                        .data(coin.urlImmagineFonte)
-                        .transformations(DetailSharpen)
-                        .build()
-                }
+                val request = remember(coin.urlImmagineFonte) { detailPhotoRequest(context, coin.urlImmagineFonte, regular = false) }
                 SubcomposeAsyncImage(
                     model = request,
                     contentDescription = coin.displayTema(),
@@ -637,7 +631,7 @@ const val NO_VALUE = "—"
 
 /**
  * Crediti in piccolo in fondo, nel formato comune a tutti i dettagli ([SourceCredits]): testo e
- * immagine dalla stessa fonte (BCE) in una voce sola con il link all'immagine, "Data: Numista
+ * immagine dalla stessa fonte (BCE) in una voce sola con il link all'immagine, due se la foto viene dal CFN, "Data: Numista
  * N#…" con il link al type (tirature, zecca, incisore: l'attribuzione con N# la chiedono i
  * Termini API e prima mancava qui), e sotto la licenza e il credito dell'immagine, se la moneta ha
  * una foto. Sempre visibili (attribuzione).
@@ -645,7 +639,14 @@ const val NO_VALUE = "—"
 @Composable
 private fun ImageCreditFooter(coin: Coin) {
     val sources = buildList {
-        add(SourceItem(str(R.string.source), displaySourceName(coin.fonteDati), coin.urlImmagineFonte))
+        val imageSource = coin.imageSource()
+        if (imageSource == coin.fonteDati || coin.fonteDati == "emittente_nazionale") {
+            // Vaticano 2026: l'"emittente nazionale" è lo stesso CFN della foto, una voce sola con il suo nome.
+            add(SourceItem(str(R.string.source), displaySourceName(imageSource), coin.urlImmagineFonte))
+        } else {
+            add(SourceItem(str(R.string.credit_text_label), displaySourceName(coin.fonteDati)))
+            add(SourceItem(str(R.string.credit_image_label), displaySourceName(imageSource), coin.urlImmagineFonte))
+        }
         coin.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
     }
     // Senza foto (segnaposto €) non c'è una licenza da dichiarare: prima diceva "Unknown, to be verified".

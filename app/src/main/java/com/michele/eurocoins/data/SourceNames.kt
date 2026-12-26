@@ -25,5 +25,14 @@ fun displaySourceName(fonte: String): String = when (fonte.lowercase(Locale.ENGL
 fun RegularIssueSeries.displayTextSource(): String =
     displaySourceName(CoinTexts.of(this)?.source?.takeIf { it == "ecb" } ?: fonteDati)
 
+/** Una foto dal sito del CFN, l'ufficio numismatico vaticano: dove la BCE non ha ancora la sua (eccezione del 2026-12-26). */
+fun isCfnPhoto(url: String?): Boolean = url?.startsWith("https://www.cfn.va/") == true
+
+/**
+ * Fonte della FOTO di una commemorativa. Quasi sempre è [Coin.fonteDati]; le vaticane del CFN hanno testo e tiratura della
+ * BCE. Si ricava dall'indirizzo: `fonteDati` fa parte della chiave della moneta, e una colonna in più vorrebbe una migrazione.
+ */
+fun Coin.imageSource(): String = if (isCfnPhoto(urlImmagineFonte)) "vaticanstate_cfn" else fonteDati
+
 /** Pagina del type Numista, per il link accanto al N#. */
 fun numistaUrl(numistaId: Int): String = "https://en.numista.com/$numistaId"

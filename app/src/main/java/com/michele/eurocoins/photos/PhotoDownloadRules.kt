@@ -5,6 +5,11 @@ import kotlinx.coroutines.launch
 import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicInteger
 
+internal const val ECB_SITE = "www.ecb.europa.eu"
+
+/** Il sito di una foto: `https://www.cfn.va/…` -> `www.cfn.va`. */
+internal fun siteOf(url: String): String = url.substringAfter("://").substringBefore('/').lowercase()
+
 /** Poche insieme: è il sito della BCE, e nessuno sta aspettando queste foto. */
 internal const val PARALLEL_AHEAD = 2
 
@@ -81,27 +86,31 @@ class FailureGuard(private val maxInARow: Int = MAX_FAILURES_IN_A_ROW) {
 /**
  * Passa [items] in ordine e scarica quelli non ancora pronti, [PARALLEL_AHEAD] insieme. Prima di ognuno [mayGoOn] può
  * aspettare o dire basta. Vero se alla fine non manca niente (tranne le foto che non esistono): non serve più riprovare.
+ * Errori e rifiuti si contano per [site]: se il CFN rifiuta l'app si lasciano le sue foto, non le quasi 900 della BCE.
  */
 internal suspend fun <T> downloadEach(
     items: List<T>,
     isReady: (T) -> Boolean,
     mayGoOn: suspend () -> Boolean,
+    site: (T) -> String = { "" },
     download: suspend (T) -> PhotoOutcome,
 ): Boolean {
-    val guard = FailureGuard()
+    val guards = items.map(site).distinct().associateWith { FailureGuard() }
+    val all = FailureGuard()
     val next = AtomicInteger(0)
     coroutineScope {
         repeat(PARALLEL_AHEAD) {
             launch {
-                while (!guard.stopped) {
+                while (!all.stopped) {
                     val item = items.getOrNull(next.getAndIncrement()) ?: break
-                    if (isReady(item)) continue
-                    if (mayGoOn()) guard.record(download(item)) else guard.stop()
+                    val guard = guards.getValue(site(item))
+                    if (guard.stopped || isReady(item)) continue
+                    if (mayGoOn()) guard.record(download(item)) else all.stop()
                 }
             }
         }
     }
-    return !guard.incomplete
+    return !all.incomplete && guards.values.none { it.incomplete }
 }
 
 /** Impronta di tutte le foto da avere: se è quella dell'ultimo scaricamento finito non c'è niente da fare. */

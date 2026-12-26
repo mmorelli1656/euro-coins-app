@@ -13,7 +13,9 @@ import coil3.request.ImageRequest
 import coil3.request.Options
 import coil3.request.SuccessResult
 import coil3.request.transformations
+import coil3.size.Size
 import coil3.toBitmap
+import com.michele.eurocoins.data.isCfnPhoto
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -64,8 +66,8 @@ class CoinThumbnailFetcher(
 private fun originalRequest(options: Options, thumbnail: CoinThumbnail): ImageRequest =
     ImageRequest.Builder(options.context)
         .data(thumbnail.url)
-        .size(thumbnail.sizePx)
-        .transformations(thumbnail.style.transformations)
+        .size(if (isCfnPhoto(thumbnail.url)) Size.ORIGINAL else Size(thumbnail.sizePx, thumbnail.sizePx))
+        .transformations(thumbnail.transformations)
         .memoryCachePolicy(CachePolicy.DISABLED)
         .inBackground(options.extras[BackgroundPhoto] ?: false)
         .build()

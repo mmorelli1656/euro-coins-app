@@ -33,7 +33,7 @@ class RegularIssuesAssetTest : WithTexts() {
     @Test
     fun everyTaglioHasATextExceptWhereNoSourceIsCurrentEnough() {
         val images = series.flatMap { it.immagini }
-        assertEquals(303, images.size)
+        assertEquals(311, images.size)
         // Senza testo: solo la serie 2026 del Lussemburgo (fonte bcl, più recente della BCE), che
         // non ripiega sul testo BCE perché descriverebbe la serie precedente.
         val withoutText = series.filter { s -> s.immagini.any { it.descrizione == null } }
@@ -51,8 +51,8 @@ class RegularIssuesAssetTest : WithTexts() {
         assumeTrue(hasNumista)
         val images = series.flatMap { it.immagini }
         val designers = images.filter { it.disegnatoreRaw != null }
-        // 287 tagli al 2026-10-18: 257 certi + 30 probabili (erano 176 il 2026-10-15, 25 col solo campo grezzo Numista)
-        assertEquals(287, designers.size)
+        // 295 tagli dal 2026-12-26, con gli 8 del Vaticano 2026 (certi); 287 al 2026-10-18: 257 certi + 30 probabili (erano 176 il 2026-10-15, 25 col solo campo grezzo Numista)
+        assertEquals(295, designers.size)
         assertEquals(30, designers.count { it.disegnatoreProbabile })
         // il flag senza nome non ha senso
         assertTrue(images.none { it.disegnatoreProbabile && it.disegnatoreRaw == null })
@@ -90,6 +90,22 @@ class RegularIssuesAssetTest : WithTexts() {
         assertEquals(text("Monaco", 3, "2 euro"), text("Monaco", 3, "1 euro"))
         // Disegni diversi nella stessa famiglia non si toccano: Croazia 2 euro (mappa) e 50 cent (Tesla).
         assertTrue(text("Croazia", 1, "2 euro") != text("Croazia", 1, "50 cent"))
+    }
+
+    /** Vaticano 2026 (Leone XIV): foto CFN, una per disegno. La tiratura "In sets" di Numista non si mostra, come sempre. */
+    @Test
+    fun theVatican2026SeriesHasItsEightCoinsWithCfnPhotos() {
+        val serie = series.single { it.paese == "Città del Vaticano" && it.ordineCronologico == 6 }
+        assertEquals("Città del Vaticano|6", serie.stableKey)
+        assertEquals(REGULAR_DENOMINATIONS.toSet(), serie.immagini.map { it.taglio }.toSet())
+        assertTrue(serie.immagini.all { isCfnPhoto(it.urlImmagineFonte) && it.fonteDati == "vaticanstate_cfn" })
+        val groups = serie.immagini.groupBy { it.urlImmagineFonte }.values.map { g -> g.map { it.taglio }.toSet() }.toSet()
+        assertEquals(setOf(setOf("1 cent", "2 cent", "5 cent"), setOf("10 cent", "20 cent", "50 cent"), setOf("1 euro"), setOf("2 euro")), groups)
+        assertTrue(serie.immagini.all { it.annoInizio == 2026 && it.annoFine == null && it.tirature.isEmpty() })
+        assumeTrue(hasNumista)
+        assertTrue(serie.immagini.all { it.numistaId != null && it.disegnatoreRaw == "Daniela Longo" && !it.disegnatoreProbabile })
+        // Nessun'altra serie usa foto CFN: l'eccezione è solo questa.
+        assertEquals(8, series.sumOf { s -> s.immagini.count { isCfnPhoto(it.urlImmagineFonte) } })
     }
 
     @Test

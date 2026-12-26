@@ -29,6 +29,9 @@ import java.io.File
 /** Quante foto scaricare insieme dallo stesso sito. Con 10 non si guadagna niente (provato sul telefono il 2026-12-26). */
 private const val PARALLEL_DOWNLOADS = 5
 
+/** Dai siti che non sono la BCE (BCL, CFN: 12 foto in tutto) una alla volta: sono piccoli e non c'è fretta. */
+private const val PARALLEL_DOWNLOADS_ELSEWHERE = 1
+
 /** Segna le richieste di [PhotoDownloader]: nessuno le sta aspettando, le altre passano davanti. */
 val BackgroundPhoto = Extras.Key(default = false)
 
@@ -46,7 +49,7 @@ class CoinPhotos(context: Context) {
     }
 
     // Tutto il resto è quello predefinito di Coil. La cache su disco delle foto originali è il 2% del disco, tra 10 e
-    // 250 MB: le 899 foto di oggi pesano 158 MB (contate il 2026-12-26) e ci stanno.
+    // 250 MB: le 909 foto di oggi pesano 159 MB (contate il 2026-12-26) e ci stanno.
     val imageLoader: ImageLoader = ImageLoader.Builder(context)
         .components {
             add(DownloadQueue(OkHttpNetworkFetcherFactory()))
@@ -76,7 +79,8 @@ class CoinPhotos(context: Context) {
 }
 
 /**
- * Mette in fila gli scaricamenti: [PARALLEL_DOWNLOADS] alla volta, nell'ordine in cui sono chiesti.
+ * Mette in fila gli scaricamenti: [PARALLEL_DOWNLOADS] alla volta dalla BCE, [PARALLEL_DOWNLOADS_ELSEWHERE] dagli altri
+ * siti, nell'ordine in cui sono chiesti.
  * - La stessa foto chiesta due volte insieme (precaricamento e schermata) si scarica una volta sola: la seconda richiesta
  *   aspetta e la trova nella cache su disco. Coil 3.1 la scaricherebbe due volte, metà del traffico della prima Home.
  * - Chi è ancora in fila si può annullare (le righe saltate scorrendo), chi ha iniziato finisce: a metà si butterebbe via
@@ -85,12 +89,14 @@ class CoinPhotos(context: Context) {
  */
 private class DownloadQueue(private val network: Fetcher.Factory<Uri>) : Fetcher.Factory<Uri> {
     private val locks = KeyedLocks()
-    private val slots = Semaphore(PARALLEL_DOWNLOADS)
+    private val ecbSlots = Semaphore(PARALLEL_DOWNLOADS)
+    private val otherSlots = Semaphore(PARALLEL_DOWNLOADS_ELSEWHERE)
 
     override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
         val fetcher = network.create(data, options, imageLoader) ?: return null
         val url = data.toString()
         val background = options.extras[BackgroundPhoto] == true
+        val slots = if (siteOf(url) == ECB_SITE) ecbSlots else otherSlots
         return Fetcher {
             // Già sul telefono: niente fila, nemmeno dietro a chi legge la stessa foto (all'avvio la Home perdeva 30 ms).
             if (imageLoader.diskCache.holds(url)) return@Fetcher fetcher.fetch()

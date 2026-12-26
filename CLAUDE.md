@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (493 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (503 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -81,9 +81,12 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   `scripts\update-commemorative-year.ps1`** (default 2026), che lascia identici gli altri anni e riapplica da solo le regole
   delle monete nazionali (note in inglese dell'asset, nessuna tiratura); poi `scripts\export-mint-letters.ps1`. Il solo
   designer si aggiorna con `scripts\merge-commemorative-designers.ps1`. Guardiani: `NewCoinNotesTest`, `CoinImageDuplicatesTest`.
-- **2026** (dal 2026-12-23): 32 monete, 22 dalla pagina BCE con foto e tiratura, 10 solo dell'emittente nazionale con
-  segnaposto e "—" (mai il numero annunciato, nemmeno se lo riporta Numista). La nota "More coins…" resta finché l'anno non è
-  completo.
+- **2026** (dal 2026-12-23): 32 monete, 22 dalla pagina BCE con foto e tiratura, 10 solo dell'emittente nazionale con "—"
+  (mai il numero annunciato, nemmeno se lo riporta Numista) e, tranne le 2 vaticane, il segnaposto. La nota "More coins…" resta
+  finché l'anno non è completo.
+- **Foto dall'emittente nazionale solo per il Vaticano** (dal CFN, 2026-12-26: 6 commemorative e la serie 6), solo la foto e mai
+  la tiratura annunciata; se la BCE pubblica la sua, vince la BCE. La fonte della foto si ricava dall'indirizzo (`isCfnPhoto`),
+  mai da `fonteDati`, che è nella chiave. Ritaglio proprio: `PaperPhotoFrame`. STORIA.md § Foto del Vaticano dal CFN.
 - **Chiavi congelate**: se una moneta già pubblicata cambia fonte o titolo si aggiunge una riga a `FROZEN_COIN_KEYS`
   (`data/FrozenCoinKeys.kt`) e tiene la prima chiave: niente migrazioni, backup vecchi e nuovi compatibili. Mai togliere
   righe. `PublishedCoinKeysTest` controlla `published_coin_keys.txt`: le chiavi nuove si aggiungono lì a ogni .aab.
@@ -96,10 +99,10 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Se una migrazione aggiunge una colonna già presente nel JSON, alzare `CoinRepository.SEED_VERSION`.
 - **In interfaccia mai i campi grezzi**: paese con `displayCountry()`, titolo con `displayTema()`, zecca con `displayMint()`
   (nome del paese della zecca), licenza con `displayImageLicense()`, fonte con `displaySourceName()`.
-- **Immagini**: mai nell'APK, hotlink alla fonte (BCE, BCL). Le originali stanno nella cache di Coil, le miniature già pronte
+- **Immagini**: mai nell'APK, hotlink alla fonte (BCE, BCL, CFN). Le originali stanno nella cache di Coil, le miniature già pronte
   in `noBackupFilesDir/thumbnails` (pacchetto `photos/`): ogni miniatura si chiede con `thumbnailRequest(CoinThumbnail)`.
-  Se cambia il modo di prepararle si alza `THUMBNAILS_VERSION`. Tutte le foto (899, 158 MB) si scaricano in anticipo ad app
-  aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`). Stato del segnaposto:
+  Se cambia il modo di prepararle si alza `THUMBNAILS_VERSION`. Tutte le foto (909, 159 MB) si scaricano in anticipo ad app
+  aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`; gli errori si contano per sito, fuori dalla BCE una foto alla volta). Stato del segnaposto:
   `painter.state.collectAsState()`, MAI `.value`.
 - **Testi italiani delle monete**: `assets/texts_it.json` (`CoinTexts`), dalle pagine italiane della BCE; tradotti da noi solo
   quelli elencati in `TranslatedTextsTest`. Sono solo da mostrare: `tema` resta inglese perché da lì viene la chiave. Dopo ogni
@@ -241,8 +244,7 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
   widget nelle due lingue, il file CSV salvato, TalkBack e la scelta della lingua nell'app installata da Play. Fuori dal
   repo restano in inglese la scheda di Google Play e la privacy policy: da tradurre a parte.
-- **Dati da correggere** (visti traducendo): il titolo inglese della moneta Lussemburgo 2023 del Granduca Henri è solo
-  "Luxembourg" (serve una riga di chiave congelata); sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
+- **Dati da correggere** (visti traducendo): sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
 - **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
   prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
   con i colori del telefono; widget a posto dopo il riavvio. Collezione identica prima e dopo.
@@ -253,8 +255,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026 e i testi italiani (`italian-texts`,
   unito lì il 2026-12-26), non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
-- **Commemorative 2026 ancora da completare**: 10 senza foto né tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
-  Finlandia Pietilä, Portogallo Gulbenkian). Quando la BCE aggiorna la pagina: passi in NOTES.md della pipeline
+- **Commemorative 2026 ancora da completare**: 10 senza tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
+  Finlandia Pietilä, Portogallo Gulbenkian), 8 anche senza foto (le vaticane l'hanno dal CFN). Quando la BCE aggiorna la pagina: passi in NOTES.md della pipeline
   § "Commemorative 2026", poi lo script dell'app e una riga di chiave congelata per ognuna.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A

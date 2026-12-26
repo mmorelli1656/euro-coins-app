@@ -69,7 +69,7 @@ data class SeriesPeriod(val from: Int?, val to: Int?) {
 
 /**
  * Periodo di [series] dentro [allForCountry]. Inizio: il primo anno delle sue immagini (non prima
- * del 2002); senza immagini (Vaticano 2026, non ancora fotografato) l'anno dopo la fine della
+ * del 2002); senza immagini (il Vaticano 2026 fino alle foto CFN) l'anno dopo la fine della
  * serie precedente. Fine: se TUTTE le sue immagini hanno una fine esplicita, la più tarda; se
  * qualcuna è ancora aperta (Francia 2002: i 5 cent non sono mai cambiati) è la vigilia della serie
  * successiva, e senza successiva la serie è aperta. Stessa logica delle finestre di tempo di

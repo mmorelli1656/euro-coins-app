@@ -97,9 +97,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.SubcomposeAsyncImage
 import coil3.compose.SubcomposeAsyncImageContent
-import coil3.request.ImageRequest
-import coil3.request.transformations
-import com.michele.eurocoins.ui.components.DetailSharpen
+import com.michele.eurocoins.photos.detailPhotoRequest
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MintLetterTable
 import com.michele.eurocoins.data.formatCompactMintage
@@ -328,12 +326,7 @@ private fun DenominationHero(image: RegularIssueImage, owned: Boolean) {
             } else {
                 val context = LocalContext.current
                 SubcomposeAsyncImage(
-                    // Stesso ritaglio del margine delle miniature (RegularIssueImageTrim): senza,
-                    // la moneta risulterebbe più piccola del riquadro, con l'alone bianco attorno.
-                    model = ImageRequest.Builder(context)
-                        .data(image.urlImmagineFonte)
-                        .transformations(RegularIssueImageTrim, DetailSharpen)
-                        .build(),
+                    model = detailPhotoRequest(context, image.urlImmagineFonte, regular = true),
                     contentDescription = image.taglio,
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
@@ -976,7 +969,7 @@ private fun DenominationCreditFooter(series: RegularIssueSeries, image: RegularI
         }
         image.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
     }
-    // Un taglio senza immagine (serie 2026 del Vaticano) non ha licenza da mostrare.
+    // Un taglio senza immagine (1 e 2 euro 2026 del Lussemburgo) non ha licenza da mostrare.
     val license = if (image.licenzaImmagine.isBlank()) null else listOfNotNull(
         str(R.string.license, image.displayImageLicense()),
         image.attribuzioneImmagineRaw?.let { str(R.string.credit, it) },

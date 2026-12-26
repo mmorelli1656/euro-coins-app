@@ -59,6 +59,7 @@ class PhotoDownloader(
                 photos.awaitIdle()
                 context.cacheDir.usableSpace >= MIN_FREE_BYTES
             },
+            site = { siteOf(it.url) },
             download = ::download,
         )
         if (complete) prefs.edit().putString(KEY_DONE, target).apply()

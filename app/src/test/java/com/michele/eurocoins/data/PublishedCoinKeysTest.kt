@@ -101,4 +101,24 @@ class PublishedCoinKeysTest {
         assertEquals("emittente_nazionale|2026|Estonia|sipsik", restored.single().copy(coinKey = coin.stableKey).toBackupItem().coinKey)
         assertNull(FROZEN_COIN_KEYS[coin.stableKey])
     }
+
+    /** Lussemburgo 2023: il titolo sbagliato ("Luxembourg") è nella chiave di chi ha già la moneta, e ci resta. */
+    @Test
+    fun theLuxembourg2023CoinWithTheWrongTitleIsStillOwned() {
+        val old = "ecb|2023|Lussemburgo|luxembourg"
+        assertTrue(old in published)
+        val text = """
+            {"schemaVersion":4,"exportedAt":1,"items":[{"coinKey":"$old","quality":"BU","priceCents":1200,"anno":2023,
+            "paese":"Lussemburgo","tema":"Luxembourg","addedAt":7}]}
+        """.trimIndent()
+        val file = BackupFile.decode(text)
+        val restored = file.items.mapNotNull { it.toCollectionItem() }
+        val coin = coins.single { it.stableKey == restored.single().coinKey }
+        assertEquals("The 25th anniversary of the membership of Grand Duke Henri to the International Olympic Committee", coin.tema)
+        assertEquals(360804, coin.numistaId)
+        assertEquals(BackupStatus.UpToDate, backupStatus(file, restored, emptyList()))
+        // L'altra del 2023 non c'entra, e nessuna moneta ha più per titolo il nome del suo paese.
+        assertEquals(2, coins.count { it.paese == "Lussemburgo" && it.anno == 2023 })
+        assertTrue(coins.none { it.tema == it.zeccaRaw })
+    }
 }
