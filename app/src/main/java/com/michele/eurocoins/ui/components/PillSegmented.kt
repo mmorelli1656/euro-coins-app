@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
@@ -44,8 +45,10 @@ import kotlinx.coroutines.launch
 
 private val PillShape = RoundedCornerShape(50)
 
-// Tema chiaro: traccia più scura della `surfaceContainerHighest` (E4E9E3), così la pillola bianca si stacca anche sulle card bianche.
-private val LightTrack = Color(0xFFDCE2DB)
+// Tema chiaro: traccia un filo più scura della `surfaceContainerHighest`, così la pillola bianca si stacca anche sulle card
+// bianche. Si ricava dal tema in uso (con la palette dell'app viene DCE1DB) e non da un colore fisso: nella schermata
+// "Widget" con i colori del telefono la traccia restava verde.
+private const val LIGHT_TRACK_SHADE = 0.04f
 private val ShadowNear = Color(0x1F0E1A14)
 private val ShadowFar = Color(0x0F0E1A14)
 
@@ -93,7 +96,11 @@ fun PillSegmentedRow(
         }
     }
     val light = colors.background.luminance() > 0.5f
-    val track = if (light) LightTrack else colors.surfaceContainerHighest
+    val track = if (light) {
+        colors.onSurface.copy(alpha = LIGHT_TRACK_SHADE).compositeOver(colors.surfaceContainerHighest)
+    } else {
+        colors.surfaceContainerHighest
+    }
     val thumb = if (light) colors.surface else colors.secondaryContainer
     val selectedText = if (light) colors.onSurface else colors.onSecondaryContainer
     Row(

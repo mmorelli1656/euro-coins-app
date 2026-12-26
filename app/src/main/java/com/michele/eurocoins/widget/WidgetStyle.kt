@@ -14,13 +14,10 @@ enum class WidgetColors(val label: String) {
     }
 }
 
-/** Sotto il 40% il fondo quasi non c'è più e su uno sfondo chiaro le scritte si perdono. */
-const val MIN_WIDGET_OPACITY = 40
-
 /** L'aspetto scelto nelle Impostazioni, uguale per tutti i widget. */
 data class WidgetStyle(
     val colors: WidgetColors = WidgetColors.EURO_COINS,
-    /** Quanto è pieno il fondo, in percentuale: da [MIN_WIDGET_OPACITY] a 100. */
+    /** Quanto è pieno il fondo, in percentuale: da 0 a 100. Allo 0 le scritte stanno direttamente sullo sfondo del telefono (scelta del proprietario). */
     val opacity: Int = 100,
 ) {
     /** Lo stesso valore come alpha di Android (0-255). */
@@ -30,5 +27,5 @@ data class WidgetStyle(
 /** Lo stile salvato: ciò che manca o non si riconosce vale il predefinito, il fondo resta nei limiti. */
 fun widgetStyleOf(colors: String?, opacity: Int): WidgetStyle = WidgetStyle(
     colors = WidgetColors.entries.firstOrNull { it.name == colors } ?: WidgetColors.EURO_COINS,
-    opacity = opacity.coerceIn(MIN_WIDGET_OPACITY, 100),
+    opacity = opacity.coerceIn(0, 100),
 )

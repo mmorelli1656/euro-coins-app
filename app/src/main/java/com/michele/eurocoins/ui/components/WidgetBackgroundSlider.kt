@@ -11,10 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import com.michele.eurocoins.widget.MIN_WIDGET_OPACITY
 import kotlin.math.roundToInt
 
-/** Quanto è pieno il fondo di un widget, dal minimo a 100%: nelle Impostazioni e nella schermata del widget. */
+/** Quanto è pieno il fondo di un widget, da 0 a 100%: nelle Impostazioni e nella schermata del widget. */
 @Composable
 fun WidgetBackgroundSlider(percent: Int, onChange: (Int) -> Unit, onChangeFinished: () -> Unit = {}) {
     Column {
@@ -26,7 +25,7 @@ fun WidgetBackgroundSlider(percent: Int, onChange: (Int) -> Unit, onChangeFinish
             value = percent.toFloat(),
             onValueChange = { onChange(it.roundToInt()) },
             onValueChangeFinished = onChangeFinished,
-            valueRange = MIN_WIDGET_OPACITY.toFloat()..100f,
+            valueRange = 0f..100f,
             modifier = Modifier.semantics { contentDescription = "Widget background" },
         )
     }

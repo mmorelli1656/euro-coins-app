@@ -83,7 +83,7 @@ class WidgetStateTest {
 
     @Test
     fun `lo sfondo salvato resta nei limiti dello slider`() {
-        assertEquals(MIN_WIDGET_OPACITY, widgetStyleOf(null, 0).opacity)
+        assertEquals(0, widgetStyleOf(null, -5).opacity)
         assertEquals(100, widgetStyleOf(null, 250).opacity)
         assertEquals(WidgetStyle(WidgetColors.PHONE, 70), widgetStyleOf("PHONE", 70))
         assertEquals(255, WidgetStyle().alpha)

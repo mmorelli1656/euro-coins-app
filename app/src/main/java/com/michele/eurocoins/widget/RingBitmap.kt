@@ -17,11 +17,11 @@ import kotlin.math.roundToInt
 // Le immagini sono maschere bianche: il colore lo dà il widget (tint), così può seguire il tema e i colori del
 // telefono senza ridisegnarle. Della traccia resta solo la trasparenza.
 private const val MASK = 0xFFFFFFFF.toInt()
-private const val TRACK_MASK = 0x38FFFFFF
+// La traccia è al 45% (nella Home 22%): sui widget sotto c'è lo sfondo del telefono, che al 22% ci passava attraverso.
+private const val TRACK_MASK = 0x73FFFFFF
 
-/** Percentuale: 14 dp nell'anello da 64 della Home, qui un po' più piccola perché non tocchi il "+". */
+/** Percentuale: 14 dp nell'anello da 64 della Home, qui un po' più piccola. */
 private const val LABEL_RATIO = 0.2f
-
 
 /** Le due parti dell'anello, da colorare diversamente. */
 internal class RingMasks(

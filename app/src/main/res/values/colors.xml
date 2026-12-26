@@ -13,5 +13,5 @@
     <color name="widget_line">@color/widget_line_light</color>
     <!-- Il "+": menta e inchiostro verde, uguali nei due temi. -->
     <color name="widget_ring">#86D3B4</color>
-    <color name="widget_track">#38E6ECE8</color>
+    <color name="widget_track">#73E6ECE8</color>
 </resources>
