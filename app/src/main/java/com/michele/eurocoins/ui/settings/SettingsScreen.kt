@@ -212,11 +212,11 @@ fun SettingsScreen(
                             onClick = onCatalogsClick,
                         ) { OpensArrow() }
                         RowDivider()
-                        // L'esito ("Saved 298 entries.") prende il posto del sottotitolo, che da solo non c'è.
+                        // L'esito ("Saved 298 entries.") prende il posto del sottotitolo.
                         ActionRow(
                             icon = Icons.Outlined.TableView,
                             title = str(R.string.pro_csv_title),
-                            subtitle = exportMessage?.text,
+                            subtitle = exportMessage?.text ?: str(R.string.csv_row_text),
                             subtitleIsError = exportMessage?.isError == true,
                             announceSubtitle = true,
                             onClick = {

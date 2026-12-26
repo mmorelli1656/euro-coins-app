@@ -55,11 +55,16 @@ import com.michele.eurocoins.ui.theme.appBarColors
 /**
  * La card "Duplicates" di Statistics (Pro, 2026-12-25, mockup approvato): quante monete avanzano e il tocco che apre la
  * pagina con l'elenco. Una pagina unica per i due cataloghi e non un filtro nelle liste, che li dividerebbe in due posti.
+ * Senza doppioni resta, con una frase e niente da toccare: sparendo, chi la cercava non la trovava (proprietario, 2026-12-26).
  */
 @Composable
 internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
     val locked = LocalLockedStats.current
     StatCard(StatsCard.DUPLICATES.title, StatsCard.DUPLICATES.icon) {
+        if (duplicates.isEmpty) {
+            Hint(str(R.string.no_duplicates))
+            return@StatCard
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

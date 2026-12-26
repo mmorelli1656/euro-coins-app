@@ -616,7 +616,7 @@ giorno: vedi la sezione sopra.
 - **Togliere**: la conferma dice quante monete sono in tutto e che la nota va via; compare anche togliendo tutte le spunte e
   premendo Save, se c'è una nota. In Simple mode una moneta con più copie o con una nota chiede sempre conferma.
 - **Liste**: "×N" sull'angolo della foto somma SOLO le voci doppie (`duplicateCount`): 2002 ×2, 2003 e 2004 dice ×2, non ×4.
-- **Duplicates**: card in Statistics, solo se c'è almeno un doppione, che apre una pagina unica per i due cataloghi
+- **Duplicates**: card in Statistics (dal 2026-12-26 sempre, anche senza doppioni: "No duplicates yet…"), che apre una pagina unica per i due cataloghi
   (`ui/insights/Duplicates.kt`, `data/Duplicates.kt`), una riga per voce. Scartati il filtro nelle liste, che li divideva in due
   posti, e la condivisione.
 - **Senza Pro**: una sola riga con il lucchetto in fondo al pannello. Con il Pro perso copie e note si leggono ("Edit copies and
@@ -1190,6 +1190,12 @@ e senza Pro), guida iniziale (le righe spente non rispondono), History, Statisti
 tedesca e di una Regular. Corretti lì: titolo delle righe a 16 sp, "Un tocco, senza dettagli" (andavano a capo) e il libro di
 Cataloghi, `AutoStories` al posto di `MenuBook` (mezza pagina piena, pesava più delle altre icone). Non visti: il "+" del
 suggerimento di Milestones (c'è solo senza obiettivi, e toglierli avrebbe cambiato il backup vero) e TalkBack dal vivo.
+
+**Ripresa dei sottotesti** (2026-12-26): il proprietario ha trovato troppo corto quello di Simple mode ("prima era più esplicativo"),
+e così anche CSV e zecche. Tornati completi, anche su due o tre righe: cosa manca in Simple mode, "Your collection as a
+spreadsheet", le lettere A D F G J e, con il Pro, che nascondere le zecche non toglie i dati. Un sottotesto si accorcia solo se
+non toglie un'informazione. Restano tolti "Tap…" accanto a una freccia, "Danger zone" e "Opens first in…" (lo dice il titolo).
+La card **Duplicates** ora c'è sempre: senza doppioni spariva, e il proprietario l'ha cercata senza trovarla.
 
 ### Backup su Google Drive
 

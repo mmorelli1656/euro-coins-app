@@ -135,7 +135,7 @@ fun CatalogSettingsScreen(
                 if (isPro) {
                     SwitchRow(
                         title = str(R.string.show_mints),
-                        subtitle = str(R.string.show_mints_text),
+                        subtitle = str(R.string.show_mints_text_pro),
                         checked = showMints,
                         onCheckedChange = settingsViewModel::setShowMints,
                         icon = Icons.Outlined.Factory,

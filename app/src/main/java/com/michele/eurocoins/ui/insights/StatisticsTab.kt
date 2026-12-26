@@ -149,8 +149,7 @@ private fun StatisticsCards(
         layout.visible.forEach { card ->
             when (card) {
                 StatsCard.COLLECTION -> YourCollectionCard(stats, onCommemorativeOwned, onRegularOwned)
-                // Senza doppioni la card non esce, come Expenses senza prezzi: non avrebbe niente da aprire.
-                StatsCard.DUPLICATES -> if (!stats.duplicates.isEmpty) DuplicatesCard(stats.duplicates, onDuplicates)
+                StatsCard.DUPLICATES -> DuplicatesCard(stats.duplicates, onDuplicates)
                 StatsCard.PROGRESS -> ProgressCard(stats, onCommemorativeCountry, onRegularCountry, onYear, onValue)
                 StatsCard.MILESTONES -> MilestonesCard(stats, goals, onBadgeGo)
                 StatsCard.BADGES -> BadgesCard(stats.badges, onBadgeGo)

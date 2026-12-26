@@ -152,7 +152,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Pannello Pro** (`ProSheet`, 2026-12-26): l'unico posto da cui si compra. Lo aprono la scheda "Go Pro" delle Impostazioni
   (prezzo compreso) e ogni invito dell'app, senza lasciare la schermata; cinque righe con icone dello stesso stile (mai emoji).
 - **Insights**: History, Coins, Statistics (Pro; card personalizzabili; da Free pagina sfocata con l'invito, "non si deve
-  leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile.
+  leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
@@ -188,7 +188,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Simboli delle note**: "i" verde solo se si tocca e apre una spiegazione; punto esclamativo oro = dato incerto; triangolo
   rosso = si sta per perdere qualcosa. Ogni altra nota è testo grigio senza simbolo (`InfoNote`).
 - **Impostazioni** (2026-12-26, `SettingsRows.kt`): una card per gruppo, titoli piccoli e grigi, icona grigia per ogni riga, al
-  massimo un sottotitolo; Reset in fondo, da solo.
+  massimo un sottotitolo, che va anche su due o tre righe se accorciarlo toglie un'informazione; Reset in fondo, da solo.
 - **Tipografia**: serif solo per i titoli delle barre in alto, i titoli delle due schede della Home e gli
   anni/tagli grandi di Years e Values; il resto sans.
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
