@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
@@ -98,14 +97,9 @@ private const val KIND_YEAR_COMMON = "year-common"
 private const val KIND_COUNTRY = "country"
 private const val KIND_ALL = "all"
 
-/** Porta alle Impostazioni (dove sta la card Pro): l'invito "Go Pro" delle viste riservate al Pro. */
-fun NavController.openSettings() {
-    navigate(ROUTE_SETTINGS) { launchSingleTop = true }
-}
-
 /**
- * [navController] arriva da `MainActivity`, che lo usa anche per fornire `LocalProAccess` (il Pro e "dove
- * portare chi non ce l'ha") a tutte le schermate sotto, senza che sappiano di navigazione né di Play Billing.
+ * `LocalProAccess` (il Pro e il pannello per chi non ce l'ha) lo fornisce `MainActivity` a tutte le schermate sotto, senza
+ * che sappiano di Play Billing.
  */
 @Composable
 fun EuroCoinsNavHost(

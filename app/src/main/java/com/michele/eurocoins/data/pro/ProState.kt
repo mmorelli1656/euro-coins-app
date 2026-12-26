@@ -4,14 +4,29 @@ package com.michele.eurocoins.data.pro
  * Stato del Pro come lo vede la UI. [isPro] viene dall'ultimo esito noto del Play Store (salvato in
  * locale: un utente Pro offline non deve perdere le funzioni Pro); [price] è il prezzo già formattato
  * da Play nella valuta dell'utente, vuoto finché il prodotto non è stato caricato; [message] è un
- * testo d'uso per l'utente (mai tecnico) dopo un acquisto o un ripristino.
+ * testo d'uso per l'utente (mai tecnico) dopo un acquisto o un ripristino. [pending] = Play ha un pagamento
+ * ancora in attesa: a differenza di [message] non sparisce chiudendo il pannello, o si inviterebbe a pagare di nuovo.
  */
 data class ProState(
     val isPro: Boolean = false,
     val price: String? = null,
     val busy: Boolean = false,
     val message: String? = null,
+    val pending: Boolean = false,
 )
+
+internal const val PENDING_MESSAGE = "Payment pending. Pro unlocks when it completes."
+
+/** Cosa dire accanto all'acquisto: l'ultimo esito, o che un pagamento è in attesa. Con il Pro attivo niente. */
+val ProState.note: String?
+    get() = if (isPro) null else message ?: PENDING_MESSAGE.takeIf { pending }
+
+/** Il pulsante d'acquisto è toccabile: non mentre si parla con Play, né con un pagamento già in attesa. */
+val ProState.canUnlock: Boolean
+    get() = !busy && !pending && !isPro
+
+/** Il pulsante d'acquisto con il prezzo di Play; senza prezzo (offline) solo "Unlock", mai un prezzo scritto da noi. */
+fun unlockLabel(price: String?): String = if (price.isNullOrBlank()) "Unlock" else "Unlock for $price"
 
 /** Un acquisto del Play Store ridotto a ciò che serve alla decisione, per poterla provare senza la libreria. */
 data class PurchaseSnapshot(val productIds: List<String>, val purchased: Boolean, val pending: Boolean)

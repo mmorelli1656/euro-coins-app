@@ -46,6 +46,14 @@ fun planCommemorativeSave(
     return kept + written
 }
 
+/**
+ * Le voci salvate che la bozza di un pannello aperto non ha ancora. Serve quando il Pro si sblocca con il pannello GIÀ
+ * aperto (dal 2026-12-26 si compra senza lasciarlo): da quel momento il salvataggio vale per tutte le zecche, e le voci con
+ * zecca che il pannello non vedeva (rimaste da un Pro perso) verrebbero cancellate. Una voce che l'utente ha già tolto dalla
+ * bozza ha la sua chiave in [draft] e non torna.
+ */
+internal fun <T, K> missingFromDraft(saved: List<T>, draft: Set<K>, key: (T) -> K): List<T> = saved.filter { key(it) !in draft }
+
 /** Le monete oltre la prima da scrivere: quelle indicate, altrimenti quelle che la voce aveva già. */
 private fun othersToSave(entered: List<CoinCopy>?, saved: OwnedCoins?): List<CoinCopy> =
     (entered?.map { it.copy(note = cleanNote(it.note)) } ?: saved?.coins()?.drop(1).orEmpty()).take(MAX_COPIES - 1)

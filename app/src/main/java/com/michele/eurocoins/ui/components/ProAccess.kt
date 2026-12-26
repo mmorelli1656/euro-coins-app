@@ -25,9 +25,9 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.data.MintLetters
 
 /**
- * Se l'utente ha il Pro e dove portarlo se non ce l'ha. Fornito da `EuroCoinsNavHost` (che conosce il
- * `NavController`): le schermate non sanno niente di Play Billing, chiedono solo "è Pro?" e, per l'invito,
- * [onGoPro] porta alle Impostazioni, dove sta la card con il prezzo (resta l'unico punto che avvia l'acquisto).
+ * Se l'utente ha il Pro e cosa fare se non ce l'ha. Fornito da `MainActivity`: le schermate non sanno niente di Play
+ * Billing, chiedono solo "è Pro?" e, per l'invito, [onGoPro] apre sopra di loro il pannello del Pro ([ProSheet]), l'unico
+ * punto che avvia l'acquisto.
  */
 @Immutable
 class ProAccess(val isPro: Boolean, val onGoPro: () -> Unit)
@@ -47,7 +47,7 @@ val LocalShowMints = compositionLocalOf { true }
 
 /**
  * Invito al Pro per il dettaglio per zecca (2026-10-11, mockup approvato): dice cosa si ottiene in una frase,
- * "Not now" a sinistra e "Go Pro" pieno a pillola, come il pulsante della card Pro delle Impostazioni.
+ * "Not now" a sinistra e "Go Pro" pieno a pillola, che apre [ProSheet].
  */
 @Composable
 fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -32,9 +33,9 @@ import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalQuickAdd
 import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.ProAccess
+import com.michele.eurocoins.ui.components.ProSheet
 import com.michele.eurocoins.ui.detail.LocalSwipeHint
 import com.michele.eurocoins.ui.navigation.EuroCoinsNavHost
-import com.michele.eurocoins.ui.navigation.openSettings
 import com.michele.eurocoins.ui.theme.EuroCoinsTheme
 import com.michele.eurocoins.ui.theme.ThemeMode
 import com.michele.eurocoins.widget.WidgetRequest
@@ -106,8 +107,18 @@ class MainActivity : ComponentActivity() {
                     val showMints by app.userSettings.showMints.collectAsState()
                     val navController = rememberNavController()
                     val pro by billing.state.collectAsState()
-                    val proAccess = remember(pro.isPro, navController) {
-                        ProAccess(isPro = pro.isPro, onGoPro = { navController.openSettings() })
+                    // Il pannello del Pro sta qui, sopra la navigazione: si apre da qualunque schermata senza lasciarla.
+                    var proSheetOpen by rememberSaveable { mutableStateOf(false) }
+                    val proAccess = remember(pro.isPro) {
+                        ProAccess(
+                            isPro = pro.isPro,
+                            onGoPro = {
+                                // Via l'esito di prima ("No purchase found…"), e un prezzo mancante si richiede a Play.
+                                billing.clearMessage()
+                                billing.refresh()
+                                proSheetOpen = true
+                            },
+                        )
                     }
                     val coinNotes by app.repository.notes.collectAsState(app.repository.notesNow)
                     val regularNotes by app.regularIssueRepository.notes.collectAsState(app.regularIssueRepository.notesNow)
@@ -135,6 +146,16 @@ class MainActivity : ComponentActivity() {
                             widgetRequest = widgetRequest,
                             onWidgetRequestHandled = { widgetRequest = null },
                         )
+                        if (proSheetOpen) {
+                            ProSheet(
+                                state = pro,
+                                onUnlock = { billing.purchase(this@MainActivity) },
+                                onDismiss = {
+                                    proSheetOpen = false
+                                    billing.clearMessage()
+                                },
+                            )
+                        }
                     }
                 }
             }

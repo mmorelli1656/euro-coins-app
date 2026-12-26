@@ -93,8 +93,12 @@ class ProBilling(context: Context) {
 
     fun clearMessage() = _state.update { it.copy(message = null) }
 
-    /** Apre la schermata di acquisto di Play. Senza prodotto caricato (offline, app non in Play) spiega e basta. */
+    /**
+     * Apre la schermata di acquisto di Play. Senza prodotto caricato (offline, app non in Play) spiega e basta. Un secondo
+     * tocco mentre si è occupati non fa niente (il pulsante si spegne solo al disegno successivo).
+     */
     fun purchase(activity: Activity) {
+        if (!_state.value.canUnlock) return
         scope.launch {
             _state.update { it.copy(busy = true, message = null) }
             if (!connect()) return@launch fail(UNAVAILABLE)
@@ -113,17 +117,18 @@ class ProBilling(context: Context) {
         }
     }
 
+    /** Una verifica silenziosa non tocca `busy`: potrebbe finire mentre un acquisto è in corso e riaccendere il pulsante. */
     private suspend fun sync(userInitiated: Boolean) {
         if (userInitiated) _state.update { it.copy(busy = true, message = null) }
         if (!connect()) {
-            if (userInitiated) fail(UNAVAILABLE) else _state.update { it.copy(busy = false) }
+            if (userInitiated) fail(UNAVAILABLE)
             return
         }
         if (productDetails == null) loadProductDetails()
         val result = client.queryPurchasesAsync(QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build())
         if (result.billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
             // Verifica fallita: non è un "no", il valore salvato resta com'era.
-            if (userInitiated) fail(UNAVAILABLE) else _state.update { it.copy(busy = false) }
+            if (userInitiated) fail(UNAVAILABLE)
             return
         }
         val ownership = applyPurchases(result.purchasesList)
@@ -134,8 +139,6 @@ class ProBilling(context: Context) {
                 Ownership.NONE -> "No purchase found on this Google account."
             }
             _state.update { it.copy(busy = false, message = message) }
-        } else {
-            _state.update { it.copy(busy = false) }
         }
     }
 
@@ -176,7 +179,7 @@ class ProBilling(context: Context) {
             .forEach { client.acknowledgePurchase(AcknowledgePurchaseParams.newBuilder().setPurchaseToken(it.purchaseToken).build()) }
         val pro = resolveCachedPro(previous = prefs.getBoolean(KEY_IS_PRO, false), ownership = ownership)
         prefs.edit().putBoolean(KEY_IS_PRO, pro).apply()
-        _state.update { it.copy(isPro = effectivePro(pro, debugMode())) }
+        _state.update { it.copy(isPro = effectivePro(pro, debugMode()), pending = ownership == Ownership.PENDING) }
         return ownership
     }
 
@@ -225,6 +228,5 @@ class ProBilling(context: Context) {
         const val KEY_DEBUG_PRO = "debug_pro"
         const val KEY_DEBUG_MODE = "debug_pro_mode"
         const val UNAVAILABLE = "Google Play is unavailable. Try again later."
-        const val PENDING_MESSAGE = "Payment pending. Pro unlocks when it completes."
     }
 }

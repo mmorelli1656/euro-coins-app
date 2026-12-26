@@ -1,10 +1,12 @@
 package com.michele.eurocoins.ui.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
@@ -19,10 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.ui.backup.SettingsCard
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.components.InfoNote
+import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.regular.RegularBrowseMode
 import com.michele.eurocoins.ui.theme.appBarColors
 
@@ -135,7 +139,11 @@ fun CatalogSettingsScreen(
             // Sta qui e non in "Collection" (2026-10-12): come "Hide microstates" mostra o nasconde una parte dei
             // cataloghi, non è un comportamento come Quick add. Opzione del Pro: senza, bloccata.
             SectionHeader("German mints")
-            SettingsCard {
+            // Da bloccata tutta la card apre il pannello del Pro: la nota dice "Go Pro to unlock." e deve portare da qualche parte.
+            val goPro = LocalProAccess.current.onGoPro
+            SettingsCard(
+                modifier = if (isPro) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = "Go Pro", onClick = goPro),
+            ) {
                 SwitchRow(
                     title = "Show mints",
                     subtitle = "Mint letters on German coins",
