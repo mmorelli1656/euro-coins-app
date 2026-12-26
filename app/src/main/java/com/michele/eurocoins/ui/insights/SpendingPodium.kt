@@ -26,17 +26,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -45,21 +41,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImagePainter
-import coil3.compose.SubcomposeAsyncImage
-import coil3.compose.SubcomposeAsyncImageContent
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.SpentItem
 import com.michele.eurocoins.data.SpentTarget
 import com.michele.eurocoins.data.formatPurchaseDate
+import com.michele.eurocoins.photos.CoinThumbnail
+import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.components.CoinThumbnailRing
-import com.michele.eurocoins.ui.components.ThumbnailColorFilter
-import com.michele.eurocoins.ui.components.ThumbnailFilterQuality
-import com.michele.eurocoins.ui.components.ThumbnailSharpen
-import com.michele.eurocoins.ui.components.thumbnailRequest
-import com.michele.eurocoins.ui.regular.RegularThumbnailTransformations
+import com.michele.eurocoins.ui.components.CoinThumbnailPhoto
 
 /** Con meno di tre voci con prezzo il podio non si fa: le righe stanno già tutte nella card. */
 private const val PODIUM_MIN_ITEMS = 3
@@ -247,30 +237,16 @@ internal fun CoinDisc(imageUrl: String?, isRegular: Boolean, description: String
         if (url == null) {
             SpentPlaceholder(withEuro = true)
         } else {
-            val context = LocalContext.current
-            val sizePx = with(LocalDensity.current) { size.roundToPx() }
-            val request = remember(url, sizePx, isRegular) {
-                val transformations = if (isRegular) RegularThumbnailTransformations else listOf(ThumbnailSharpen)
-                thumbnailRequest(context, url, sizePx, transformations)
-            }
-            SubcomposeAsyncImage(
-                model = request,
+            CoinThumbnailPhoto(
+                thumbnail = CoinThumbnail(
+                    url = url,
+                    sizePx = with(LocalDensity.current) { size.roundToPx() },
+                    style = if (isRegular) ThumbnailStyle.REGULAR else ThumbnailStyle.COMMEMORATIVE,
+                ),
                 contentDescription = description,
-                contentScale = ContentScale.Crop,
-                filterQuality = ThumbnailFilterQuality,
-                colorFilter = ThumbnailColorFilter,
-                modifier = Modifier.fillMaxSize(),
-            ) {
-                // MAI painter.state.value (è uno StateFlow): vedi STORIA.md § "Stato di SubcomposeAsyncImage".
-                when (painter.state.collectAsState().value) {
-                    is AsyncImagePainter.State.Success -> {
-                        SubcomposeAsyncImageContent()
-                        CoinThumbnailRing()
-                    }
-                    is AsyncImagePainter.State.Error -> SpentPlaceholder(withEuro = true)
-                    else -> SpentPlaceholder(withEuro = false)
-                }
-            }
+                waiting = { SpentPlaceholder(withEuro = false) },
+                missing = { SpentPlaceholder(withEuro = true) },
+            )
         }
     }
 }

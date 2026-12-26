@@ -1,0 +1,98 @@
+package com.michele.eurocoins.photos
+
+import com.michele.eurocoins.ui.components.prefetchWindow
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.atomic.AtomicInteger
+
+class ThumbnailStoreTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val coin = CoinThumbnail("https://www.ecb.europa.eu/a.jpg", 208, ThumbnailStyle.COMMEMORATIVE)
+
+    @Test
+    fun `chiave diversa se cambia la foto, la misura o la preparazione`() {
+        val others = listOf(coin.copy(url = "https://www.ecb.europa.eu/b.jpg"), coin.copy(sizePx = 168), coin.copy(style = ThumbnailStyle.REGULAR))
+        others.forEach {
+            assertNotEquals(coin.key, it.key)
+            assertNotEquals(coin.fileName, it.fileName)
+        }
+        assertEquals(coin.fileName, coin.copy().fileName)
+        assertTrue("l'intensità della nitidezza è nella chiave", coin.key.contains("ThumbnailSharpen-0.9"))
+    }
+
+    @Test
+    fun `il riordino toglie le versioni vecchie e i file a metà`() {
+        val root = folder.root
+        val old = File(root, "v0/x.webp").apply { parentFile!!.mkdirs(); writeText("x") }
+        val good = File(root, "v1/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("foto") }
+        val half = File(root, "v1/y.webp.1.tmp").apply { writeText("y") }
+        val store = ThumbnailStore(root)
+        store.tidy()
+        assertFalse(old.exists())
+        assertFalse(half.exists())
+        assertTrue(good.exists())
+        assertTrue(store.has(coin))
+        assertFalse(store.has(coin.copy(sizePx = 100)))
+    }
+
+    @Test
+    fun `oltre il tetto si tolgono le più vecchie, quanto basta`() {
+        val files = listOf(StoredFile("c", 40, 3), StoredFile("a", 40, 1), StoredFile("b", 40, 2))
+        assertEquals(emptyList<String>(), filesToDrop(files, 120))
+        assertEquals(listOf("a"), filesToDrop(files, 100))
+        assertEquals(listOf("a", "b"), filesToDrop(files, 50))
+    }
+
+    @Test
+    fun `una scrittura fallita non lascia niente e non fa errore`() {
+        val target = File(folder.root, "v1/z.webp")
+        writeAtomically(target) { throw IOException("disco pieno") }
+        writeAtomically(target) { false }
+        assertFalse(target.exists())
+        assertEquals(0, target.parentFile!!.listFiles()!!.size)
+        writeAtomically(target) { it.write(1); true }
+        assertEquals(1L, target.length())
+    }
+
+    @Test
+    fun `due richieste della stessa foto vanno una alla volta, foto diverse no`() = runBlocking {
+        val locks = KeyedLocks()
+        val inside = AtomicInteger()
+        var most = 0
+        repeat(5) {
+            launch(Dispatchers.Default) {
+                locks.withLock("a") {
+                    most = maxOf(most, inside.incrementAndGet())
+                    delay(5)
+                    inside.decrementAndGet()
+                }
+            }
+        }
+        locks.withLock("b") { locks.withLock("c") { } }
+        coroutineContext[kotlinx.coroutines.Job]!!.children.forEach { it.join() }
+        assertEquals(1, most)
+        assertEquals("nessun lucchetto dimenticato", 0, locks.size)
+    }
+
+    @Test
+    fun `il precaricamento parte dalle righe visibili e resta nell'elenco`() {
+        assertEquals((0..33).toList(), prefetchWindow(0, 9, 600))
+        assertEquals((300..333) + (299 downTo 292), prefetchWindow(300, 309, 600))
+        assertEquals((590..599) + (589 downTo 582), prefetchWindow(590, 599, 600))
+        assertEquals("intestazione visibile", (0..32).toList(), prefetchWindow(-1, 8, 600))
+        assertEquals(emptyList<Int>(), prefetchWindow(-1, -1, 0))
+    }
+}

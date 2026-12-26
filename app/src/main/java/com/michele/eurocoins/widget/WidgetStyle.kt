@@ -19,7 +19,7 @@ enum class WidgetColors(@param:StringRes private val labelRes: Int) {
     }
 }
 
-/** L'aspetto scelto nelle Impostazioni, uguale per tutti i widget. */
+/** L'aspetto di un widget, scelto nella sua schermata ([WidgetConfigActivity]). */
 data class WidgetStyle(
     val colors: WidgetColors = WidgetColors.EURO_COINS,
     /** Quanto è pieno il fondo, in percentuale: da 0 a 100. Allo 0 le scritte stanno direttamente sullo sfondo del telefono (scelta del proprietario). */

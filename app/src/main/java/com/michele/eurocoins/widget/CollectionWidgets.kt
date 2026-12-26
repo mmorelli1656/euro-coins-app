@@ -162,7 +162,7 @@ object CollectionWidgets {
         val (width, height) = size(manager, id, kind)
         val layout = widgetLayout(width / kind.catalogs.size, height)
         val theme = state?.theme ?: ThemeMode.SYSTEM
-        val style = chosen ?: WidgetStyles.get(context, id) ?: state?.style ?: WidgetStyle()
+        val style = chosen ?: WidgetStyles.get(context, id) ?: WidgetStyle()
         val colors = palette(style.colors, theme)
 
         val frame = RemoteViews(context.packageName, R.layout.widget_frame)

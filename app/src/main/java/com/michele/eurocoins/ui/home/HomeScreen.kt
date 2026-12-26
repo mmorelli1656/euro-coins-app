@@ -60,8 +60,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
-import coil3.transform.Transformation
+import com.michele.eurocoins.photos.ThumbnailStyle
+import com.michele.eurocoins.photos.inBackground
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -71,7 +71,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
-import com.michele.eurocoins.ui.regular.RegularIssueImageTrim
 import com.michele.eurocoins.ui.components.CollectionProgressRing
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
@@ -125,23 +124,6 @@ fun HomeScreen(
         onShown = { viewModel.lastShownRegularOwned = it },
     )
 
-    // Precarica le foto del set di domani (con la rotazione accesa): domani la Home è già pronta, anche
-    // senza rete se oggi l'app è stata aperta online. Coil le tiene nella cache su disco.
-    val context = LocalContext.current
-    LaunchedEffect(state.nextShowcase) {
-        val loader = SingletonImageLoader.get(context)
-        state.nextShowcase.forEach { coin ->
-            coin.urlImmagineFonte?.let { loader.enqueue(ImageRequest.Builder(context).data(it).build()) }
-        }
-    }
-    // Stessa cosa per Regular Issues: stesso meccanismo, URL diretti invece di Coin.
-    LaunchedEffect(state.regularIssueNextShowcase) {
-        val loader = SingletonImageLoader.get(context)
-        state.regularIssueNextShowcase.filterNotNull().forEach { url ->
-            loader.enqueue(ImageRequest.Builder(context).data(url).build())
-        }
-    }
-
     // Foto effettivamente mostrate per slot: quando le 4 sono arrivate, quel set diventa il ripiego per
     // le aperture in cui le foto del giorno non si caricano (vedi `ShowcaseCoin`). Nessuna dissolvenza né
     // attesa: le monete sono lì appena la foto è decodificata (dalla cache su disco, se c'è).
@@ -154,6 +136,18 @@ fun HomeScreen(
         if (regularShown.size == SHOWCASE_SIZE) {
             viewModel.saveLastRegularIssueShowcase((0 until SHOWCASE_SIZE).map { regularShown.getValue(it) })
         }
+    }
+
+    // Precarica le foto dei set di domani (con la rotazione accesa): domani la Home è già pronta, anche senza rete se oggi
+    // l'app è stata aperta online. Solo quando le 8 di oggi sono arrivate: alla prima apertura rallentavano proprio quelle.
+    val context = LocalContext.current
+    val todayReady = shown.size == SHOWCASE_SIZE && regularShown.size == SHOWCASE_SIZE
+    LaunchedEffect(todayReady, state.nextShowcase, state.regularIssueNextShowcase) {
+        if (!todayReady) return@LaunchedEffect
+        val loader = SingletonImageLoader.get(context)
+        val tomorrow = state.nextShowcase.mapNotNull { it.urlImmagineFonte }.map { showcaseRequest(context, it, ThumbnailStyle.HOME) } +
+            state.regularIssueNextShowcase.filterNotNull().map { showcaseRequest(context, it, ThumbnailStyle.HOME_REGULAR) }
+        tomorrow.forEach { loader.enqueue(it.newBuilder(context).inBackground(true).build()) }
     }
 
     Scaffold(
@@ -538,7 +532,7 @@ private fun RegularIssuesCard(
                         tint = onFill.copy(alpha = 0.10f),
                         onLoaded = { url -> onSlotLoaded(i, url) },
                         fallback = { RegularCoin(RegularCoins[i], size) },
-                        transformations = listOf(RegularIssueImageTrim),
+                        style = ThumbnailStyle.HOME_REGULAR,
                     )
                 }
             },
@@ -582,7 +576,7 @@ private fun ShowcaseCoin(
     tint: Color,
     onLoaded: (String) -> Unit,
     fallback: @Composable () -> Unit,
-    transformations: List<Transformation> = emptyList(),
+    style: ThumbnailStyle = ThumbnailStyle.HOME,
 ) {
     val context = LocalContext.current
     var attempt by remember(urls) { mutableIntStateOf(0) }
@@ -593,7 +587,7 @@ private fun ShowcaseCoin(
             fallback()
         } else if (url != null) {
             AsyncImage(
-                model = remember(url, transformations) { showcaseRequest(context, url, transformations) },
+                model = remember(url, style) { showcaseRequest(context, url, style) },
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
                 onSuccess = { onLoaded(url) },

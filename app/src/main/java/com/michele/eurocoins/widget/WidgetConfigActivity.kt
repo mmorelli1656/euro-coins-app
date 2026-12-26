@@ -77,7 +77,7 @@ class WidgetConfigActivity : ComponentActivity() {
         // Dietro la barra di stato c'è lo sfondo del telefono: icone chiare.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
 
-        val initial = WidgetStyles.get(this, id) ?: app.userSettings.widgetStyle.value
+        val initial = WidgetStyles.get(this, id) ?: WidgetStyle()
         setContent {
             val themeMode by app.themePreference.mode.collectAsState()
             val darkTheme = when (themeMode) {

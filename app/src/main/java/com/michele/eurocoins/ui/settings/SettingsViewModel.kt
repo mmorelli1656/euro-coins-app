@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.widget.WidgetStyle
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.CsvFormat
@@ -44,8 +43,6 @@ class SettingsViewModel(
     val quickAdd: StateFlow<Boolean> = settings.quickAdd
     val showMints: StateFlow<Boolean> = settings.showMints
     val themeMode: StateFlow<ThemeMode> = themePreference.mode
-    val widgetStyle: StateFlow<WidgetStyle> = settings.widgetStyle
-    fun setWidgetStyle(style: WidgetStyle) = settings.setWidgetStyle(style)
 
     /**
      * Monete possedute (commemorative in almeno una qualità, tagli di Regular Issues in almeno

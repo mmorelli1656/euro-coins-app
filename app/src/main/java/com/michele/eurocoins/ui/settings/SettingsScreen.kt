@@ -8,8 +8,6 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
-import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.data.collectionCsvFileName
 import com.michele.eurocoins.ui.components.CsvExportProPrompt
 import com.michele.eurocoins.ui.components.LocalProAccess
@@ -127,7 +125,6 @@ fun SettingsScreen(
     val proState by billing.state.collectAsState()
     val isPro = proState.isPro
     val themeMode by settingsViewModel.themeMode.collectAsState()
-    val widgetStyle by settingsViewModel.widgetStyle.collectAsState()
     val owned by settingsViewModel.ownedCounts.collectAsState()
     val backupState by backupViewModel.state.collectAsState()
     var confirmReset by remember { mutableStateOf(false) }
@@ -263,30 +260,6 @@ fun SettingsScreen(
                                 onSelect = settingsViewModel::setThemeMode,
                             )
                         }
-                    }
-
-                    SectionHeader(str(R.string.widgets))
-                    SettingsCard {
-                        // I colori del telefono esistono da Android 12: prima c'è solo la trasparenza.
-                        if (WidgetColors.phoneAvailable) {
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(str(R.string.colors), style = MaterialTheme.typography.titleMedium)
-                                SegmentedChoice(
-                                    options = WidgetColors.entries,
-                                    selected = widgetStyle.colors,
-                                    label = { it.label },
-                                    onSelect = { settingsViewModel.setWidgetStyle(widgetStyle.copy(colors = it)) },
-                                )
-                            }
-                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                        }
-                        // Si salva quando si lascia il dito: a ogni scatto ridisegnerebbe i widget.
-                        var opacity by remember(widgetStyle.opacity) { mutableIntStateOf(widgetStyle.opacity) }
-                        WidgetBackgroundSlider(
-                            percent = opacity,
-                            onChange = { opacity = it },
-                            onChangeFinished = { settingsViewModel.setWidgetStyle(widgetStyle.copy(opacity = opacity)) },
-                        )
                     }
 
                     // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.

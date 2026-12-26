@@ -10,12 +10,11 @@ import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.components.ringPercentLabel
 import com.michele.eurocoins.ui.theme.ThemeMode
 
-/** Ciò che i widget mostrano: l'avanzamento dei due cataloghi, il tema scelto nell'app e l'aspetto dei widget. */
+/** Ciò che i widget mostrano: l'avanzamento dei due cataloghi e il tema scelto nell'app. */
 data class WidgetState(
     val commemorative: Progress,
     val regular: Progress,
     val theme: ThemeMode,
-    val style: WidgetStyle = WidgetStyle(),
     /** Lingua dei testi: sta qui solo perché un cambio di lingua faccia ridisegnare i widget. */
     val language: String = Texts.ENGLISH,
 ) {

@@ -2,6 +2,9 @@ package com.michele.eurocoins
 
 import android.app.Application
 import android.content.res.Configuration
+import android.content.Context
+import coil3.ImageLoader
+import coil3.SingletonImageLoader
 import com.michele.eurocoins.data.CoinDatabase
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.CoinTexts
@@ -14,6 +17,8 @@ import com.michele.eurocoins.data.backup.BackupSnapshotStore
 import com.michele.eurocoins.data.backup.DriveBackupClient
 import com.michele.eurocoins.data.backup.GoogleAccountManager
 import com.michele.eurocoins.data.pro.ProBilling
+import com.michele.eurocoins.photos.CoinPhotos
+import com.michele.eurocoins.photos.PhotoDownloader
 import com.michele.eurocoins.text.AndroidTextSource
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.detail.SwipeHint
@@ -32,7 +37,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class EuroCoinsApplication : Application() {
+class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
 
     /** Per il lavoro che non appartiene a nessuna schermata (i widget). */
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -65,9 +70,8 @@ class EuroCoinsApplication : Application() {
             themePreference.mode,
             ::widgetState,
         ),
-        userSettings.widgetStyle,
         Texts.language,
-    ) { state, style, language -> state.copy(style = style, language = language) }
+    ) { state, language -> state.copy(language = language) }
 
     /** Lo stato dei widget con il catalogo letto, popolandolo se l'app non è mai stata aperta (o è stata aggiornata). */
     suspend fun loadedWidgetState(): WidgetState {
@@ -75,6 +79,14 @@ class EuroCoinsApplication : Application() {
         regularIssueRepository.ensureSeeded()
         return widgetStates().filter { it.loaded }.first()
     }
+
+    /** Le foto delle monete, con le miniature già pronte sul telefono: vedi [CoinPhotos]. */
+    val photos: CoinPhotos by lazy { CoinPhotos(this) }
+
+    override fun newImageLoader(context: Context): ImageLoader = photos.imageLoader
+
+    /** Le foto scaricate in anticipo, solo con il Wi-Fi: lo tiene acceso `MainActivity` finché è in primo piano. */
+    val photoDownloader: PhotoDownloader by lazy { PhotoDownloader(this, photos, repository.coins, regularIssueRepository.series) }
 
     val repository: CoinRepository by lazy {
         val db = CoinDatabase.getInstance(this)

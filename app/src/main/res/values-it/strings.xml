@@ -565,7 +565,7 @@
     <string name="badge_big_spender_text">Spendi almeno 100 € per la collezione. Il portafoglio lo sa.</string>
     <string name="badge_triple">Tre su tre</string>
     <string name="badge_triple_text">La stessa moneta in Standard, FDC e Proof. Perché scegliere?</string>
-    <string name="badge_pocket">Dal resto</string>
+    <string name="badge_pocket">Spiccioli</string>
     <string name="badge_pocket_text">Aggiungi una moneta avuta al valore facciale o meno, come un 2 euro dal resto. Segna 2,00 € o meno.</string>
     <string name="badge_hunter">Caccia a ΕΥΡΩ</string>
     <string name="badge_hunter_text">Trova le otto monete greche del 2002 con la lettera nella stella (E, F o S): tutta la serie EFS.</string>
@@ -610,7 +610,7 @@
         <item quantity="one">Ne manca %1$s. Tocca per aggiungerlo.</item>
         <item quantity="other">Ne mancano %1$s. Tocca per aggiungerlo.</item>
     </plurals>
-    <string name="goal_done">Fatto · ben giocato</string>
+    <string name="goal_done">Fatto · ottimo lavoro</string>
     <plurals name="goal_to_go">
         <item quantity="one">%2$s / %3$s · ne manca %1$s</item>
         <item quantity="other">%2$s / %3$s · ne mancano %1$s</item>
@@ -672,7 +672,6 @@
     <string name="rotate_coins">Monete a rotazione</string>
     <string name="rotate_coins_text">Ogni giorno monete diverse nella schermata iniziale.</string>
     <string name="theme">Tema</string>
-    <string name="widgets">Widget</string>
     <string name="colors">Colori</string>
     <string name="danger_zone">Zona pericolosa</string>
     <string name="skip">Salta</string>
@@ -815,7 +814,7 @@
     <string name="magnet_none">Non magnetica</string>
     <string name="magnet_centre">Centro poco magnetico</string>
     <string name="steel">Acciaio ricoperto di rame</string>
-    <string name="steel_text">Un disco di acciaio ricoperto di rame. È l’acciaio che la fa attirare da una calamita.</string>
+    <string name="steel_text">Un disco di acciaio ricoperto di rame. È per l’acciaio che la calamita la attira.</string>
     <string name="nordic">Oro nordico</string>
     <string name="nordic_text">Una lega color oro di rame, alluminio, zinco e stagno. Non contiene oro. Secondo la BCE è difficile da fondere e si usa solo per le monete.</string>
     <string name="two_metals">Due metalli</string>
@@ -823,8 +822,8 @@
     <string name="edge_groove">Liscio con un solco</string>
     <string name="edge_scallops">Dentellato fine</string>
     <string name="edge_plain">Liscio (a fiore)</string>
-    <string name="edge_interrupted">Godronato a tratti</string>
-    <string name="edge_lettering">Con scritta, godronato fine</string>
+    <string name="edge_interrupted">Zigrinato a tratti</string>
+    <string name="edge_lettering">Con scritta, zigrinato fine</string>
     <string name="one_euro_text">Un anello color oro di ottone al nichel intorno a un centro color argento a tre strati: cupronichel, nichel e cupronichel. L’ottone al nichel è ottone, cioè rame e zinco, con del nichel. Il cupronichel è rame con nichel.</string>
     <string name="two_euro_text">Un anello color argento di cupronichel intorno a un centro color oro a tre strati: ottone al nichel, nichel e ottone al nichel. Il cupronichel è rame con nichel. L’ottone al nichel è ottone, cioè rame e zinco, con del nichel.</string>
     <string name="materials_note">La BCE e la Bundesbank indicano i metalli ma non le percentuali.</string>
@@ -843,7 +842,7 @@
     <string name="tap_coin">**Tocca** una moneta.</string>
     <string name="hide_steps">Nascondi le tappe</string>
     <string name="show_steps">Mostra le tappe</string>
-    <string name="also_using">Usano l’euro anche</string>
+    <string name="also_using">Anche loro usano l’euro</string>
     <string name="also_using_text">4 paesi usano l’euro e coniano monete proprie per accordo con l’UE. Non fanno parte dell’area euro. Toccane uno per i dettagli.</string>
     <string name="compare_maps">Confronta le due mappe</string>
     <string name="hide_maps">Nascondi le mappe</string>

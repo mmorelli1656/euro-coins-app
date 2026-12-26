@@ -24,6 +24,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.michele.eurocoins.ui.components.PrefetchThumbnails
+import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
@@ -216,7 +217,7 @@ fun RegularIssuesScreen(
                             key(state.prefs.allOrder) {
                                 val listState = rememberLazyListState()
                                 val thumbnailUrls = remember(state.all) { state.all.map { it.denomination.image.urlImmagineFonte } }
-                                PrefetchThumbnails(listState = listState, urls = thumbnailUrls, transformations = RegularThumbnailTransformations)
+                                PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR)
                                 val scrollTarget by viewModel.scrollTo.collectAsState()
                                 val highlight = rememberReturnHighlight<RegularPageKey>()
                                 ScrollToRequestedItem(
