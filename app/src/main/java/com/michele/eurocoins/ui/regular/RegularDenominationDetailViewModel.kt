@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.YearOption
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.data.RegularCollectionEntry
@@ -80,9 +81,16 @@ class RegularDenominationDetailViewModel(
         )
     }
 
-    fun onSaveCollection(entries: List<RegularCollectionEntry>, editableMints: Set<String>?) {
+    fun onSaveCollection(entries: List<RegularCollectionEntry>, editableMints: Set<String>?, notes: Map<YearOption, String>) {
         val denomination = uiState.value.denomination ?: return
         val series = denomination.series
-        viewModelScope.launch { repository.saveCollection(series.stableKey, taglio, series.paese, entries, window = denomination, editableMints = editableMints) }
+        viewModelScope.launch { repository.saveCollection(series.stableKey, taglio, series.paese, entries, window = denomination, editableMints = editableMints, notes = notes) }
+    }
+
+    /** Simple mode, pulsanti della card COLLECTION: aggiunge la voce "No finish" senza anno o la toglie (`quickTapForRegular`). */
+    fun onQuickToggle() {
+        val state = uiState.value
+        val denomination = state.denomination ?: return
+        viewModelScope.launch { repository.quickToggle(denomination, state.items) }
     }
 }

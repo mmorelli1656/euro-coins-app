@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.sync.Mutex
@@ -49,6 +50,13 @@ class RegularIssueRepository(
     val collectionItems: SharedFlow<List<RegularCollectionItem>> = collectionDao.observeAll()
         .shareIn(scope, SharingStarted.Eagerly, replay = 1)
 
+    /** Le note dell'utente sulle monete circolanti (una per serie, taglio, anno e varietà). */
+    val notes: SharedFlow<List<RegularCollectionNote>> = collectionDao.observeNotes()
+        .shareIn(scope, SharingStarted.Eagerly, replay = 1)
+
+    /** Ultime note lette, vuote se Room non ha ancora risposto. */
+    val notesNow: List<RegularCollectionNote> get() = notes.replayCache.firstOrNull().orEmpty()
+
     /** Stesso discorso di [seriesNow] per la collezione. */
     val collectionNow: List<RegularCollectionItem>? get() = collectionItems.replayCache.firstOrNull()
 
@@ -58,7 +66,14 @@ class RegularIssueRepository(
      */
     val ownedCount: Flow<Int> = collectionItems.map { items -> items.map { it.seriesKey to it.taglio }.toSet().size }
 
-    /** Svuota la collezione Regular dell'utente; il catalogo `regular_issue_series` non viene toccato. */
+    /** Tutte le serie (anche i microstati nascosti) e la collezione letti ora, per l'export CSV: vedi `CoinRepository.exportSnapshot`. */
+    suspend fun exportSnapshot(): Pair<List<RegularIssueSeries>, List<RegularCollectionItem>> =
+        dao.observeAll().first() to collectionDao.getAll()
+
+    /** Le note lette ora dal database, per l'export CSV. */
+    suspend fun exportNotes(): List<RegularCollectionNote> = collectionDao.getAllNotes()
+
+    /** Svuota la collezione Regular dell'utente, note comprese; il catalogo `regular_issue_series` non viene toccato. */
     suspend fun resetCollection() = collectionDao.deleteAll()
 
     /**
@@ -74,6 +89,9 @@ class RegularIssueRepository(
      *
      * [editableMints]: le zecche che il pannello può cambiare (`null` = tutte), vedi [planRegularSave]. La
      * chiave di una voce è (anno, qualità, varietà, zecca).
+     *
+     * [notes]: le note per anno (e varietà); un anno assente resta com'è (senza Pro la mappa è vuota), un testo vuoto
+     * toglie la nota.
      */
     suspend fun saveCollection(
         seriesKey: String,
@@ -82,6 +100,7 @@ class RegularIssueRepository(
         entries: List<RegularCollectionEntry>,
         window: SeriesDenomination? = null,
         editableMints: Set<String>? = null,
+        notes: Map<YearOption, String> = emptyMap(),
     ) {
         // La logica (finestra, voci senza anno, zecche modificabili) sta in [planRegularSave], pura e provata;
         // qui solo la lettura delle voci esistenti e le scritture.
@@ -99,7 +118,7 @@ class RegularIssueRepository(
             editableMints = editableMints,
             now = System.currentTimeMillis(),
         )
-        writes.forEach { collectionDao.replaceForDenomination(it.seriesKey, taglio, it.items) }
+        collectionDao.save(taglio, writes, planRegularNotes(seriesKey, viewedKey, taglio, notes))
     }
 
     /**
@@ -108,8 +127,10 @@ class RegularIssueRepository(
      * mostrando la conferma di rimozione.
      */
     suspend fun quickToggle(window: SeriesDenomination, items: List<RegularCollectionItem>) {
-        val entries = when (quickTapForRegular(items)) {
-            QuickTap.ADD -> listOf(RegularCollectionEntry(anno = NO_YEAR, quality = CoinQuality.STANDARD, priceCents = null))
+        val saved = collectionDao.getAllNotes()
+        val hasNote = items.any { item -> saved.any { item.hasNote(it) } }
+        val entries = when (quickTapForRegular(items, hasNote)) {
+            QuickTap.ADD -> listOf(RegularCollectionEntry(anno = NO_YEAR, quality = CoinQuality.NO_FINISH, priceCents = null))
             QuickTap.REMOVE -> emptyList()
             QuickTap.CONFIRM_REMOVE -> return
         }

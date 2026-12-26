@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.regularRemovalMessage
@@ -72,6 +75,7 @@ fun RegularDenominationListScreen(
     val hazeState = remember { HazeState() }
     var showFilters by remember { mutableStateOf(false) }
     val quickAdd = LocalQuickAdd.current
+    val notes = LocalCollectionNotes.current
     var editing by remember { mutableStateOf<DenominationRow?>(null) }
     // Quick add su una riga con dettagli (anni, finiture, prezzo, data): conferma di rimozione, mai il pannello.
     var removing by remember { mutableStateOf<DenominationRow?>(null) }
@@ -122,12 +126,13 @@ fun RegularDenominationListScreen(
                         statusHighlight = false,
                         title = "${row.flag} ${row.countryName}".trim(),
                         owned = row.owned,
+                        duplicates = duplicateCount(row.items.map { it.copies }),
                         onClick = { onRowClick(row.viewedSeries) },
                         highlighted = highlight.key == RegularPageKey(row.paese, row.viewedSeries.ordineCronologico, taglio),
                         onEditCollection = {
                             when {
                             !quickAdd -> editing = row
-                            quickTapForRegular(row.items) == QuickTap.CONFIRM_REMOVE -> removing = row
+                            quickTapForRegular(row.items, hasNote = notes.forItems(row.items).isNotEmpty()) == QuickTap.CONFIRM_REMOVE -> removing = row
                             else -> viewModel.onQuickToggle(row)
                         }
                         },
@@ -187,8 +192,8 @@ fun RegularDenominationListScreen(
             seriesNumber = current.seriesNumber,
             denomination = current.denomination.image,
             currentItems = current.items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(current, entries, editableMints)
+            onSave = { entries, editableMints, newNotes ->
+                viewModel.onSaveCollection(current, entries, editableMints, newNotes)
                 editing = null
             },
             onDismiss = { editing = null },
@@ -202,6 +207,8 @@ fun RegularDenominationListScreen(
                 where = "${target.countryName} · ${seriesTitle(target.seriesNumber)}",
                 years = target.items.map { YearOption(it.anno, it.variety) },
                 mints = target.items.map { it.mint },
+                copies = target.items.map { it.copies },
+                notes = notes.forItems(target.items).size + target.items.coinNotes(),
             ),
             onConfirm = {
                 viewModel.onRemoveAll(target)

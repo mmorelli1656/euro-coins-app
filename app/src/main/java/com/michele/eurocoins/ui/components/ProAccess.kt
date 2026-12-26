@@ -53,8 +53,7 @@ val LocalShowMints = compositionLocalOf { true }
 fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
         title = "Mintage by mint",
-        text = "See how many coins each German mint struck, for every coin and year. " +
-            "Part of Euro Coins Pro, with no ads.",
+        text = "See how many coins each German mint struck, for every coin and year. Part of Euro Coins Pro.",
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -65,8 +64,29 @@ fun MintLettersProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
 fun MintRecordProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     ProFeaturePrompt(
         title = "Record the mint",
-        text = "Keep track of which German mint each of your coins comes from, with its own price and date. " +
-            "Part of Euro Coins Pro, with no ads.",
+        text = "Keep track of which German mint each of your coins comes from, with its own price and date. Part of Euro Coins Pro.",
+        onDismiss = onDismiss,
+        onGoPro = onGoPro,
+    )
+}
+
+/** Invito al Pro per l'export CSV della collezione (Impostazioni, sezione Collection). */
+@Composable
+fun CsvExportProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
+    ProFeaturePrompt(
+        title = "Export to CSV",
+        text = "Your whole collection in one file, for Excel, Google Sheets or Numbers. Part of Euro Coins Pro.",
+        onDismiss = onDismiss,
+        onGoPro = onGoPro,
+    )
+}
+
+/** Invito al Pro per le copie e le note, dalla riga in fondo al pannello della collezione. */
+@Composable
+fun CopiesAndNotesProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
+    ProFeaturePrompt(
+        title = "Copies and notes",
+        text = "Count your duplicates and write a note on each coin. Part of Euro Coins Pro.",
         onDismiss = onDismiss,
         onGoPro = onGoPro,
     )
@@ -93,7 +113,7 @@ private fun ProFeaturePrompt(title: String, text: String, onDismiss: () -> Unit,
 }
 
 /**
- * Riga lilla toccabile che dice che una vista è del Pro (lucchetto, testo, freccia): sta dove il Pro vedrebbe
+ * Riga menta toccabile che dice che una vista è del Pro (lucchetto, testo, freccia): sta dove il Pro vedrebbe
  * qualcosa in più, solo se quel dato esiste. Lilla perché è un controllo azionabile, non un'avvertenza.
  */
 @Composable

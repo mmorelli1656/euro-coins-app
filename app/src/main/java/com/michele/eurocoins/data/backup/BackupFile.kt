@@ -1,10 +1,18 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.data.CoinCopy
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionItem
+import com.michele.eurocoins.data.CollectionNote
 import com.michele.eurocoins.data.Goal
 import com.michele.eurocoins.data.GoalKind
+import com.michele.eurocoins.data.MAX_COPIES
+import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.OwnedCoins
 import com.michele.eurocoins.data.RegularCollectionItem
+import com.michele.eurocoins.data.RegularCollectionNote
+import com.michele.eurocoins.data.coins
+import com.michele.eurocoins.data.padded
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -36,6 +44,12 @@ data class BackupFile(
      * ripristinarlo NON deve toccare quelli del telefono (vedi [includesGoals]).
      */
     val goals: List<BackupGoal> = emptyList(),
+    /**
+     * Le note libere (dalla versione 8), una per commemorativa e una per anno e varietà di un taglio Regular. Default vuoto:
+     * un file precedente non le porta, e ripristinarlo non tocca quelle del telefono (vedi [includesNotes]).
+     */
+    val notes: List<BackupNote> = emptyList(),
+    val regularNotes: List<RegularBackupNote> = emptyList(),
 ) {
     /** I backup della versione 1 non sanno nulla di Regular Issues: ripristinarli non deve azzerarla. */
     val includesRegularIssues: Boolean get() = schemaVersion >= 2
@@ -43,14 +57,22 @@ data class BackupFile(
     /** I backup precedenti alla versione 6 non sanno nulla di obiettivi: ripristinarli non deve cancellare quelli locali. */
     val includesGoals: Boolean get() = schemaVersion >= 6
 
+    /** I backup precedenti alla versione 8 non sanno nulla di note: ripristinarli lascia quelle delle monete che restano. */
+    val includesNotes: Boolean get() = schemaVersion >= 8
+
     companion object {
         /**
+         * 8 = una voce ha più di una copia (`copies`, con i dati di ognuna in `others`) o c'è almeno una nota (`coinNote`,
+         * `notes`, `regularNotes`); un'app più vecchia le
+         * perderebbe in silenzio al prossimo backup, quindi rifiuta il file come "più nuovo".
+         * 7 = una voce ha la finitura "No finish" (`NO_FINISH`, il tocco della Simple mode); un'app più vecchia non la conosce e
+         * salterebbe quelle voci in silenzio (vedi `toItem`), quindi rifiuta il file come "più nuovo".
          * 6 = ci sono gli obiettivi personali (`goals`); un'app più vecchia li perderebbe in silenzio al prossimo backup, quindi rifiuta il
          * file come "più nuovo". 5 = le voci hanno una zecca (`mint`, vuota = non indicata: vedi `NO_MINT`); un'app più vecchia la
          * perderebbe in silenzio e confonderebbe due zecche della stessa moneta, quindi la rifiuta come "più
          * nuova". 4 = le voci Regular possono avere `anno` 0 ("anno non indicato", Quick add: vedi `NO_YEAR`).
          */
-        const val SCHEMA_VERSION = 6
+        const val SCHEMA_VERSION = 8
 
         /** L'ultima versione che non sa niente di zecche: la si scrive ancora quando nessuna voce ne ha una. */
         const val SCHEMA_VERSION_WITHOUT_MINTS = 4
@@ -58,15 +80,52 @@ data class BackupFile(
         /** La versione delle zecche, senza obiettivi. */
         const val SCHEMA_VERSION_WITH_MINTS = 5
 
+        /** La versione degli obiettivi, senza "No finish". */
+        const val SCHEMA_VERSION_WITH_GOALS = 6
+
+        /** La versione di "No finish", senza copie né note. */
+        const val SCHEMA_VERSION_WITH_NO_FINISH = 7
+
         /**
-         * La versione da scrivere: 6 solo se c'è almeno un obiettivo, 5 solo se almeno una voce ha una zecca, altrimenti 4. Chi non
-         * usa le lettere né gli obiettivi non obbliga un secondo telefono ad aggiornare l'app per ripristinare il backup.
+         * La versione da scrivere: 8 solo se c'è una voce con più copie o una nota, 7 solo se almeno una voce è "No finish", 6 solo se c'è almeno un obiettivo, 5 solo se almeno una
+         * voce ha una zecca, altrimenti 4. Chi non usa queste cose non obbliga un secondo telefono ad aggiornare l'app per ripristinare.
          */
-        fun versionFor(hasMints: Boolean, hasGoals: Boolean = false): Int = when {
-            hasGoals -> SCHEMA_VERSION
+        fun versionFor(
+            hasMints: Boolean,
+            hasGoals: Boolean = false,
+            hasNoFinish: Boolean = false,
+            hasCopiesOrNotes: Boolean = false,
+        ): Int = when {
+            hasCopiesOrNotes -> SCHEMA_VERSION
+            hasNoFinish -> SCHEMA_VERSION_WITH_NO_FINISH
+            hasGoals -> SCHEMA_VERSION_WITH_GOALS
             hasMints -> SCHEMA_VERSION_WITH_MINTS
             else -> SCHEMA_VERSION_WITHOUT_MINTS
         }
+
+        /** Il file da caricare per questa collezione, con la versione più bassa che la contiene tutta ([versionFor]). */
+        fun of(
+            items: List<CollectionItem>,
+            regularItems: List<RegularCollectionItem>,
+            goals: List<Goal>,
+            notes: List<CollectionNote>,
+            regularNotes: List<RegularCollectionNote>,
+            exportedAt: Long,
+        ) = BackupFile(
+            schemaVersion = versionFor(
+                hasMints = items.any { it.mint != NO_MINT } || regularItems.any { it.mint != NO_MINT },
+                hasGoals = goals.isNotEmpty(),
+                hasNoFinish = items.any { it.quality == CoinQuality.NO_FINISH } || regularItems.any { it.quality == CoinQuality.NO_FINISH },
+                hasCopiesOrNotes = (items + regularItems).any { it.copies > 1 || it.coinNote.isNotEmpty() } ||
+                    notes.isNotEmpty() || regularNotes.isNotEmpty(),
+            ),
+            exportedAt = exportedAt,
+            items = items.map { it.toBackupItem() },
+            regularItems = regularItems.map { it.toBackupItem() },
+            goals = goals.map { it.toBackupGoal() },
+            notes = notes.map { it.toBackupNote() },
+            regularNotes = regularNotes.map { it.toBackupNote() },
+        )
 
         private val json = Json {
             ignoreUnknownKeys = true
@@ -90,6 +149,18 @@ data class BackupFile(
     }
 }
 
+/** Le monete oltre la prima; `null` (come nei file di sempre) per la voce di una moneta sola. */
+private fun OwnedCoins.othersToBackup(): List<CoinCopy>? = coins().drop(1).ifEmpty { null }
+
+/**
+ * Le monete oltre la prima, tante quante dice [copies]. `null` con più copie = un file dei primi giorni della versione 8,
+ * quando prezzo e data valevano per ognuna: si ripetono su tutte.
+ */
+private fun othersToRestore(copies: Int, others: List<CoinCopy>?, priceCents: Int?, purchasedOn: Long?): List<CoinCopy> {
+    val size = copies.coerceIn(1, MAX_COPIES) - 1
+    return others?.padded(size) ?: List(size) { CoinCopy(priceCents, purchasedOn) }
+}
+
 @Serializable
 data class BackupItem(
     val coinKey: String,
@@ -103,6 +174,11 @@ data class BackupItem(
     val paese: String,
     val tema: String,
     val addedAt: Long,
+    /** Numero di copie (dalla versione 8); 1 in tutti i file precedenti. */
+    val copies: Int = 1,
+    /** La nota della prima moneta e i dati delle altre: vedi [othersToRestore] per `null` con più copie. */
+    val coinNote: String = "",
+    val others: List<CoinCopy>? = null,
 )
 
 fun CollectionItem.toBackupItem() = BackupItem(
@@ -115,6 +191,9 @@ fun CollectionItem.toBackupItem() = BackupItem(
     paese = paese,
     tema = tema,
     addedAt = addedAt,
+    copies = copies,
+    coinNote = coinNote,
+    others = othersToBackup(),
 )
 
 /** Null se la qualità non è più riconosciuta (backup di una versione futura): la voce viene saltata. */
@@ -130,6 +209,9 @@ fun BackupItem.toCollectionItem(): CollectionItem? {
         paese = paese,
         tema = tema,
         addedAt = addedAt,
+        copies = copies.coerceIn(1, MAX_COPIES),
+        coinNote = coinNote,
+        others = othersToRestore(copies, others, priceCents, purchasedOn),
     )
 }
 
@@ -151,6 +233,11 @@ data class RegularBackupItem(
     val purchasedOn: Long? = null,
     val paese: String,
     val addedAt: Long,
+    /** Numero di copie (dalla versione 8); 1 in tutti i file precedenti. */
+    val copies: Int = 1,
+    /** La nota della prima moneta e i dati delle altre: vedi [othersToRestore] per `null` con più copie. */
+    val coinNote: String = "",
+    val others: List<CoinCopy>? = null,
 )
 
 fun RegularCollectionItem.toBackupItem() = RegularBackupItem(
@@ -164,6 +251,9 @@ fun RegularCollectionItem.toBackupItem() = RegularBackupItem(
     purchasedOn = purchasedOn,
     paese = paese,
     addedAt = addedAt,
+    copies = copies,
+    coinNote = coinNote,
+    others = othersToBackup(),
 )
 
 /** Null se la qualità non è più riconosciuta (backup di una versione futura): la voce viene saltata. */
@@ -180,6 +270,9 @@ fun RegularBackupItem.toCollectionItem(): RegularCollectionItem? {
         purchasedOn = purchasedOn,
         paese = paese,
         addedAt = addedAt,
+        copies = copies.coerceIn(1, MAX_COPIES),
+        coinNote = coinNote,
+        others = othersToRestore(copies, others, priceCents, purchasedOn),
     )
 }
 
@@ -197,5 +290,21 @@ fun BackupGoal.toGoal(): Goal? {
     val parsed = GoalKind.entries.firstOrNull { it.name == kind } ?: return null
     return Goal(parsed, key, doneAt)
 }
+
+/** La nota di una commemorativa ([CollectionNote]). */
+@Serializable
+data class BackupNote(val coinKey: String, val note: String)
+
+/** La nota di un anno (e varietà) di un taglio Regular ([RegularCollectionNote]). */
+@Serializable
+data class RegularBackupNote(val seriesKey: String, val taglio: String, val anno: Int, val variety: String = "", val note: String)
+
+fun CollectionNote.toBackupNote() = BackupNote(coinKey, note)
+
+fun BackupNote.toCollectionNote() = CollectionNote(coinKey, note)
+
+fun RegularCollectionNote.toBackupNote() = RegularBackupNote(seriesKey, taglio, anno, variety, note)
+
+fun RegularBackupNote.toCollectionNote() = RegularCollectionNote(seriesKey, taglio, anno, variety, note)
 
 class BackupException(message: String, cause: Throwable? = null) : Exception(message, cause)

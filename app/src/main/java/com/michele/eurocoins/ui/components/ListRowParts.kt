@@ -29,7 +29,7 @@ val ListRowHeight = 80.dp
  */
 private val ListPlaceholderSize = 62.dp
 
-/** Il cerchio lilla del segnaposto; vuoto mentre la foto arriva. */
+/** Il cerchio menta del segnaposto; vuoto mentre la foto arriva. */
 @Composable
 fun ListPlaceholderCircle(content: @Composable () -> Unit = {}) {
     Box(
@@ -41,7 +41,7 @@ fun ListPlaceholderCircle(content: @Composable () -> Unit = {}) {
     ) { content() }
 }
 
-/** Segnaposto senza foto, o con una foto che non si carica: l'euro pieno sul cerchio lilla. */
+/** Segnaposto senza foto, o con una foto che non si carica: l'euro pieno sul cerchio menta. */
 @Composable
 fun ListEuroPlaceholder() {
     ListPlaceholderCircle {

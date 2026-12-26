@@ -71,21 +71,21 @@ class SeriesTextLabelTest {
 
     @Test
     fun sharedTextSaysWhichSeriesItCovers() {
-        assertEquals("ABOUT SERIES 1–3", label("Francia", 2))
-        assertEquals("ABOUT SERIES 1–3", label("Belgio", 3))
-        assertEquals("ABOUT SERIES 1–3", label("Spagna", 1))
-        assertEquals("ABOUT SERIES 1–2", label("Paesi Bassi", 2))
-        assertEquals("ABOUT SERIES 1–5", label("Città del Vaticano", 4))
-        assertEquals("ABOUT SERIES 1–2", label("Monaco", 1))
+        assertEquals("About series 1–3", label("Francia", 2))
+        assertEquals("About series 1–3", label("Belgio", 3))
+        assertEquals("About series 1–3", label("Spagna", 1))
+        assertEquals("About series 1–2", label("Paesi Bassi", 2))
+        assertEquals("About series 1–5", label("Città del Vaticano", 4))
+        assertEquals("About series 1–2", label("Monaco", 1))
     }
 
     @Test
     fun ownTextKeepsTheSingularLabel() {
-        assertEquals("ABOUT THIS SERIES", label("Città del Vaticano", 6))
-        assertEquals("ABOUT THIS SERIES", label("Monaco", 3))
-        assertEquals("ABOUT THIS SERIES", label("Lussemburgo", 2))
-        assertEquals("ABOUT THIS SERIES", label("San Marino", 1))
-        assertEquals("ABOUT THIS SERIES", label("Austria", 1)) // una sola serie
+        assertEquals("About this series", label("Città del Vaticano", 6))
+        assertEquals("About this series", label("Monaco", 3))
+        assertEquals("About this series", label("Lussemburgo", 2))
+        assertEquals("About this series", label("San Marino", 1))
+        assertEquals("About this series", label("Austria", 1)) // una sola serie
     }
 
     @Test
@@ -93,6 +93,6 @@ class SeriesTextLabelTest {
         val base = all.first { it.paese == "Austria" }
         fun s(ordine: Int, text: String) = base.copy(ordineCronologico = ordine, descrizione = text)
         val list = listOf(s(1, "A"), s(2, "B"), s(3, "A"))
-        assertEquals("ABOUT SERIES 1, 3", seriesTextLabel(list, list[2]))
+        assertEquals("About series 1, 3", seriesTextLabel(list, list[2]))
     }
 }

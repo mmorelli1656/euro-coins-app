@@ -1,5 +1,5 @@
 # Regole R8 della build di release (vedi CLAUDE.md § Rilascio). Le librerie che usano la
-# riflessione (Room, Billing, Ads, UMP, Credential Manager, Coil, OkHttp) portano già le loro
+# riflessione (Room, Billing, Credential Manager, Coil, OkHttp) portano già le loro
 # regole "consumer" dentro l'AAR: qui c'è solo ciò che è dell'app o che conviene rendere esplicito.
 # Il rischio vero di R8 è che rompa IN SILENZIO il parsing JSON o Room: dopo ogni modifica di
 # queste regole si prova la release (avvio, seeding di coins.json e regular_issues.json,

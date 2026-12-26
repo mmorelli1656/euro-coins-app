@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Un catalogo: nome, anello, "x of y". Titolo e numeri hanno altezza fissa e si restringono per starci
+     (caratteri grandi, widget stretti); l'anello si decide da codice (vedi widgetLayout).
+     Le immagini sono bianche e prendono il colore dal tint (i valori qui sono quelli di Euro Coins). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_half"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:orientation="vertical"
+    android:paddingStart="8dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="8dp"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/widget_title"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/widget_on_fill"
+        android:textStyle="bold"
+        android:importantForAccessibility="no"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeMaxTextSize="14sp" />
+
+    <FrameLayout
+        android:id="@+id/widget_ring_box"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <ImageView
+            android:id="@+id/widget_ring_ink"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:tint="@color/widget_on_fill" />
+
+        <ImageView
+            android:id="@+id/widget_ring_wave"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:tint="@color/widget_ring" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/widget_count"
+        android:layout_width="match_parent"
+        android:layout_height="26dp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:textColor="@color/widget_on_fill"
+        android:importantForAccessibility="no"
+        android:autoSizeTextType="uniform"
+        android:autoSizeMinTextSize="9sp"
+        android:autoSizeMaxTextSize="14sp" />
+</LinearLayout>

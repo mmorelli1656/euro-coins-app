@@ -1,10 +1,14 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.ui.components.NoteLine
+import com.michele.eurocoins.ui.components.CollectionEntryRow
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import com.michele.eurocoins.ui.components.PillSegmented
 import com.michele.eurocoins.ui.components.EfsHint
 import com.michele.eurocoins.ui.components.EfsInfoDialog
 import com.michele.eurocoins.data.YearOption
@@ -103,17 +107,19 @@ import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLetterBadges
 import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.isOnlyNoFinishRegular
+import com.michele.eurocoins.ui.components.InfoNote
+import com.michele.eurocoins.ui.components.LocalQuickAdd
+import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
+import com.michele.eurocoins.ui.components.SimpleOwnedContent
+import com.michele.eurocoins.ui.detail.OwnedCollectionFrame
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.ui.components.MintLettersProPrompt
 import com.michele.eurocoins.ui.components.ProLockedRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import com.michele.eurocoins.data.MintLevel
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.anyPurchaseDate
 import com.michele.eurocoins.ui.components.InfoNote
-import com.michele.eurocoins.ui.components.PurchaseDateLine
 import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.data.displayCoinDescription
 import com.michele.eurocoins.data.designerCredit
@@ -129,7 +135,6 @@ import com.michele.eurocoins.data.formatCardMintage
 import com.michele.eurocoins.data.groupMintagesByYear
 import com.michele.eurocoins.data.summarizeMintages
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
-import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.detail.DetailCard
 import com.michele.eurocoins.ui.detail.DetailsSection
 import com.michele.eurocoins.ui.detail.SourceCredits
@@ -142,11 +147,7 @@ import com.michele.eurocoins.ui.detail.OwnedBadge
 import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.PurpleFieldLight
 import com.michele.eurocoins.ui.theme.appBarColors
 import java.text.NumberFormat
 import java.util.Locale
@@ -157,7 +158,7 @@ import java.util.Locale
  * `ValueLabel`/`DetailsSection` esportati da lì e riusati qui). **DETAILS (zecca fisica/incisore/
  * disegnatore) viene da Numista per (serie, taglio)** (`RegularIssueImage.zeccaFisicaRaw`/...):
  * "—" dove Numista non ha il campo (il disegnatore manca quasi sempre) o non ha il type
- * (Bulgaria). La descrizione del singolo taglio ("ABOUT THIS COIN", `NotesCard` riusata da
+ * (Bulgaria). La descrizione del singolo taglio ("About this coin", `NotesCard` riusata da
  * Commemorative) sta dopo COLLECTION; compare solo se esiste. La descrizione della SERIE non è
  * qui: sta solo nella schermata del paese (`RegularIssueCountryScreen`), scelta dell'utente.
  *
@@ -176,7 +177,7 @@ import java.util.Locale
  *
  * "Zoom" è la card foto grande di
  * questa schermata stessa (come nel dettaglio Commemorative, che non ha un dialog di
- * ingrandimento separato — vedi CLAUDE.md § Dettaglio moneta, "Tocco sulla foto per ingrandirla:
+ * ingrandimento separato — vedi STORIA.md § Dettaglio moneta, "Tocco sulla foto per ingrandirla:
  * non c'è nel dettaglio").
  */
 /**
@@ -260,8 +261,8 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
             seriesNumber = state.seriesNumber,
             denomination = image,
             currentItems = state.items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(entries, editableMints)
+            onSave = { entries, editableMints, notes ->
+                viewModel.onSaveCollection(entries, editableMints, notes)
                 showSheet = false
             },
             onDismiss = { showSheet = false },
@@ -295,6 +296,7 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
                     sheetYear = year
                     showSheet = true
                 },
+                onQuickToggle = viewModel::onQuickToggle,
             )
             image.displayCoinDescription()?.let { NotesCard(it, scrollState, { viewport }) }
             DenominationCreditFooter(image)
@@ -311,7 +313,6 @@ private fun DenominationHero(image: RegularIssueImage, owned: Boolean) {
             .fillMaxWidth()
             .clip(shape)
             .background(Color.White)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -371,10 +372,10 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
     // Compatta ("14.2 B", "10.1 M", "19.0 k") solo se "View by year" esiste: lì i numeri sono esatti (vedi formatCardMintage).
     val compact = distinctYears > 1
     DetailCard {
-        SectionLabel("MINTAGES")
+        SectionLabel("Mintages")
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
-            CoinQuality.entries.forEach { quality ->
+            CoinQuality.FINISHES.forEach { quality ->
                 val summary = remember(image, quality) { summarizeMintages(image.tirature, quality) }
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     ValueLabel(
@@ -415,7 +416,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
             modifier = Modifier.padding(vertical = 14.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         )
-        SectionLabel("DETAILS")
+        SectionLabel("Details")
         Spacer(Modifier.height(10.dp))
         val designer = image.designerCredit()
         DetailsSection(
@@ -498,7 +499,7 @@ private fun RegularMintageHistorySheet(
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             Text(
-                text = "MINTAGES BY YEAR",
+                text = "Mintages by year",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -527,7 +528,7 @@ private fun RegularMintageHistorySheet(
                 if (matrix == null) {
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                         MintageHeaderCell("Year", modifier = Modifier.weight(0.6f), center = false)
-                        CoinQuality.entries.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
+                        CoinQuality.FINISHES.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                     LazyColumn(modifier = Modifier.keepScrollInside().heightIn(max = 360.dp)) {
@@ -604,19 +605,14 @@ private fun MintLetterMatrix(
     quality: CoinQuality,
     onQuality: (CoinQuality) -> Unit,
 ) {
-    val qualities = CoinQuality.entries
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
-        qualities.forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = quality == option,
-                onClick = { onQuality(option) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = qualities.size),
-                // Nessuna spunta: sposterebbe l'etichetta fuori centro (come negli altri selettori dell'app).
-                icon = {},
-                label = { Text(option.label) },
-            )
-        }
-    }
+    val qualities = CoinQuality.FINISHES
+    PillSegmented(
+        options = qualities,
+        selected = quality,
+        label = { it.label },
+        onSelect = onQuality,
+        modifier = Modifier.padding(bottom = 10.dp),
+    )
     // La griglia resta a font NORMALE (2026-11-02): ha colonne a larghezza fissa e con il font al 130% "2002" andava a capo ("200" / "2") e
     // i numeri si tagliavano ("367.9 N"). Il selettore sopra e la legenda sotto continuano a seguire il font.
     val gridDensity = LocalDensity.current.let { Density(it.density, fontScale = 1f) }
@@ -719,7 +715,7 @@ private fun MintageValuesRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(0.6f).padding(start = if (small) 8.dp else 0.dp),
         )
-        CoinQuality.entries.forEach { quality ->
+        CoinQuality.FINISHES.forEach { quality ->
             Text(
                 text = values[quality]?.let(numberFormat::format) ?: NO_VALUE,
                 style = base.copy(fontFeatureSettings = "tnum"),
@@ -796,10 +792,16 @@ private fun MintageHeaderCell(text: String, modifier: Modifier = Modifier, cente
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (YearOption?) -> Unit) {
+private fun RegularCollectionCard(
+    items: List<RegularCollectionItem>,
+    onEdit: (YearOption?) -> Unit,
+    onQuickToggle: () -> Unit,
+) {
+    // Simple mode: come nel dettaglio delle commemorative (CollectionCard), il pannello non si apre mai.
+    val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
-            SectionLabel("COLLECTION")
+            SectionLabel("Collection")
             Text(
                 text = "Not in your collection yet",
                 style = MaterialTheme.typography.bodyLarge,
@@ -808,7 +810,7 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
             Button(
-                onClick = { onEdit(null) },
+                onClick = { if (simpleMode) onQuickToggle() else onEdit(null) },
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -821,12 +823,14 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
 
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
-    val shape = RoundedCornerShape(14.dp)
-    val accent = if (dark) PurpleFieldDark else PurpleFieldLight
-    val inkColor = if (dark) PurpleFieldFocusDark else PurpleFieldFocusLight
+    val notes = LocalCollectionNotes.current.forItems(items)
+    if (simpleMode && notes.isEmpty() && items.isOnlyNoFinishRegular()) {
+        OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
+        return
+    }
     // Altezza delle righe uguale per TUTTI gli anni (se una sola data esiste in qualunque anno): cambiando
     // anno la card non deve saltare.
-    val anyDate = anyPurchaseDate(items.map { it.purchasedOn })
+    val anyDate = anyPurchaseDate(items.filter { it.copies == 1 }.map { it.purchasedOn })
     // Anni (e varietà) in collezione in ordine CRONOLOGICO, dal più vecchio: come la griglia degli anni del
     // pannello e il "also: …" accanto, e prevedibile (un selettore di anni non deve avere un ordine casuale).
     val years = remember(items) {
@@ -844,18 +848,7 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
     // Se l'anno scelto sparisce (tolto dal pannello) si torna al più recente invece di mostrare niente.
     val current = selected.takeIf { it in years } ?: years.first()
     val showYears = years.size > 1
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(2.dp, colors.primary, shape)
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("COLLECTION", modifier = Modifier.weight(1f))
-            OwnedBadge(dark)
-        }
+    OwnedCollectionFrame(dark) {
         // La riga di aiuto dell'EFS compare solo con la varietà scelta (anche se è l'unico anno, senza chip): la stessa
         // riga e la stessa spiegazione del pannello di collezione.
         var showVarietyInfo by remember { mutableStateOf(false) }
@@ -865,7 +858,7 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
             // richiuderli). Numero fisso e non calcolato dal layout: `FlowRowOverflow` legge `shownItemCount`
             // fuori dalla fase di disegno e fa crashare l'app. Un anno scelto oltre i primi è sempre visibile.
             // Stesso stile dei chip del selettore dell'anno e del pannello FILTER: rettangoli con angoli
-            // morbidi, scelto in lilla.
+            // morbidi, scelto in menta.
             var expanded by remember { mutableStateOf(false) }
             val collapsible = years.size > YearChipsCollapsed + 1
             val showAll = !collapsible || expanded || years.indexOf(current) >= YearChipsCollapsed
@@ -923,50 +916,33 @@ private fun RegularCollectionCard(items: List<RegularCollectionItem>, onEdit: (Y
                 .filter { !showYears || YearOption(it.anno, it.variety) == current }
                 .sortedWith(compareBy({ it.quality.ordinal }, { it.anno }, { it.variety }, { it.mint }))
                 .forEach { item ->
-                    val cents = item.priceCents?.takeIf { it > 0 }
-                    val rowShape = RoundedCornerShape(14.dp)
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(if (anyDate) 58.dp else 44.dp)
-                            .clip(rowShape)
-                            .background(colors.surface)
-                            .border(2.dp, accent, rowShape)
-                            .padding(horizontal = 18.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
-                                text = buildString {
-                                    append(item.quality.label)
-                                    if (!showYears) append(" · ${YearOption(item.anno, item.variety).chipLabel()}")
-                                    if (item.mint != NO_MINT) append(" · ${item.mint}")
-                                },
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Medium,
-                                color = colors.onSurface,
-                            )
-                            // La data di QUESTA finitura di QUESTA annata: come nelle commemorative, la seconda riga
-                            // c'è su tutte le righe se almeno una ha la data ("No date" in grigio dove manca).
-                            if (anyDate) PurchaseDateLine(item.purchasedOn)
-                        }
-                        Text(
-                            text = cents?.let { "€${formatPrice(it)}" } ?: NO_VALUE,
-                            style = sansTitleMedium(),
-                            fontWeight = FontWeight.Bold,
-                            color = if (cents != null) inkColor else inkColor.copy(alpha = 0.7f),
-                        )
-                    }
+                    CollectionEntryRow(
+                        // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
+                        label = buildString {
+                            append(item.quality.label)
+                            if (!showYears) append(" · ${YearOption(item.anno, item.variety).chipLabel()}")
+                            if (item.mint != NO_MINT) append(" · ${item.mint}")
+                        },
+                        quality = item.quality,
+                        item = item,
+                        withDate = anyDate,
+                    )
                 }
         }
-        TextButton(
-            onClick = { onEdit(current) },
-            modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
-        ) {
-            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Edit collection")
+        // La nota dell'anno scelto: ogni anno è una moneta diversa.
+        notes[current]?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
+        if (simpleMode) {
+            // Simple mode: i dettagli (anni compresi) si leggono e si sfogliano, ma non si modificano.
+            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+        } else {
+            TextButton(
+                onClick = { onEdit(current) },
+                modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
+            ) {
+                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Edit collection")
+            }
         }
     }
 }

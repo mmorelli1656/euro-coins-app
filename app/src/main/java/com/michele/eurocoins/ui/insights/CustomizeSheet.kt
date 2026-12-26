@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +61,7 @@ import kotlin.math.roundToInt
 internal val StatsCard.title: String
     get() = when (this) {
         StatsCard.COLLECTION -> "Your collection"
+        StatsCard.DUPLICATES -> "Duplicates"
         StatsCard.PROGRESS -> "Progress"
         StatsCard.MILESTONES -> "Milestones"
         StatsCard.BADGES -> "Badges"
@@ -70,6 +72,7 @@ internal val StatsCard.title: String
 internal val StatsCard.icon: ImageVector
     get() = when (this) {
         StatsCard.COLLECTION -> Icons.Outlined.Inventory2
+        StatsCard.DUPLICATES -> Icons.Outlined.ContentCopy
         StatsCard.PROGRESS -> Icons.AutoMirrored.Outlined.TrendingUp
         StatsCard.MILESTONES -> Icons.Outlined.Flag
         StatsCard.BADGES -> Icons.Outlined.MilitaryTech
@@ -109,7 +112,7 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

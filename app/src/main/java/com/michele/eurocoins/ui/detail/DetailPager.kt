@@ -76,7 +76,7 @@ private const val SWIPE_HINT_DISTANCE_DP = 56f
 /**
  * Suggerisce che la card si scorre: una volta ferma, si sposta di poco e torna indietro in un solo movimento fluido, e l'effetto "mazzo" ([stackedPage]) fa il resto (inclina, scopre la pagina vicina). Muove il pager
  * con `scroll {}` a ogni fotogramma, quindi non cambia pagina (la pagina "assestata" resta la stessa: non conta come
- * moneta guardata e non avvicina l'annuncio). Se l'utente tocca o trascina l'animazione si interrompe da sola
+ * moneta guardata). Se l'utente tocca o trascina l'animazione si interrompe da sola
  * (il suo gesto ha la precedenza). Solo con più pagine, finché non ha mai scorso e al massimo 3 volte
  * ([SwipeHint]); non parte con le animazioni di sistema disattivate. Un vero scorrimento lo registra come "capito".
  */
@@ -180,7 +180,7 @@ internal fun Modifier.stackedPage(state: PagerState, page: Int, fadeTo: Color): 
     }
 
 /**
- * Posizione nella lista ("4 / 12"): pillola lilla come le altre etichette dell'app. Cifre
+ * Posizione nella lista ("4 / 12"): pillola menta come le altre etichette dell'app. Cifre
  * tabulari, così la larghezza non cambia scorrendo da 9 a 10.
  */
 @Composable

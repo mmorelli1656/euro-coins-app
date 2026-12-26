@@ -159,7 +159,7 @@ fun BoxScope.CoinListSearchBar(
             if (options.ownership == OwnershipFilter.OWNED) {
                 MultiChoiceSection(
                     title = "Owned quality",
-                    options = CoinQuality.entries,
+                    options = CoinQuality.FINISHES,
                     selected = options.qualities,
                     label = { it.label },
                     onToggle = {

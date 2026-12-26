@@ -1,5 +1,14 @@
 package com.michele.eurocoins.ui.insights
 
+import com.michele.eurocoins.ui.theme.VerdigrisDark
+import com.michele.eurocoins.ui.theme.TileDark
+import com.michele.eurocoins.ui.theme.OnVerdigrisDark
+import com.michele.eurocoins.ui.theme.OnMintLight
+import com.michele.eurocoins.ui.theme.MintLight
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
+import androidx.compose.material3.ButtonDefaults
 import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -54,6 +63,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.CollectionStats
 import com.michele.eurocoins.data.CoinQuality
@@ -77,7 +88,7 @@ import java.util.Locale
  * per un elenco, "Added over time" tolta perché le monete si registrano a gruppi e il grafico sarebbe a scalini):
  * Your collection, By country (con i due cataloghi), Milestones, By year, By finish e, solo se almeno una voce ha un
  * prezzo, Spending. Da Free si vede un'anteprima sfocata di "Your collection" con l'invito al Pro. Niente valore di
- * mercato né classifica di rarità (nessuna fonte affidabile: vedi CLAUDE.md § Insights).
+ * mercato né classifica di rarità (nessuna fonte affidabile: vedi STORIA.md § Insights).
  */
 @Composable
 internal fun StatisticsTab(
@@ -91,6 +102,7 @@ internal fun StatisticsTab(
     onSpentItem: (SpentTarget) -> Unit,
     onCommemorativeOwned: () -> Unit,
     onRegularOwned: () -> Unit,
+    onDuplicates: () -> Unit,
     onBadgeGo: (BadgeTarget) -> Unit,
     layout: StatsLayout,
     onCustomize: () -> Unit,
@@ -98,7 +110,7 @@ internal fun StatisticsTab(
 ) {
     // Room non ha ancora risposto: niente da mostrare.
     if (stats == null) return
-    StatisticsCards(stats, onCommemorativeCountry, onRegularCountry, onRegularSeries, onYear, onValue, onFinish, onSpentItem, onCommemorativeOwned, onRegularOwned, onBadgeGo, layout, onCustomize, goals)
+    StatisticsCards(stats, onCommemorativeCountry, onRegularCountry, onRegularSeries, onYear, onValue, onFinish, onSpentItem, onCommemorativeOwned, onRegularOwned, onDuplicates, onBadgeGo, layout, onCustomize, goals)
     // In FONDO alla pagina e non in alto (2026-11-01): i comandi si tengono a portata di pollice, e arrivati in fondo il pollice è già
     // lì. Con tutte le card spente c'è già il pulsante nel messaggio, quindi qui non serve un secondo.
     if (layout.visible.isNotEmpty()) {
@@ -124,6 +136,7 @@ private fun StatisticsCards(
     onSpentItem: (SpentTarget) -> Unit,
     onCommemorativeOwned: () -> Unit,
     onRegularOwned: () -> Unit,
+    onDuplicates: () -> Unit,
     onBadgeGo: (BadgeTarget) -> Unit,
     layout: StatsLayout,
     onCustomize: () -> Unit,
@@ -136,6 +149,8 @@ private fun StatisticsCards(
         layout.visible.forEach { card ->
             when (card) {
                 StatsCard.COLLECTION -> YourCollectionCard(stats, onCommemorativeOwned, onRegularOwned)
+                // Senza doppioni la card non esce, come Expenses senza prezzi: non avrebbe niente da aprire.
+                StatsCard.DUPLICATES -> if (!stats.duplicates.isEmpty) DuplicatesCard(stats.duplicates, onDuplicates)
                 StatsCard.PROGRESS -> ProgressCard(stats, onCommemorativeCountry, onRegularCountry, onYear, onValue)
                 StatsCard.MILESTONES -> MilestonesCard(stats, goals, onBadgeGo)
                 StatsCard.BADGES -> BadgesCard(stats.badges, onBadgeGo)
@@ -234,6 +249,7 @@ internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modif
                     onSpentItem = {},
                     onCommemorativeOwned = {},
                     onRegularOwned = {},
+                    onDuplicates = {},
                     onBadgeGo = {},
                     layout = StatsLayout(),
                     onCustomize = {},
@@ -245,27 +261,47 @@ internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modif
     }
 }
 
+/**
+ * L'invito al Pro, verde pieno come le schede della Home (2026-12-25, variante B dopo mockup): con il fondo delle altre card
+ * nel tema chiaro era bianco su bianco e non si staccava dalla pagina sfocata. Scartata la A, bianca con ombra e velo.
+ */
 @Composable
 private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val dark = colors.background.luminance() < 0.5f
+    val shape = RoundedCornerShape(14.dp)
     // Compatta (la card sta ferma sopra la pagina: con il font ingrandito una più alta coprirebbe troppo).
-    DetailCard(modifier = modifier) {
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(Icons.Filled.Lock, contentDescription = null)
-            Text(
-                text = "Statistics is part of Pro",
-                style = sansTitleMedium(),
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Text(
-                // Spazio non separabile tra "No" e "ads.": a font grande "ads." restava da sola sulla seconda riga.
-                text = "Your collection in numbers. No ads.",
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
-            Button(onClick = onGoPro, shape = RoundedCornerShape(50)) { Text("Go Pro") }
-        }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(12.dp, shape)
+            .background(if (dark) TileDark else colors.primary)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White)
+        Text(
+            text = "Statistics is part of Pro",
+            style = sansTitleMedium(),
+            color = Color.White,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(
+            text = "Your collection in numbers.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color.White.copy(alpha = 0.85f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
+        )
+        Button(
+            onClick = onGoPro,
+            shape = RoundedCornerShape(50),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (dark) VerdigrisDark else MintLight,
+                contentColor = if (dark) OnVerdigrisDark else OnMintLight,
+            ),
+        ) { Text("Go Pro") }
     }
 }
 
@@ -358,7 +394,7 @@ private const val PROGRESS_SHOWN = 6
 
 /**
  * Una riga della card Progress, qualunque sia la vista (paese, anno, valore): [lead] è ciò che sta a sinistra (bandiera o
- * moneta, niente per gli anni), [joint] aggiunge la pillola "COMMON ISSUE", [tieBreak] ordina a pari avanzamento (l'anno).
+ * moneta, niente per gli anni), [joint] aggiunge la pillola "Joint issue", [tieBreak] ordina a pari avanzamento (l'anno).
  */
 private class ProgressItem(
     val title: String,
@@ -420,39 +456,20 @@ private fun ProgressCard(
         Hint("Closest first. Tap one to see what's missing.", Modifier.padding(top = 4.dp))
         // Due selettori IDENTICI (2026-11-01, il proprietario non voleva chip da una parte e segmenti dall'altra): stesso componente,
         // stessa forma, stessa larghezza. Il primo sceglie il catalogo, il secondo l'asse.
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-            SegmentedButton(
-                selected = !regular,
-                onClick = { regular = false; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                icon = {},
-                label = { Text("Commemorative", maxLines = 1) },
-            )
-            SegmentedButton(
-                selected = regular,
-                onClick = { regular = true; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = {},
-                label = { Text("Regular Issues", maxLines = 1) },
-            )
-        }
-        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
-            SegmentedButton(
-                selected = !byOther,
-                onClick = { byOther = false; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                // Nessuna spunta: sposterebbe l'etichetta (come negli altri selettori dell'app).
-                icon = {},
-                label = { Text("Country", maxLines = 1) },
-            )
-            SegmentedButton(
-                selected = byOther,
-                onClick = { byOther = true; showAll = false },
-                shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                icon = {},
-                label = { Text(if (regular) "Value" else "Year", maxLines = 1) },
-            )
-        }
+        PillSegmented(
+            options = listOf(false, true),
+            selected = regular,
+            label = { if (it) "Regular Issues" else "Commemorative" },
+            onSelect = { regular = it; showAll = false },
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        PillSegmented(
+            options = listOf(false, true),
+            selected = byOther,
+            label = { if (!it) "Country" else if (regular) "Value" else "Year" },
+            onSelect = { byOther = it; showAll = false },
+            modifier = Modifier.padding(top = 10.dp),
+        )
         Column(modifier = Modifier.animateContentSize().padding(top = 6.dp)) {
             shown.forEach { ProgressRow(it) }
         }
@@ -506,7 +523,7 @@ private fun ProgressRow(item: ProgressItem) {
 @Composable
 private fun CommonIssuePill() {
     Text(
-        text = "COMMON ISSUE",
+        text = "Joint issue",
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier

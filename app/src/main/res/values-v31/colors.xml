@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Widget con i colori del telefono (Android 12+): la tavolozza che il sistema ricava dallo sfondo. Le varianti
+         _light e _dark servono al tema forzato dall'app; senza suffisso decide il telefono (values-night-v31). -->
+    <color name="widget_phone_fill_light">@android:color/system_accent1_100</color>
+    <color name="widget_phone_on_fill_light">@android:color/system_accent1_900</color>
+    <color name="widget_phone_ring_light">@android:color/system_accent1_600</color>
+    <color name="widget_phone_fill_dark">@android:color/system_accent2_800</color>
+    <color name="widget_phone_on_fill_dark">@android:color/system_accent1_100</color>
+    <color name="widget_phone_ring_dark">@android:color/system_accent1_200</color>
+
+    <color name="widget_phone_fill">@color/widget_phone_fill_light</color>
+    <color name="widget_phone_on_fill">@color/widget_phone_on_fill_light</color>
+    <color name="widget_phone_ring">@color/widget_phone_ring_light</color>
+</resources>

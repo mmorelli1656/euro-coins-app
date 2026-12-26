@@ -29,7 +29,7 @@ class MintLettersAssetTest {
     fun everyGermanYearHasAllFiveLettersInOrder() {
         val raw = json.decodeFromString<MintLettersJson>(File("src/main/assets/mint_letters.json").readText())
         assertEquals(191, raw.circolanti.size)
-        assertEquals(33, raw.commemorative.size)
+        assertEquals(35, raw.commemorative.size) // le 33 fino al 2025 più Adenauer e Bremen 2026
         assertTrue(raw.circolanti.all { it.paese == "Germania" && it.zecche.map { z -> z.lettera } == germanLetters })
         assertTrue(raw.commemorative.all { it.zecche.map { z -> z.lettera } == germanLetters })
     }
@@ -59,7 +59,7 @@ class MintLettersAssetTest {
     @Test
     fun commemorativeLettersAddUpToTheCoinTotals() {
         val german = coins.filter { it.paese == "Germania" && it.numistaId != null }
-        assertEquals(33, german.size)
+        assertEquals(35, german.size)
         for (coin in german) {
             val shares = letters.forCommemorative(coin.numistaId, coin.anno)
             assertEquals("${coin.anno} ${coin.tema}", germanLetters, shares.map { it.lettera })

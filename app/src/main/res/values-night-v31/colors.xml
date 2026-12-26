@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_phone_fill">@color/widget_phone_fill_dark</color>
+    <color name="widget_phone_on_fill">@color/widget_phone_on_fill_dark</color>
+    <color name="widget_phone_ring">@color/widget_phone_ring_dark</color>
+</resources>

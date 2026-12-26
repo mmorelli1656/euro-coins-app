@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -40,6 +41,8 @@ import androidx.compose.material3.Button
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +60,7 @@ import com.michele.eurocoins.ui.components.FloatingSearchBar
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
+import com.michele.eurocoins.ui.components.rememberTabPagerState
 import com.michele.eurocoins.ui.list.CoinListContent
 import com.michele.eurocoins.ui.list.CoinListSearchBar
 import com.michele.eurocoins.ui.list.CoinListViewModel
@@ -67,7 +71,8 @@ import dev.chrisbanes.haze.hazeSource
  * Catalogo commemorative: un selettore Years / Countries / All. Years e
  * Countries sono griglie di card (un tocco apre la lista filtrata), All è
  * l'elenco completo. In basso una barra flottante di ricerca + FILTER (che
- * contiene anche l'ordinamento) cambia contenuto con la scheda.
+ * contiene anche l'ordinamento) cambia contenuto con la scheda. Le schede si
+ * cambiano anche con uno swipe (la barra resta ferma).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,10 +87,20 @@ fun BrowseScreen(
     val state by viewModel.uiState.collectAsState()
     val hazeState = remember { HazeState() }
     var showFilters by remember { mutableStateOf(false) }
+    // Le schede si cambiano dal selettore o con uno swipe: comanda il pager, il ViewModel ricorda dove si è fermato.
+    val tabs = rememberTabPagerState(
+        count = BrowseMode.entries.size,
+        initialPage = state.mode.ordinal,
+        onSettled = { viewModel.onModeChange(BrowseMode.entries[it]) },
+    )
+    val mode = BrowseMode.entries[tabs.shown]
+    // La scheda All ricorda dove era scorsa: un "Search all" la riporta in cima.
+    var allListResets by rememberSaveable { mutableIntStateOf(0) }
     // Dal vicolo cieco di una griglia (nessuna card corrisponde): apre la scheda All con il testo già scritto.
     val searchAllCoins = { q: String ->
         allCoinsViewModel.onQueryChange(q)
-        viewModel.onModeChange(BrowseMode.ALL)
+        allListResets++
+        tabs.select(BrowseMode.ALL.ordinal)
     }
 
     Scaffold(
@@ -102,7 +117,7 @@ fun BrowseScreen(
         },
     ) { padding ->
         // Una barra per scheda: cambiando scheda lo stato riparte "visibile".
-        val barState = rememberFloatingBarState(state.mode)
+        val barState = rememberFloatingBarState(mode)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -112,7 +127,7 @@ fun BrowseScreen(
             Column {
                 ModeSelector(
                     modes = BrowseMode.entries,
-                    selected = state.mode,
+                    selected = mode,
                     label = { mode ->
                         when (mode) {
                             BrowseMode.YEARS -> "Years"
@@ -120,75 +135,83 @@ fun BrowseScreen(
                             BrowseMode.ALL -> "All"
                         }
                     },
-                    onSelected = viewModel::onModeChange,
+                    onSelected = { tabs.select(it.ordinal) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
+                    position = tabs.position,
                 )
 
-                when (state.mode) {
-                    BrowseMode.YEARS -> Box {
-                        CardGrid(
-                        loaded = state.loaded,
-                        resetScrollKey = state.prefs.yearsAscending,
-                        hazeState = hazeState,
-                    ) {
-                        items(state.years, key = { "${it.year}_${it.commonOnly}" }) { card ->
-                            BrowseCard(
-                                onClick = { onYearClick(card.year, card.commonOnly) },
-                                badge = if (card.commonOnly) { { CommonIssueBadge() } } else null,
+                HorizontalPager(
+                    state = tabs.pager,
+                    verticalAlignment = Alignment.Top,
+                    modifier = Modifier.fillMaxSize(),
+                ) { page ->
+                    when (BrowseMode.entries[page]) {
+                        BrowseMode.YEARS -> Box {
+                            CardGrid(
+                                loaded = state.loaded,
+                                resetScrollKey = state.prefs.yearsAscending,
+                                hazeState = hazeState,
                             ) {
-                                Text(card.year.toString(), style = MaterialTheme.typography.headlineMedium)
-                                CardFooter(card.progress)
+                                items(state.years, key = { "${it.year}_${it.commonOnly}" }) { card ->
+                                    BrowseCard(
+                                        onClick = { onYearClick(card.year, card.commonOnly) },
+                                        badge = if (card.commonOnly) { { CommonIssueBadge() } } else null,
+                                    ) {
+                                        Text(card.year.toString(), style = MaterialTheme.typography.headlineMedium)
+                                        CardFooter(card.progress)
+                                    }
+                                }
                             }
-                        }
-                    }
-                        if (state.loaded && state.years.isEmpty() && state.prefs.yearsQuery.isNotBlank()) {
-                            NoMatchState(
-                                what = "years",
-                                hint = "Years can be filtered by number only.",
-                                query = state.prefs.yearsQuery.trim(),
-                                onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
-                            )
-                        }
-                    }
-                    BrowseMode.COUNTRIES -> Box {
-                        CardGrid(
-                        loaded = state.loaded,
-                        resetScrollKey = state.prefs.countriesAscending,
-                        hazeState = hazeState,
-                    ) {
-                        items(state.countries, key = { it.paese }) { card ->
-                            BrowseCard(onClick = { onCountryClick(card.paese) }) {
-                                Text(card.flag, fontSize = 34.sp)
-                                Text(
-                                    card.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    modifier = Modifier.padding(top = 4.dp),
+                            if (state.loaded && state.years.isEmpty() && state.prefs.yearsQuery.isNotBlank()) {
+                                NoMatchState(
+                                    what = "years",
+                                    hint = "Years can be filtered by number only.",
+                                    query = state.prefs.yearsQuery.trim(),
+                                    onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
                                 )
-                                CardFooter(card.progress)
                             }
                         }
-                    }
-                        if (state.loaded && state.countries.isEmpty() && state.prefs.countriesQuery.isNotBlank()) {
-                            NoMatchState(
-                                what = "countries",
-                                hint = "Countries can be filtered by name only.",
-                                query = state.prefs.countriesQuery.trim(),
-                                onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
-                            )
+                        BrowseMode.COUNTRIES -> Box {
+                            CardGrid(
+                                loaded = state.loaded,
+                                resetScrollKey = state.prefs.countriesAscending,
+                                hazeState = hazeState,
+                            ) {
+                                items(state.countries, key = { it.paese }) { card ->
+                                    BrowseCard(onClick = { onCountryClick(card.paese) }) {
+                                        Text(card.flag, fontSize = 34.sp)
+                                        Text(
+                                            card.name,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.padding(top = 4.dp),
+                                        )
+                                        CardFooter(card.progress)
+                                    }
+                                }
+                            }
+                            if (state.loaded && state.countries.isEmpty() && state.prefs.countriesQuery.isNotBlank()) {
+                                NoMatchState(
+                                    what = "countries",
+                                    hint = "Countries can be filtered by name only.",
+                                    query = state.prefs.countriesQuery.trim(),
+                                    onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
+                                )
+                            }
                         }
+                        BrowseMode.ALL -> CoinListContent(
+                            viewModel = allCoinsViewModel,
+                            onCoinClick = onCoinClick,
+                            hazeState = hazeState,
+                            scrollResetKey = allListResets,
+                        )
                     }
-                    BrowseMode.ALL -> CoinListContent(
-                        viewModel = allCoinsViewModel,
-                        onCoinClick = onCoinClick,
-                        hazeState = hazeState,
-                    )
                 }
             }
 
             // La scheda "All" ha la sua barra (query e filtri del suo ViewModel).
-            when (state.mode) {
+            when (mode) {
                 BrowseMode.YEARS -> FloatingSearchBar(
                     query = viewModel.yearsQueryNow,
                     onQueryChange = viewModel::setYearsQuery,
@@ -220,7 +243,7 @@ fun BrowseScreen(
     }
 
     if (showFilters) {
-        when (state.mode) {
+        when (mode) {
             BrowseMode.YEARS -> FilterSheet(
                 onReset = viewModel::resetYears,
                 onDismiss = { showFilters = false },
@@ -302,8 +325,6 @@ internal fun BrowseCard(
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        // Bordo: nel tema chiaro fondo e card sono troppo vicini di tono per separarsi da soli.
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
     ) {
         Box {
             Column(modifier = Modifier.padding(14.dp)) { content() }
@@ -316,7 +337,7 @@ internal fun BrowseCard(
     }
 }
 
-/** Pillola "COMMON ISSUE": segnala le card degli anni con un'emissione commemorativa congiunta. */
+/** Pillola "Joint": segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
 @Composable
 private fun CommonIssueBadge() {
     // Decorazione: non segue la dimensione del carattere di sistema, altrimenti a font grandi cresce
@@ -324,12 +345,12 @@ private fun CommonIssueBadge() {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
     Text(
-        text = "COMMON ISSUE",
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
+        text = "Joint",
+        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
             .background(MaterialTheme.colorScheme.secondaryContainer, RoundedCornerShape(20.dp))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = 9.dp, vertical = 3.dp),
     )
     }
 }

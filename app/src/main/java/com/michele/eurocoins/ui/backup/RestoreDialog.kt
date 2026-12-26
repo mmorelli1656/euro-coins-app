@@ -61,7 +61,7 @@ fun RestoreDialog(
                         (prompt.latestDate?.let { " ($it)" } ?: "") + ".",
                 )
                 CountsBox(
-                    heading = "THE BACKUP CONTAINS",
+                    heading = "The backup contains",
                     rows = listOfNotNull(
                         "Commemorative" to prompt.latest.commemorative.toString(),
                         prompt.latest.regular?.let { "Regular Issues" to it.toString() },
@@ -90,8 +90,8 @@ fun RestoreDialog(
 private fun OlderCopy(date: String?, contents: BackupContents, onUse: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = "OLDER COPY ON DRIVE",
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
+            text = "Older copy on Drive",
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(date ?: "Date unknown", style = MaterialTheme.typography.bodyMedium)

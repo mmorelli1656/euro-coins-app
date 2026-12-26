@@ -1,6 +1,6 @@
 package com.michele.eurocoins.ui.navigation
 
-import android.app.Activity
+import com.michele.eurocoins.ui.insights.DuplicatesScreen
 import android.net.Uri
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -8,10 +8,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -28,7 +27,7 @@ import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.backup.AutoBackup
 import com.michele.eurocoins.data.backup.BackupService
 import com.michele.eurocoins.data.backup.GoogleAccountManager
-import com.michele.eurocoins.data.pro.Monetization
+import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.settings.CatalogSettingsScreen
 import com.michele.eurocoins.ui.settings.SettingsScreen
 import com.michele.eurocoins.ui.settings.SetupTour
@@ -61,11 +60,13 @@ import com.michele.eurocoins.ui.regular.RegularIssueCountryViewModel
 import com.michele.eurocoins.ui.regular.RegularIssuesScreen
 import com.michele.eurocoins.ui.regular.RegularIssuesViewModel
 import com.michele.eurocoins.ui.theme.ThemePreference
+import com.michele.eurocoins.widget.WidgetRequest
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
+private const val ROUTE_DUPLICATES = "insights/duplicates"
 private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
 // `missing` (facoltativo, falso se manca): la lista si apre già filtrata su "Missing".
 // `quality` (facoltativo): la lista parte su "Owned" in quella finitura (nome di `CoinQuality`).
@@ -117,32 +118,31 @@ fun EuroCoinsNavHost(
     themePreference: ThemePreference,
     userSettings: UserSettings,
     goalStore: GoalStore,
-    monetization: Monetization,
+    billing: ProBilling,
+    /** Tocco su un widget: porta al catalogo (e alla ricerca), con la Home sotto per "indietro". */
+    widgetRequest: WidgetRequest? = null,
+    onWidgetRequestHandled: () -> Unit = {},
 ) {
     // Elenco ordinato della lista da cui si apre un dettaglio (per scorrere tra le monete): vedi CoinPagerSession.
     val pagerSession: CoinPagerSession = viewModel()
     // Lo stesso per Regular Issues: le righe (taglio di una serie) della lista da cui si apre il dettaglio.
     val regularPagerSession: RegularPagerSession = viewModel()
 
-    // Annuncio a tutto schermo: si conta ogni moneta guardata (si entra nel dettaglio) e, quando si esce dal
-    // dettaglio, se è il momento (abbastanza monete e abbastanza tempo) compare sopra la lista. Un solo
-    // punto per tutte le uscite (freccia, gesto indietro): le schermate non sanno niente di pubblicità.
-    val activity = LocalContext.current as Activity
-    DisposableEffect(navController) {
-        var previousRoute: String? = null
-        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
-            val route = destination.route
-            val wasDetail = previousRoute.isDetailRoute()
-            val isDetail = route.isDetailRoute()
-            if (!wasDetail && isDetail) monetization.interstitial.onCoinViewed()
-            if (wasDetail && !isDetail) monetization.interstitial.showIfDue(activity)
-            previousRoute = route
-        }
-        navController.addOnDestinationChangedListener(listener)
-        onDispose { navController.removeOnDestinationChangedListener(listener) }
-    }
-
     fun openDetail(id: Long) = navController.navigate("detail/$id")
+
+    // Una voce di "Most expensive" (e certe medaglie): il dettaglio di quella moneta, a pagina sola (nessuna lista di provenienza).
+    val openSpent = { target: SpentTarget ->
+        when (target) {
+            is SpentTarget.Commemorative -> {
+                pagerSession.openSingle()
+                navController.navigate("detail/${target.coinId}")
+            }
+            is SpentTarget.Denomination -> {
+                regularPagerSession.open(listOf(RegularPageKey(target.paese, target.ordine, target.taglio)), onShown = {})
+                navController.navigate("regular-issues/${Uri.encode(target.paese)}/${target.ordine}/${Uri.encode(target.taglio)}")
+            }
+        }
+    }
 
     // Fade-through: la schermata che esce sfuma in fretta, quella nuova entra dopo una breve pausa con
     // una frenata morbida alla fine (è la parte che dà la sensazione "burrosa"). Nella pausa si vede il
@@ -161,23 +161,17 @@ fun EuroCoinsNavHost(
         popExitTransition = { exitFade },
     ) {
         composable(ROUTE_HOME) {
-            val adsEnabled by monetization.adsEnabled.collectAsState()
             val viewModel: HomeViewModel = viewModel(
                 factory = viewModelFactory { initializer { HomeViewModel(repository, regularIssueRepository, userSettings) } },
             )
-            // Benvenuto del primo avvio: dopo il modulo di consenso (in UE compare allo stesso momento), non sopra.
             val tour by userSettings.setupTour.collectAsState()
-            val consentSettled by monetization.consent.settled.collectAsState()
-            val proState by monetization.billing.state.collectAsState()
             HomeScreen(
                 viewModel = viewModel,
                 onCommemorativeClick = { navController.navigate(ROUTE_BROWSE) },
                 onRegularIssuesClick = { navController.navigate(ROUTE_REGULAR_ISSUES) },
                 onInsightsClick = { navController.navigate(ROUTE_INSIGHTS) },
                 onSettingsClick = { navController.navigate(ROUTE_SETTINGS) },
-                showAds = adsEnabled,
-                banner = monetization.banner,
-                showWelcome = tour == SetupTour.PENDING && (consentSettled || proState.isPro),
+                showWelcome = tour == SetupTour.PENDING,
                 onSetUp = {
                     userSettings.finishSetupTour()
                     navController.navigate("$ROUTE_SETTINGS?$ARG_TOUR=true")
@@ -199,7 +193,7 @@ fun EuroCoinsNavHost(
             SettingsScreen(
                 settingsViewModel = settingsViewModel,
                 backupViewModel = backupViewModel,
-                monetization = monetization,
+                billing = billing,
                 tour = tour,
                 onCatalogsClick = { navController.navigate(ROUTE_SETTINGS_CATALOGS) },
                 onBack = { navController.popBackStack() },
@@ -221,19 +215,6 @@ fun EuroCoinsNavHost(
                 val kind = if (joint) KIND_YEAR_COMMON else KIND_YEAR
                 navController.navigate("coins/$kind/$year?$ARG_MISSING=true")
             }
-            // Una voce di "Most expensive" (e certe medaglie): il dettaglio di quella moneta, a pagina sola (nessuna lista di provenienza).
-            val openSpent = { target: SpentTarget ->
-                when (target) {
-                    is SpentTarget.Commemorative -> {
-                        pagerSession.openSingle()
-                        navController.navigate("detail/${target.coinId}")
-                    }
-                    is SpentTarget.Denomination -> {
-                        regularPagerSession.open(listOf(RegularPageKey(target.paese, target.ordine, target.taglio)), onShown = {})
-                        navController.navigate("regular-issues/${Uri.encode(target.paese)}/${target.ordine}/${Uri.encode(target.taglio)}")
-                    }
-                }
-            }
             InsightsScreen(
                 viewModel = viewModel,
                 onCommemorativeCountryClick = openCommemorativeCountry,
@@ -244,6 +225,7 @@ fun EuroCoinsNavHost(
                 // Una riga di "Your collection": ciò che si possiede in quel catalogo (le commemorative nella scheda All, le Regular nella sua).
                 onCommemorativeOwnedClick = { navController.navigate("coins/$KIND_ALL/all?$ARG_OWNED=true") },
                 onRegularOwnedClick = { navController.navigate("regular-issues?$ARG_OWNED=true") },
+                onDuplicatesClick = { navController.navigate(ROUTE_DUPLICATES) },
                 // Una finitura di "By finish": tutte le commemorative possedute in quella finitura.
                 onFinishClick = { quality -> navController.navigate("coins/$KIND_ALL/all?$ARG_QUALITY=${quality.name}") },
                 onSpentItemClick = openSpent,
@@ -262,12 +244,18 @@ fun EuroCoinsNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
+        composable(ROUTE_DUPLICATES) {
+            val viewModel: InsightsViewModel = viewModel(
+                factory = viewModelFactory { initializer { InsightsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
+            )
+            DuplicatesScreen(viewModel = viewModel, onOpen = openSpent, onBack = { navController.popBackStack() })
+        }
         composable(ROUTE_SETTINGS_CATALOGS) {
             val settingsViewModel: SettingsViewModel = viewModel(
                 key = "settings-catalogs",
                 factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference) } },
             )
-            val proState by monetization.billing.state.collectAsState()
+            val proState by billing.state.collectAsState()
             CatalogSettingsScreen(
                 settingsViewModel = settingsViewModel,
                 isPro = proState.isPro,
@@ -352,8 +340,6 @@ fun EuroCoinsNavHost(
                 },
                 onPageShown = { id ->
                     pagerSession.onPageShown(id)
-                    monetization.interstitial.onCoinViewed()
-                    monetization.interstitial.showWhenSettled(activity)
                 },
                 onBack = { navController.popBackStack() },
             )
@@ -478,14 +464,21 @@ fun EuroCoinsNavHost(
                 },
                 onPageShown = { page ->
                     regularPagerSession.onPageShown(page)
-                    monetization.interstitial.onCoinViewed()
-                    monetization.interstitial.showWhenSettled(activity)
                 },
                 onBack = { navController.popBackStack() },
             )
         }
     }
-}
 
-/** Le due schermate di dettaglio: una moneta commemorativa e il taglio di una serie Regular Issues. */
-private fun String?.isDetailRoute(): Boolean = this == ROUTE_DETAIL || this == ROUTE_REGULAR_DENOMINATION
+    // Dopo il NavHost, che così ha già il suo grafo. popUpTo(Home): "indietro" dal catalogo torna alla Home, da
+    // qualunque schermata si arrivi, e il catalogo riparte da capo.
+    LaunchedEffect(widgetRequest) {
+        val request = widgetRequest ?: return@LaunchedEffect
+        val route = when (request) {
+            WidgetRequest.OPEN_COMMEMORATIVE -> ROUTE_BROWSE
+            WidgetRequest.OPEN_REGULAR -> ROUTE_REGULAR_ISSUES
+        }
+        navController.navigate(route) { popUpTo(ROUTE_HOME) }
+        onWidgetRequestHandled()
+    }
+}

@@ -48,7 +48,7 @@ import java.util.Locale
 /**
  * Sotto i tre numeri di MINTAGES di una commemorativa: "View by mint" (Pro), che apre le tirature per lettera di
  * zecca (oggi le 5 tedesche). Compare solo se il dato esiste per questa moneta. Senza Pro lo stesso posto ha un
- * pulsante lilla con il lucchetto che apre l'invito (2026-10-11, mockup approvato). Stessa posizione e stessa
+ * pulsante menta con il lucchetto che apre l'invito (2026-10-11, mockup approvato). Stessa posizione e stessa
  * grammatica del "View by year" delle Regular Issues.
  */
 @Composable
@@ -98,7 +98,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier
@@ -107,7 +107,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                 .windowInsetsPadding(WindowInsets.navigationBars),
         ) {
             Text(
-                text = "MINTAGES BY MINT",
+                text = "Mintages by mint",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -125,7 +125,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
             )
             Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                 HeaderCell("Mint", Modifier.width(MINT_COLUMN_WIDTH), center = false)
-                CoinQuality.entries.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
+                CoinQuality.FINISHES.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
             }
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
             shares.forEach { share ->
@@ -148,14 +148,14 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                             )
                         }
                     },
-                    values = CoinQuality.entries.map { format(share.mintageFor(it)) },
+                    values = CoinQuality.FINISHES.map { format(share.mintageFor(it)) },
                     bold = false,
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
             }
             ValuesRow(
                 label = { Text("Total", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) },
-                values = CoinQuality.entries.map { format(total(it)) },
+                values = CoinQuality.FINISHES.map { format(total(it)) },
                 bold = true,
             )
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
@@ -191,7 +191,7 @@ private fun ValuesRow(label: @Composable () -> Unit, values: List<String>, bold:
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(modifier = Modifier.width(MINT_COLUMN_WIDTH), verticalAlignment = Alignment.CenterVertically) { label() }
-        CoinQuality.entries.forEachIndexed { index, quality ->
+        CoinQuality.FINISHES.forEachIndexed { index, quality ->
             Text(
                 text = values[index],
                 style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),

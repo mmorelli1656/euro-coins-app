@@ -11,12 +11,56 @@ import com.michele.eurocoins.data.backup.BackupService
 import com.michele.eurocoins.data.backup.BackupSnapshotStore
 import com.michele.eurocoins.data.backup.DriveBackupClient
 import com.michele.eurocoins.data.backup.GoogleAccountManager
-import com.michele.eurocoins.data.pro.Monetization
+import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.detail.SwipeHint
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.theme.ThemePreference
+import com.michele.eurocoins.widget.CollectionWidgets
+import com.michele.eurocoins.widget.WidgetState
+import com.michele.eurocoins.widget.widgetState
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class EuroCoinsApplication : Application() {
+
+    /** Per il lavoro che non appartiene a nessuna schermata (i widget). */
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    // Finché il processo è vivo i widget seguono i dati: aggiunte, rimozioni, reset, ripristino da Drive, catalogo
+    // ripopolato, microstati nascosti e tema passano tutti di qui. Ad app chiusa li ridisegna il sistema (vedi
+    // CollectionWidgetProvider).
+    override fun onCreate() {
+        super.onCreate()
+        scope.launch {
+            widgetStates().filter { it.loaded }.distinctUntilChanged().collect { CollectionWidgets.update(this@EuroCoinsApplication, it) }
+        }
+    }
+
+    private fun widgetStates(): Flow<WidgetState> = combine(
+        combine(
+            repository.coins,
+            repository.ownedKeys,
+            regularIssueRepository.series,
+            regularIssueRepository.collectionItems,
+            themePreference.mode,
+            ::widgetState,
+        ),
+        userSettings.widgetStyle,
+    ) { state, style -> state.copy(style = style) }
+
+    /** Lo stato dei widget con il catalogo letto, popolandolo se l'app non è mai stata aperta (o è stata aggiornata). */
+    suspend fun loadedWidgetState(): WidgetState {
+        repository.ensureSeeded()
+        regularIssueRepository.ensureSeeded()
+        return widgetStates().filter { it.loaded }.first()
+    }
 
     val repository: CoinRepository by lazy {
         val db = CoinDatabase.getInstance(this)
@@ -43,8 +87,8 @@ class EuroCoinsApplication : Application() {
     /** Suggerimento "la card si scorre" nel dettaglio: vedi [SwipeHint]. */
     val swipeHint: SwipeHint by lazy { SwipeHint(this) }
 
-    /** Pro (acquisto in-app), consenso GDPR e pubblicità: vedi [Monetization]. */
-    val monetization: Monetization by lazy { Monetization(this) }
+    /** Pro (acquisto in-app che sblocca le funzioni in più): vedi [ProBilling]. */
+    val proBilling: ProBilling by lazy { ProBilling(this) }
 
     val backupService: BackupService by lazy {
         val db = CoinDatabase.getInstance(this)

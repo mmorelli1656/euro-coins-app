@@ -5,15 +5,16 @@ package com.michele.eurocoins.data
  * (collezione) senza dipendere da `Coin.id`: quell'id viene rigenerato a
  * ogni ripopolamento del catalogo (vedi CoinRepository.ensureSeeded).
  *
- * fonte + anno + paese + tema (in forma normalizzata): verificato univoco
- * su tutte le 499 monete. Punto debole noto: se la pipeline correggesse il
- * testo di `tema` di una moneta, la sua chiave cambierebbe e le voci di
- * collezione collegate resterebbero "orfane" — per questo ogni
- * [CollectionItem] conserva anche anno/paese/tema di quando è stata
- * salvata, così un orfano si può riconoscere e ricollegare. La soluzione
- * definitiva è un id stabile emesso dalla pipeline dati.
+ * fonte + anno + paese + tema (in forma normalizzata), univoca su tutto il
+ * catalogo. Se la pipeline cambia fonte o titolo di una moneta già
+ * pubblicata, la chiave NON cambia: [FROZEN_COIN_KEYS] la riporta alla
+ * prima, quella che gli utenti hanno nel database e nei backup.
  */
 val Coin.stableKey: String
+    get() = naturalKey.let { FROZEN_COIN_KEYS[it] ?: it }
+
+/** La chiave calcolata dai dati di oggi, prima di [FROZEN_COIN_KEYS]. */
+internal val Coin.naturalKey: String
     get() = listOf(fonteDati, anno.toString(), paese, tema.toKeySlug()).joinToString("|")
 
 private fun String.toKeySlug(): String =

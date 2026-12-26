@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.settings
 
+import com.michele.eurocoins.widget.WidgetStyle
+import com.michele.eurocoins.widget.WidgetStyles
+import com.michele.eurocoins.widget.widgetStyleOf
 import android.content.Context
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.StatsLayout
@@ -18,7 +21,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * cambia opzione dalla schermata Impostazioni, senza riaprire le schermate.
  */
 class UserSettings(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
     // La chiave `hide_microstates` esisteva prima della divisione per catalogo: ora vale per le commemorative.
     private val _hideCommemorativeMicrostates = MutableStateFlow(prefs.getBoolean(KEY_HIDE_MICROSTATES, false))
@@ -50,6 +54,22 @@ class UserSettings(context: Context) {
 
     /** true = le monete della Home cambiano ogni giorno; false = set fisso. Vale anche per le future Regular Issues. */
     val rotateHomeCoins: StateFlow<Boolean> = _rotateHomeCoins.asStateFlow()
+
+    private val _widgetStyle = MutableStateFlow(
+        widgetStyleOf(prefs.getString(KEY_WIDGET_COLORS, null), prefs.getInt(KEY_WIDGET_OPACITY, 100)),
+    )
+
+    /** Colori e trasparenza dei widget della schermata del telefono. */
+    val widgetStyle: StateFlow<WidgetStyle> = _widgetStyle.asStateFlow()
+
+    /** Vale per tutti i widget: gli stili scelti uno per uno si dimenticano (l'ultima scelta vince). */
+    fun setWidgetStyle(style: WidgetStyle) {
+        if (style == _widgetStyle.value) return
+        // Prima di pubblicare il nuovo valore: chi ascolta ridisegna subito.
+        WidgetStyles.clear(appContext)
+        prefs.edit().putString(KEY_WIDGET_COLORS, style.colors.name).putInt(KEY_WIDGET_OPACITY, style.opacity).apply()
+        _widgetStyle.value = style
+    }
 
     fun setHideCommemorativeMicrostates(value: Boolean) {
         prefs.edit().putBoolean(KEY_HIDE_MICROSTATES, value).apply()
@@ -206,6 +226,8 @@ class UserSettings(context: Context) {
         const val KEY_ROTATE_HOME_COINS = "rotate_home_coins"
         const val KEY_QUICK_ADD = "quick_add"
         const val KEY_SHOW_MINTS = "show_mints"
+        const val KEY_WIDGET_COLORS = "widget_colors"
+        const val KEY_WIDGET_OPACITY = "widget_opacity"
         const val KEY_STATS_LAYOUT = "stats_layout"
         const val KEY_SETUP_TOUR = "setup_tour"
         const val KEY_LAST_SHOWCASE = "last_showcase"

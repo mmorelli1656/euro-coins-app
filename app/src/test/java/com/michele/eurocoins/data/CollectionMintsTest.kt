@@ -224,7 +224,7 @@ class CollectionMintsTest {
     @Test
     fun aNewerVersionThanTheCurrentOneIsRefused() {
         try {
-            BackupFile.decode("""{"schemaVersion":7,"exportedAt":5,"items":[]}""") // la versione attuale è la 6 (obiettivi): la 7 si rifiuta come "più nuova"
+            BackupFile.decode("""{"schemaVersion":${BackupFile.SCHEMA_VERSION + 1},"exportedAt":5,"items":[]}""") // una versione dopo quella attuale si rifiuta come "più nuova"
             fail("doveva rifiutarla")
         } catch (_: BackupException) {
         }

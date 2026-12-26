@@ -10,7 +10,8 @@ package com.michele.eurocoins.data
  * tutte le voci della moneta cancellerebbe quelle con zecca che l'utente aveva registrato (e un Pro scaduto non
  * deve far perdere dati).
  *
- * La data di aggiunta delle voci già esistenti (stessa zecca e finitura) si conserva.
+ * La data di aggiunta delle voci già esistenti (stessa zecca e finitura) si conserva, e così le altre monete uguali se
+ * l'entry non le indica ([FinishEntry.others]).
  */
 fun planCommemorativeSave(
     existing: List<CollectionItem>,
@@ -26,6 +27,7 @@ fun planCommemorativeSave(
     val before = existing.associateBy { MintFinish(it.mint, it.quality) }
     val kept = existing.filterNot { editable(it.mint) }
     val written = entries.filterKeys { editable(it.mint) }.map { (key, entry) ->
+        val others = othersToSave(entry.others, before[key])
         CollectionItem(
             coinKey = coinKey,
             quality = key.quality,
@@ -36,10 +38,19 @@ fun planCommemorativeSave(
             paese = paese,
             tema = tema,
             addedAt = before[key]?.addedAt ?: now,
+            copies = others.size + 1,
+            coinNote = noteToSave(entry.coinNote, before[key]),
+            others = others,
         )
     }
     return kept + written
 }
+
+/** Le monete oltre la prima da scrivere: quelle indicate, altrimenti quelle che la voce aveva già. */
+private fun othersToSave(entered: List<CoinCopy>?, saved: OwnedCoins?): List<CoinCopy> =
+    (entered?.map { it.copy(note = cleanNote(it.note)) } ?: saved?.coins()?.drop(1).orEmpty()).take(MAX_COPIES - 1)
+
+private fun noteToSave(entered: String?, saved: OwnedCoins?): String = entered?.let(::cleanNote) ?: saved?.coinNote.orEmpty()
 
 /** Una scrittura di [RegularIssueRepository.saveCollection]: tutte le voci di (serie, taglio) dopo il salvataggio. */
 data class RegularSaveWrite(val seriesKey: String, val items: List<RegularCollectionItem>)
@@ -108,6 +119,8 @@ private fun regularItems(
 ): List<RegularCollectionItem> {
     val before = existing.associateBy { listOf(it.anno, it.quality, it.variety, it.mint) }
     return entries.map { entry ->
+        val saved = before[listOf(entry.anno, entry.quality, entry.variety, entry.mint)]
+        val others = othersToSave(entry.others, saved)
         RegularCollectionItem(
             seriesKey = seriesKey,
             taglio = taglio,
@@ -118,7 +131,10 @@ private fun regularItems(
             priceCents = entry.priceCents,
             purchasedOn = entry.purchasedOn,
             paese = paese,
-            addedAt = before[listOf(entry.anno, entry.quality, entry.variety, entry.mint)]?.addedAt ?: now,
+            addedAt = saved?.addedAt ?: now,
+            copies = others.size + 1,
+            coinNote = noteToSave(entry.coinNote, saved),
+            others = others,
         )
     }
 }

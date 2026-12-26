@@ -1,3 +1,9 @@
 <resources>
     <style name="Theme.EuroCoins" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- La schermata di un widget lascia vedere lo sfondo del telefono (non serve alcun permesso). -->
+    <style name="Theme.EuroCoins.Widget">
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+    </style>
 </resources>

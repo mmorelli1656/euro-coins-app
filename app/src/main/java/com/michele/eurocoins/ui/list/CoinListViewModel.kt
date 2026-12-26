@@ -26,7 +26,7 @@ sealed interface CoinFilter {
     /**
      * [commonOnly] = false: monete emesse dal singolo paese in quell'anno (esclude le
      * emissioni comuni, mostrate a parte). [commonOnly] = true: solo le monete
-     * dell'emissione comune di quell'anno, se esiste — vedi § Emissioni comuni in CLAUDE.md.
+     * dell'emissione comune di quell'anno, se esiste — vedi § Emissioni comuni in STORIA.md.
      */
     data class Year(val year: Int, val commonOnly: Boolean = false) : CoinFilter
 
@@ -127,7 +127,7 @@ class CoinListViewModel(
         return CoinListUiState(
             title = when (filter) {
                 CoinFilter.All -> "All coins"
-                is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · Common issue" else filter.year.toString()
+                is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · Joint issue" else filter.year.toString()
                 is CoinFilter.Country -> scoped.firstOrNull()?.displayCountry().orEmpty()
             },
             query = q,
@@ -172,8 +172,8 @@ class CoinListViewModel(
     }
 
     /** [editableMints]: le zecche che il pannello può cambiare (`null` = tutte), vedi `CollectionSheet`. */
-    fun onSaveCollection(coin: Coin, entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?) {
-        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints) }
+    fun onSaveCollection(coin: Coin, entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?, note: String?) {
+        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints, note) }
     }
 
     /** Conferma di rimozione del Quick add: toglie tutte le voci della moneta, anche quelle con zecca. */

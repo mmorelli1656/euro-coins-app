@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,24 +19,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -48,8 +43,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.data.NO_MINT
+import com.michele.eurocoins.data.finishesExcludedBy
+import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.canSaveCollection
 import com.michele.eurocoins.data.mintLettersFor
+import com.michele.eurocoins.data.MintFinish
+import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.RegularCollectionEntry
 import com.michele.eurocoins.data.RegularCollectionItem
@@ -100,9 +99,10 @@ fun RegularCollectionSheet(
     currentItems: List<RegularCollectionItem>,
     /**
      * Cosa salvare e le zecche che il pannello può cambiare (`null` = tutte): come in [CollectionSheet], senza Pro
-     * il pannello vede e cambia solo "No mint" e il salvataggio lascia intatte le voci con zecca.
+     * il pannello vede e cambia solo "No mint" e il salvataggio lascia intatte le voci con zecca. `notes`: la nota di ogni
+     * anno; vuota senza Pro, cioè "restano come sono".
      */
-    onSave: (List<RegularCollectionEntry>, Set<String>?) -> Unit,
+    onSave: (List<RegularCollectionEntry>, Set<String>?, notes: Map<YearOption, String>) -> Unit,
     onDismiss: () -> Unit,
     /** Anno su cui aprire il pannello (es. quello scelto nella card COLLECTION del dettaglio); null = il predefinito. */
     initialYear: YearOption? = null,
@@ -143,18 +143,18 @@ fun RegularCollectionSheet(
             items.forEach { this[DraftKey(it.anno, it.variety, it.mint, it.quality)] = true }
         }
     }
-    val prices = remember(stateKey) {
-        mutableStateMapOf<DraftKey, String>().apply {
-            items.forEach { this[DraftKey(it.anno, it.variety, it.mint, it.quality)] = formatPrice(it.priceCents) }
+    // Le monete di ogni finitura di ogni annata (e varietà e zecca), ognuna con prezzo, data e nota suoi: come in [CollectionSheet].
+    val coins = remember(stateKey) {
+        mutableStateMapOf<DraftKey, List<CoinDraft>>().apply {
+            items.forEach { this[DraftKey(it.anno, it.variety, it.mint, it.quality)] = it.toDrafts() }
         }
     }
-    // Una data per FINITURA di ogni annata (e varietà e zecca), facoltativa e vuota di default: una finitura
-    // aggiunta dopo non eredita la data di un'altra (prima era una per annata, valida per tutte le finiture).
-    val dates = remember(stateKey) {
-        mutableStateMapOf<DraftKey, Long?>().apply {
-            items.forEach { this[DraftKey(it.anno, it.variety, it.mint, it.quality)] = it.purchasedOn }
-        }
-    }
+    var openCoins by remember(stateKey) { mutableStateOf<DraftKey?>(null) }
+    val savedNotes = LocalCollectionNotes.current.forItems(currentItems)
+    val notes = remember(stateKey) { mutableStateMapOf<YearOption, String>().apply { putAll(savedNotes) } }
+    var showExtrasPrompt by remember { mutableStateOf(false) }
+    // Il salvataggio toglierebbe una nota (nessuna finitura rimasta in quell'anno) o i dati di più monete: si chiede conferma.
+    var confirmLost by remember(stateKey) { mutableStateOf(false) }
     // Voci con zecca che questo pannello non vede (senza Pro): contano solo per i puntini.
     val hidden = if (canEditMints) emptyList() else currentItems.filter { it.mint != NO_MINT }
     val withData: Set<YearOption> = checked.filterValues { it }.keys.map { YearOption(it.year, it.variety) }.toSet() +
@@ -167,6 +167,56 @@ fun RegularCollectionSheet(
     if (showProPrompt) {
         MintRecordProPrompt(onDismiss = { showProPrompt = false }, onGoPro = access.onGoPro)
     }
+    if (showExtrasPrompt) {
+        CopiesAndNotesProPrompt(onDismiss = { showExtrasPrompt = false }, onGoPro = access.onGoPro)
+    }
+
+    fun save() = onSave(
+        checked.filterValues { it }.keys.map { key ->
+            val saved = (coins[key] ?: OneBlankCoin).toCoins()
+            RegularCollectionEntry(
+                anno = key.year,
+                quality = key.quality,
+                priceCents = saved[0].priceCents,
+                variety = key.variety,
+                purchasedOn = saved[0].purchasedOn,
+                mint = key.mint,
+                coinNote = saved[0].note,
+                others = saved.drop(1),
+            )
+        },
+        editableMints,
+        if (access.isPro) notes.toMap() else emptyMap(),
+    )
+
+    val lostYears = savedNotes.keys - withData
+    val lostItems = items.filter { checked[DraftKey(it.anno, it.variety, it.mint, it.quality)] != true && it.hasCoinDetails }
+    if (confirmLost) {
+        RemoveConfirmDialog(
+            message = if (lostYears.isNotEmpty()) {
+                val lost = items.filter { YearOption(it.anno, it.variety) in lostYears || it in lostItems }
+                regularRemovalMessage(
+                    denomination = denomination.taglio,
+                    where = "$countryName · ${seriesTitle(seriesNumber)}",
+                    years = lost.map { YearOption(it.anno, it.variety) }.distinct(),
+                    mints = lost.map { it.mint },
+                    copies = lost.map { it.copies },
+                    notes = lostYears.size + lost.coinNotes(),
+                )
+            } else {
+                // L'anno può restare con un'altra finitura: qui si nominano le finiture, non gli anni interi.
+                val years = lostItems.map { YearOption(it.anno, it.variety) }.distinct()
+                commemorativeRemovalMessageFor(
+                    title = denomination.taglio + (years.singleOrNull()?.let { " · ${it.chipLabel()}" } ?: ""),
+                    finishes = lostItems.map { MintFinish(it.mint, it.quality) },
+                    copies = lostItems.map { it.copies },
+                    notes = lostItems.coinNotes(),
+                )
+            },
+            onConfirm = { confirmLost = false; save() },
+            onDismiss = { confirmLost = false },
+        )
+    }
     if (confirmRemove) {
         RemoveConfirmDialog(
             message = regularRemovalMessage(
@@ -174,27 +224,30 @@ fun RegularCollectionSheet(
                 where = "$countryName · ${seriesTitle(seriesNumber)}",
                 years = items.map { YearOption(it.anno, it.variety) }.distinct(),
                 mints = items.map { it.mint },
+                copies = items.map { it.copies },
+                notes = savedNotes.keys.count { year -> hidden.none { YearOption(it.anno, it.variety) == year } } + items.coinNotes(),
             ),
-            onConfirm = { confirmRemove = false; onSave(emptyList(), editableMints) },
+            onConfirm = { confirmRemove = false; onSave(emptyList(), editableMints, emptyMap()) },
             onDismiss = { confirmRemove = false },
         )
     }
 
     if (showVarietyInfo) EfsInfoDialog(taglio = denomination.taglio, onDismiss = { showVarietyInfo = false })
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
-        Column(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 16.dp)
-                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-        ) {
+    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, onDismiss = onDismiss) {
+        val page = openCoins
+        if (page != null) {
+            val drafts = coins[page] ?: OneBlankCoin
+            val title = listOf(page.quality.label, YearOption(page.year, page.variety).chipLabel(), page.mint)
+                .filter { it != NO_MINT }.joinToString(" · ")
+            if (access.isPro) {
+                CoinsPage(title, drafts, onChange = { coins[page] = it }, onDone = { openCoins = null })
+            } else {
+                CoinsReadPage(title, drafts.toCoins(), onBack = { openCoins = null }, onLockedTap = { showExtrasPrompt = true })
+            }
+        } else {
             Text(
-                text = "MY COLLECTION",
+                text = "My collection",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -244,19 +297,47 @@ fun RegularCollectionSheet(
             }
 
             Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CoinQuality.entries.forEach { quality ->
-                    val key = DraftKey(selected.year, selected.variety, selectedMint, quality)
-                    FinishCard(
-                        quality = quality,
-                        checked = checked[key] == true,
-                        price = prices[key].orEmpty(),
-                        onCheckedChange = { checked[key] = it },
-                        onPriceChange = { prices[key] = it },
-                        date = dates[key],
-                        onDateChange = { dates[key] = it },
-                    )
+            // Le card e la nota scorrono se con la tastiera aperta (o caratteri grandi) non ci stanno; i pulsanti restano fermi.
+            Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    // "No finish" (il tocco della Simple mode) compare solo se il taglio l'ha già salvata in quest'annata e zecca.
+                    val hasNoFinish = items.any {
+                        it.anno == selected.year && it.variety == selected.variety && it.mint == selectedMint &&
+                            it.quality == CoinQuality.NO_FINISH
+                    }
+                    panelFinishes(hasNoFinish).forEach { quality ->
+                        val key = DraftKey(selected.year, selected.variety, selectedMint, quality)
+                        FinishCard(
+                            quality = quality,
+                            checked = checked[key] == true,
+                            coins = coins[key] ?: OneBlankCoin,
+                            onCheckedChange = {
+                                // Come nel pannello delle commemorative: il numero di "No finish" passa alla finitura vera.
+                                if (it && quality != CoinQuality.NO_FINISH) {
+                                    val noFinish = key.copy(quality = CoinQuality.NO_FINISH)
+                                    coins[key] = coinsWhenTicked(coins[key] ?: OneBlankCoin, checked[noFinish] == true, coins[noFinish]?.size ?: 1)
+                                }
+                                checked[key] = it
+                                // Una finitura vera sostituisce "No finish", e viceversa.
+                                if (it) {
+                                    finishesExcludedBy(quality).forEach { other ->
+                                        checked[DraftKey(selected.year, selected.variety, selectedMint, other)] = false
+                                    }
+                                }
+                            },
+                            onCoinsChange = { coins[key] = it },
+                            onOpenCoins = { openCoins = key },
+                            onCopiesLockedTap = { showExtrasPrompt = true },
+                        )
+                    }
                 }
+                NoteSection(
+                    note = notes[selected].orEmpty(),
+                    onNoteChange = { notes[selected] = it },
+                    enabled = selected in withData,
+                    hasSavedExtras = savedNotes.isNotEmpty() || currentItems.any { it.copies > 1 || it.coinNote.isNotEmpty() },
+                    onLockedTap = { showExtrasPrompt = true },
+                )
             }
 
             Spacer(Modifier.height(16.dp))
@@ -273,21 +354,11 @@ fun RegularCollectionSheet(
                 Button(
                     // Spento finché non c'è nulla da salvare: taglio non ancora in collezione e nessuna spunta in
                     // nessun anno. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.
-                    enabled = canSaveCollection(hasSaved = items.isNotEmpty(), anyChecked = checked.any { it.value }),
+                    // Con le sole voci di zecca nascoste si può comunque cambiare la nota.
+                    enabled = canSaveCollection(hasSaved = items.isNotEmpty(), anyChecked = checked.any { it.value }) ||
+                        (hidden.isNotEmpty() && notes.toMap() != savedNotes),
                     onClick = {
-                        onSave(
-                            checked.filterValues { it }.keys.map { key ->
-                                RegularCollectionEntry(
-                                    anno = key.year,
-                                    quality = key.quality,
-                                    priceCents = parsePriceCents(prices[key].orEmpty()),
-                                    variety = key.variety,
-                                    purchasedOn = dates[key],
-                                    mint = key.mint,
-                                )
-                            },
-                            editableMints,
-                        )
+                        if (lostYears.isEmpty() && lostItems.isEmpty()) save() else confirmLost = true
                     },
                 ) { Text("Save") }
             }
@@ -299,7 +370,7 @@ fun RegularCollectionSheet(
  * Scelta dell'anno: una STRISCIA di chip scorrevole di lato, direttamente nel pannello (prima una pillola
  * "Year" che apriva una finestra con una griglia a 5 colonne: una finestra sopra un pannello, un tocco in
  * più per cambiare anno e celle piccole; scelta dell'utente dopo quattro mockup). Stessi chip della card
- * COLLECTION del dettaglio (`FilterChip`: rettangoli con angoli morbidi, scelto in lilla). Un puntino
+ * COLLECTION del dettaglio (`FilterChip`: rettangoli con angoli morbidi, scelto in menta). Un puntino
  * verde davanti all'anno dice che ha già finiture spuntate (la bozza non salvata conta, come nella
  * griglia). La varietà EFS del 2002 greco è un chip a parte subito dopo il 2002 ("2002 EFS"): sono due
  * monete diverse. La striscia si centra sull'anno scelto e arriva fino ai bordi del pannello (i chip

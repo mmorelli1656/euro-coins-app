@@ -13,7 +13,7 @@ import org.junit.Test
  * stesse classi che lo leggono a runtime: se lo script cambia forma, o un campo nuovo non ha un
  * default, il test lo segnala prima che lo faccia il telefono (che andrebbe in crash all'avvio).
  *
- * L'asset COMMITTATO è l'export `-ExcludeNumista` (il repo è pubblico, vedi CLAUDE.md § Backlog):
+ * L'asset COMMITTATO è l'export `-ExcludeNumista` (il repo è pubblico, vedi STORIA.md § Backlog):
  * i test sui dati Numista (tirature, zecca, abbinamento per anni) si saltano se non ci sono, e
  * girano sull'export completo che si genera in locale per provare l'app sul telefono.
  */

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Il fondo del widget: Euro Coins di base, gli altri colori e la trasparenza li dà CollectionWidgets (setColorFilter).
+     Il colore sta qui e non in un tint del layout, che sulle forme vince sul colorFilter. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/widget_fill" />
+    <corners android:radius="24dp" />
+</shape>

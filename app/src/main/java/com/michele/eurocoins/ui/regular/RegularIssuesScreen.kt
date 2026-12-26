@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.ModeSelector
 import com.michele.eurocoins.ui.components.regularRemovalMessage
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import com.michele.eurocoins.ui.components.PrefetchThumbnails
@@ -62,6 +66,7 @@ import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
+import com.michele.eurocoins.ui.components.rememberTabPagerState
 import com.michele.eurocoins.ui.theme.appBarColors
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
@@ -71,7 +76,7 @@ import dev.chrisbanes.haze.hazeSource
  * (un tocco apre le serie), Denominations una card per taglio (un tocco apre l'elenco di quel taglio in
  * tutti i paesi), All l'elenco di tutte le righe (il tocco apre il dettaglio, la casella il pannello di
  * collezione). In basso la stessa barra flottante di ricerca + FILTER delle commemorative, con query,
- * ordine e filtro propri di ogni scheda.
+ * ordine e filtro propri di ogni scheda. Le schede si cambiano anche con uno swipe.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,9 +92,18 @@ fun RegularIssuesScreen(
     val hazeState = remember { HazeState() }
     var showFilters by remember { mutableStateOf(false) }
     val quickAdd = LocalQuickAdd.current
+    val notes = LocalCollectionNotes.current
     var editing by remember { mutableStateOf<DenominationRow?>(null) }
     // Quick add su una riga con dettagli (anni, finiture, prezzo, data): conferma di rimozione, mai il pannello.
     var removing by remember { mutableStateOf<DenominationRow?>(null) }
+
+    // Le schede si cambiano dal selettore o con uno swipe: comanda il pager, il ViewModel ricorda dove si è fermato.
+    val tabs = rememberTabPagerState(
+        count = RegularBrowseMode.entries.size,
+        initialPage = state.mode.ordinal,
+        onSettled = { viewModel.onModeChange(RegularBrowseMode.entries[it]) },
+    )
+    val mode = RegularBrowseMode.entries[tabs.shown]
 
     Scaffold(
         topBar = {
@@ -105,7 +119,7 @@ fun RegularIssuesScreen(
         },
     ) { padding ->
         // Una barra per scheda: cambiando scheda lo stato riparte "visibile".
-        val barState = rememberFloatingBarState(state.mode)
+        val barState = rememberFloatingBarState(mode)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -115,7 +129,7 @@ fun RegularIssuesScreen(
             Column {
                 ModeSelector(
                     modes = RegularBrowseMode.entries,
-                    selected = state.mode,
+                    selected = mode,
                     label = { mode ->
                         when (mode) {
                             RegularBrowseMode.COUNTRIES -> "Countries"
@@ -123,133 +137,141 @@ fun RegularIssuesScreen(
                             RegularBrowseMode.ALL -> "All"
                         }
                     },
-                    onSelected = viewModel::onModeChange,
+                    onSelected = { tabs.select(it.ordinal) },
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                    position = tabs.position,
                 )
-                when (state.mode) {
-                    RegularBrowseMode.COUNTRIES -> Box {
-                        CardGrid(
-                            loaded = state.loaded,
-                            resetScrollKey = state.prefs.countriesAscending,
-                            hazeState = hazeState,
-                        ) {
-                            items(state.countries, key = { it.paese }) { card ->
-                                BrowseCard(onClick = { onCountryClick(card.paese) }) {
-                                    Text(card.flag, fontSize = 34.sp)
-                                    Text(
-                                        card.name,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        modifier = Modifier.padding(top = 4.dp),
-                                    )
-                                    Text(
-                                        "${card.seriesCount} series",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(top = 10.dp),
-                                    )
-                                    // Stessa barra dritta di Years/Countries nelle commemorative: righe possedute, non annate.
-                                    CollectionProgressBar(progress = card.progress, modifier = Modifier.padding(top = 10.dp))
-                                }
-                            }
-                        }
-                        if (state.loaded && state.countries.isEmpty()) {
-                            NoMatch(
-                                what = "countries",
-                                hint = "Countries can be filtered by name only.",
-                                query = state.prefs.countriesQuery.trim(),
-                            )
-                        }
-                    }
-                    RegularBrowseMode.DENOMINATIONS -> Box {
-                        CardGrid(
-                            loaded = state.loaded,
-                            resetScrollKey = state.prefs.denominationsLargestFirst,
-                            hazeState = hazeState,
-                        ) {
-                            items(state.denominations, key = { it.taglio }) { card ->
-                                BrowseCard(onClick = { onDenominationClick(card.taglio) }) {
-                                    // Nella posizione della bandiera delle card Countries: le due schede hanno la stessa grammatica.
-                                    DenominationCoin(card.taglio)
-                                    Text(
-                                        card.taglio,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        modifier = Modifier.padding(top = 6.dp),
-                                    )
-                                    CardFooter(card.progress)
-                                }
-                            }
-                        }
-                        if (state.loaded && state.denominations.isEmpty()) {
-                            NoMatch(
-                                what = "denominations",
-                                hint = "Denominations can be filtered by value, like “2 euro” or “cent”.",
-                                query = state.prefs.denominationsQuery.trim(),
-                            )
-                        }
-                    }
-                    RegularBrowseMode.ALL -> Box {
-                        // key(...) e non un LaunchedEffect: lo scorrimento si ricrea nella stessa composizione,
-                        // come nelle liste di Commemorative (un effetto arriverebbe un fotogramma dopo).
-                        key(state.prefs.allOrder) {
-                            val listState = rememberLazyListState()
-                            val thumbnailUrls = remember(state.all) { state.all.map { it.denomination.image.urlImmagineFonte } }
-                            PrefetchThumbnails(listState = listState, urls = thumbnailUrls, transformations = RegularThumbnailTransformations)
-                            val scrollTarget by viewModel.scrollTo.collectAsState()
-                            val highlight = rememberReturnHighlight<RegularPageKey>()
-                            ScrollToRequestedItem(
-                                target = scrollTarget,
-                                listState = listState,
-                                ready = state.all.isNotEmpty(),
-                                rowHeight = ListRowHeight,
-                                indexOf = { key ->
-                                    state.all.indexOfFirst {
-                                        it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine &&
-                                            it.denomination.image.taglio == key.taglio
-                                    }
-                                },
-                                highlight = highlight,
-                                onHandled = viewModel::consumeScrollTo,
-                            )
-                            LazyColumn(
-                                state = listState,
-                                modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-                                contentPadding = PaddingValues(top = 4.dp, bottom = floatingBarClearance()),
+                HorizontalPager(
+                    state = tabs.pager,
+                    verticalAlignment = Alignment.Top,
+                    modifier = Modifier.fillMaxSize(),
+                ) { page ->
+                    when (RegularBrowseMode.entries[page]) {
+                        RegularBrowseMode.COUNTRIES -> Box {
+                            CardGrid(
+                                loaded = state.loaded,
+                                resetScrollKey = state.prefs.countriesAscending,
+                                hazeState = hazeState,
                             ) {
-                                items(state.all, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}|${it.denomination.image.taglio}" }) { row ->
-                                    // Come CoinRow: riga piccola "Paese · …" in verde sopra, il taglio come titolo. La serie
-                                    // serve: lo stesso 5 cent francese compare in tre serie con la stessa foto.
-                                    RegularCoinRow(
-                                        image = row.denomination.image,
-                                        status = "${row.flag} ${row.countryName} · ${seriesTitle(row.seriesNumber)}".trim(),
-                                        statusHighlight = true,
-                                        title = row.denomination.image.taglio,
-                                        owned = row.owned,
-                                        onClick = { onRowClick(row.viewedSeries, row.denomination.image.taglio) },
-                                        highlighted = highlight.key ==
-                                            RegularPageKey(row.paese, row.viewedSeries.ordineCronologico, row.denomination.image.taglio),
-                                        onEditCollection = {
-                                            when {
-                                                !quickAdd -> editing = row
-                                                quickTapForRegular(row.items) == QuickTap.CONFIRM_REMOVE -> removing = row
-                                                else -> viewModel.onQuickToggle(row)
-                                            }
-                                        },
-                                    )
+                                items(state.countries, key = { it.paese }) { card ->
+                                    BrowseCard(onClick = { onCountryClick(card.paese) }) {
+                                        Text(card.flag, fontSize = 34.sp)
+                                        Text(
+                                            card.name,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            modifier = Modifier.padding(top = 4.dp),
+                                        )
+                                        Text(
+                                            "${card.seriesCount} series",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(top = 10.dp),
+                                        )
+                                        // Stessa barra dritta di Years/Countries nelle commemorative: righe possedute, non annate.
+                                        CollectionProgressBar(progress = card.progress, modifier = Modifier.padding(top = 10.dp))
+                                    }
                                 }
                             }
+                            if (state.loaded && state.countries.isEmpty()) {
+                                NoMatch(
+                                    what = "countries",
+                                    hint = "Countries can be filtered by name only.",
+                                    query = state.prefs.countriesQuery.trim(),
+                                )
+                            }
                         }
-                        if (state.loaded && state.all.isEmpty()) {
-                            NoMatch(
-                                what = "coins",
-                                hint = "Search by country, value like “2 euro”, series or year.",
-                                query = state.prefs.allQuery.trim(),
-                            )
+                        RegularBrowseMode.DENOMINATIONS -> Box {
+                            CardGrid(
+                                loaded = state.loaded,
+                                resetScrollKey = state.prefs.denominationsLargestFirst,
+                                hazeState = hazeState,
+                            ) {
+                                items(state.denominations, key = { it.taglio }) { card ->
+                                    BrowseCard(onClick = { onDenominationClick(card.taglio) }) {
+                                        // Nella posizione della bandiera delle card Countries: le due schede hanno la stessa grammatica.
+                                        DenominationCoin(card.taglio)
+                                        Text(
+                                            card.taglio,
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            modifier = Modifier.padding(top = 6.dp),
+                                        )
+                                        CardFooter(card.progress)
+                                    }
+                                }
+                            }
+                            if (state.loaded && state.denominations.isEmpty()) {
+                                NoMatch(
+                                    what = "denominations",
+                                    hint = "Denominations can be filtered by value, like “2 euro” or “cent”.",
+                                    query = state.prefs.denominationsQuery.trim(),
+                                )
+                            }
+                        }
+                        RegularBrowseMode.ALL -> Box {
+                            // key(...) e non un LaunchedEffect: lo scorrimento si ricrea nella stessa composizione,
+                            // come nelle liste di Commemorative (un effetto arriverebbe un fotogramma dopo).
+                            key(state.prefs.allOrder) {
+                                val listState = rememberLazyListState()
+                                val thumbnailUrls = remember(state.all) { state.all.map { it.denomination.image.urlImmagineFonte } }
+                                PrefetchThumbnails(listState = listState, urls = thumbnailUrls, transformations = RegularThumbnailTransformations)
+                                val scrollTarget by viewModel.scrollTo.collectAsState()
+                                val highlight = rememberReturnHighlight<RegularPageKey>()
+                                ScrollToRequestedItem(
+                                    target = scrollTarget,
+                                    listState = listState,
+                                    ready = state.all.isNotEmpty(),
+                                    rowHeight = ListRowHeight,
+                                    indexOf = { key ->
+                                        state.all.indexOfFirst {
+                                            it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine &&
+                                                it.denomination.image.taglio == key.taglio
+                                        }
+                                    },
+                                    highlight = highlight,
+                                    onHandled = viewModel::consumeScrollTo,
+                                )
+                                LazyColumn(
+                                    state = listState,
+                                    modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+                                    contentPadding = PaddingValues(top = 4.dp, bottom = floatingBarClearance()),
+                                ) {
+                                    items(state.all, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}|${it.denomination.image.taglio}" }) { row ->
+                                        // Come CoinRow: riga piccola "Paese · …" in verde sopra, il taglio come titolo. La serie
+                                        // serve: lo stesso 5 cent francese compare in tre serie con la stessa foto.
+                                        RegularCoinRow(
+                                            image = row.denomination.image,
+                                            status = "${row.flag} ${row.countryName} · ${seriesTitle(row.seriesNumber)}".trim(),
+                                            statusHighlight = true,
+                                            title = row.denomination.image.taglio,
+                                            owned = row.owned,
+                                            duplicates = duplicateCount(row.items.map { it.copies }),
+                                            onClick = { onRowClick(row.viewedSeries, row.denomination.image.taglio) },
+                                            highlighted = highlight.key ==
+                                                RegularPageKey(row.paese, row.viewedSeries.ordineCronologico, row.denomination.image.taglio),
+                                            onEditCollection = {
+                                                when {
+                                                    !quickAdd -> editing = row
+                                                    quickTapForRegular(row.items, hasNote = notes.forItems(row.items).isNotEmpty()) == QuickTap.CONFIRM_REMOVE -> removing = row
+                                                    else -> viewModel.onQuickToggle(row)
+                                                }
+                                            },
+                                        )
+                                    }
+                                }
+                            }
+                            if (state.loaded && state.all.isEmpty()) {
+                                NoMatch(
+                                    what = "coins",
+                                    hint = "Search by country, value like “2 euro”, series or year.",
+                                    query = state.prefs.allQuery.trim(),
+                                )
+                            }
                         }
                     }
                 }
             }
 
-            when (state.mode) {
+            when (mode) {
                 RegularBrowseMode.COUNTRIES -> FloatingSearchBar(
                     query = viewModel.countriesQueryNow,
                     onQueryChange = viewModel::setCountriesQuery,
@@ -285,7 +307,7 @@ fun RegularIssuesScreen(
     }
 
     if (showFilters) {
-        when (state.mode) {
+        when (mode) {
             RegularBrowseMode.COUNTRIES -> FilterSheet(
                 onReset = viewModel::resetCountries,
                 onDismiss = { showFilters = false },
@@ -361,7 +383,7 @@ fun RegularIssuesScreen(
                 if (state.prefs.allOwnership == OwnershipFilter.OWNED) {
                     MultiChoiceSection(
                         title = "Owned quality",
-                        options = CoinQuality.entries,
+                        options = CoinQuality.FINISHES,
                         selected = state.prefs.allQualities,
                         label = { it.label },
                         onToggle = viewModel::toggleAllQuality,
@@ -380,8 +402,8 @@ fun RegularIssuesScreen(
             seriesNumber = current.seriesNumber,
             denomination = current.denomination.image,
             currentItems = current.items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(current, entries, editableMints)
+            onSave = { entries, editableMints, newNotes ->
+                viewModel.onSaveCollection(current, entries, editableMints, newNotes)
                 editing = null
             },
             onDismiss = { editing = null },
@@ -395,6 +417,8 @@ fun RegularIssuesScreen(
                 where = "${target.countryName} · ${seriesTitle(target.seriesNumber)}",
                 years = target.items.map { YearOption(it.anno, it.variety) },
                 mints = target.items.map { it.mint },
+                copies = target.items.map { it.copies },
+                notes = notes.forItems(target.items).size + target.items.coinNotes(),
             ),
             onConfirm = {
                 viewModel.onRemoveAll(target)

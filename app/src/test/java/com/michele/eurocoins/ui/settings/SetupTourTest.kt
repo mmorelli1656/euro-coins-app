@@ -55,6 +55,6 @@ class SetupTourTest {
     @Test
     fun theQuickAddStepNamesWhatTheSwitchDoesNow() {
         assertNotEquals(quickAddTourText(true), quickAddTourText(false))
-        assertEquals("Quick add is on: one tap marks a coin as owned.", quickAddTourText(true))
+        assertEquals("Simple mode is on: one tap marks a coin as owned.", quickAddTourText(true))
     }
 }

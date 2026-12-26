@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.list
 
+import com.michele.eurocoins.ui.components.DuplicateBadge
+import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
@@ -7,7 +10,6 @@ import com.michele.eurocoins.data.quickTapFor
 import com.michele.eurocoins.ui.components.CollectionControl
 import com.michele.eurocoins.ui.components.LocalQuickAdd
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -65,6 +67,7 @@ import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.displayTema
+import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.ui.components.CoinThumbnailRing
 import com.michele.eurocoins.ui.components.InfoNote
@@ -152,6 +155,8 @@ fun CoinListContent(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     headerNote: String? = null,
+    /** Cambia = la lista riparte dall'inizio (es. "Search all coins" verso una scheda All già scorsa). */
+    scrollResetKey: Any = Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     val quickAdd = LocalQuickAdd.current
@@ -163,19 +168,23 @@ fun CoinListContent(
         CollectionSheet(
             coin = coin,
             currentItems = state.collection[coin.stableKey].orEmpty(),
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(coin, entries, editableMints)
+            onSave = { entries, editableMints, note ->
+                viewModel.onSaveCollection(coin, entries, editableMints, note)
                 editing = null
             },
             onDismiss = { editing = null },
         )
     }
 
+    val notes = LocalCollectionNotes.current
     removing?.let { coin ->
+        val owned = state.collection[coin.stableKey].orEmpty()
         RemoveConfirmDialog(
             message = commemorativeRemovalMessageFor(
                 coin.displayTema(),
-                state.collection[coin.stableKey].orEmpty().map { MintFinish(it.mint, it.quality) },
+                owned.map { MintFinish(it.mint, it.quality) },
+                copies = owned.map { it.copies },
+                notes = owned.coinNotes() + if (notes.forCoin(coin.stableKey) != null) 1 else 0,
             ),
             onConfirm = {
                 // La conferma toglie TUTTO ciò che la riga vede, anche le voci con zecca.
@@ -189,7 +198,7 @@ fun CoinListContent(
     val filtering = state.query.isNotBlank() || state.options.isActive
     // Stato nuovo a ogni cambio d'ordinamento: con le chiavi stabili la lista
     // altrimenti "segue" la moneta ancorata nella nuova sequenza e salta.
-    val listState = key(state.options.orderKey) { rememberLazyListState() }
+    val listState = key(state.options.orderKey, scrollResetKey) { rememberLazyListState() }
     // Indice 0 della lista è l'intestazione "N coins": la moneta i è l'elemento i + 1.
     val thumbnailUrls = remember(state.coins) { state.coins.map { if (it.hasImage()) it.urlImmagineFonte else null } }
     PrefetchThumbnails(listState = listState, urls = thumbnailUrls, transformations = CoinThumbnailTransformations, firstIndex = 1)
@@ -228,13 +237,14 @@ fun CoinListContent(
             CoinRow(
                 coin = coin,
                 owned = coin.stableKey in state.collection,
+                duplicates = duplicateCount(state.collection[coin.stableKey].orEmpty().map { it.copies }),
                 highlighted = highlight.key == coin.id,
                 onClick = { onCoinClick(coin.id) },
                 onEditCollection = {
                     val items = state.collection[coin.stableKey].orEmpty()
                     when {
                         !quickAdd -> editing = coin
-                        quickTapFor(items) == QuickTap.CONFIRM_REMOVE -> removing = coin
+                        quickTapFor(items, hasNote = notes.forCoin(coin.stableKey) != null) == QuickTap.CONFIRM_REMOVE -> removing = coin
                         else -> viewModel.onQuickToggle(coin, items)
                     }
                 },
@@ -261,6 +271,8 @@ private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
 private fun CoinRow(
     coin: Coin,
     owned: Boolean,
+    /** Il "×N" sull'angolo della foto, 0 = niente (vedi `duplicateCount`). */
+    duplicates: Int,
     // Vero per un attimo se la lista è scorsa da sola fino a questa riga (ritorno dal dettaglio a pagine).
     highlighted: Boolean = false,
     onClick: () -> Unit,
@@ -278,20 +290,15 @@ private fun CoinRow(
             .height(ListRowHeight)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .returnHighlight(highlighted)
             .clickable(onClick = onClick)
             .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // La miniatura non ha un tocco proprio: segue la riga e apre il dettaglio.
-        Box(
-            modifier = Modifier
-                .size(ListThumbnailSize)
-                .clip(CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
+        Box(modifier = Modifier.size(ListThumbnailSize), contentAlignment = Alignment.Center) {
             CoinThumbnail(coin)
+            DuplicateBadge(duplicates, Modifier.align(Alignment.BottomEnd))
         }
         // Altezza della card fissa ([ListRowHeight]): il testo (sottotitolo + titolo a 2 righe) è centrato e
         // sta con 2 dp di margine sopra e sotto.
@@ -309,7 +316,7 @@ private fun CoinRow(
                 if (coin.emissioneComune) {
                     Icon(
                         imageVector = Icons.Filled.Public,
-                        contentDescription = "Common issue, minted jointly by all Eurozone countries",
+                        contentDescription = "Joint issue, minted by all Eurozone countries",
                         // Stesso colore della riga "Paese · Anno" accanto: si legge come parte
                         // dell'etichetta, non come un nuovo accento aggiunto solo qui.
                         tint = MaterialTheme.colorScheme.primary,

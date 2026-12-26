@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">Euro Coins</string>
+    <!-- Elenco dei widget di Android (nomi e descrizioni devono essere risorse). -->
+    <string name="widget_commemorative_name">Commemorative</string>
+    <string name="widget_regular_name">Regular Issues</string>
+    <string name="widget_both_name">Both catalogs</string>
+    <string name="widget_commemorative_description">Your commemorative coins</string>
+    <string name="widget_regular_description">Your regular issue coins</string>
+    <string name="widget_both_description">Both catalogs side by side</string>
 </resources>

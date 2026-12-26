@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.sp
 fun coinsText(count: Int): String = "$count ${if (count == 1) "coin" else "coins"}"
 
 /**
- * Riquadro con bordo: un titolo piccolo in maiuscolo ("THE BACKUP CONTAINS", "THIS REMOVES"), una riga per catalogo
+ * Riquadro con bordo: un titolo piccolo in maiuscolo ("The backup contains", "This removes"), una riga per catalogo
  * con il numero allineato a destra e il totale sotto un filetto. [footnote] è una riga piccola grigia al posto di una
  * riga assente (un backup vecchio senza Regular Issues).
  */
@@ -53,7 +53,7 @@ fun CountsBox(
     ) {
         Text(
             text = heading,
-            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.6.sp),
+            style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         rows.forEach { (label, value) -> CountRow(label, value) }

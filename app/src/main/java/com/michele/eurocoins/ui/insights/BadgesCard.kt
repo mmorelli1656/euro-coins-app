@@ -84,7 +84,7 @@ private fun BadgeId.copy(): BadgeCopy = when (this) {
     BadgeId.COINS_500 -> BadgeCopy("500 coins", "Own 500 commemorative coins.", art = BadgeArt.STACK_500)
     BadgeId.FIRST_BU -> BadgeCopy("First BU", "Own a coin in BU finish.", Icons.Outlined.Diamond)
     BadgeId.FIRST_PROOF -> BadgeCopy("First Proof", "Own a coin in Proof finish.", Icons.Outlined.AutoAwesome)
-    BadgeId.JOINT_ISSUE -> BadgeCopy("Common issue", "Complete one of the five common issues, with the coin of every country.", art = BadgeArt.EU_STARS)
+    BadgeId.JOINT_ISSUE -> BadgeCopy("Joint issue", "Complete one of the five joint issues, with the coin of every country.", art = BadgeArt.EU_STARS)
     BadgeId.FIRST_COUNTRY -> BadgeCopy("First country", "Complete every commemorative of one country.", Icons.Outlined.Flag)
     BadgeId.FIVE_COUNTRIES -> BadgeCopy("5 countries", "Complete five countries in Commemorative.", Icons.Outlined.Map)
     BadgeId.FIRST_SERIES -> BadgeCopy("First series", "Complete all eight values of one Regular series.", Icons.Outlined.Extension)
@@ -190,7 +190,7 @@ private fun BadgeCell(badge: Badge, selected: Boolean, reserveProgress: Boolean,
     ) {
         Medal(badge, copy, shape)
         // La cella ha una larghezza fissa (un quarto della card): con il font al 130% "countries" non ci stava e si spezzava a metà parola
-        // ("countrie" / "s"). Qui il testo cresce al massimo del 115%, come la pillola "COMMON ISSUE" in Browse; il resto della pagina segue il font.
+        // ("countrie" / "s"). Qui il testo cresce al massimo del 115%, come la pillola "Joint" in Browse; il resto della pagina segue il font.
         val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE)) }
         CompositionLocalProvider(LocalDensity provides capped) {
         Text(

@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.YearOption
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.data.RegularCollectionEntry
@@ -118,10 +119,10 @@ class RegularIssueCountryViewModel(
         viewModelScope.launch { repository.quickToggle(denomination, items) }
     }
 
-    fun onSaveCollection(denomination: SeriesDenomination, entries: List<RegularCollectionEntry>, editableMints: Set<String>?) {
+    fun onSaveCollection(denomination: SeriesDenomination, entries: List<RegularCollectionEntry>, editableMints: Set<String>?, notes: Map<YearOption, String>) {
         val series = denomination.series
         viewModelScope.launch {
-            repository.saveCollection(series.stableKey, denomination.image.taglio, series.paese, entries, window = denomination, editableMints = editableMints)
+            repository.saveCollection(series.stableKey, denomination.image.taglio, series.paese, entries, window = denomination, editableMints = editableMints, notes = notes)
         }
     }
 

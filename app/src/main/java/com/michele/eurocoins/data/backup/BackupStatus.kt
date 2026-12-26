@@ -1,8 +1,10 @@
 package com.michele.eurocoins.data.backup
 
 import com.michele.eurocoins.data.CollectionItem
+import com.michele.eurocoins.data.CollectionNote
 import com.michele.eurocoins.data.Goal
 import com.michele.eurocoins.data.RegularCollectionItem
+import com.michele.eurocoins.data.RegularCollectionNote
 
 /**
  * Rapporto tra la collezione locale e l'ultimo backup eseguito (o ripristinato) da questo telefono.
@@ -16,7 +18,7 @@ sealed interface BackupStatus {
     /** La collezione locale coincide con l'ultimo backup. */
     data object UpToDate : BackupStatus
 
-    /** [changes] voci aggiunte, tolte o modificate dall'ultimo backup (una voce = una finitura, o un anno+finitura nelle Regular; un obiettivo aggiunto, tolto o raggiunto conta come una). */
+    /** [changes] voci aggiunte, tolte o modificate dall'ultimo backup (una voce = una finitura, o un anno+finitura nelle Regular; un obiettivo aggiunto, tolto o raggiunto conta come una, e così una nota). */
     data class Pending(val changes: Int) : BackupStatus
 }
 
@@ -30,6 +32,8 @@ fun backupStatus(
     items: List<CollectionItem>,
     regularItems: List<RegularCollectionItem>,
     goals: List<Goal> = emptyList(),
+    notes: List<CollectionNote> = emptyList(),
+    regularNotes: List<RegularCollectionNote> = emptyList(),
 ): BackupStatus {
     snapshot ?: return BackupStatus.Unknown
     val commemorative = countChanges(
@@ -55,7 +59,15 @@ fun backupStatus(
     } else {
         goals.size
     }
-    val total = commemorative + regular + goalChanges
+    // Le note: aggiunte, tolte o cambiate. Un'istantanea precedente alla versione 8 non ne ha, quindi quelle locali risultano non salvate.
+    val noteChanges = countChanges(
+        old = snapshot.notes.associateBy { it.coinKey },
+        new = notes.map { it.toBackupNote() }.associateBy { it.coinKey },
+    ) + countChanges(
+        old = snapshot.regularNotes.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.variety) },
+        new = regularNotes.map { it.toBackupNote() }.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.variety) },
+    )
+    val total = commemorative + regular + goalChanges + noteChanges
     return if (total == 0) BackupStatus.UpToDate else BackupStatus.Pending(total)
 }
 

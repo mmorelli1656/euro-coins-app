@@ -52,6 +52,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.CollectionStats
 import com.michele.eurocoins.data.Goal
@@ -210,7 +212,7 @@ private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: ()
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(
@@ -219,21 +221,15 @@ private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: ()
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) {
-                GoalKind.entries.forEachIndexed { index, k ->
-                    SegmentedButton(
-                        selected = k == kind,
-                        onClick = { kindName = k.name },
-                        shape = SegmentedButtonDefaults.itemShape(index = index, count = GoalKind.entries.size),
-                        // Nessuna spunta: sposterebbe l'etichetta (come negli altri selettori dell'app).
-                        icon = {},
-                        // Quattro segmenti in una riga: con il font al 130% "Country" si tagliava in "Countr". Le etichette crescono al massimo del 115%.
-                        label = {
-                            val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(1.15f)) }
-                            CompositionLocalProvider(LocalDensity provides capped) { Text(k.title(), maxLines = 1) }
-                        },
-                    )
-                }
+            PillSegmentedRow(
+                count = GoalKind.entries.size,
+                selectedIndex = GoalKind.entries.indexOf(kind),
+                onSelect = { kindName = GoalKind.entries[it].name },
+                modifier = Modifier.padding(top = 12.dp),
+            ) { index, _ ->
+                // Quattro segmenti in una riga: con il font al 130% "Country" si tagliava in "Countr". Le etichette crescono al massimo del 115%.
+                val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(1.15f)) }
+                CompositionLocalProvider(LocalDensity provides capped) { Text(GoalKind.entries[index].title(), maxLines = 1) }
             }
             Hint("Only what you can still complete.", Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
             // Altezza FISSA: cambiando tipo il pannello non deve ridimensionarsi (gli elenchi hanno lunghezze diverse; con solo un minimo il tipo Coins, di sei righe, restava più basso).

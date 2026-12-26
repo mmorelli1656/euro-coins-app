@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.detail
 
+import com.michele.eurocoins.ui.components.NoteLine
+import com.michele.eurocoins.ui.components.CollectionEntryRow
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -95,29 +98,29 @@ import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.displayTema
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.anyPurchaseDate
-import com.michele.eurocoins.ui.components.PurchaseDateLine
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLetterBadges
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.CollectionItem
+import com.michele.eurocoins.data.isOnlyNoFinish
+import com.michele.eurocoins.ui.components.InfoNote
+import com.michele.eurocoins.ui.components.LocalQuickAdd
+import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
+import com.michele.eurocoins.ui.components.SimpleOwnedContent
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.designerCredit
 import com.michele.eurocoins.data.displayImageLicense
 import com.michele.eurocoins.data.displaySourceName
 import com.michele.eurocoins.data.numistaUrl
 import com.michele.eurocoins.data.displayMint
+import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.ui.components.CollectionSheet
-import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.theme.BackgroundDark
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusDark
-import com.michele.eurocoins.ui.theme.PurpleFieldLight
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
+import com.michele.eurocoins.ui.theme.OwnedBadgeLight
 import com.michele.eurocoins.ui.theme.VerdigrisDark
-import com.michele.eurocoins.ui.theme.linkColor
 import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -194,8 +197,8 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
         CollectionSheet(
             coin = currentCoin,
             currentItems = items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(entries, editableMints)
+            onSave = { entries, editableMints, note ->
+                viewModel.onSaveCollection(entries, editableMints, note)
                 showSheet = false
             },
             onDismiss = { showSheet = false },
@@ -216,7 +219,13 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
         ) {
             CoinHero(currentCoin, owned = items.isNotEmpty())
             MintageCard(currentCoin)
-            CollectionCard(items = items, paese = currentCoin.paese, onEdit = { showSheet = true })
+            CollectionCard(
+                items = items,
+                note = LocalCollectionNotes.current.forCoin(currentCoin.stableKey),
+                paese = currentCoin.paese,
+                onEdit = { showSheet = true },
+                onQuickToggle = viewModel::onQuickToggle,
+            )
             currentCoin.noteStoriche?.let { NotesCard(it, scrollState, viewport = { viewport }) }
             ImageCreditFooter(currentCoin)
         }
@@ -239,7 +248,6 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
             .fillMaxWidth()
             .clip(shape)
             .background(Color.White)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -301,21 +309,23 @@ fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.(
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .padding(16.dp),
         content = content,
     )
 }
 
-/** Etichetta maiuscola comune a tutte le card del dettaglio. Esportata, vedi [DetailCard]. */
+/**
+ * Titolo comune a tutte le card del dettaglio. Esportata, vedi [DetailCard]. Dal 2026-12-19 (restyling dei controlli)
+ * in minuscolo con l'iniziale maiuscola, 15 sp in grassetto nel colore del testo: il maiuscoletto spaziato verde
+ * ("MINTAGES") era la firma del Material 2.
+ */
 @Composable
 fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontFamily = FontFamily.Default),
         fontWeight = FontWeight.Bold,
-        letterSpacing = 0.8.sp,
-        color = linkColor(),
+        color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier,
     )
 }
@@ -345,7 +355,7 @@ private class NotesMetrics {
  * centrare la card.
  *
  * Esportata e con etichetta parametrica: `RegularDenominationDetailScreen` la riusa tale e quale
- * per la descrizione del singolo taglio ("ABOUT THIS COIN") — stesso componente e stesso
+ * per la descrizione del singolo taglio ("About this coin") — stesso componente e stesso
  * comportamento, non una copia.
  */
 @Composable
@@ -353,7 +363,7 @@ fun NotesCard(
     note: String,
     scrollState: ScrollState,
     viewport: () -> Rect?,
-    label: String = "ABOUT THIS COIN",
+    label: String = "About this coin",
 ) {
     var expanded by rememberSaveable(note) { mutableStateOf(false) }
     var showFull by remember(note) { mutableStateOf(expanded) }
@@ -453,7 +463,7 @@ fun NotesCard(
 @Composable
 private fun MintageCard(coin: Coin) {
     DetailCard {
-        SectionLabel("MINTAGES")
+        SectionLabel("Mintages")
         Spacer(Modifier.height(10.dp))
         MintageSection(coin)
         // "View by mint" (Pro): solo per le monete di cui c'è il dato per lettera di zecca (oggi la Germania).
@@ -462,7 +472,7 @@ private fun MintageCard(coin: Coin) {
             modifier = Modifier.padding(vertical = 14.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         )
-        SectionLabel("DETAILS")
+        SectionLabel("Details")
         Spacer(Modifier.height(10.dp))
         val designer = coin.designerCredit()
         DetailsSection(coin.displayMint() ?: NO_VALUE, designer?.name ?: NO_VALUE, designerProbable = designer?.probable == true)
@@ -628,8 +638,8 @@ const val NO_VALUE = "—"
  * Crediti in piccolo in fondo, nel formato comune a tutti i dettagli ([SourceCredits]): testo e
  * immagine dalla stessa fonte (BCE) in una voce sola con il link all'immagine, "Data: Numista
  * N#…" con il link al type (tirature, zecca, incisore: l'attribuzione con N# la chiedono i
- * Termini API e prima mancava qui), e sotto la licenza e il credito dell'immagine. Sempre
- * visibili (attribuzione).
+ * Termini API e prima mancava qui), e sotto la licenza e il credito dell'immagine, se la moneta ha
+ * una foto. Sempre visibili (attribuzione).
  */
 @Composable
 private fun ImageCreditFooter(coin: Coin) {
@@ -637,7 +647,8 @@ private fun ImageCreditFooter(coin: Coin) {
         add(SourceItem("Source", displaySourceName(coin.fonteDati), coin.urlImmagineFonte))
         coin.numistaId?.let { add(SourceItem("Data", "Numista N#$it", numistaUrl(it))) }
     }
-    val license = listOfNotNull(
+    // Senza foto (segnaposto €) non c'è una licenza da dichiarare: prima diceva "Unknown, to be verified".
+    val license = if (coin.urlImmagineFonte.isNullOrBlank()) null else listOfNotNull(
         "License: ${coin.displayImageLicense()}",
         coin.attribuzioneImmagineRaw?.let { "Credit: $it" },
     ).joinToString(" · ")
@@ -660,16 +671,19 @@ fun FooterLine(text: String) {
 
 /**
  * Card della collezione. Non posseduta: card neutra con messaggio centrato e "Add to
- * collection" pieno (l'unica azione piena della schermata). Posseduta: card bianca con bordo viola,
- * badge OWNED in alto a destra, una pillola lilla per finitura posseduta (nome a sinistra,
+ * collection" pieno (l'unica azione piena della schermata). Posseduta: card bianca con bordo verde,
+ * badge OWNED in alto a destra, una pillola menta per finitura posseduta (nome a sinistra,
  * prezzo a destra) e "Edit collection" compatto (36 dp visivi, 48 dp di tocco) a destra.
  * Lo stesso pannello dell'elenco si apre da entrambi i pulsanti.
  */
 @Composable
-private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: () -> Unit) {
+private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit) {
+    // Simple mode: il pannello non si apre mai. "Add to collection" aggiunge "No finish", una moneta segnata solo così
+    // dice "In your collection", una con dettagli li mostra in sola lettura (vedi più sotto).
+    val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
-            SectionLabel("COLLECTION")
+            SectionLabel("Collection")
             Text(
                 text = "Not in your collection yet",
                 style = MaterialTheme.typography.bodyLarge,
@@ -678,7 +692,7 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
             Button(
-                onClick = onEdit,
+                onClick = if (simpleMode) onQuickToggle else onEdit,
                 modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -688,29 +702,20 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
         }
         return
     }
+    // Con una nota si mostra la card con i dettagli, che la fa leggere (e la voce non è più "semplice").
+    if (simpleMode && note == null && items.isOnlyNoFinish()) {
+        val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
+        OwnedCollectionFrame(dark) { SimpleOwnedContent(onRemove = onQuickToggle) }
+        return
+    }
 
     val colors = MaterialTheme.colorScheme
     val dark = colors.surface.luminance() < 0.5f
-    val shape = RoundedCornerShape(14.dp)
-    // Bordo verdigris (stato "posseduta", come badge OWNED e spunte); righe e pillole lilla/viola (finiture).
-    val accent = if (dark) PurpleFieldDark else PurpleFieldLight
-    val inkColor = if (dark) PurpleFieldFocusDark else PurpleFieldFocusLight
-    val anyDate = anyPurchaseDate(items.map { it.purchasedOn })
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(colors.surface)
-            .border(2.dp, colors.primary, shape)
-            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("COLLECTION", modifier = Modifier.weight(1f))
-            OwnedBadge(dark)
-        }
+    val anyDate = anyPurchaseDate(items.filter { it.copies == 1 }.map { it.purchasedOn })
+    OwnedCollectionFrame(dark) {
         // Solo le finiture possedute: una pillola per riga, nome a sinistra e prezzo a destra
-        // (trattino se assente o 0,00, per tenere la colonna allineata). Solo bordo viola, mai
-        // fondo pieno (era LilacLight): la card ha già il bordo verde "posseduta" e il badge
+        // (trattino se assente o 0,00, per tenere la colonna allineata). Solo bordo verde, mai
+        // fondo pieno (era MintLight): la card ha già il bordo verde "posseduta" e il badge
         // OWNED, un terzo blocco di colore pieno competeva con quei due segnali. Bordo pieno
         // (non più al 40% di opacità) e più spesso (2 dp, era 1): su fondo bianco un bordo
         // sottile e sbiadito si vedeva poco. Etichetta nel colore normale del testo, prezzo
@@ -734,59 +739,59 @@ private fun CollectionCard(items: List<CollectionItem>, paese: String, onEdit: (
         ) {
             // Una riga per finitura e per zecca: la voce senza zecca per prima, poi per lettera.
             items.sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal })).forEach { item ->
-                val cents = item.priceCents?.takeIf { it > 0 }
-                // Rettangolo a 14 dp come le altre card del dettaglio e la FinishCard del pannello
-                // di modifica, non più una pillola ovale: la riga non è cliccabile (solo "Edit
-                // collection" apre il pannello), e in tutta l'app la pillola è riservata a
-                // controlli azionabili (pulsanti, filtri, selettori) o etichette/badge — usarla
-                // qui per un dato statico suggeriva "si tocca" quando non è così.
-                val rowShape = RoundedCornerShape(14.dp)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(if (anyDate) 58.dp else 44.dp)
-                        .clip(rowShape)
-                        .background(colors.surface)
-                        .border(2.dp, accent, rowShape)
-                        .padding(horizontal = 18.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium,
-                            color = colors.onSurface,
-                        )
-                        // La data di QUESTA finitura. Se almeno una finitura ne ha una, tutte le righe hanno la
-                        // seconda riga ("No date" in grigio dove manca), così le card hanno la stessa altezza;
-                        // se nessuna ha la data la card resta com'era, senza "No date" ripetuto per niente.
-                        if (anyDate) PurchaseDateLine(item.purchasedOn)
-                    }
-                    Text(
-                        text = cents?.let { "€${formatPrice(it)}" } ?: NO_VALUE,
-                        style = sansTitleMedium(),
-                        fontWeight = FontWeight.Bold,
-                        color = if (cents != null) inkColor else inkColor.copy(alpha = 0.7f),
-                    )
-                }
+                CollectionEntryRow(
+                    label = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
+                    quality = item.quality,
+                    item = item,
+                    withDate = anyDate,
+                )
             }
         }
-        TextButton(
-            onClick = onEdit,
-            modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
-        ) {
-            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text("Edit collection")
+        note?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
+        if (simpleMode) {
+            // Simple mode: i dettagli si leggono ma non si modificano (mockup approvato), e la nota dice come farlo.
+            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+        } else {
+            TextButton(
+                onClick = onEdit,
+                modifier = Modifier.align(Alignment.End).padding(top = 4.dp),
+            ) {
+                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Edit collection")
+            }
         }
+    }
+}
+
+/**
+ * Cornice della card COLLECTION di una moneta posseduta: bordo verdigris da 2 dp (lo stato "posseduta", come il badge
+ * OWNED e le spunte), etichetta e badge in alto. Condivisa tra la card con i dettagli e quella della Simple mode.
+ */
+@Composable
+internal fun OwnedCollectionFrame(dark: Boolean, content: @Composable ColumnScope.() -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(colors.surface)
+            .border(2.dp, colors.primary, shape)
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel("Collection", modifier = Modifier.weight(1f))
+            OwnedBadge(dark)
+        }
+        content()
     }
 }
 
 /** Pillola "✓ OWNED": verde scuro con testo bianco (tema chiaro), invertita nello scuro. Esportata, vedi [DetailCard]. */
 @Composable
 fun OwnedBadge(dark: Boolean) {
-    val bg = if (dark) VerdigrisDark else Color(0xFF2F4A38)
+    val bg = if (dark) VerdigrisDark else OwnedBadgeLight
     val fg = if (dark) BackgroundDark else Color.White
     Row(
         modifier = Modifier
@@ -797,7 +802,7 @@ fun OwnedBadge(dark: Boolean) {
     ) {
         Icon(Icons.Filled.Check, contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
-        Text(text = "OWNED", style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default), fontWeight = FontWeight.Medium, color = fg)
+        Text(text = "Owned", style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default), fontWeight = FontWeight.Medium, color = fg)
     }
 }
 

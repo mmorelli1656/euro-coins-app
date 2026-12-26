@@ -74,7 +74,7 @@ internal fun badgesOf(
     seriesInfo: BadgeSeriesInfo,
 ): List<Badge> {
     val owned = stats.total.owned
-    // Le soglie contano solo le commemorative (100, 250, 500 su 613): le Regular hanno il loro catalogo e non entrano in queste.
+    // Le soglie contano solo le commemorative (100, 250, 500 su 616): le Regular hanno il loro catalogo e non entrano in queste.
     val commemorativeOwned = stats.commemorative.owned
     val m = stats.milestones
     val out = mutableListOf<Badge>()
@@ -161,8 +161,10 @@ internal fun badgesOf(
         },
     )
     out += tripleThreat(coins, items)
-    val lucky = items.count { (it.priceCents ?: 0) in 1..COMMEMORATIVE_FACE_CENTS } +
-            regularItems.count { r -> (r.priceCents ?: 0).let { it > 0 && it <= faceValueCents(r.taglio) } }
+    // Basta una delle copie: si contano le monete diverse, come nei totali.
+    fun OwnedCoins.atMost(cents: Int) = coins().any { (it.priceCents ?: 0) in 1..cents }
+    val lucky = items.count { it.atMost(COMMEMORATIVE_FACE_CENTS) } +
+            regularItems.count { it.atMost(faceValueCents(it.taglio)) }
     out += Badge(
         BadgeId.POCKET_CHANGE, lucky > 0, if (lucky > 0) 1 else 0, 1,
         note = if (lucky > 0) "$lucky ${if (lucky == 1) "coin" else "coins"} at or under face value." else "Add a price of €2.00 or less to a coin.",

@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 
 /**
@@ -31,12 +32,19 @@ data class RegularCollectionItem(
     /** Zecca ([NO_MINT] = non indicata; poi la lettera: vedi [CollectionItem.mint]). Nella chiave, dopo la varietà. */
     val mint: String = NO_MINT,
     /** Prezzo pagato in centesimi di euro, se l'utente lo ha inserito. */
-    val priceCents: Int? = null,
+    override val priceCents: Int? = null,
     /** Giorno di acquisto (`LocalDate.toEpochDay()`), se l'utente lo ha inserito: vedi `PurchaseDates.kt`. */
-    val purchasedOn: Long? = null,
+    override val purchasedOn: Long? = null,
     val paese: String,
     val addedAt: Long,
-)
+    /** Quante copie di questa voce (stesso anno, finitura, varietà e zecca): vedi [CollectionItem.copies]. */
+    @ColumnInfo(defaultValue = "1")
+    override val copies: Int = 1,
+    @ColumnInfo(defaultValue = "")
+    override val coinNote: String = "",
+    @ColumnInfo(defaultValue = "")
+    override val others: List<CoinCopy> = emptyList(),
+) : OwnedCoins
 
 /** Un'annata inserita nel pannello di collezione, prima di essere salvata come [RegularCollectionItem]. */
 data class RegularCollectionEntry(
@@ -46,4 +54,7 @@ data class RegularCollectionEntry(
     val variety: String = "",
     val purchasedOn: Long? = null,
     val mint: String = NO_MINT,
+    /** `null` = restano quelle che la voce ha già: vedi [FinishEntry.others]. */
+    val coinNote: String? = null,
+    val others: List<CoinCopy>? = null,
 )

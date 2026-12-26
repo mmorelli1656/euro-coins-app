@@ -5,7 +5,7 @@
 
 .DESCRIPTION
     File separato da coins.json e regular_issues.json, per scelta: sono dati Numista, quindi il piano B
-    (CLAUDE.md § Backlog, "Gate da ricontrollare") è togliere questo solo file, senza toccare gli altri due
+    (STORIA.md § Backlog, "Gate da ricontrollare") è togliere questo solo file, senza toccare gli altri due
     né rifare i loro export. L'app lo legge a parte e lo unisce per chiave naturale:
       - circolanti:      (paese, taglio, anno), la stessa chiave di RegularIssueImage.tirature;
       - commemorative:   (numista_id, anno), dove numista_id è Coin.numistaId.

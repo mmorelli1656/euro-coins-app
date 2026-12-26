@@ -145,4 +145,35 @@ class QuickAddTest {
         // Se la riga ha la voce senza anno, il pannello si apre su di essa.
         assertEquals(YearOption(NO_YEAR), defaultYearOption(with, listOf(YearOption(NO_YEAR))))
     }
+
+    // ---- Simple mode e la voce "No finish" (2026-12-19) ----------------------------------------------
+
+    @Test
+    fun theNoFinishEntryIsTheSimpleOneAndAPlainOldStandardStillIs() {
+        // Il tocco della Simple mode salva "No finish"; le voci "Standard" dei Quick add di prima restano semplici.
+        assertEquals(QuickTap.REMOVE, quickTapFor(listOf(commemorative(CoinQuality.NO_FINISH))))
+        assertEquals(QuickTap.REMOVE, quickTapFor(listOf(commemorative(CoinQuality.STANDARD))))
+        assertTrue(listOf(commemorative(CoinQuality.NO_FINISH)).isOnlyNoFinish())
+        assertTrue(!listOf(commemorative(CoinQuality.STANDARD)).isOnlyNoFinish())
+        assertTrue(!emptyList<CollectionItem>().isOnlyNoFinish())
+        val s = forCountry("Grecia").first()
+        assertEquals(QuickTap.REMOVE, quickTapForRegular(listOf(regular(s, "2 euro", NO_YEAR, CoinQuality.NO_FINISH))))
+        assertTrue(listOf(regular(s, "2 euro", NO_YEAR, CoinQuality.NO_FINISH)).isOnlyNoFinishRegular())
+        assertTrue(!listOf(regular(s, "2 euro", 2002, CoinQuality.NO_FINISH)).isOnlyNoFinishRegular())
+    }
+
+    @Test
+    fun noFinishIsOfferedInThePanelOnlyWhenSavedAndExcludesTheRealFinishes() {
+        assertEquals(CoinQuality.FINISHES, panelFinishes(hasNoFinish = false))
+        assertEquals(listOf(CoinQuality.NO_FINISH) + CoinQuality.FINISHES, panelFinishes(hasNoFinish = true))
+        assertEquals(CoinQuality.FINISHES, finishesExcludedBy(CoinQuality.NO_FINISH))
+        assertEquals(listOf(CoinQuality.NO_FINISH), finishesExcludedBy(CoinQuality.BU))
+    }
+
+    @Test
+    fun theBackupGoesToVersion7OnlyWithANoFinishEntry() {
+        assertEquals(4, com.michele.eurocoins.data.backup.BackupFile.versionFor(hasMints = false))
+        assertEquals(7, com.michele.eurocoins.data.backup.BackupFile.versionFor(hasMints = false, hasNoFinish = true))
+        assertEquals(6, com.michele.eurocoins.data.backup.BackupFile.versionFor(hasMints = true, hasGoals = true))
+    }
 }

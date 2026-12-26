@@ -1,6 +1,17 @@
 package com.michele.eurocoins.ui.settings
 
 import android.app.Activity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.TableView
+import androidx.compose.runtime.rememberCoroutineScope
+import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
+import com.michele.eurocoins.widget.WidgetColors
+import com.michele.eurocoins.data.collectionCsvFileName
+import com.michele.eurocoins.ui.components.CsvExportProPrompt
+import java.time.LocalDate
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,7 +51,6 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -52,6 +62,7 @@ import androidx.compose.ui.layout.positionInParent
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.ui.components.CountsBox
+import com.michele.eurocoins.ui.components.PillSegmented
 import com.michele.eurocoins.ui.components.DialogTitle
 import com.michele.eurocoins.ui.components.DialogWarning
 import com.michele.eurocoins.ui.components.coinsText
@@ -79,14 +90,15 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.BuildConfig
-import com.michele.eurocoins.data.pro.Monetization
+import com.michele.eurocoins.data.pro.DebugProMode
+import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.backup.BackupSection
 import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.ui.backup.BackupUiState
 import com.michele.eurocoins.ui.backup.BackupViewModel
 import com.michele.eurocoins.ui.backup.SettingsCard
-import com.michele.eurocoins.ui.theme.PurpleFieldDark
-import com.michele.eurocoins.ui.theme.PurpleFieldFocusLight
+import com.michele.eurocoins.ui.theme.PriceFieldDark
+import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.ui.theme.ThemeMode
 import com.michele.eurocoins.ui.theme.appBarColors
 
@@ -99,8 +111,8 @@ import com.michele.eurocoins.ui.theme.appBarColors
 fun SettingsScreen(
     settingsViewModel: SettingsViewModel,
     backupViewModel: BackupViewModel,
-    monetization: Monetization,
-    /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Quick add). */
+    billing: ProBilling,
+    /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Simple mode). */
     tour: Boolean = false,
     onCatalogsClick: () -> Unit,
     onBack: () -> Unit,
@@ -110,12 +122,22 @@ fun SettingsScreen(
     val rotateHomeCoins by settingsViewModel.rotateHomeCoins.collectAsState()
     val quickAdd by settingsViewModel.quickAdd.collectAsState()
     val showMints by settingsViewModel.showMints.collectAsState()
-    val proState by monetization.billing.state.collectAsState()
+    val proState by billing.state.collectAsState()
     val isPro = proState.isPro
     val themeMode by settingsViewModel.themeMode.collectAsState()
+    val widgetStyle by settingsViewModel.widgetStyle.collectAsState()
     val owned by settingsViewModel.ownedCounts.collectAsState()
     val backupState by backupViewModel.state.collectAsState()
     var confirmReset by remember { mutableStateOf(false) }
+
+    // Export CSV (Pro): il file lo sceglie l'utente con il "Salva con nome" di sistema, nessun permesso di archiviazione.
+    val context = LocalContext.current
+    val exportMessage by settingsViewModel.exportMessage.collectAsState()
+    var csvProPrompt by remember { mutableStateOf(false) }
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
+        if (uri != null) settingsViewModel.exportCsv(context.contentResolver, uri)
+    }
+    val scope = rememberCoroutineScope()
 
     // Percorso di primo avvio: il passo corrente sopravvive alla rotazione. La pagina scorre da sola alla zona
     // evidenziata; la posizione della sezione Collection si legge dal layout (positionInParent dentro la colonna
@@ -157,7 +179,7 @@ fun SettingsScreen(
             TourSpotBox(accountSpot) { BackupSection(backupViewModel) }
 
             Spacer(Modifier.height(12.dp))
-            TourSpotBox(otherSpot) { ProSection(monetization) }
+            TourSpotBox(otherSpot) { ProSection(billing) }
 
             TourSpotBox(
                 spot = headerSpotFor(collectionSpot),
@@ -166,25 +188,46 @@ fun SettingsScreen(
             TourSpotBox(collectionSpot) {
                 SettingsCard {
                     SwitchRow(
-                        title = "Quick add",
-                        subtitle = "Tap the box to add or remove a coin",
+                        // "Simple mode" e non più "Quick add" (2026-12-19, mockup approvato): è una modalità vera, il
+                        // pannello dei dettagli non si apre più. La chiave salvata resta `quick_add`.
+                        title = "Simple mode",
+                        subtitle = "Only track which coins you have",
                         checked = quickAdd,
                         onCheckedChange = settingsViewModel::setQuickAdd,
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                    // Cosa succede con una moneta che ha dettagli: nominati uno per uno ("details" da solo non lo dice) e
-                    // dentro la card, perché spiega l'interruttore. "Its details" e non "the form": il pannello si chiama My collection.
+                    // Cosa cambia, dentro la card perché spiega l'interruttore; i dettagli nominati uno per uno ("details"
+                    // da solo non lo dice).
                     InfoNote(
                         text = buildAnnotatedString {
-                            append("A coin with ")
+                            append("One tap adds or removes a coin. Turn it off to add ")
                             withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)) {
-                                append("BU or Proof, a year, a price or a date")
+                                append("finish, year, price and date")
                             }
-                            append(" asks you to confirm before it's removed.")
+                            append(".")
                         },
                         verticalAlignment = Alignment.Top,
                     )
                 }
+            }
+            Spacer(Modifier.height(10.dp))
+            TourSpotBox(otherSpot) {
+                ExportCsvRow(
+                    isPro = isPro,
+                    message = exportMessage,
+                    onClick = {
+                        when {
+                            !isPro -> csvProPrompt = true
+                            owned.total == 0 -> settingsViewModel.showExportMessage(
+                                ExportMessage("Add coins to your collection first.", isError = false),
+                            )
+                            else -> {
+                                settingsViewModel.showExportMessage(null)
+                                exportLauncher.launch(collectionCsvFileName(LocalDate.now()))
+                            }
+                        }
+                    },
+                )
             }
 
             TourSpotBox(otherSpot) {
@@ -224,10 +267,34 @@ fun SettingsScreen(
                         }
                     }
 
+                    SectionHeader("Widgets")
+                    SettingsCard {
+                        // I colori del telefono esistono da Android 12: prima c'è solo la trasparenza.
+                        if (WidgetColors.phoneAvailable) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Colors", style = MaterialTheme.typography.titleMedium)
+                                SegmentedChoice(
+                                    options = WidgetColors.entries,
+                                    selected = widgetStyle.colors,
+                                    label = { it.label },
+                                    onSelect = { settingsViewModel.setWidgetStyle(widgetStyle.copy(colors = it)) },
+                                )
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                        }
+                        // Si salva quando si lascia il dito: a ogni scatto ridisegnerebbe i widget.
+                        var opacity by remember(widgetStyle.opacity) { mutableIntStateOf(widgetStyle.opacity) }
+                        WidgetBackgroundSlider(
+                            percent = opacity,
+                            onChange = { opacity = it },
+                            onChangeFinished = { settingsViewModel.setWidgetStyle(widgetStyle.copy(opacity = opacity)) },
+                        )
+                    }
+
                     // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.
                     if (BuildConfig.DEBUG) {
                         DeveloperSection(
-                            monetization = monetization,
+                            billing = billing,
                             // Rimette il percorso a "da fare" e torna alla Home, dove ricompare la scheda di benvenuto.
                             onReplayTour = {
                                 settingsViewModel.restartSetupTour()
@@ -270,6 +337,14 @@ fun SettingsScreen(
         }
     }
 
+    if (csvProPrompt) {
+        // "Go Pro" porta alla card del Pro, in cima a questa stessa pagina: lì c'è il prezzo.
+        CsvExportProPrompt(
+            onDismiss = { csvProPrompt = false },
+            onGoPro = { scope.launch { scroll.animateScrollTo(0) } },
+        )
+    }
+
     if (confirmReset) {
         AlertDialog(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -283,7 +358,7 @@ fun SettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text("This removes your collection from this phone.")
-                    CountsBox(heading = "THIS REMOVES", rows = owned.rows(), total = coinsText(owned.total))
+                    CountsBox(heading = "This removes", rows = owned.rows(), total = coinsText(owned.total))
                     val note = resetBackupNote(backupState, owned.total)
                     if (resetBackupNoteIsWarning(backupState)) DialogWarning(note) else Text(note)
                 }
@@ -355,8 +430,6 @@ private fun <T> SegmentedChoice(
     label: (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    // L'outline del tema scuro (34351F) è quasi uguale alla card: il bordo dei segmenti usa onSurfaceVariant attenuato.
-    val border = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
     // Larghezza di ogni segmento = larghezza MISURATA del testo (stile e dimensione carattere dell'utente) più il
     // padding del segmento, con un minimo di 64 dp di testo: con tre segmenti uguali "Denominations" andava a
     // capo, mentre i selettori con etichette corte (System / Light / Dark) restano pari. SIMMETRICA (il più
@@ -366,40 +439,25 @@ private fun <T> SegmentedChoice(
     val textStyle = MaterialTheme.typography.labelLarge
     val density = LocalDensity.current
     val textWidths = options.map { with(density) { measurer.measure(label(it), textStyle, maxLines = 1).size.width.toDp() } }
-    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-        options.forEachIndexed { index, option ->
-            SegmentedButton(
-                modifier = Modifier.weight(
-                    maxOf(textWidths[index], textWidths[options.lastIndex - index], 64.dp).value + 2 * 12f,
-                ),
-                selected = option == selected,
-                onClick = { onSelect(option) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
-                // Nessuna spunta sul segmento selezionato: spostava l'etichetta e rendeva i segmenti sbilanciati.
-                icon = {},
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    activeContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    activeBorderColor = border,
-                    inactiveContainerColor = androidx.compose.ui.graphics.Color.Transparent,
-                    inactiveContentColor = MaterialTheme.colorScheme.onSurface,
-                    inactiveBorderColor = border,
-                ),
-                label = { Text(label(option)) },
-            )
-        }
-    }
+    // Selettore a pillola che scorre (restyling del 2026-12-19), con i pesi misurati qui sopra.
+    PillSegmented(
+        options = options,
+        selected = selected,
+        label = label,
+        onSelect = onSelect,
+        weights = options.indices.map { maxOf(textWidths[it], textWidths[options.lastIndex - it], 64.dp).value + 2 * 12f },
+    )
 }
 
 /**
- * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): l'interruttore "Simulate Pro" toglie
- * banner e annuncio a tutto schermo e fa diventare "Euro Coins Pro" la card Pro, senza `adb` né acquisti, per vedere
- * l'app con e senza pubblicità. Bordo tratteggiato ed etichetta "DEBUG ONLY" perché non si scambi mai per una funzione
+ * Sezione "Developer", SOLO nelle build di sviluppo (mockup A del 2026-10-08): il selettore "Pro source" (Play / Pro / Free,
+ * 2026-12-19, era l'interruttore "Simulate Pro" che poteva solo aggiungere il Pro) sceglie se il Pro viene da Play, è sempre
+ * attivo o mai, senza `adb` né acquisti: "Free" serve a vedere l'app gratuita con un account che ha comprato il Pro. Bordo tratteggiato ed etichetta "Debug only" perché non si scambi mai per una funzione
  * vera: nessun utente la vede, il chiamante la mostra solo con `BuildConfig.DEBUG`.
  */
 @Composable
-private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Unit) {
-    var simulated by remember { mutableStateOf(monetization.billing.debugProSimulated) }
+private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
+    var proMode by remember { mutableStateOf(billing.debugMode() ?: DebugProMode.PLAY) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionHeader("Developer")
         Surface(
@@ -408,8 +466,8 @@ private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Uni
             modifier = Modifier.padding(start = 10.dp, top = 16.dp),
         ) {
             Text(
-                "DEBUG ONLY",
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp),
+                "Debug only",
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )
@@ -431,15 +489,23 @@ private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Uni
             }
             .padding(14.dp),
     ) {
-        SwitchRow(
-            title = "Simulate Pro",
-            subtitle = "Hides ads. Not in release.",
-            checked = simulated,
-            onCheckedChange = {
-                simulated = it
-                monetization.billing.setDebugProSimulated(it)
-            },
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Pro source", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Play uses the real purchase. Not in release.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            SegmentedChoice(
+                options = DebugProMode.entries,
+                selected = proMode,
+                label = { it.label },
+                onSelect = {
+                    proMode = it
+                    billing.setDebugMode(it)
+                },
+            )
+        }
         Spacer(Modifier.height(10.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
         Spacer(Modifier.height(10.dp))
@@ -462,26 +528,22 @@ private fun DeveloperSection(monetization: Monetization, onReplayTour: () -> Uni
 }
 
 /**
- * Pro (rimozione della pubblicità): la card, e sotto — solo senza Pro — il ripristino dell'acquisto e, dove la
- * legge lo richiede (UE/Regno Unito), la riapertura delle scelte sulla privacy. Il prezzo è quello di Play,
- * nella valuta dell'utente.
+ * Pro (acquisto una tantum che sblocca le funzioni in più; l'app non ha pubblicità): la card e, sotto, solo senza
+ * Pro, il ripristino dell'acquisto. Il prezzo è quello di Play, nella valuta dell'utente.
  */
 @Composable
-private fun ProSection(monetization: Monetization) {
+private fun ProSection(billing: ProBilling) {
     val activity = LocalContext.current as Activity
-    val pro by monetization.billing.state.collectAsState()
-    val privacyRequired by monetization.consent.privacyOptionsRequired.collectAsState()
+    val pro by billing.state.collectAsState()
     // L'esito di un ripristino/acquisto resta finché si è qui; uscendo dalla schermata sparisce.
-    DisposableEffect(Unit) { onDispose { monetization.billing.clearMessage() } }
+    DisposableEffect(Unit) { onDispose { billing.clearMessage() } }
 
     ProCard(
         isPro = pro.isPro,
         price = pro.price,
         busy = pro.busy,
-        privacyRequired = privacyRequired,
-        onClick = { monetization.billing.purchase(activity) },
-        onRestore = { monetization.billing.restore() },
-        onPrivacy = { monetization.consent.showPrivacyOptions(activity) },
+        onClick = { billing.purchase(activity) },
+        onRestore = { billing.restore() },
     )
     if (!pro.isPro) {
         pro.message?.let {
@@ -496,10 +558,10 @@ private fun ProSection(monetization: Monetization) {
 }
 
 /**
- * Card Pro: neutra come le altre, l'accento è solo la corona nel viola dei campi dell'app; con il Pro attivo bordo e
+ * Card Pro: neutra come le altre, l'accento è solo la corona nel verde dei campi dell'app; con il Pro attivo bordo e
  * cerchio verdigris, come ogni "posseduto". Senza Pro, a destra un pulsante pieno col prezzo di Play (l'unico
- * invito a pagare: la freccia prometteva una navigazione) e sotto un filetto e due metà con
- * "Restore Pro" e (solo UE/UK) "Ad privacy" centrate: dentro la card, non scritte libere sul fondo.
+ * invito a pagare: la freccia prometteva una navigazione) e sotto un filetto e "Restore Pro" centrato: dentro la
+ * card, non una scritta libera sul fondo.
  * Solo il pulsante avvia l'acquisto.
  */
 @Composable
@@ -507,10 +569,8 @@ private fun ProCard(
     isPro: Boolean,
     price: String?,
     busy: Boolean,
-    privacyRequired: Boolean,
     onClick: () -> Unit,
     onRestore: () -> Unit,
-    onPrivacy: () -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
     val dark = MaterialTheme.colorScheme.surface.luminance() < 0.5f
@@ -522,7 +582,7 @@ private fun ProCard(
             .alpha(if (busy) 0.6f else 1f)
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(if (isPro) 2.dp else 1.dp, if (isPro) primary else MaterialTheme.colorScheme.outline, shape),
+            .then(if (isPro) Modifier.border(2.dp, primary, shape) else Modifier),
     ) {
         Row(
             modifier = Modifier
@@ -541,7 +601,7 @@ private fun ProCard(
                 Icon(
                     Icons.Filled.WorkspacePremium,
                     contentDescription = null,
-                    tint = if (isPro) MaterialTheme.colorScheme.onPrimary else if (dark) PurpleFieldDark else PurpleFieldFocusLight,
+                    tint = if (isPro) MaterialTheme.colorScheme.onPrimary else if (dark) PriceFieldDark else PriceFieldFocusLight,
                     modifier = Modifier.size(22.dp),
                 )
             }
@@ -549,13 +609,21 @@ private fun ProCard(
                 Text(if (isPro) "Euro Coins Pro" else "Go Pro", style = MaterialTheme.typography.titleMedium)
                 Text(
                     when {
-                        isPro -> "No ads. Thank you!"
-                        else -> "No ads · Statistics · Mints"
+                        isPro -> "Thank you for your support!"
+                        else -> "Statistics · Mints · CSV"
                     },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                 )
+                if (!isPro) {
+                    Text(
+                        "Duplicates and notes",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
             if (isPro) {
                 Icon(Icons.Filled.Check, contentDescription = "Active", tint = primary)
@@ -568,7 +636,7 @@ private fun ProCard(
                         .padding(horizontal = 22.dp, vertical = 10.dp),
                 ) {
                     Text(
-                        price ?: "Remove ads",
+                        price ?: "Unlock",
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimary,
                         maxLines = 1,
@@ -579,18 +647,8 @@ private fun ProCard(
         }
         if (!isPro) {
             HorizontalDivider(color = hairline)
-            // Due metà uguali con le scritte centrate e un filetto verticale CORTO (18 dp, non a tutta altezza):
-            // sotto, il corpo della card ha già icona, testo e pillola, e i due estremi staccati si leggevano come due cose a caso.
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onRestore, enabled = !busy, shape = RectangleShape, modifier = Modifier.weight(1f)) {
-                    Text("Restore Pro", maxLines = 1, softWrap = false)
-                }
-                if (privacyRequired) {
-                    VerticalDivider(modifier = Modifier.height(18.dp), color = hairline)
-                    TextButton(onClick = onPrivacy, shape = RectangleShape, modifier = Modifier.weight(1f)) {
-                        Text("Ad privacy", maxLines = 1, softWrap = false)
-                    }
-                }
+            TextButton(onClick = onRestore, enabled = !busy, shape = RectangleShape, modifier = Modifier.fillMaxWidth()) {
+                Text("Restore Pro", maxLines = 1, softWrap = false)
             }
         }
     }
@@ -708,7 +766,6 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
             .fillMaxWidth()
             .clip(shape)
             .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, MaterialTheme.colorScheme.outline, shape)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -727,3 +784,70 @@ private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
+
+/**
+ * Riga "Export to CSV" (2026-12-19, mockup approvato): card a sé sotto quella di Simple mode, come la riga di Catalogs.
+ * Con il Pro la freccia (apre il "Salva con nome"); senza, la pillola menta "Pro" con il lucchetto e il tocco apre
+ * l'invito. L'esito ("Saved 298 entries.") sta sotto la card, in rosso solo se il salvataggio è fallito.
+ */
+@Composable
+private fun ExportCsvRow(isPro: Boolean, message: ExportMessage?, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(14.dp)
+    val colors = MaterialTheme.colorScheme
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(colors.surface)
+                .clickable(onClick = onClick)
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                Icons.Outlined.TableView,
+                contentDescription = null,
+                tint = if (isPro) colors.primary else colors.onSurfaceVariant,
+            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text("Export to CSV", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "Your collection as a spreadsheet",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
+                )
+            }
+            if (isPro) {
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
+            } else {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .background(colors.secondaryContainer)
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(14.dp), tint = colors.onSecondaryContainer)
+                    Text("Pro", style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
+                }
+            }
+        }
+        message?.let {
+            Text(
+                text = it.text,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (it.isError) colors.error else colors.onSurfaceVariant,
+                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
+            )
+        }
+    }
+}
+
+private val DebugProMode.label: String
+    get() = when (this) {
+        DebugProMode.PLAY -> "Play"
+        DebugProMode.PRO -> "Pro"
+        DebugProMode.FREE -> "Free"
+    }

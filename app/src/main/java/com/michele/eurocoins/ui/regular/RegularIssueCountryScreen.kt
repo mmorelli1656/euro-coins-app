@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.regularRemovalMessage
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
@@ -70,6 +73,7 @@ fun RegularIssueCountryScreen(
     onBack: () -> Unit,
 ) {
     val quickAdd = LocalQuickAdd.current
+    val notes = LocalCollectionNotes.current
     val state by viewModel.uiState.collectAsState()
     var editing by remember { mutableStateOf<DenominationUiState?>(null) }
     // Quick add su un taglio con dettagli (anni, finiture, prezzo, data): conferma di rimozione, mai il pannello.
@@ -115,7 +119,7 @@ fun RegularIssueCountryScreen(
                         onEditCollection = {
                             when {
                                 !quickAdd -> editing = denom
-                                quickTapForRegular(denom.items) == QuickTap.CONFIRM_REMOVE -> removing = denom
+                                quickTapForRegular(denom.items, hasNote = notes.forItems(denom.items).isNotEmpty()) == QuickTap.CONFIRM_REMOVE -> removing = denom
                                 else -> viewModel.onQuickToggle(denom.denomination, denom.items)
                             }
                         },
@@ -145,8 +149,8 @@ fun RegularIssueCountryScreen(
             seriesNumber = state.selectedIndex + 1,
             denomination = current.image,
             currentItems = current.items,
-            onSave = { entries, editableMints ->
-                viewModel.onSaveCollection(current.denomination, entries, editableMints)
+            onSave = { entries, editableMints, newNotes ->
+                viewModel.onSaveCollection(current.denomination, entries, editableMints, newNotes)
                 editing = null
             },
             onDismiss = { editing = null },
@@ -160,6 +164,8 @@ fun RegularIssueCountryScreen(
                 where = "${state.countryName} · ${seriesTitle(state.selectedIndex + 1)}",
                 years = target.items.map { YearOption(it.anno, it.variety) },
                 mints = target.items.map { it.mint },
+                copies = target.items.map { it.copies },
+                notes = notes.forItems(target.items).size + target.items.coinNotes(),
             ),
             onConfirm = {
                 viewModel.onRemoveAll(target.denomination)
@@ -261,6 +267,7 @@ private fun DenominationRow(denom: DenominationUiState, onClick: () -> Unit, onE
         statusHighlight = denom.items.isNotEmpty(),
         title = denom.image.taglio,
         owned = denom.items.isNotEmpty(),
+        duplicates = duplicateCount(denom.items.map { it.copies }),
         onClick = onClick,
         onEditCollection = onEditCollection,
     )

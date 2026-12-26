@@ -11,21 +11,72 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.EuroCoins">
-        <!-- ID app AdMob: obbligatorio, senza il Mobile Ads SDK manda in crash l'app all'avvio.
-             Il valore viene da build.gradle.kts (ID di test in debug, quelli veri da local.properties in release). -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="${admobAppId}" />
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustNothing"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.EuroCoins">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Colori e sfondo di un widget: la apre il launcher, quindi è esportata (accetta solo i nostri widget). -->
+        <activity
+            android:name=".widget.WidgetConfigActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.EuroCoins.Widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+            <!-- Il tasto di modifica di Xiaomi (tenendo premuto il widget) apre un link. Niente BROWSABLE: non dal web. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="eurocoins" android:host="widget" />
+            </intent-filter>
+        </activity>
+
+        <!-- Niente meta-data "miuiWidget": con quello HyperOS toglie i widget dal suo elenco, dove restano solo quelli
+             approvati da Xiaomi. -->
+        <!-- Widget della schermata del telefono. Non esportati: li chiama solo il sistema. -->
+        <receiver
+            android:name=".widget.CommemorativeWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_commemorative_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_commemorative_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.RegularIssuesWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_regular_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_regular_info" />
+        </receiver>
+        <receiver
+            android:name=".widget.BothCatalogsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_both_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_both_info" />
+        </receiver>
     </application>
 
 </manifest>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -23,7 +24,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -32,6 +34,7 @@ import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import com.michele.eurocoins.ui.theme.TileDark
 import com.michele.eurocoins.ui.theme.InkDark
+import com.michele.eurocoins.ui.theme.VerdigrisDark
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -43,10 +46,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
@@ -54,7 +63,6 @@ import coil3.transform.Transformation
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -65,9 +73,7 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.regular.RegularIssueImageTrim
-import com.michele.eurocoins.data.pro.BannerAd
-import com.michele.eurocoins.ui.components.AdBanner
-import com.michele.eurocoins.ui.components.CollectionProgressBar
+import com.michele.eurocoins.ui.components.CollectionProgressRing
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
 import com.michele.eurocoins.ui.settings.WelcomeSheet
@@ -77,7 +83,7 @@ import com.michele.eurocoins.ui.settings.WelcomeSheet
  * entrambe navigabili — Commemorative verso il catalogo delle 2€
  * commemorative, Regular Issues verso le serie divisionali (1c-2€) per
  * paese (dataset `ec_national_sides` della pipeline, arrivato dopo le
- * commemorative: vedi CLAUDE.md § Scopo del progetto).
+ * commemorative: vedi STORIA.md § Scopo del progetto).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -87,8 +93,6 @@ fun HomeScreen(
     onRegularIssuesClick: () -> Unit,
     onInsightsClick: () -> Unit,
     onSettingsClick: () -> Unit,
-    showAds: Boolean,
-    banner: BannerAd,
     showWelcome: Boolean,
     onSetUp: () -> Unit,
     onLater: () -> Unit,
@@ -159,22 +163,25 @@ fun HomeScreen(
                 colors = appBarColors(),
                 title = { Text(stringResource(R.string.app_name)) },
                 actions = {
-                    IconButton(onClick = onInsightsClick) {
+                    // Icone in cerchi tonali (restyling A, 2026-12-19): libere sulla barra sembravano decorazioni.
+                    val tonal = IconButtonDefaults.filledTonalIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    )
+                    FilledTonalIconButton(onClick = onInsightsClick, colors = tonal) {
                         Icon(Icons.Outlined.Insights, contentDescription = "Insights")
                     }
-                    IconButton(onClick = onSettingsClick) {
+                    FilledTonalIconButton(onClick = onSettingsClick, colors = tonal, modifier = Modifier.padding(end = 8.dp)) {
                         Icon(Icons.Filled.Settings, contentDescription = "Settings")
                     }
                 },
             )
         },
-        // Il banner sta nel bottomBar dello Scaffold: le schede dividono lo spazio che resta (vedi sotto).
-        bottomBar = { if (showAds) AdBanner(banner) },
     ) { padding ->
         // Altezza delle schede: si dividono lo spazio disponibile ma mai oltre CardMaxHeight (sugli
         // schermi alti l'avanzo resta libero in fondo) e mai sotto il proprio
-        // contenuto (`heightIn(min)` cede al contenuto). Se le due schede non entrano — schermo basso o
-        // banner in `bottomBar` — la colonna scorre invece di comprimerle.
+        // contenuto (`heightIn(min)` cede al contenuto). Se le due schede non entrano (schermo basso)
+        // la colonna scorre invece di comprimerle.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
             val cardHeight = ((maxHeight - HomePadding * 2 - CardGap) / 2).coerceAtMost(CardMaxHeight)
             Column(
@@ -221,33 +228,74 @@ private const val PHOTO_ZOOM = 1.05f
 private val BandHeight = 153.dp
 private val BandPadding = 20.dp
 
-/** Sovrapposizione tra monete vicine nella fascia. */
-private val BandOverlap = 14.dp
+/**
+ * Sovrapposizione tra monete vicine nella fascia. 30 dp dalla variante B2 (2026-12-20; era 14): le monete sono limitate
+ * dalla larghezza (4 in fila), e con più sovrapposizione crescono fino al tetto dato dall'altezza della fascia
+ * (~113 dp invece di ~104 su un telefono da 387 dp), riempiendo il verde che restava vuoto sopra e sotto.
+ */
+private val BandOverlap = 30.dp
 
 /** Proporzioni dei diametri delle 4 monete: le centrali più grandi. */
 private val BandRatios = listOf(0.85f, 1f, 1f, 0.85f)
 
+/** Quanto salgono le due monete centrali della fascia. */
+private val BandLift = 6.dp
+
 /**
- * Fascia di monete a bordo scheda, sopra un velo leggero. Prende tutta l'altezza che avanza
+ * Fascia di monete a bordo scheda, direttamente sul verde (restyling A del 2026-12-19: prima stava su un velo più
+ * chiaro che tagliava la scheda in due). Prende tutta l'altezza che avanza
  * (la scheda ha altezza fissa, testi a parte): le monete crescono con la fascia, ma senza
  * uscire in larghezza. Ogni moneta è composta da [coin]. STESSA dimensione per Commemorative e
  * Regular Issues (scelta dell'utente, per pari peso tra le due schede): le foto EC di Regular
  * Issues sono 100×100 px contro le 270×270 di quelle BCE, quindi qui più sfocate — accettato,
- * vedi CLAUDE.md.
+ * vedi STORIA.md.
  */
 @Composable
-private fun CoinBand(veil: Color, modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
-    BoxWithConstraints(modifier = modifier.fillMaxWidth().background(veil), contentAlignment = Alignment.Center) {
+private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
+    BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val fitWidth = (maxWidth - 12.dp + BandOverlap * (BandRatios.size - 1)) / BandRatios.sum()
-        val base = minOf(maxHeight - BandPadding * 2, fitWidth)
+        // Misura delle monete legata all'altezza FISSA della fascia (BandHeight), non a quella che ha ora: la fascia
+        // prende l'avanzo della scheda e le monete non devono crescere con lei, solo stare al centro.
+        val base = minOf(BandHeight - BandPadding * 2, fitWidth)
         Row(
             horizontalArrangement = Arrangement.spacedBy(-BandOverlap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BandRatios.forEachIndexed { i, ratio -> coin(i, base * ratio) }
+            // Le due centrali (le più grandi) salgono un po': la fila sembra disposta a mano, non allineata a righello.
+            BandRatios.forEachIndexed { i, ratio ->
+                Box(Modifier.offset(y = if (i == 1 || i == 2) -BandLift else 0.dp).coinShadow()) { coin(i, base * ratio) }
+            }
         }
     }
 }
+
+/**
+ * Ombra morbida sotto una moneta della fascia (variante B del 2026-12-20): le monete sembrano appoggiate sulla scheda,
+ * non incollate. Disegnata a mano (sfumatura radiale nera, spostata in basso) e non con `Modifier.shadow`: l'ombra
+ * di sistema dipende dalla luce del dispositivo e sul verde scuro quasi non si vede. Il centro dell'ombra sta sotto la
+ * moneta: si vede solo l'alone che esce in basso. La moneta seguente, disegnata dopo, getta l'ombra sul bordo della
+ * precedente, come in una pila vera.
+ */
+private fun Modifier.coinShadow(): Modifier = drawBehind {
+    val r = size.minDimension / 2f
+    val center = Offset(size.width / 2f, size.height / 2f + r * CoinShadowDrop)
+    drawCircle(
+        brush = Brush.radialGradient(
+            0f to Color.Black.copy(alpha = CoinShadowAlpha),
+            0.80f to Color.Black.copy(alpha = CoinShadowAlpha),
+            1f to Color.Transparent,
+            center = center,
+            radius = r * CoinShadowSpread,
+        ),
+        radius = r * CoinShadowSpread,
+        center = center,
+    )
+}
+
+/** Ombra delle monete: spostamento in basso e raggio rispetto al raggio della moneta, opacità al centro. */
+private const val CoinShadowDrop = 0.14f
+private const val CoinShadowSpread = 1.12f
+private const val CoinShadowAlpha = 0.34f
 
 /**
  * Riga unica di dati sotto il titolo: "584 coins · 24 countries · 2004–2025", numeri in grassetto e
@@ -274,7 +322,7 @@ private fun StatsLine(color: Color, coins: String, countries: String, years: Str
 /**
  * Riga statistiche di Regular Issues: "N coins · M countries · P series", stesso stile di
  * [StatsLine] ma con etichette diverse sul terzo valore (lì è un intervallo di anni, che qui non
- * esiste in modo affidabile — vedi CLAUDE.md § dataset, `anni_citati` non è utilizzabile come
+ * esiste in modo affidabile — vedi STORIA.md § dataset, `anni_citati` non è utilizzabile come
  * "anno di inizio"). "Coins" qui conta i disegni di taglio noti (`RegularIssueImage`), non le
  * monete della fascia: coerente con "584 coins" di Commemorative, che è il totale del catalogo.
  */
@@ -296,39 +344,77 @@ private fun RegularIssuesStatsLine(color: Color, coins: String, countries: Strin
     )
 }
 
+/**
+ * Luce morbida dietro le monete (2026-12-25, scelta del proprietario su mockup): un'ellisse bianca tenue, larga il 62% e
+ * alta il 58% della scheda, centrata sulla fascia e sfumata a zero. Stacca le monete dal verde, soprattutto quelle color
+ * rame. Il raggio verticale non supera mai il centro della fascia: la luce non tocca né il bordo in alto né i testi
+ * sotto, che restano sul verde pieno. Sta sotto monete e ombre; ferma, ricalcolata solo se cambiano le misure.
+ */
+private fun Modifier.coinGlow(alpha: Float, bandHeight: () -> Int): Modifier = drawWithCache {
+    val centerY = bandHeight() / 2f
+    val center = Offset(size.width / 2f, centerY)
+    val radiusX = size.width * GlowWidth / 2f
+    val radiusY = minOf(size.height * GlowHeight / 2f, centerY)
+    if (radiusX <= 0f || radiusY <= 0f) return@drawWithCache onDrawBehind {}
+    // Coda lunga (e non una retta fino a zero): senza un bordo netto dove la luce finisce.
+    val brush = Brush.radialGradient(
+        0f to Color.White.copy(alpha = alpha),
+        0.35f to Color.White.copy(alpha = alpha * 0.72f),
+        0.65f to Color.White.copy(alpha = alpha * 0.30f),
+        0.85f to Color.White.copy(alpha = alpha * 0.08f),
+        1f to Color.Transparent,
+        center = center,
+        radius = radiusX,
+    )
+    // Il gradiente radiale è tondo: l'ellisse si ottiene schiacciandolo in verticale.
+    onDrawBehind {
+        scale(scaleX = 1f, scaleY = radiusY / radiusX, pivot = center) { drawCircle(brush, radius = radiusX, center = center) }
+    }
+}
+
+private const val GlowWidth = 0.62f
+private const val GlowHeight = 0.58f
+private const val GlowAlphaDark = 0.24f
+private const val GlowAlphaLight = 0.30f
+
 /** Struttura condivisa: fascia di monete (occupa lo spazio che avanza), titolo, statistiche, footer. */
 @Composable
 private fun CardContent(
     band: @Composable (Modifier) -> Unit,
     title: String,
     titleColor: Color,
-    titleTrailing: @Composable () -> Unit,
     stats: @Composable () -> Unit,
     footer: @Composable () -> Unit,
     minHeight: Dp,
+    /** Opacità al centro della luce dietro le monete (vedi [coinGlow]). */
+    glow: Float,
 ) {
-    // Altezza almeno [minHeight]: in una colonna a max illimitato (dentro lo scroll) il `weight` prende
-    // proprio quel minimo, quindi l'avanzo si distribuisce tra i testi (SpaceEvenly) invece di stirare la fascia.
-    Column(modifier = Modifier.fillMaxWidth().heightIn(min = minHeight)) {
-        band(Modifier.height(BandHeight))
+    // Altezza almeno [minHeight]: in una colonna a max illimitato (dentro lo scroll) il `weight` prende proprio quel
+    // minimo. Dal restyling A (2026-12-19) l'avanzo va alla FASCIA, con le monete centrate dentro e della stessa misura
+    // di prima (vedi [CoinBand]): senza il velo chiaro, l'avanzo tra i testi lasciava ~80 dp vuoti sotto le monete,
+    // che sembravano staccate dal resto. Non è la vecchia "fascia che prende tutto" con le monete che crescono.
+    // Altezza della fascia, nota dopo la misura: serve solo al disegno della luce, quindi non ricompone.
+    var bandHeight by remember { mutableIntStateOf(0) }
+    Column(modifier = Modifier.fillMaxWidth().heightIn(min = minHeight).coinGlow(glow) { bandHeight }) {
+        band(Modifier.weight(1f).heightIn(min = BandHeight).onSizeChanged { bandHeight = it.height })
         Column(
-            modifier = Modifier.weight(1f).fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.SpaceEvenly,
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, fontWeight = FontWeight.Bold, fontSize = 26.sp),
-                        color = titleColor,
-                        modifier = Modifier.weight(1f).padding(end = 8.dp),
-                    )
-                    titleTrailing()
-                }
+                // Niente cerchio con la freccia accanto al titolo dalla variante B2 (2026-12-20, scelta del proprietario):
+                // la colonna destra è dell'anello, e la scheda si tocca comunque per intero.
+                // Fraunces (headlineMedium, 26 sp) dal 2026-12-23: in sans la scritta "Euro Coins" era l'unica in serif della
+                // Home e il titolo cambiava font aprendo la scheda.
+                Text(
+                    title,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = titleColor,
+                )
                 stats()
             }
             Box(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 34.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp),
                 contentAlignment = Alignment.CenterStart,
             ) { footer() }
         }
@@ -354,7 +440,7 @@ private fun CommemorativeCard(
     ) {
         CardContent(
             band = { bandModifier ->
-                CoinBand(veil = onFill.copy(alpha = 0.06f), modifier = bandModifier) { i, size ->
+                CoinBand(modifier = bandModifier) { i, size ->
                     // Catena per moneta: foto di oggi, poi quella dell'ultimo set mostrato, poi moneta disegnata.
                     ShowcaseCoin(
                         urls = listOfNotNull(state.showcase.getOrNull(i)?.urlImmagineFonte, state.lastShowcaseUrls.getOrNull(i)).distinct(),
@@ -368,24 +454,21 @@ private fun CommemorativeCard(
             },
             title = "Commemorative",
             titleColor = onFill,
-            titleTrailing = {},
             stats = {
                 val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
                 StatsLine(onFill, "${state.progress.total}", "${state.countries}", range)
             },
             footer = {
-                CollectionProgressBar(
+                CollectionProgressRing(
                     progress = state.progress,
-                    color = onFill,
-                    // Track e etichetta più leggibili (tema scuro: tile salvia con testo scuro): track al
-                    // 45% invece di 30%, etichetta 12 sp SemiBold invece di 11 sp Normal.
-                    trackColor = onFill.copy(alpha = 0.45f),
-                    labelColor = onFill,
-                    labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
                     animation = progressAnimation,
+                    color = VerdigrisDark, // tratto menta (restyling A, 2026-12-19)
+                    trackColor = onFill.copy(alpha = 0.22f),
+                    labelColor = onFill,
                 )
             },
             minHeight = minHeight,
+            glow = if (dark) GlowAlphaDark else GlowAlphaLight,
         )
     }
 }
@@ -461,7 +544,7 @@ private fun RegularIssuesCard(
             // da file a file) attorno alla moneta prima del crop del contenitore — vedi quella
             // classe per il perché.
             band = { bandModifier ->
-                CoinBand(veil = onFill.copy(alpha = 0.06f), modifier = bandModifier) { i, size ->
+                CoinBand(modifier = bandModifier) { i, size ->
                     // Stessa catena di ripiego di Commemorative: foto di oggi, poi quella dell'ultimo
                     // set mostrato per intero, poi moneta disegnata — vedi ShowcaseCoin.
                     ShowcaseCoin(
@@ -477,21 +560,20 @@ private fun RegularIssuesCard(
             },
             title = "Regular Issues",
             titleColor = onFill,
-            titleTrailing = {},
             stats = {
                 RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")
             },
             footer = {
-                CollectionProgressBar(
+                CollectionProgressRing(
                     progress = Progress(owned = state.regularIssueOwnedCount, total = state.regularIssueCoinsCount),
-                    color = onFill,
-                    trackColor = onFill.copy(alpha = 0.45f),
-                    labelColor = onFill,
-                    labelStyle = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 12.sp),
                     animation = progressAnimation,
+                    color = VerdigrisDark, // tratto menta (restyling A, 2026-12-19)
+                    trackColor = onFill.copy(alpha = 0.22f),
+                    labelColor = onFill,
                 )
             },
             minHeight = minHeight,
+            glow = if (dark) GlowAlphaDark else GlowAlphaLight,
         )
     }
 }

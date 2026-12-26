@@ -43,9 +43,19 @@ class CoinDetailViewModel(
     }
 
     /** [editableMints]: le zecche che il pannello può cambiare (`null` = tutte), vedi `CollectionSheet`. */
-    fun onSaveCollection(entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?) {
+    fun onSaveCollection(entries: Map<MintFinish, FinishEntry>, editableMints: Set<String>?, note: String?) {
         val coin = _coin.value ?: return
-        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints) }
+        viewModelScope.launch { repository.saveCollection(coin, entries, editableMints, note) }
+    }
+
+    /**
+     * Simple mode, pulsanti della card COLLECTION: "Add to collection" aggiunge la voce "No finish" e "Remove from
+     * collection" la toglie (lo stesso tocco della casella dell'elenco, vedi `quickTapFor`).
+     */
+    fun onQuickToggle() {
+        val coin = _coin.value ?: return
+        val current = items.value
+        viewModelScope.launch { repository.quickToggle(coin, current) }
     }
 }
 

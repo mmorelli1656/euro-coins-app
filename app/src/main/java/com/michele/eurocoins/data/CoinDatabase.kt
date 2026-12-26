@@ -9,11 +9,14 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
-    entities = [Coin::class, CollectionItem::class, RegularIssueSeries::class, RegularCollectionItem::class],
-    version = 12,
+    entities = [
+        Coin::class, CollectionItem::class, RegularIssueSeries::class, RegularCollectionItem::class,
+        CollectionNote::class, RegularCollectionNote::class,
+    ],
+    version = 14,
     exportSchema = false,
 )
-@TypeConverters(RegularIssueConverters::class)
+@TypeConverters(RegularIssueConverters::class, CoinCopyConverters::class)
 abstract class CoinDatabase : RoomDatabase() {
 
     abstract fun coinDao(): CoinDao
@@ -161,6 +164,20 @@ abstract class CoinDatabase : RoomDatabase() {
             }
         }
 
+        // Numero di copie (colonna con DEFAULT 1) e note (due tabelle nuove): SQL in CollectionMigration.kt, provato su
+        // SQLite vero e confrontato con lo schema di Room da CollectionMigrationTest.
+        private val MIGRATION_12_13 = object : Migration(12, 13) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MIGRATION_12_13_STATEMENTS.forEach { db.execSQL(it) }
+            }
+        }
+
+        private val MIGRATION_13_14 = object : Migration(13, 14) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                MIGRATION_13_14_STATEMENTS.forEach { db.execSQL(it) }
+            }
+        }
+
         @Volatile private var instance: CoinDatabase? = null
 
         fun getInstance(context: Context): CoinDatabase =
@@ -169,7 +186,7 @@ abstract class CoinDatabase : RoomDatabase() {
                     context.applicationContext,
                     CoinDatabase::class.java,
                     "coins.db",
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12).build().also { instance = it }
+                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12, MIGRATION_12_13, MIGRATION_13_14).build().also { instance = it }
             }
     }
 }
