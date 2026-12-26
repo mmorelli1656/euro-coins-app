@@ -336,7 +336,9 @@ Tre widget gratis: Commemorative e Regular Issues (2×2), Both (4×2), con il no
   lasciare cliccabile solo il "+": un widget che non risponde al tocco sembra rotto.
 - **Colori e sfondo**: "Euro Coins" o "Phone" (risorse risolte dal launcher con `RemoteViews.setColor`). Il colore delle
   forme sta nel drawable: un `tint` nel layout vinceva sul colore scelto. Sfondo prima a tre scalini, poi slider 40-100%
-  (sotto il 40% su uno sfondo chiaro le scritte si perdono).
+  (sotto il 40% su uno sfondo chiaro le scritte si perdono) e infine 0-100%: il proprietario ha voluto anche il fondo
+  assente. La parte vuota dell'anello è al 45% e non al 22% della Home: al 22% lo sfondo del telefono ci passava
+  attraverso e sembrava sfocata insieme al fondo.
 - **Schermata "Widget"** (`WidgetConfigActivity`): si apre aggiungendo il widget; è esportata e lavora solo sui nostri
   widget. La finestra mostra lo sfondo vero del telefono (`windowShowWallpaper`, senza permessi): sul fondo scuro
   dell'app la trasparenza quasi non si vedeva, e il riquadro dietro l'anteprima cambiava con i colori scelti.

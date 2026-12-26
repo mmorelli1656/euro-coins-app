@@ -144,7 +144,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Designer**: in interfaccia solo "Designer" (mai l'incisore); un nome "probabile" ha l'icona di attenzione in oro.
 - **"Joint"** (2026-12-25): la pillola sulla card dell'anno (mai "Common issue"); dove c'è spazio "Joint issue".
 - **Widget** (2026-12-26, gratis): Commemorative e Regular Issues (2×2) e Both (4×2), anello e "x of y" come la Home; tutto
-  il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 40-100%: nelle Impostazioni
+  il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 0-100% (traccia dell'anello al 45%, in Home 22%): nelle Impostazioni
   (vale per tutti e azzera le scelte singole) o nella schermata "Widget" del singolo widget, che ha dietro lo sfondo del
   telefono. **Mai il meta-data `miuiWidget`**: HyperOS toglie l'app dal suo elenco dei widget. Cambiato il disegno, rifare
   le anteprime con `scripts\make-widget-previews.ps1`.
@@ -215,15 +215,17 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 ## Stato dei lavori (al 2026-12-26)
 
-- **Rami**: `ad-free` → `csv-export` → `simple-mode` → `palette`, uno sopra l'altro, nessuno unito a `main` né pushato
-  (esistono solo su questo PC). Basta unire `palette`, che li contiene tutti.
-- **Finito in `palette`**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home
-  con anello ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede,
-  doppioni e note, banner verde dell'invito (2026-12-25). Da provare ancora per doppioni e note: ripristino vero da
-  Drive, CSV sul telefono, copie con le zecche tedesche, release R8. Poi pillola "Joint", luce nella Home e widget.
-- **Widget, non provato**: release R8 dopo la schermata di scelta e lo slider, slider nelle Impostazioni, riavvio del
-  telefono, tema chiaro con i colori del telefono, TalkBack; il tasto di modifica di HyperOS tenendo premuto (senza
-  `miuiWidget` forse non compare: in quel caso si toglie il link `miuiEditUri`).
+- **Rami**: il 2026-12-26 `ad-free`, `csv-export`, `simple-mode` e `palette` sono stati uniti a `main` e cancellati.
+  **`main` non è pushato**: il push pubblica anche la privacy policy (GitHub Pages), va fatto insieme al .aab senza annunci.
+- **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
+  ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
+  note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
+- **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
+  prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
+  con i colori del telefono; widget a posto dopo il riavvio. Collezione identica prima e dopo.
+- **Non provato**: backup e ripristino su Drive (il proprietario non ha voluto toccare il backup vero: farlo dall'app
+  installata da Play), TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non
+  compare: in quel caso si toglie il link `miuiEditUri`).
 - **Noto, non toccato**: la finestra di Reset conta le Regular per serie e taglio, la Home per riga: i numeri differiscono.
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
@@ -234,5 +236,5 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
   (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
-- **Poi, in ordine**: unione in `main` (serve il sì), prova della release R8 sul telefono, .aab con `versionCode` 5 nel test
-  interno, dichiarazioni in Play Console, prova di login, backup e Pro dall'app installata da Play.
+- **Poi, in ordine**: .aab con `versionCode` 5 nel test interno e push di `main`, dichiarazioni in Play Console, prova di
+  login, backup, ripristino e Pro dall'app installata da Play.
