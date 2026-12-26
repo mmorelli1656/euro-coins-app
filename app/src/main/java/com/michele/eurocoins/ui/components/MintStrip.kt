@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.FilterChip
@@ -27,7 +25,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.mintLetterCity
@@ -96,12 +93,9 @@ fun MintStrip(
                     label = {
                         // Con i caratteri grandi "No mint" / "Nessuna" non starebbe nel chip: si rimpicciolisce, mai tagliata.
                         val style = LocalTextStyle.current
-                        BasicText(
+                        ShrinkingText(
                             text = mintChipLabel(mint),
-                            maxLines = 1,
-                            softWrap = false,
                             style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
-                            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     },

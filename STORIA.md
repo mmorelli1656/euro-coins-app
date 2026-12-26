@@ -527,8 +527,8 @@ nell'app non c'era scritto che cosa fossero né dove guardare.
   con il Pro e da Free; riquadro EFS della Grecia. I primi cerchi del CFN lasciavano un filo bianco del foglio: rifatti misurando il
   bordo della moneta. Poi, a parte: il testo
   nuovo delle finiture (italiano, e inglese con font 1.3) e la frase del Belgio dentro la descrizione. La colonna delle etichette era in
-  `sp` e da Android 14 le misure grandi in `sp` non crescono: ora è sei volte il testo. **Da rivedere**: quella colonna in
-  italiano con font 1.3, corretta dopo la prova. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
+  `sp` e da Android 14 le misure grandi in `sp` non crescono: ora è sei volte il testo. Rivista
+  in italiano con font 1.3: a posto. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
   senza rete, TalkBack e una release R8.
 
 ## Collezione utente

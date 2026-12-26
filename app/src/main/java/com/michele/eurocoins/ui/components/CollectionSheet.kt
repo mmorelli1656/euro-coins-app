@@ -56,7 +56,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
@@ -430,15 +429,16 @@ internal fun FinishCard(
                 // ("Circulation"...). La data si conserva in bozza anche se si toglie e rimette la spunta.
                 // Stretta (vedi [tight]) la data perderebbe proprio l'anno: "25 Dec ’26" invece di "25 Dec 2…".
                 val shownDate = if (checked && !many && date != null) shortDate(date, tight) else null
-                Text(
+                val small = MaterialTheme.typography.bodySmall
+                // Con i caratteri grandi "Fondo specchio" usciva "Fondo spe…": si rimpicciolisce.
+                ShrinkingText(
                     text = shownDate ?: if (many) coinsLabel(coins.size) else quality.descriptor,
-                    style = MaterialTheme.typography.bodySmall,
-                    // Via anche la spaziatura di Material tra le lettere (0,4 sp).
-                    letterSpacing = if (snug) 0.sp else TextUnit.Unspecified,
-                    fontWeight = if (shownDate != null) FontWeight.Medium else null,
-                    color = if (shownDate != null) colors.onSurface else colors.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    style = small.copy(
+                        // Via anche la spaziatura di Material tra le lettere (0,4 sp).
+                        letterSpacing = if (snug) 0.sp else small.letterSpacing,
+                        fontWeight = if (shownDate != null) FontWeight.Medium else small.fontWeight,
+                        color = if (shownDate != null) colors.onSurface else colors.onSurfaceVariant,
+                    ),
                 )
             }
         }
