@@ -70,6 +70,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
+    // Le lingue dell'app: senza, le librerie (Material, Play Services) porterebbero i loro testi in decine di lingue
+    // e un telefono tedesco vedrebbe "Abbrechen" in mezzo all'inglese. Una lingua nuova si aggiunge anche qui.
+    androidResources {
+        localeFilters += listOf("en", "it")
+    }
     buildFeatures {
         compose = true
         buildConfig = true

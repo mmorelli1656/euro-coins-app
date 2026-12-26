@@ -1,0 +1,869 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Lingua di questo file, letta da AndroidTextSource. Ogni testo sta sia in values/ sia in values-it/ (TextsTest). -->
+    <string name="language">it</string>
+
+    <!-- CollectionWidgets -->
+    <string name="app_name">Euro Coins</string>
+    <string name="widget_commemorative_name">Commemorative</string>
+    <string name="widget_regular_name">Ordinarie</string>
+    <string name="widget_both_name">I due cataloghi</string>
+    <string name="widget_commemorative_description">Le tue monete commemorative</string>
+    <string name="widget_regular_description">Le tue monete ordinarie</string>
+    <string name="widget_both_description">I due cataloghi affiancati</string>
+    <string name="widget_open">%1$s. Apri</string>
+    <string name="widget_open_progress">%1$s: %2$s su %3$s in collezione, %4$s. Apri</string>
+
+    <!-- Badges -->
+    <plurals name="badge_more_to_go">
+        <item quantity="one">Ne manca %1$s.</item>
+        <item quantity="other">Ne mancano %1$s.</item>
+    </plurals>
+    <plurals name="badge_own_coins">
+        <item quantity="one">Hai %1$s moneta.</item>
+        <item quantity="other">Hai %1$s monete.</item>
+    </plurals>
+    <plurals name="badge_own_commemorative">
+        <item quantity="one">Hai %1$s commemorativa.</item>
+        <item quantity="other">Hai %1$s commemorative.</item>
+    </plurals>
+    <string name="badge_browse_missing">Vedi le monete mancanti</string>
+    <string name="badge_completed">Completato: %1$s.</string>
+    <plurals name="badge_closest">
+        <item quantity="one">Il traguardo più vicino: %2$s, ne manca %1$s.</item>
+        <item quantity="other">Il traguardo più vicino: %2$s, ne mancano %1$s.</item>
+    </plurals>
+    <string name="badge_show_missing">Vedi cosa manca: %1$s</string>
+    <string name="badge_completed_of">Completati: %1$s su %2$s.</string>
+    <string name="badge_series_completed">%1$s serie completate.</string>
+    <string name="badge_spent">Hai speso %1$s. Ne valeva la pena.</string>
+    <string name="badge_add_prices">Aggiungi i prezzi alle monete per iniziare.</string>
+    <string name="badge_spent_so_far">Finora %1$s su %2$s.</string>
+    <plurals name="badge_face_value">
+        <item quantity="one">%1$s moneta al valore facciale o meno.</item>
+        <item quantity="other">%1$s monete al valore facciale o meno.</item>
+    </plurals>
+    <string name="badge_add_cheap_price">Segna una moneta pagata %1$s o meno.</string>
+    <string name="badge_efs_all">Tutte le %1$s monete greche 2002 con la lettera nella stella.</string>
+    <string name="badge_efs_missing">Da trovare: %1$s.</string>
+    <string name="badge_show_greek">Vedi le monete greche</string>
+    <plurals name="badge_own_finish">
+        <item quantity="one">Hai %1$s moneta %2$s.</item>
+        <item quantity="other">Hai %1$s monete %2$s.</item>
+    </plurals>
+    <string name="badge_all_finishes">%1$s %2$s in tutte e tre le finiture.</string>
+    <string name="badge_some_finishes">%1$s %2$s: %3$s finiture su 3.</string>
+    <string name="badge_show_coin">Vedi %1$s %2$s</string>
+    <string name="badge_mints_all">Una moneta da A, D, F, G e J.</string>
+    <string name="badge_mints_none">Segna la zecca delle monete tedesche per iniziare.</string>
+    <string name="badge_mints_some">Finora: %1$s zecche su 5.</string>
+    <string name="badge_show_that">Vedi quella moneta</string>
+    <string name="badge_show_german">Vedi le monete tedesche</string>
+
+    <!-- CoinQuality -->
+    <string name="quality_no_finish">Senza finitura</string>
+    <string name="quality_standard">Standard</string>
+    <string name="quality_bu">FDC</string>
+    <string name="quality_proof">Proof</string>
+
+    <!-- CollectionStats -->
+    <string name="stats_country_series">%1$s, %2$s</string>
+
+    <!-- Goals -->
+    <string name="goal_complete">Completa: %1$s</string>
+    <string name="goal_reach">Arriva a %1$s monete</string>
+    <string name="goal_coins">%1$s monete</string>
+
+    <!-- ImageLicenseNames -->
+    <string name="license_mint">Copyright della zecca emittente (uso editoriale)</string>
+    <string name="license_unknown">Sconosciuta, da verificare</string>
+
+    <!-- PurchaseDates -->
+    <string name="no_date">Nessuna data</string>
+
+    <!-- RegularAllRows -->
+    <string name="all_group_country">Paese</string>
+    <string name="all_group_value">Taglio</string>
+
+    <!-- RegularIssueText -->
+    <string name="series_title">Serie %1$s</string>
+    <string name="series_open">%1$s – oggi</string>
+    <string name="about_series">Su questa serie</string>
+    <string name="about_series_range">Sulle serie %1$s–%2$s</string>
+    <string name="about_series_list">Sulle serie %1$s</string>
+
+    <!-- RegularMintageSummary -->
+    <string name="mintage_all_years">tutti gli anni</string>
+    <string name="mintage_some_years">%1$s anni su %2$s</string>
+
+    <!-- MintLetterTable -->
+    <string name="unit_thousand">k</string>
+    <string name="unit_million">M</string>
+    <string name="unit_billion">Mrd</string>
+
+    <!-- RegularVarieties -->
+    <string name="efs_variety">Variante EFS</string>
+    <string name="efs_letter">lettera %1$s nella stella</string>
+    <string name="efs_mint_paris">Parigi</string>
+    <string name="efs_mint_madrid">Madrid</string>
+    <string name="efs_mint_finland">Finlandia</string>
+    <string name="two_numbers">%1$s e %2$s</string>
+
+    <!-- RegularYearMints -->
+    <string name="mint_not_known">non nota</string>
+
+    <!-- RegularYearOptions -->
+    <string name="no_year">Senza anno</string>
+
+    <!-- SourceNames -->
+    <string name="source_ecb">BCE</string>
+    <string name="source_ec">Commissione europea</string>
+    <string name="source_vatican">Città del Vaticano (CFN)</string>
+    <string name="source_national">Emittente nazionale</string>
+    <string name="source_eurlex">Gazzetta ufficiale UE</string>
+
+    <!-- AutoBackup -->
+    <string name="error_drive_approval">Google Drive chiede di nuovo il permesso. Apri Impostazioni e tocca Salva ora.</string>
+    <string name="error_generic">Qualcosa è andato storto.</string>
+
+    <!-- BackupContents -->
+    <string name="backup_commemorative">%1$s Commemorative</string>
+    <string name="backup_regular">%1$s Ordinarie</string>
+    <string name="backup_empty">Vuoto</string>
+
+    <!-- BackupFile -->
+    <string name="error_backup_corrupted">Il file del backup è rovinato o non è valido.</string>
+    <string name="error_backup_newer">Questo backup viene da una versione più nuova dell’app. Aggiorna l’app per ripristinarlo.</string>
+
+    <!-- BackupService -->
+    <string name="backup_empty_collection">La collezione è vuota: non c’è niente da salvare.</string>
+    <string name="error_no_previous">Nessuna versione precedente su questo account Google.</string>
+    <string name="error_no_backup">Nessun backup su questo account Google.</string>
+
+    <!-- GoogleAccountManager -->
+    <string name="error_sign_in">Accesso a Google non riuscito. Riprova.</string>
+    <string name="error_credential">Google ha dato una risposta inattesa. Riprova.</string>
+    <string name="error_drive_auth">Google Drive non ha dato il permesso. Controlla la connessione e riprova.</string>
+    <string name="error_drive_consent">Google Drive chiede un permesso che non si può mostrare.</string>
+    <string name="error_drive_token">Google Drive non ha dato l’accesso.</string>
+    <string name="error_drive_denied">Permesso per Google Drive non concesso.</string>
+
+    <!-- ProBilling -->
+    <string name="pro_restored">Acquisto ripristinato. Grazie!</string>
+    <string name="pro_none">Nessun acquisto su questo account Google.</string>
+    <string name="pro_thanks">Grazie per il tuo sostegno!</string>
+    <string name="pro_unavailable">Google Play non risponde. Riprova più tardi.</string>
+
+    <!-- ProState -->
+    <string name="pro_pending">Pagamento in corso. Pro si sblocca alla fine.</string>
+    <string name="pro_unlock">Sblocca</string>
+    <string name="pro_unlock_for">Sblocca a %1$s</string>
+
+    <!-- CollectionCsv -->
+    <string name="csv_header">Catalogo|Paese|Anno|Moneta|Serie|Finitura|Zecca|Variante|Pezzo|Prezzo (EUR)|Data|Aggiunta|Nota moneta|Nota</string>
+    <string name="csv_commemorative">Commemorative</string>
+    <string name="csv_regular">Ordinarie</string>
+    <string name="csv_file_name">euro-coins-collezione-%1$s.csv</string>
+
+    <!-- CoinPages -->
+    <plurals name="coins_count">
+        <item quantity="one">%1$s moneta</item>
+        <item quantity="other">%1$s monete</item>
+    </plurals>
+    <string name="coin_number">Moneta %1$s</string>
+    <string name="add_a_coin">Aggiungi una moneta</string>
+    <string name="done">Fatto</string>
+    <string name="edit_copies_pro">Modifica doppioni e note con Pro</string>
+    <string name="back">Indietro</string>
+    <string name="price_paid_for">Prezzo pagato per %1$s (€)</string>
+    <string name="remove_named">Togli %1$s</string>
+    <string name="note_for">Nota per %1$s</string>
+    <string name="see_the_coins">Vedi le monete</string>
+
+    <!-- CollectionControl -->
+    <string name="owned_tap_remove">In collezione, tocca per togliere</string>
+    <string name="owned_tap_edit">In collezione, tocca per modificare</string>
+    <string name="add_to_your_collection">Aggiungi alla collezione</string>
+
+    <!-- CollectionProgressBar -->
+    <string name="progress_collected">%1$s / %2$s in collezione</string>
+
+    <!-- CollectionProgressRing -->
+    <string name="ring_owned_of">**%1$s** su %2$s</string>
+    <string name="collected">in collezione</string>
+
+    <!-- CollectionSheet -->
+    <string name="finish_standard">Da circolazione</string>
+    <string name="finish_bu">Fior di conio</string>
+    <string name="finish_proof">Fondo specchio</string>
+    <string name="finish_none">Dalla modalità semplice</string>
+    <string name="my_collection">La mia collezione</string>
+    <string name="cancel">Annulla</string>
+    <string name="save">Salva</string>
+
+    <!-- CopiesAndNotes -->
+    <string name="change_copies">Cambia il numero</string>
+    <string name="finish_copies_description">%1$s: %2$s</string>
+    <string name="finish_copies">%1$s, pezzi</string>
+    <string name="one_copy_less">Un pezzo in meno</string>
+    <string name="one_copy_more">Un pezzo in più</string>
+    <plurals name="copies_count">
+        <item quantity="one">%1$s pezzo</item>
+        <item quantity="other">%1$s pezzi</item>
+    </plurals>
+    <string name="note">Nota</string>
+    <string name="add_a_note">Aggiungi una nota</string>
+    <string name="copies_pro">Doppioni e note con Pro</string>
+
+    <!-- DialogParts -->
+    <string name="total">Totale</string>
+
+    <!-- FilterSheet -->
+    <string name="filter_and_sort">Filtra e ordina</string>
+    <string name="reset">Azzera</string>
+
+    <!-- FloatingSearchBar -->
+    <string name="clear_search">Cancella la ricerca</string>
+    <string name="filter">Filtri</string>
+
+    <!-- MintLetterBadges -->
+    <string name="mint_letter">Zecca %1$s</string>
+    <string name="mint_owned">posseduta</string>
+    <string name="mint_not_owned">non posseduta</string>
+    <string name="mints_owned_of">%1$s zecche su %2$s</string>
+
+    <!-- MintStrip -->
+    <string name="no_mint">Senza zecca</string>
+    <string name="mint">Zecca</string>
+    <string name="part_of_pro">Fa parte di Pro</string>
+    <string name="no_mint_recorded">Zecca non indicata</string>
+    <string name="state_owned">segnata come posseduta</string>
+    <string name="state_selected">selezionata</string>
+    <string name="state_pro">fa parte di Pro</string>
+
+    <!-- RegularCollectionSheet -->
+    <string name="year">Anno</string>
+
+    <!-- ProAccess -->
+    <string name="pro_mintage_title">Tiratura per zecca</string>
+    <string name="pro_mintage_text">Quante monete ha coniato ogni zecca tedesca, per ogni moneta e anno. Fa parte di Euro Coins Pro.</string>
+    <string name="pro_mint_title">Segna la zecca</string>
+    <string name="pro_mint_text">Segna da quale zecca tedesca viene ogni moneta, con il suo prezzo e la sua data. Fa parte di Euro Coins Pro.</string>
+    <string name="pro_csv_title">Esporta in CSV</string>
+    <string name="pro_csv_text">Tutta la collezione in un file, per Excel, Fogli Google o Numbers. Fa parte di Euro Coins Pro.</string>
+    <string name="pro_copies_title">Doppioni e note</string>
+    <string name="pro_copies_text">Conta i doppioni e scrivi una nota su ogni moneta. Fa parte di Euro Coins Pro.</string>
+    <string name="go_pro">Passa a Pro</string>
+    <string name="not_now">Non ora</string>
+
+    <!-- ProSheet -->
+    <string name="pro_statistics">Statistiche</string>
+    <string name="pro_statistics_text">La tua collezione in numeri</string>
+    <string name="pro_duplicates">Doppioni e note</string>
+    <string name="pro_duplicates_text">Prezzo, data e nota per ogni moneta</string>
+    <string name="pro_mints">Zecche tedesche</string>
+    <string name="pro_mints_text">Tirature e monete di A, D, F, G, J</string>
+    <string name="pro_csv_row_text">Apri la collezione in Excel</string>
+    <string name="pro_support">Sostieni lo sviluppatore</string>
+    <string name="pro_support_text">Aiuta l’app a crescere</string>
+    <string name="pro_pay_once">Paghi una volta, è tuo per sempre</string>
+
+    <!-- PurchaseDateButton -->
+    <string name="change_date">Cambia data</string>
+    <string name="add_date">Aggiungi data</string>
+    <string name="date_of_finish">Data di %1$s: %2$s</string>
+    <string name="add_date_for">Aggiungi data per %1$s</string>
+    <string name="ok">OK</string>
+    <string name="remove">Togli</string>
+
+    <!-- QuickAdd -->
+    <string name="simple_mode_note">Per i dettagli spegni la modalità semplice.</string>
+    <string name="in_your_collection">In collezione</string>
+    <string name="remove_from_collection">Togli dalla collezione</string>
+
+    <!-- RemoveFromCollection -->
+    <string name="remove_question">Togliere dalla collezione?</string>
+    <string name="removes_value">Stai per togliere %1$s (%2$s).</string>
+    <string name="removes_year">Stai per togliere il %1$s di %2$s (%3$s).</string>
+    <string name="removes_years">Stai per togliere tutti i %1$s anni di %2$s (%3$s): %4$s.</string>
+    <string name="removes_many_years">Stai per togliere tutti i %1$s anni di %2$s (%3$s): %4$s…</string>
+    <plurals name="removes_mints">
+        <item quantity="one">Compresa la zecca %1$s.</item>
+        <item quantity="other">Comprese le zecche %1$s.</item>
+    </plurals>
+    <plurals name="removes_total">
+        <item quantity="one">In tutto è %1$s moneta.</item>
+        <item quantity="other">In tutto sono %1$s monete.</item>
+    </plurals>
+    <plurals name="removes_notes">
+        <item quantity="one">Si toglie anche la nota.</item>
+        <item quantity="other">Si tolgono anche le note.</item>
+    </plurals>
+    <string name="removes_coin">Stai per togliere %1$s dalla collezione.</string>
+    <string name="removes_finishes">Stai per togliere %1$s (%2$s).</string>
+
+    <!-- VarietyInfo -->
+    <string name="what_is_efs_label">Che cos’è la variante EFS?</string>
+    <string name="efs_look_letter">Cerca la lettera **%1$s** in una stella</string>
+    <string name="efs_look">Cerca una lettera in una stella</string>
+    <string name="whats_efs">Cos’è EFS?</string>
+    <string name="efs_text">Le monete greche del 2002 coniate all’estero hanno una lettera in una stella: **E** Spagna, **F** Francia, **S** Suomi (Finlandia). Quelle di Atene no.</string>
+    <string name="got_it">Ho capito</string>
+
+    <!-- WidgetBackgroundSlider -->
+    <string name="background">Sfondo</string>
+    <string name="widget_background">Sfondo del widget</string>
+
+    <!-- CoinDetailScreen -->
+    <string name="image_not_loaded">Immagine non caricata</string>
+    <string name="image_not_published">Immagine non ancora pubblicata</string>
+    <string name="about_this_coin">Su questa moneta</string>
+    <string name="show_less">Mostra meno</string>
+    <string name="show_more">Mostra tutto</string>
+    <string name="mintages">Tirature</string>
+    <string name="details">Dettagli</string>
+    <string name="mints">Zecche</string>
+    <string name="designers">Autori</string>
+    <string name="designer">Autore</string>
+    <string name="quota_note">%1$s: questo numero è quasi certamente la quota autorizzata per il periodo, non la tiratura vera di questa moneta.</string>
+    <string name="source">Fonte</string>
+    <string name="data">Dati</string>
+    <string name="license">Licenza: %1$s</string>
+    <string name="credit">Crediti: %1$s</string>
+    <string name="collection">Collezione</string>
+    <string name="not_in_collection">Non ancora in collezione</string>
+    <string name="add_to_collection">Aggiungi alla collezione</string>
+    <string name="edit_collection">Modifica collezione</string>
+    <string name="owned">Posseduta</string>
+
+    <!-- CoinMintLettersSheet -->
+    <string name="view_by_mint">Vedi per zecca</string>
+    <string name="mintages_by_mint">Tirature per zecca</string>
+    <string name="close">Chiudi</string>
+
+    <!-- DesignerCredit -->
+    <string name="designer_approximate">%1$s, ruolo forse impreciso</string>
+    <string name="about_credit">Su questo nome</string>
+    <string name="credit_text">Le fonti citano questo artista, ma il ruolo può essere impreciso.</string>
+
+    <!-- SourceCredits -->
+    <string name="label_value">%1$s: %2$s</string>
+    <string name="open_named">Apri %1$s</string>
+
+    <!-- HomeScreen -->
+    <string name="insights">Scopri</string>
+    <string name="settings">Impostazioni</string>
+    <string name="home_stats">**%1$s** monete · **%2$s** paesi · **%3$s**</string>
+    <string name="home_regular_stats">**%1$s** monete · **%2$s** paesi · **%3$s** serie</string>
+    <string name="commemorative">Commemorative</string>
+    <string name="regular_issues">Ordinarie</string>
+
+    <!-- MintLetters -->
+    <string name="city_berlin">Berlino</string>
+    <string name="city_munich">Monaco di Baviera</string>
+    <string name="city_stuttgart">Stoccarda</string>
+    <string name="city_karlsruhe">Karlsruhe</string>
+    <string name="city_hamburg">Amburgo</string>
+
+    <!-- BackupSection -->
+    <string name="backup_now">Salva ora</string>
+    <string name="restore">Ripristina</string>
+    <string name="backup_auto">Salva in automatico</string>
+    <string name="backup_auto_on">Quando esci dall’app</string>
+    <string name="backup_auto_later">Parte dopo il primo backup</string>
+    <string name="overwrite_question">Sostituire il backup?</string>
+    <string name="overwrite_text_date">Su Google Drive c’è già un backup del %1$s. Se salvi ora, sarà sostituito dalla collezione di questo telefono (%2$s).</string>
+    <string name="overwrite_text">Su Google Drive c’è già un backup. Se salvi ora, sarà sostituito dalla collezione di questo telefono (%1$s).</string>
+    <string name="overwrite">Sostituisci</string>
+    <string name="backup_title">Salva la tua collezione</string>
+    <string name="backup_intro">Accedi con Google per salvare la collezione e ritrovarla su un telefono nuovo. Sta in una cartella privata dell’app su Google Drive: l’app non vede gli altri tuoi file.</string>
+    <string name="sign_in_google">Accedi con Google</string>
+    <string name="sign_in_missing">Accesso a Google non configurato</string>
+    <string name="sign_in_missing_text">Imposta google.webClientId in local.properties e ricompila l’app.</string>
+    <string name="sign_out">Esci</string>
+    <string name="backup_status_empty">La collezione è vuota</string>
+    <string name="backup_status_empty_text">L’ultimo backup (%1$s) è ancora su Google Drive.</string>
+    <string name="backup_status_nothing">Ancora niente da salvare</string>
+    <string name="add_coins_first">Prima aggiungi monete alla collezione.</string>
+    <string name="backup_status_ok">Aggiornato</string>
+    <string name="backup_last">Ultimo backup: %1$s</string>
+    <string name="just_now">adesso</string>
+    <plurals name="changes_not_saved">
+        <item quantity="one">%1$s modifica non salvata</item>
+        <item quantity="other">%1$s modifiche non salvate</item>
+    </plurals>
+    <string name="backup_auto_failed">Backup automatico non riuscito: %1$s</string>
+    <string name="backup_tap_changes">Tocca Salva ora per metterle su Google Drive.</string>
+    <string name="backup_status_found">Backup trovato</string>
+    <string name="backup_status_none">Nessun backup ancora</string>
+    <string name="backup_tap_collection">Tocca Salva ora per mettere la collezione su Google Drive.</string>
+    <string name="backup_checking">Controllo il backup…</string>
+    <string name="backup_looking">Cerco un backup su Google Drive.</string>
+
+    <!-- BackupViewModel -->
+    <string name="signed_out">Account scollegato. La collezione sul telefono non cambia.</string>
+    <plurals name="backup_done">
+        <item quantity="one">%1$s voce salvata su Google Drive.</item>
+        <item quantity="other">%1$s voci salvate su Google Drive.</item>
+    </plurals>
+    <plurals name="restore_done">
+        <item quantity="one">%1$s voce ripristinata da Google Drive.</item>
+        <item quantity="other">%1$s voci ripristinate da Google Drive.</item>
+    </plurals>
+    <plurals name="restore_previous_done">
+        <item quantity="one">%1$s voce ripristinata dal backup precedente.</item>
+        <item quantity="other">%1$s voci ripristinate dal backup precedente.</item>
+    </plurals>
+    <string name="error_network">Rete assente. Controlla la connessione.</string>
+    <string name="error_generic_retry">Qualcosa è andato storto. Riprova.</string>
+
+    <!-- RestoreDialog -->
+    <string name="restore_question">Sostituire la collezione?</string>
+    <string name="restore_text_date">La collezione su questo telefono sarà sostituita dal backup su Google Drive (%1$s).</string>
+    <string name="restore_text">La collezione su questo telefono sarà sostituita dal backup su Google Drive.</string>
+    <string name="backup_contains">Il backup contiene</string>
+    <string name="restore_no_regular">Le Ordinarie non sono in questo backup: le tue restano come sono.</string>
+    <string name="replace">Sostituisci</string>
+    <string name="older_copy">Copia più vecchia su Drive</string>
+    <string name="date_unknown">Data sconosciuta</string>
+    <string name="restore_older">Ripristina questa</string>
+    <string name="restore_up_to_date">La collezione è già uguale a questo backup.</string>
+    <plurals name="restore_changes_lost">
+        <item quantity="one">%1$s modifica non salvata andrà persa.</item>
+        <item quantity="other">%1$s modifiche non salvate andranno perse.</item>
+    </plurals>
+    <string name="restore_added_lost">Le aggiunte fatte dopo andranno perse.</string>
+
+    <!-- BrowseScreen -->
+    <string name="years">Anni</string>
+    <string name="countries">Paesi</string>
+    <string name="tab_all">Tutte</string>
+    <string name="no_years_match">Nessun anno per “%1$s”</string>
+    <string name="no_countries_match">Nessun paese per “%1$s”</string>
+    <string name="years_hint">Gli anni si filtrano solo per numero.</string>
+    <string name="countries_hint">I paesi si filtrano solo per nome.</string>
+    <string name="search_all_for">Cerca “%1$s” in tutte le monete</string>
+    <string name="filter_by_year">Filtra per anno…</string>
+    <string name="filter_by_country">Filtra per paese…</string>
+    <string name="search_theme_country_year">Tema, paese, anno…</string>
+    <string name="sort_by_year">Ordina per anno</string>
+    <string name="oldest_first">Dal più vecchio</string>
+    <string name="newest_first">Dal più recente</string>
+    <string name="sort_by_name">Ordina per nome</string>
+    <string name="a_z">A → Z</string>
+    <string name="z_a">Z → A</string>
+    <string name="joint">Comune</string>
+    <plurals name="coins_total">
+        <item quantity="one">%1$s moneta</item>
+        <item quantity="other">%1$s monete</item>
+    </plurals>
+
+    <!-- BrowseViewModel -->
+    <string name="completion_all">Tutti</string>
+    <string name="completion_incomplete">Incompleti</string>
+    <string name="completion_complete">Completi</string>
+
+    <!-- CoinListOptions -->
+    <string name="filter_owned">Possedute</string>
+    <string name="filter_missing">Mancanti</string>
+    <string name="sort_default">Predefinito</string>
+    <string name="sort_country_az">Paese A → Z</string>
+    <string name="sort_country_za">Paese Z → A</string>
+    <string name="sort_header">Ordina</string>
+    <string name="sort_first_by">Ordina prima per</string>
+    <string name="country_order">Ordine dei paesi</string>
+    <string name="year_order">Ordine degli anni</string>
+    <string name="filter_header">Filtra</string>
+    <string name="sort_by">Ordina per</string>
+    <string name="owned_quality">Finitura posseduta</string>
+
+    <!-- CoinListScreen -->
+    <string name="search_theme_country">Tema o paese…</string>
+    <string name="search_theme_year">Tema o anno…</string>
+    <plurals name="coins_found">
+        <item quantity="one">%1$s moneta trovata</item>
+        <item quantity="other">%1$s monete trovate</item>
+    </plurals>
+    <string name="in_progress_note">Altre monete e dettagli in arrivo.</string>
+    <string name="joint_description">Emissione comune, coniata da tutti i paesi dell’area euro</string>
+
+    <!-- CoinListViewModel -->
+    <string name="all_coins">Tutte le monete</string>
+    <string name="joint_issue">Emissione comune</string>
+
+    <!-- RegularDenominationListScreen -->
+    <string name="no_coins_filter">Nessuna moneta con questo filtro</string>
+    <string name="no_coins_match">Nessuna moneta per “%1$s”</string>
+    <string name="regular_list_hint">Cerca per paese, numero di serie o anno.</string>
+    <string name="search_country_series_year">Paese, serie, anno…</string>
+
+    <!-- RegularIssueCountryScreen -->
+    <string name="series_text">Testo della serie: %1$s</string>
+    <string name="not_owned">Non posseduta</string>
+    <plurals name="years_owned">
+        <item quantity="one">%1$s anno posseduto</item>
+        <item quantity="other">%1$s anni posseduti</item>
+    </plurals>
+
+    <!-- RegularIssuesScreen -->
+    <string name="values">Tagli</string>
+    <string name="series_count">%1$s serie</string>
+    <string name="no_countries_filter">Nessun paese con questo filtro</string>
+    <string name="no_values_filter">Nessun taglio con questo filtro</string>
+    <string name="no_values_match">Nessun taglio per “%1$s”</string>
+    <string name="values_hint">I tagli si filtrano per valore, come “2 euro” o “cent”.</string>
+    <string name="all_hint">Cerca per paese, taglio come “2 euro”, serie o anno.</string>
+    <string name="filter_by_value">Filtra per taglio…</string>
+    <string name="search_country_value_series">Paese, taglio, serie…</string>
+    <string name="sort_by_value">Ordina per taglio</string>
+    <string name="largest_first">Dal più grande</string>
+    <string name="smallest_first">Dal più piccolo</string>
+    <string name="value_order">Ordine dei tagli</string>
+
+    <!-- RegularDenominationDetailScreen -->
+    <string name="country_series">%1$s · Serie %2$s</string>
+    <string name="mintages_missing">Tirature non ancora disponibili.</string>
+    <string name="view_by_year">Vedi per anno</string>
+    <string name="mintages_by_year">Tirature per anno</string>
+    <string name="go_pro_mints">Con Pro vedi ogni zecca (%1$s)</string>
+    <string name="split_note">Divise per zecca dove la fonte lo dice. I pezzi FDC delle serie possono essere contati con la zecca nazionale.</string>
+    <string name="probable_note">\? Probabile: da Wikipedia o ricavata da dati ufficiali, non confermata.</string>
+    <string name="none_struck_note">— vuol dire che non ne sono state coniate per la circolazione.</string>
+    <string name="less">Meno</string>
+    <string name="credit_text_label">Testo</string>
+    <string name="credit_image_label">Immagine</string>
+
+    <!-- ThemePreference -->
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Chiaro</string>
+    <string name="theme_dark">Scuro</string>
+
+    <!-- InsightsScreen -->
+    <string name="tab_history">Storia</string>
+    <string name="tab_coins">Monete</string>
+
+    <!-- BadgesCard -->
+    <string name="badge_first_coin">Prima moneta</string>
+    <string name="badge_first_coin_text">Aggiungi la prima moneta alla collezione.</string>
+    <string name="badge_own_text">Arriva a %1$s monete commemorative.</string>
+    <string name="badge_first_bu">Prima FDC</string>
+    <string name="badge_first_bu_text">Una moneta in finitura FDC.</string>
+    <string name="badge_first_proof">Prima Proof</string>
+    <string name="badge_first_proof_text">Una moneta in finitura Proof.</string>
+    <string name="badge_joint_text">Completa una delle cinque emissioni comuni, con la moneta di ogni paese.</string>
+    <string name="badge_first_country">Primo paese</string>
+    <string name="badge_first_country_text">Completa tutte le commemorative di un paese.</string>
+    <string name="badge_five_countries">5 paesi</string>
+    <string name="badge_five_countries_text">Completa cinque paesi nelle Commemorative.</string>
+    <string name="badge_first_series">Prima serie</string>
+    <string name="badge_first_series_text">Completa gli otto tagli di una serie ordinaria.</string>
+    <string name="badge_ten_series">10 serie</string>
+    <string name="badge_ten_series_text">Completa dieci serie ordinarie.</string>
+    <string name="badge_five_mints">Cinque zecche</string>
+    <string name="badge_five_mints_text">Una moneta da tutte e cinque le zecche tedesche: A, D, F, G e J.</string>
+    <string name="badge_big_spender">Spesa grande</string>
+    <string name="badge_big_spender_text">Spendi almeno 100 € per la collezione. Il portafoglio lo sa.</string>
+    <string name="badge_triple">Tre su tre</string>
+    <string name="badge_triple_text">La stessa moneta in Standard, FDC e Proof. Perché scegliere?</string>
+    <string name="badge_pocket">Dal resto</string>
+    <string name="badge_pocket_text">Aggiungi una moneta avuta al valore facciale o meno, come un 2 euro dal resto. Segna 2,00 € o meno.</string>
+    <string name="badge_hunter">Caccia a ΕΥΡΩ</string>
+    <string name="badge_hunter_text">Trova le otto monete greche del 2002 con la lettera nella stella (E, F o S): tutta la serie EFS.</string>
+    <string name="badges_earned">%1$s su %2$s ottenute. Toccane una per i dettagli.</string>
+    <string name="badge_cell_earned">ottenuta</string>
+    <string name="badge_cell_not_yet">non ancora, %1$s</string>
+    <string name="badge_earned">Ottenuta</string>
+    <string name="badge_not_yet">Non ancora</string>
+
+    <!-- CustomizeSheet -->
+    <string name="card_collection">La tua collezione</string>
+    <string name="duplicates">Doppioni</string>
+    <string name="card_progress">Progressi</string>
+    <string name="card_milestones">Obiettivi</string>
+    <string name="card_badges">Medaglie</string>
+    <string name="card_shine">Finiture</string>
+    <string name="card_expenses">Spese</string>
+    <string name="customize">Personalizza</string>
+    <string name="customize_text">Mostra, nascondi e riordina le schede.</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
+    <string name="reorder_named">Sposta %1$s</string>
+
+    <!-- Duplicates -->
+    <plurals name="spare_coins">
+        <item quantity="one">doppione</item>
+        <item quantity="other">doppioni</item>
+    </plurals>
+    <string name="see_all">Vedi tutti</string>
+    <plurals name="spare_count">
+        <item quantity="one">%1$s doppione</item>
+        <item quantity="other">%1$s doppioni</item>
+    </plurals>
+    <string name="no_duplicates">Nessun doppione.</string>
+
+    <!-- MilestonesCard -->
+    <string name="goals_empty">Scegli un obiettivo, come completare un paese.</string>
+    <string name="new_milestone">Nuovo obiettivo</string>
+    <string name="goals_max">Massimo %1$s insieme. Togline uno per aggiungerne un altro.</string>
+    <string name="goal_suggested">Prossimo passo: completa %1$s</string>
+    <plurals name="goal_to_go_tap">
+        <item quantity="one">Ne manca %1$s. Tocca per aggiungerlo.</item>
+        <item quantity="other">Ne mancano %1$s. Tocca per aggiungerlo.</item>
+    </plurals>
+    <string name="goal_done">Fatto · ben giocato</string>
+    <plurals name="goal_to_go">
+        <item quantity="one">%2$s / %3$s · ne manca %1$s</item>
+        <item quantity="other">%2$s / %3$s · ne mancano %1$s</item>
+    </plurals>
+    <string name="country">Paese</string>
+    <string name="goal_series">Serie</string>
+    <string name="goal_only_possible">Solo ciò che puoi ancora completare.</string>
+    <string name="goal_nothing_left">Qui non resta niente da completare.</string>
+    <string name="goal_taken">Già aggiunto</string>
+
+    <!-- SpendingPodium -->
+    <string name="most_expensive">Le più care</string>
+    <string name="see_all_count">Vedi tutte (%1$s)</string>
+    <plurals name="ranking_items">
+        <item quantity="one">%1$s moneta con prezzo</item>
+        <item quantity="other">%1$s monete con prezzo, dalla più cara</item>
+    </plurals>
+
+    <!-- StatisticsTab -->
+    <string name="no_cards">Nessuna scheda</string>
+    <string name="no_cards_text">Puoi riaccenderle quando vuoi.</string>
+    <string name="stats_pro">Le statistiche fanno parte di Pro</string>
+    <string name="stats_pro_text">La tua collezione in numeri.</string>
+    <string name="stats_of_coins">su %1$s monete · %2$s</string>
+    <string name="progress_hint">Prima i più vicini. Tocca per vedere cosa manca.</string>
+    <string name="show_all_years">Mostra tutti i %1$s anni</string>
+    <string name="show_all_countries">Mostra tutti i %1$s paesi</string>
+    <string name="show_fewer">Mostra meno</string>
+    <string name="progress_complete">%1$s / %2$s · completo</string>
+    <string name="progress_missing">%1$s / %2$s · mancano: %3$s</string>
+    <string name="finishes_hint">Commemorative per finitura. Tocca per vederle.</string>
+    <string name="finishes_note">Una moneta può avere più finiture.</string>
+    <string name="finish_share">%1$s%% delle tue %2$s</string>
+    <string name="none_yet">Ancora nessuna</string>
+    <string name="based_on_some">Su %1$s monete con prezzo, di %2$s in tutto.</string>
+    <string name="based_on_all">Su tutte le %1$s monete.</string>
+    <string name="total_spent">Spesa totale</string>
+    <string name="average_item">Media per moneta</string>
+    <string name="per_year">Per anno, da %1$s monete con prezzo e data.</string>
+
+    <!-- CatalogSettingsScreen -->
+    <string name="catalogs_row">Microstati, scheda iniziale e zecche tedesche</string>
+    <string name="micro_hidden_both">Microstati nascosti in entrambi</string>
+    <string name="micro_hidden_commemorative">Microstati nascosti nelle Commemorative</string>
+    <string name="micro_hidden_regular">Microstati nascosti nelle Ordinarie</string>
+    <string name="mints_hidden">Zecche tedesche nascoste</string>
+    <string name="catalogs">Cataloghi</string>
+    <string name="show_mints">Mostra le zecche</string>
+    <string name="show_mints_text">Lettere di zecca sulle monete tedesche</string>
+    <string name="mints_note_pro">Segna la zecca (A, D, F, G, J) di ogni moneta e vedi le tirature per zecca. Se la nascondi, i dati salvati restano.</string>
+    <string name="mints_note_free">Segna la zecca (A, D, F, G, J) di ogni moneta e vedi le tirature per zecca. Si sblocca con Pro.</string>
+
+    <!-- SettingsScreen -->
+    <string name="section_account">Account e backup</string>
+    <string name="simple_mode">Modalità semplice</string>
+    <string name="simple_mode_text">Segna solo quali monete hai</string>
+    <string name="simple_mode_info">Un tocco aggiunge o toglie una moneta. Spegnila per aggiungere **finitura, anno, prezzo e data**.</string>
+    <string name="appearance">Aspetto</string>
+    <string name="rotate_coins">Monete a rotazione</string>
+    <string name="rotate_coins_text">Ogni giorno monete diverse nella schermata iniziale.</string>
+    <string name="theme">Tema</string>
+    <string name="widgets">Widget</string>
+    <string name="colors">Colori</string>
+    <string name="danger_zone">Zona pericolosa</string>
+    <string name="skip">Salta</string>
+    <string name="next">Avanti</string>
+    <string name="reset_question">Azzerare la collezione?</string>
+    <string name="reset_text">La collezione verrà tolta da questo telefono.</string>
+    <string name="reset_removes">Verranno tolte</string>
+    <string name="hide_microstates">Nascondi i microstati</string>
+    <string name="hide_microstates_text">Andorra, Monaco, San Marino, Vaticano</string>
+    <string name="default_tab">Scheda iniziale</string>
+    <string name="default_tab_text">Si apre per prima in %1$s</string>
+    <string name="developer">Sviluppatore</string>
+    <string name="debug_only">Solo per le prove</string>
+    <string name="pro_source">Origine del Pro</string>
+    <string name="pro_source_text">Play usa l’acquisto vero. Non c’è nella versione finale.</string>
+    <string name="replay_tour">Rivedi la guida iniziale</string>
+    <string name="replay_tour_text">Mostra di nuovo il benvenuto.</string>
+    <string name="see_included">Vedi cosa comprende</string>
+    <string name="pro_more">Statistiche e altro</string>
+    <string name="active">Attivo</string>
+    <string name="restore_pro">Ripristina Pro</string>
+    <string name="reset_collection">Azzera la collezione</string>
+    <plurals name="reset_count">
+        <item quantity="one">Toglie %1$s moneta da questo telefono</item>
+        <item quantity="other">Toglie %1$s monete da questo telefono</item>
+    </plurals>
+    <string name="collection_empty_now">La collezione è vuota</string>
+    <string name="reset_signed_out">Non hai fatto l’accesso: non c’è un backup da ripristinare.</string>
+    <plurals name="reset_backup_ok_date">
+        <item quantity="one">È nel backup su Google Drive del %1$s: puoi ripristinarla.</item>
+        <item quantity="other">Sono nel backup su Google Drive del %1$s: puoi ripristinarle.</item>
+    </plurals>
+    <plurals name="reset_backup_ok">
+        <item quantity="one">È nel backup su Google Drive: puoi ripristinarla.</item>
+        <item quantity="other">Sono nel backup su Google Drive: puoi ripristinarle.</item>
+    </plurals>
+    <string name="reset_backup_old">Ciò che hai aggiunto dopo l’ultimo backup del %1$s non si può ripristinare.</string>
+    <string name="reset_no_backup">Non c’è un backup su Google Drive: non si può tornare indietro.</string>
+    <string name="csv_row_text">La collezione in un foglio di calcolo</string>
+    <string name="debug_free">Gratis</string>
+
+    <!-- SettingsViewModel -->
+    <string name="csv_failed">File non salvato. Riprova.</string>
+    <plurals name="csv_saved">
+        <item quantity="one">Salvata %1$s voce.</item>
+        <item quantity="other">Salvate %1$s voci.</item>
+    </plurals>
+
+    <!-- SetupTour -->
+    <string name="tour_step">%1$s di %2$s</string>
+    <string name="welcome">Ti diamo il benvenuto</string>
+    <string name="welcome_text">Due impostazioni veloci e puoi iniziare la collezione.</string>
+    <string name="later">Più tardi</string>
+    <string name="set_up">Inizia</string>
+    <string name="tour_simple_on">Modalità semplice accesa: un tocco segna la moneta come posseduta.</string>
+    <string name="tour_simple_off">Modalità semplice spenta: il tocco apre finitura, anno, prezzo e data.</string>
+    <string name="tour_account">Accedi per salvare la collezione e ritrovarla su un telefono nuovo.</string>
+    <string name="tour_hint">Puoi cambiarla quando vuoi nelle Impostazioni.</string>
+
+    <!-- WidgetConfigActivity -->
+
+    <!-- WidgetStyle -->
+    <string name="widget_colors_phone">Telefono</string>
+
+    <!-- CountryNames -->
+    <string name="country_andorra">Andorra</string>
+    <string name="country_austria">Austria</string>
+    <string name="country_belgium">Belgio</string>
+    <string name="country_bulgaria">Bulgaria</string>
+    <string name="country_cyprus">Cipro</string>
+    <string name="country_vatican_city">Città del Vaticano</string>
+    <string name="country_croatia">Croazia</string>
+    <string name="country_estonia">Estonia</string>
+    <string name="country_finland">Finlandia</string>
+    <string name="country_france">Francia</string>
+    <string name="country_germany">Germania</string>
+    <string name="country_greece">Grecia</string>
+    <string name="country_ireland">Irlanda</string>
+    <string name="country_italy">Italia</string>
+    <string name="country_latvia">Lettonia</string>
+    <string name="country_lithuania">Lituania</string>
+    <string name="country_luxembourg">Lussemburgo</string>
+    <string name="country_malta">Malta</string>
+    <string name="country_monaco">Monaco</string>
+    <string name="country_netherlands">Paesi Bassi</string>
+    <string name="country_portugal">Portogallo</string>
+    <string name="country_san_marino">San Marino</string>
+    <string name="country_slovakia">Slovacchia</string>
+    <string name="country_slovenia">Slovenia</string>
+    <string name="country_spain">Spagna</string>
+    <string name="country_poland">Polonia</string>
+    <string name="country_united_kingdom">Regno Unito</string>
+
+    <!-- EuroFacts -->
+    <string name="currency_ats">Scellino austriaco</string>
+    <string name="currency_bef">Franco belga</string>
+    <string name="currency_fim">Marco finlandese</string>
+    <string name="currency_frf">Franco francese</string>
+    <string name="currency_dem">Marco tedesco</string>
+    <string name="currency_iep">Sterlina irlandese</string>
+    <string name="currency_itl">Lira italiana</string>
+    <string name="currency_luf">Franco lussemburghese</string>
+    <string name="currency_nlg">Fiorino olandese</string>
+    <string name="currency_pte">Escudo portoghese</string>
+    <string name="currency_esp">Peseta spagnola</string>
+    <string name="currency_grd">Dracma greca</string>
+    <string name="currency_sit">Tallero sloveno</string>
+    <string name="currency_cyp">Sterlina cipriota</string>
+    <string name="currency_mtl">Lira maltese</string>
+    <string name="currency_skk">Corona slovacca</string>
+    <string name="currency_eek">Corona estone</string>
+    <string name="currency_lvl">Lats lettone</string>
+    <string name="currency_ltl">Litas lituano</string>
+    <string name="currency_hrk">Kuna croata</string>
+    <string name="currency_bgn">Lev bulgaro</string>
+    <string name="euro_rate">1 € = %1$s %2$s</string>
+    <string name="road_1957">Trattato di Roma</string>
+    <string name="road_1957_text">Nasce la Comunità economica europea.</string>
+    <string name="road_1979">Sistema monetario europeo</string>
+    <string name="road_1979_text">Tiene vicini i cambi delle monete.</string>
+    <string name="road_1989">Rapporto Delors</string>
+    <string name="road_1989_text">3 tappe verso la moneta unica.</string>
+    <string name="road_1992">Trattato di Maastricht</string>
+    <string name="road_1992_text">La base legale dell’euro.</string>
+    <string name="road_1995">Il nome “euro”</string>
+    <string name="road_1995_text">I governi scelgono il nome e la data.</string>
+    <string name="road_1998">I primi undici</string>
+    <string name="road_1998_text">Si scelgono 11 paesi e nasce la BCE.</string>
+    <string name="road_text">6 tappe verso la moneta unica.</string>
+    <string name="euro_1999">Nasce l’euro, per conti e pagamenti. Monete e banconote arrivano dopo.</string>
+    <string name="euro_2001">Entra il 12° paese. Monete e banconote arrivano nel 2002.</string>
+    <string name="euro_2002">Arrivano monete e banconote, nei 12 paesi.</string>
+    <string name="euro_2007">Entra il 13° paese, con monete e banconote dal primo giorno. È il primo a usare la nuova faccia comune.</string>
+    <string name="euro_2008">Entrano il 14° e il 15° paese.</string>
+    <string name="euro_joins">Entra il %1$s paese.</string>
+    <string name="own_from_andorra">gen 2014</string>
+    <string name="agreement_signed">Firmato il %1$s</string>
+    <string name="agreement_in_force">In vigore dal %1$s</string>
+    <string name="magnet_strong">Molto magnetica</string>
+    <string name="magnet_none">Non magnetica</string>
+    <string name="magnet_centre">Centro poco magnetico</string>
+    <string name="steel">Acciaio ricoperto di rame</string>
+    <string name="steel_text">Un disco di acciaio ricoperto di rame. È l’acciaio che la fa attirare da una calamita.</string>
+    <string name="nordic">Oro nordico</string>
+    <string name="nordic_text">Una lega color oro di rame, alluminio, zinco e stagno. Non contiene oro. Secondo la BCE è difficile da fondere e si usa solo per le monete.</string>
+    <string name="two_metals">Due metalli</string>
+    <string name="edge_smooth">Liscio</string>
+    <string name="edge_groove">Liscio con un solco</string>
+    <string name="edge_scallops">Dentellato fine</string>
+    <string name="edge_plain">Liscio (a fiore)</string>
+    <string name="edge_interrupted">Godronato a tratti</string>
+    <string name="edge_lettering">Con scritta, godronato fine</string>
+    <string name="one_euro_text">Un anello color oro di ottone al nichel intorno a un centro color argento a tre strati: cupronichel, nichel e cupronichel. L’ottone al nichel è ottone, cioè rame e zinco, con del nichel. Il cupronichel è rame con nichel.</string>
+    <string name="two_euro_text">Un anello color argento di cupronichel intorno a un centro color oro a tre strati: ottone al nichel, nichel e ottone al nichel. Il cupronichel è rame con nichel. L’ottone al nichel è ottone, cioè rame e zinco, con del nichel.</string>
+    <string name="materials_note">La BCE e la Bundesbank indicano i metalli ma non le percentuali.</string>
+    <string name="common_side_text">La vecchia mappa mostrava i 15 paesi dell’UE come pezzi separati. La nuova è un’Europa sola, dalla penisola iberica all’est: l’UE era cresciuta il 1° maggio 2004. Vale per 10, 20, 50 cent, 1 e 2 euro.</string>
+    <string name="source_joining">Ingressi</string>
+    <string name="source_agreements">Accordi</string>
+    <string name="source_design">Disegno</string>
+    <string name="source_photos">Foto</string>
+    <string name="source_security">Sicurezza</string>
+    <string name="source_metals">Metalli</string>
+
+    <!-- EuroTab -->
+    <string name="story_title">La storia dell’euro</string>
+    <string name="story_text">Dal Trattato di Roma a 21 paesi.</string>
+    <string name="tap_country">**Tocca** un paese per date e cambio.</string>
+    <string name="tap_coin">**Tocca** una moneta.</string>
+    <string name="hide_steps">Nascondi le tappe</string>
+    <string name="show_steps">Mostra le tappe</string>
+    <string name="also_using">Usano l’euro anche</string>
+    <string name="also_using_text">4 paesi usano l’euro e coniano monete proprie per accordo con l’UE. Non fanno parte dell’area euro. Toccane uno per i dettagli.</string>
+    <string name="compare_maps">Confronta le due mappe</string>
+    <string name="hide_maps">Nascondi le mappe</string>
+    <string name="show_maps">Mostra le mappe</string>
+    <string name="map_old">Fino al 2006</string>
+    <string name="map_new">Dal 2007</string>
+    <string name="row_joined">Entrata nell’euro</string>
+    <string name="row_coins">Monete e banconote</string>
+    <string name="row_replaced">Al posto di</string>
+    <string name="row_rate">Cambio</string>
+    <string name="row_since">Usa l’euro dal</string>
+    <string name="row_own_coins">Monete proprie dal</string>
+    <string name="row_agreement">Accordo</string>
+    <string name="materials_title">Di cosa è fatta una moneta?</string>
+    <string name="row_diameter">Diametro</string>
+    <string name="row_weight">Peso</string>
+    <string name="row_thickness">Spessore</string>
+    <string name="row_edge">Bordo</string>
+    <string name="map_description">%1$s: la mappa sulla faccia comune del 50 cent</string>
+    <string name="widget_preview_commemorative">154 di 616</string>
+    <string name="widget_preview_regular">82 di 328</string>
+    <string name="widget_screen_title">Widget</string>
+</resources>
