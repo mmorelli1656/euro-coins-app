@@ -2499,7 +2499,12 @@ non da una prova: serve un backup vero), `-ExcludeNumista`.
 Fino al 2026-12-26 l'app era solo in inglese, con le frasi scritte nel codice. Ora è in inglese e in italiano: menu, widget,
 descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con descrizioni inglesi sembrano un lavoro a metà.
 
-- **Quale lingua**: quella del telefono se è l'italiano, altrimenti l'inglese. Nessuna scelta nelle Impostazioni.
+- **Quale lingua**: quella del telefono se è l'italiano, altrimenti l'inglese; oppure quella scelta in Impostazioni → Aspetto → "Lingua" (Sistema /
+  Italiano / English, chiesta dal proprietario il 2026-12-26 cercandola nell'app). Ogni lingua è scritta con il suo nome.
+  Scelta nostra e non la "lingua per app" di Android: quella c'è solo da Android 13 e cambierebbe anche separatori e
+  decimali del CSV, che restano quelli del telefono. Al cambio si ricrea l'activity; i widget seguono `Texts.language`.
+  Google Play di suo manda solo i testi della lingua del telefono: `bundle { language { enableSplit = false } }`, un difetto
+  che con un APK locale non si vedrebbe.
 - **Testi scritti da noi**: `values/strings.xml` (inglese, la base) e `values-it/strings.xml`, letti con `str()` e `plural()`
   (`text/Texts.kt`). Scartato `stringResource` con un `Context` passato altrove: metà delle frasi nasce in funzioni pure di
   `data/` (medaglie, statistiche, CSV, errori del backup) e ci sarebbero stati due modi di fare la stessa cosa. Date, numeri e
@@ -2515,7 +2520,7 @@ descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con
   apostrofi (`data/Search.kt`).
 - **CSV**: intestazioni e valori nella lingua dell'app; separatori come prima, dalle impostazioni del telefono.
 - **Una lingua in più** (es. tedesco): `values-de/strings.xml`, `texts_de.json`, la lingua in `TRANSLATED_LANGUAGES`
-  (`CoinTexts`), in `Texts` (locale e formati) e in `localeFilters` di `app/build.gradle.kts`.
+  (`CoinTexts`), in `Texts` (locale e formati), in `AppLanguage` (la voce nelle Impostazioni) e in `localeFilters` di `app/build.gradle.kts`.
 - **Glossario**: Regular Issues = Ordinarie; Mintage = Tiratura; Mint = Zecca; BU = FDC; Proof = Proof; No finish = Senza
   finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned / Missing nei
   filtri = Mie / Mancanti ("Possedute" andava a capo con i caratteri grandi); Incomplete = Da finire; Vatican City = Vaticano; Values = Tagli; Insights = Scopri; Milestones = Obiettivi; Badges = Medaglie; Simple mode = Modalità

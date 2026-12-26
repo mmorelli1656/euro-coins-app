@@ -672,6 +672,9 @@
     <string name="rotate_coins">Monete a rotazione</string>
     <string name="rotate_coins_text">Ogni giorno monete diverse nella schermata iniziale.</string>
     <string name="theme">Tema</string>
+    <string name="language_title">Lingua</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_english">English</string>
     <string name="colors">Colori</string>
     <string name="danger_zone">Zona pericolosa</string>
     <string name="skip">Salta</string>

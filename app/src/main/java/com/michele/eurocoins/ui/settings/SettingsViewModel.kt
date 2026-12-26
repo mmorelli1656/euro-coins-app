@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.R
+import com.michele.eurocoins.text.AppLanguage
+import com.michele.eurocoins.text.LanguagePreference
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.data.CoinRepository
@@ -33,6 +35,7 @@ class SettingsViewModel(
     private val regularIssueRepository: RegularIssueRepository,
     private val settings: UserSettings,
     private val themePreference: ThemePreference,
+    private val languagePreference: LanguagePreference,
 ) : ViewModel() {
 
     val hideCommemorativeMicrostates: StateFlow<Boolean> = settings.hideCommemorativeMicrostates
@@ -43,6 +46,7 @@ class SettingsViewModel(
     val quickAdd: StateFlow<Boolean> = settings.quickAdd
     val showMints: StateFlow<Boolean> = settings.showMints
     val themeMode: StateFlow<ThemeMode> = themePreference.mode
+    val language: StateFlow<AppLanguage> = languagePreference.choice
 
     /**
      * Monete possedute (commemorative in almeno una qualità, tagli di Regular Issues in almeno
@@ -59,6 +63,7 @@ class SettingsViewModel(
     fun setQuickAdd(value: Boolean) = settings.setQuickAdd(value)
     fun setShowMints(value: Boolean) = settings.setShowMints(value)
     fun setThemeMode(mode: ThemeMode) = themePreference.set(mode)
+    fun setLanguage(language: AppLanguage) = languagePreference.set(language)
 
     /** Sezione Developer (solo debug): il percorso di primo avvio ricompare sulla Home. */
     fun restartSetupTour() = settings.restartSetupTour()

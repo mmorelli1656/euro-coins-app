@@ -99,6 +99,7 @@ import com.michele.eurocoins.ui.backup.BackupViewModel
 import com.michele.eurocoins.ui.backup.SettingsCard
 import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
+import com.michele.eurocoins.text.AppLanguage
 import com.michele.eurocoins.ui.theme.ThemeMode
 import com.michele.eurocoins.ui.theme.appBarColors
 
@@ -125,6 +126,7 @@ fun SettingsScreen(
     val proState by billing.state.collectAsState()
     val isPro = proState.isPro
     val themeMode by settingsViewModel.themeMode.collectAsState()
+    val language by settingsViewModel.language.collectAsState()
     val owned by settingsViewModel.ownedCounts.collectAsState()
     val backupState by backupViewModel.state.collectAsState()
     var confirmReset by remember { mutableStateOf(false) }
@@ -258,6 +260,16 @@ fun SettingsScreen(
                                 selected = themeMode,
                                 label = { it.label },
                                 onSelect = settingsViewModel::setThemeMode,
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(str(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+                            SegmentedChoice(
+                                options = AppLanguage.entries,
+                                selected = language,
+                                label = { it.label },
+                                onSelect = settingsViewModel::setLanguage,
                             )
                         }
                     }

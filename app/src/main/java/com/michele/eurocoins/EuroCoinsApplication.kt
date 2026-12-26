@@ -20,6 +20,7 @@ import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.photos.CoinPhotos
 import com.michele.eurocoins.photos.PhotoDownloader
 import com.michele.eurocoins.text.AndroidTextSource
+import com.michele.eurocoins.text.LanguagePreference
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.detail.SwipeHint
 import com.michele.eurocoins.ui.settings.UserSettings
@@ -48,7 +49,7 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         // Prima di tutto: ogni testo dell'app passa di qui.
-        Texts.install(AndroidTextSource(this))
+        installTexts()
         scope.launch(Dispatchers.IO) { CoinTexts.load(assets) }
         scope.launch {
             widgetStates().filter { it.loaded }.distinctUntilChanged().collect { CollectionWidgets.update(this@EuroCoinsApplication, it) }
@@ -58,8 +59,10 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
     /** Il telefono ha cambiato lingua con l'app viva. */
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        Texts.install(AndroidTextSource(this))
+        installTexts()
     }
+
+    private fun installTexts() = Texts.install(AndroidTextSource(this, languagePreference.choice.value.code))
 
     private fun widgetStates(): Flow<WidgetState> = combine(
         combine(
@@ -104,6 +107,8 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
     val accountManager: GoogleAccountManager by lazy { GoogleAccountManager(this) }
 
     val themePreference: ThemePreference by lazy { ThemePreference(this) }
+
+    val languagePreference: LanguagePreference by lazy { LanguagePreference(this) }
 
     val userSettings: UserSettings by lazy { UserSettings(this) }
 

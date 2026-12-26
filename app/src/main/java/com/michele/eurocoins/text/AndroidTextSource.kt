@@ -7,12 +7,12 @@ import com.michele.eurocoins.R
 import java.util.Locale
 
 /**
- * I testi dalle risorse. La lingua la sceglie Android (la prima del telefono che l'app ha) e si legge da
- * `R.string.language`; poi si usa un Context fissato su QUELLA lingua, perché i plurali seguono le regole della lingua
+ * I testi dalle risorse. La lingua è quella scelta nelle Impostazioni ([chosen], vedi [AppLanguage]) o, se non c'è, quella
+ * che sceglie Android (la prima del telefono che l'app ha), letta da `R.string.language`; poi si usa un Context fissato su QUELLA lingua, perché i plurali seguono le regole della lingua
  * del telefono e non quelle del testo: su un telefono polacco "2 coins" avrebbe preso la forma sbagliata.
  */
-class AndroidTextSource(context: Context) : TextSource {
-    override val language: String = context.getString(R.string.language)
+class AndroidTextSource(context: Context, chosen: String?) : TextSource {
+    override val language: String = chosen ?: context.getString(R.string.language)
 
     private val resources = resourcesIn(context, language)
 

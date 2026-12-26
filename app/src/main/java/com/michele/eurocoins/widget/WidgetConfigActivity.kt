@@ -1,6 +1,7 @@
 package com.michele.eurocoins.widget
 
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -48,6 +49,7 @@ import androidx.lifecycle.lifecycleScope
 import com.michele.eurocoins.EuroCoinsApplication
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.text.applyChosenLanguage
 import com.michele.eurocoins.ui.components.PillSegmented
 import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
 import com.michele.eurocoins.ui.theme.EuroCoinsTheme
@@ -59,6 +61,11 @@ import kotlinx.coroutines.launch
  * (`widgetFeatures="reconfigurable"`). Uscendo senza salvare un widget nuovo non viene aggiunto.
  */
 class WidgetConfigActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyChosenLanguage(newBase)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

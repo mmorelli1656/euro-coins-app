@@ -19,12 +19,13 @@ interface TextSource {
 }
 
 /**
- * I testi dell'app nella lingua del telefono (italiano, altrimenti inglese). Si leggono con [str] e [plural] da
+ * I testi dell'app nella lingua del telefono (italiano, altrimenti inglese) o in quella scelta nelle Impostazioni
+ * ([AppLanguage]). Si leggono con [str] e [plural] da
  * QUALUNQUE punto: composable, ViewModel, `data/`, widget. Scartato `stringResource` nei composable più un `Context`
  * passato ovunque altrove: metà dei testi nasce in funzioni pure di `data/` (medaglie, statistiche, CSV, messaggi
  * del backup) e ci sarebbero stati due modi di scrivere la stessa cosa.
  *
- * Il cambio di lingua del telefono ricrea l'activity, quindi ogni composable si rilegge da capo; ciò che vive più a
+ * Il cambio di lingua (del telefono o dalle Impostazioni) ricrea l'activity, quindi ogni composable si rilegge da capo; ciò che vive più a
  * lungo (ViewModel, widget) segue [language].
  *
  * Testo nuovo: una riga in `values/strings.xml` e una in `values-it/strings.xml`, mai nel codice. `TextsTest` fallisce
@@ -36,7 +37,7 @@ object Texts {
 
     private val _language = MutableStateFlow(ENGLISH)
 
-    /** La lingua di oggi: cambia se l'utente cambia quella del telefono con l'app viva. */
+    /** La lingua di oggi: cambia se l'utente cambia quella del telefono o dell'app. */
     val language: StateFlow<String> = _language.asStateFlow()
 
     /**

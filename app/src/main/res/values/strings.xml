@@ -672,6 +672,9 @@
     <string name="rotate_coins">Rotate home coins</string>
     <string name="rotate_coins_text">Shows a different set of coins on the home screen every day.</string>
     <string name="theme">Theme</string>
+    <string name="language_title">Language</string>
+    <string name="language_italian">Italiano</string>
+    <string name="language_english">English</string>
     <string name="colors">Colors</string>
     <string name="danger_zone">Danger zone</string>
     <string name="skip">Skip</string>

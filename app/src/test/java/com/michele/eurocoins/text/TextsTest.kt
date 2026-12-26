@@ -49,6 +49,23 @@ class TextsTest {
     }
 
     @Test
+    fun everyLanguageCanBeChosen() {
+        // Una cartella `values-xx` nuova senza la sua voce nelle Impostazioni si potrebbe avere solo cambiando il telefono.
+        assertEquals((translations.map { it.language } + "en").sorted(), AppLanguage.entries.mapNotNull { it.code }.sorted())
+        assertEquals(AppLanguage.ITALIAN, AppLanguage.fromCode("it"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode(null))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode("xx"))
+    }
+
+    @Test
+    fun languagesAreCalledByTheirOwnName() {
+        for (texts in translations + english) {
+            assertEquals("Italiano", texts.strings["language_italian"])
+            assertEquals("English", texts.strings["language_english"])
+        }
+    }
+
+    @Test
     fun italianNeverSaysBought() {
         // Una moneta si trova, si riceve, si eredita. Si compra solo il Pro.
         val bought = Regex("""(?i)\bmonet\w* (comprat|acquistat)""")

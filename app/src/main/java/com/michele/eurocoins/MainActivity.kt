@@ -3,6 +3,7 @@ package com.michele.eurocoins
 import com.michele.eurocoins.ui.components.CollectionNotes
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import android.graphics.Color
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -26,9 +27,14 @@ import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.michele.eurocoins.ui.home.preloadHomeShowcase
 import androidx.navigation.compose.rememberNavController
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.applyChosenLanguage
 import com.michele.eurocoins.ui.components.ListThumbnailSize
 import com.michele.eurocoins.ui.components.LocalMintLetters
 import com.michele.eurocoins.ui.components.LocalProAccess
@@ -43,6 +49,11 @@ import com.michele.eurocoins.ui.theme.ThemeMode
 import com.michele.eurocoins.widget.WidgetRequest
 
 class MainActivity : ComponentActivity() {
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        applyChosenLanguage(newBase)
+    }
 
     /** Il tocco su un widget ancora da eseguire: lo consuma la navigazione, una volta sola. */
     private var widgetRequest by mutableStateOf<WidgetRequest?>(null)
@@ -78,6 +89,12 @@ class MainActivity : ComponentActivity() {
         val billing = app.proBilling
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { billing.refresh() }
+        }
+
+        // Lingua cambiata dalle Impostazioni: si ricrea l'activity, come fa Android quando cambia quella del telefono. Non se
+        // i testi restano gli stessi ("System" e "Italiano" su un telefono italiano).
+        lifecycleScope.launch {
+            app.languagePreference.choice.map { Texts.language.value }.distinctUntilChanged().drop(1).collect { recreate() }
         }
 
         val thumbnailPx = with(Density(this)) { ListThumbnailSize.roundToPx() }
@@ -147,6 +164,7 @@ class MainActivity : ComponentActivity() {
                             accountManager = app.accountManager,
                             autoBackup = app.autoBackup,
                             themePreference = app.themePreference,
+                            languagePreference = app.languagePreference,
                             userSettings = app.userSettings,
                             goalStore = app.goalStore,
                             billing = app.proBilling,

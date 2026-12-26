@@ -18,7 +18,8 @@ pacchetti in STORIA.md § Struttura del progetto.
 ## Convenzioni di lavoro
 
 - **Lingua**: chat con il proprietario, commenti/KDoc, CLAUDE.md, STORIA.md e commit in **italiano**. L'app è in **inglese
-  (base) e italiano**, secondo la lingua del telefono (altre lingue = inglese).
+  (base) e italiano**, secondo la lingua del telefono (altre lingue = inglese) o la voce "Lingua" delle Impostazioni
+  (`LanguagePreference`). Nel .aab le lingue non si dividono (`enableSplit = false`), o la scelta non avrebbe i testi.
 - **Testo nuovo**: una riga in `res/values/strings.xml` E una in `res/values-it/strings.xml` (plurali in `<plurals>`), mai nel
   codice; si legge con `str(R.string.x, …)` o `plural(…)` da qualunque punto (`text/Texts.kt`). Prezzi, decimali e ordinali con
   `text/Formats.kt`, date con `Texts.locale`. Una `val` di primo livello con un testo dentro vuole `get()`, o resta nella lingua
@@ -47,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (490 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (492 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
