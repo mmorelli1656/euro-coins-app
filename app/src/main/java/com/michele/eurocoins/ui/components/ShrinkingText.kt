@@ -5,12 +5,13 @@ import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
 
 /**
  * Una riga sola che si rimpicciolisce (fino a 9 sp) quando non ci sta, invece di uscire tagliata: serve dove lo spazio è fisso
  * e i caratteri di sistema possono essere grandi. Il colore va nello stile: `BasicText` non legge quello di Material.
+ *
+ * Mai `TextOverflow.Ellipsis` qui: con Compose 1.8 e `softWrap = false` ogni testo finiva a 9 sp, anche dove lo spazio c'era.
  */
 @Composable
 internal fun ShrinkingText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
@@ -19,7 +20,6 @@ internal fun ShrinkingText(text: String, style: TextStyle, modifier: Modifier = 
         style = style,
         maxLines = 1,
         softWrap = false,
-        overflow = TextOverflow.Ellipsis,
         autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
         modifier = modifier,
     )
