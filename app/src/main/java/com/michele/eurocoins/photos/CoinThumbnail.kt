@@ -1,6 +1,7 @@
 package com.michele.eurocoins.photos
 
 import coil3.transform.Transformation
+import com.michele.eurocoins.data.isCfnPhoto
 import com.michele.eurocoins.ui.components.ThumbnailSharpen
 import com.michele.eurocoins.ui.regular.RegularIssueImageTrim
 import java.security.MessageDigest
@@ -20,11 +21,15 @@ enum class ThumbnailStyle(val transformations: List<Transformation>) {
  * Coil delle miniature: lo risolve [CoinThumbnailFetcher], che prima guarda sul telefono ([ThumbnailStore]).
  */
 data class CoinThumbnail(val url: String, val sizePx: Int, val style: ThumbnailStyle) {
+    /** Quelle dello stile; le foto CFN hanno un ritaglio tutto loro ([PaperPhotoFrame]), al posto di quello delle Regular. */
+    val transformations: List<Transformation>
+        get() = if (isCfnPhoto(url)) listOf(PaperPhotoFrame(sizePx)) + (style.transformations - RegularIssueImageTrim) else style.transformations
+
     /**
      * Identità della miniatura, in memoria e su disco. Contiene le trasformazioni (con l'intensità della nitidezza):
      * se cambiano loro, o l'URL della foto, la miniatura vecchia non si trova più e si rifà.
      */
-    val key: String get() = "$url|$sizePx|${style.transformations.joinToString("|") { it.cacheKey }}"
+    val key: String get() = "$url|$sizePx|${transformations.joinToString("|") { it.cacheKey }}"
 
     val fileName: String
         get() = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())

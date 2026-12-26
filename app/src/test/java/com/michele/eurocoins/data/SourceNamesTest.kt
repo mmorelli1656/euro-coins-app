@@ -19,6 +19,21 @@ class SourceNamesTest : WithTexts() {
         assertEquals("EU Official Journal", displaySourceName("eurlex_notice"))
     }
 
+    /** Le foto del CFN si accreditano al Vaticano anche dove testo e tiratura sono della BCE; la chiave della moneta non cambia. */
+    @Test
+    fun cfnPhotosAreCreditedToTheVatican() {
+        val coins = Json { ignoreUnknownKeys = true }
+            .decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())
+            .map { it.toEntity() }
+        val cfn = coins.filter { isCfnPhoto(it.urlImmagineFonte) }
+        assertEquals(6, cfn.size)
+        assertEquals(setOf("Città del Vaticano"), cfn.map { it.paese }.toSet())
+        assertEquals(setOf("Vatican City State (CFN)"), cfn.map { displaySourceName(it.imageSource()) }.toSet())
+        assertEquals(setOf("Copyright of the issuing mint (editorial use)"), cfn.map { it.displayImageLicense() }.toSet())
+        assertEquals(4, cfn.count { it.stableKey.startsWith("ecb|") })
+        assertTrue((coins - cfn.toSet()).all { it.imageSource() == it.fonteDati })
+    }
+
     @Test
     fun unknownSlugIsShownUppercaseSoItGetsNoticed() {
         assertEquals("NEW_SOURCE", displaySourceName("new_source"))

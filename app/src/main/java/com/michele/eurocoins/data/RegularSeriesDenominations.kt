@@ -45,13 +45,13 @@ data class SeriesDenomination(
  * guardata (la Francia 2022 ha ancora i 10-20-50 cent "seminatore", fino al 2023, ma non la serie
  * 2024). Vince la serie precedente più recente.
  *
- * **Serie senza immagini proprie** (Vaticano 2026, non ancora fotografata): non eredita niente (lì i
+ * **Serie senza immagini proprie** (oggi nessuna; il Vaticano 2026 fino alle foto CFN): non eredita niente (lì i
  * tagli cambiano TUTTI, mostrare quelli della serie precedente sarebbe sbagliato) ma ha comunque le
  * 8 righe, con il segnaposto e [RegularIssueImage.annoInizio] = inizio della serie (da [seriesPeriod]).
  */
 fun denominationsOf(allForCountry: List<RegularIssueSeries>, selected: RegularIssueSeries): List<SeriesDenomination> {
     if (selected.immagini.isEmpty()) {
-        // Serie senza foto (Vaticano 2026): le 8 monete esistono comunque, con il segnaposto e gli anni
+        // Serie senza foto (com'era il Vaticano 2026): le 8 monete esistono comunque, con il segnaposto e gli anni
         // da quando la serie parte (se noto). Senza queste righe non si potrebbero spuntare e la barra
         // del paese non arriverebbe mai al 100%.
         val from = seriesPeriod(allForCountry, selected).from

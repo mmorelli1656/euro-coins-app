@@ -63,13 +63,25 @@ class RegularSeriesDenominationsTest {
 
     @Test
     fun seriesWithoutOwnImagesInheritsNothingButHasItsEightRows() {
-        // Vaticano 2026: i tagli cambiano tutti, e non c'è ancora una foto: 8 righe col segnaposto, non ereditate
-        val d = of("Città del Vaticano", 6)
+        // Il Vaticano 2026 com'era prima delle foto CFN: i tagli cambiano tutti, 8 righe col segnaposto, non ereditate
+        val vatican = all.filter { it.paese == "Città del Vaticano" }.map { if (it.ordineCronologico == 6) it.copy(immagini = emptyList()) else it }
+        val d = denominationsOf(vatican, vatican.single { it.ordineCronologico == 6 })
         assertEquals(REGULAR_DENOMINATIONS, d.map { it.image.taglio })
         assertTrue(d.none { it.inherited })
         assertTrue(d.all { it.series.ordineCronologico == 6 && it.image.urlImmagineFonte == null })
         assertEquals(setOf(2026), d.map { it.image.annoInizio }.toSet()) // dalla fine della serie 5 (2025)
         assertTrue(d.all { it.image.annoFine == null && it.image.tirature.isEmpty() })
+    }
+
+    @Test
+    fun theVatican2026SeriesHasItsOwnEightCoins() {
+        // Stessa serie, stessi tagli e stesso anno di quando era un segnaposto: chi l'aveva segnata la ritrova.
+        val d = of("Città del Vaticano", 6)
+        assertEquals(REGULAR_DENOMINATIONS.toSet(), d.map { it.image.taglio }.toSet())
+        assertTrue(d.all { !it.inherited && it.series.ordineCronologico == 6 && it.image.urlImmagineFonte != null })
+        assertEquals(setOf(2026), d.map { it.image.annoInizio }.toSet())
+        // e la serie 5 finisce sempre nel 2025
+        assertEquals(setOf(2025), of("Città del Vaticano", 5).map { it.image.annoFine }.toSet())
     }
 
     @Test

@@ -53,4 +53,7 @@ internal val FROZEN_COIN_KEYS: Map<String, String> = mapOf(
         "emittente_nazionale|2026|Lussemburgo|40th-anniversary-of-the-awarding-of-the-international-charlemagne-prize-to-the-luxembourgish-people",
     "ecb|2026|Finlandia|the-100th-anniversary-of-the-finnish-broadcast-company-yle" to
         "emittente_nazionale|2026|Finlandia|yleisradio-100-years",
+    // Titolo letto male fino a dicembre 2026: nella pagina BCE sta fuori dal paragrafo e restava il nome del paese.
+    "ecb|2023|Lussemburgo|the-25th-anniversary-of-the-membership-of-grand-duke-henri-to-the-international-olympic-committee" to
+        "ecb|2023|Lussemburgo|luxembourg",
 )

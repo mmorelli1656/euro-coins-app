@@ -10,7 +10,7 @@ import org.junit.Test
 
 /**
  * Le commemorative 2026, l'anno ancora in corso: 22 dalla pagina BCE (dicembre 2026), con foto e tiratura, e 10 che la BCE
- * non ha ancora, dagli emittenti nazionali, senza né l'una né l'altra. Quando una delle 10 passa alla BCE cambiano questi
+ * non ha ancora, dagli emittenti nazionali, senza tiratura e senza foto (solo le due vaticane l'hanno, dal CFN). Quando una delle 10 passa alla BCE cambiano questi
  * numeri, e serve una riga in [FROZEN_COIN_KEYS].
  */
 class NewCoinNotesTest {
@@ -66,10 +66,12 @@ class NewCoinNotesTest {
      * 2026-10-09). Ci pensa `scripts/update-commemorative-year.ps1`.
      */
     @Test
-    fun coinsWithoutAnEuSourceShowNoMintageAndNoPhoto() {
+    fun coinsWithoutAnEuSourceShowNoMintageAndOnlyTheVaticanOnesAPhoto() {
         assertTrue(national.none { it.tiratura != null })
         assertTrue(national.none { it.tiraturaNumistaStandard != null || it.tiraturaNumistaBu != null || it.tiraturaNumistaProof != null })
-        assertTrue(national.all { it.urlImmagineFonte == null })
+        val withPhoto = national.filter { it.urlImmagineFonte != null }
+        assertEquals(listOf("Città del Vaticano", "Città del Vaticano"), withPhoto.map { it.paese })
+        assertTrue(withPhoto.all { isCfnPhoto(it.urlImmagineFonte) && !it.immaginePlaceholder })
     }
 
     /** Il valore BCE invece si usa, come per tutti gli altri anni, e ogni foto viene dalla sua pagina 2026. */

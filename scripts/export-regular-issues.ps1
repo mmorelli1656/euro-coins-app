@@ -19,8 +19,8 @@
       3. tirature = unione delle righe dei type assegnati; descrizione/incisore/disegnatore/zecca
          = quelli del type con più anni nella serie ("type principale").
     Per ogni taglio partecipano all'intervallo solo le serie che hanno un'immagine di quel taglio
-    (Francia 2022: solo 1 e 2 euro) o che non ne hanno affatto (Vaticano 2026: segnaposto che
-    "assorbe" il type 2026 invece di lasciarlo alla serie precedente).
+    (Francia 2022: solo 1 e 2 euro) o che non ne hanno affatto (com'era il Vaticano 2026 prima delle foto CFN:
+    segnaposto che "assorbe" il type 2026 invece di lasciarlo alla serie precedente).
 
     Dove Numista non ha il type (Bulgaria, Monaco 2025 cent) si ripiega sul testo BCE, salvo per le
     serie la cui fonte è più recente della BCE (bcl = Lussemburgo 2026): lì meglio nessun testo che
@@ -107,6 +107,8 @@ $SameDesign = @(
     @{ Serie = "$Vat|4"; Donor = '20 cent'; Tagli = @('10 cent', '20 cent', '50 cent') }
     @{ Serie = "$Vat|4"; Donor = '2 euro'; Tagli = @('1 euro', '2 euro') }
     @{ Serie = "$Vat|5"; Donor = '1 cent'; Tagli = $AllCoins }
+    @{ Serie = "$Vat|6"; Donor = '2 cent'; Tagli = @('1 cent', '2 cent', '5 cent') }
+    @{ Serie = "$Vat|6"; Donor = '50 cent'; Tagli = @('10 cent', '20 cent', '50 cent') }
 )
 # Ultimo anno di una serie quando le monete datate si sovrappongono alla serie successiva: il
 # Vaticano ha coniato monete di Giovanni Paolo II ANCHE datate 2005 (type Numista 2002-2005),

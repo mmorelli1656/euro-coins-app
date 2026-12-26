@@ -34,6 +34,16 @@ class ThumbnailStoreTest {
     }
 
     @Test
+    fun `le foto CFN hanno il loro ritaglio, le altre la chiave di sempre`() {
+        assertEquals("https://www.ecb.europa.eu/a.jpg|208|ThumbnailSharpen-0.9", coin.key)
+        assertEquals("https://www.ecb.europa.eu/a.jpg|208|RegularIssueImageTrim:dark-background|ThumbnailSharpen-0.9", coin.copy(style = ThumbnailStyle.REGULAR).key)
+        val cfn = coin.copy(url = "https://www.cfn.va/1.jpg")
+        assertEquals("https://www.cfn.va/1.jpg|208|PaperPhotoFrame-208|ThumbnailSharpen-0.9", cfn.key)
+        assertEquals(cfn.key, cfn.copy(style = ThumbnailStyle.REGULAR).key)
+        assertEquals("https://www.cfn.va/1.jpg|540|PaperPhotoFrame-540", cfn.copy(sizePx = 540, style = ThumbnailStyle.HOME_REGULAR).key)
+    }
+
+    @Test
     fun `il riordino toglie le versioni vecchie e i file a metà`() {
         val root = folder.root
         val old = File(root, "v0/x.webp").apply { parentFile!!.mkdirs(); writeText("x") }

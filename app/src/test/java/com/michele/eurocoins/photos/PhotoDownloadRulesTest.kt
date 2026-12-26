@@ -80,6 +80,20 @@ class PhotoDownloadRulesTest {
     }
 
     @Test
+    fun `un sito che rifiuta non ferma gli altri`() = runBlocking {
+        val asked = Collections.synchronizedList(mutableListOf<String>())
+        val photos = (1..10).flatMap { listOf("https://www.cfn.va/$it.jpg", "https://$ECB_SITE/$it.jpg") }
+        val complete = downloadEach(photos, { false }, { true }, ::siteOf) {
+            asked += it
+            yield()
+            if (siteOf(it) == ECB_SITE) PhotoOutcome.READY else PhotoOutcome.REFUSED
+        }
+        assertFalse("le foto rifiutate restano da fare", complete)
+        assertEquals(10, asked.count { siteOf(it) == ECB_SITE })
+        assertTrue(asked.count { siteOf(it) == "www.cfn.va" } <= PARALLEL_AHEAD)
+    }
+
+    @Test
     fun `poco spazio ferma prima di scaricare`() = runBlocking {
         val asked = Collections.synchronizedList(mutableListOf<Int>())
         assertFalse(downloadEach((1..10).toList(), { false }, { false }) { asked += it; PhotoOutcome.READY })

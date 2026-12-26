@@ -1503,7 +1503,7 @@ catalogo completo.
     anche dal sottotitolo di `RegularCollectionSheet` ("Paese · Series N", senza anno).
     **Periodo** (`seriesPeriod`): inizio = primo anno delle immagini, mai prima del 2002
     (le monete datate 1999-2001 di Belgio/Francia/Monaco non fanno partire una serie), senza
-    immagini (Vaticano 2026) l'anno dopo la fine della precedente; fine = la più tarda tra le
+    immagini (il Vaticano 2026 fino alle foto CFN) l'anno dopo la fine della precedente; fine = la più tarda tra le
     fini esplicite se TUTTE le immagini ne hanno una, altrimenti la vigilia della serie
     successiva (Francia 1: 2021, perché i 5 cent non sono mai cambiati) o aperta.
     **Il numero "Series
@@ -1589,7 +1589,8 @@ catalogo completo.
     della serie da `seriesPeriod`, 2026): segnaposto `€` come ogni taglio senza foto, spuntabili. Senza
     righe le 8 monete non si sarebbero potute registrare e la barra del paese non sarebbe mai
     arrivata al 100% (l'utente contava 328 = 41 × 8; il primo conto dava 320 perché la serie 6 non
-    aveva righe). Il dettaglio di questi tagli non ha foto, tirature, testo né riga della licenza.
+    aveva righe). Il dettaglio di questi tagli non ha foto, tirature, testo né riga della licenza. (Dal 2026-12-26 la serie
+    ha le foto CFN e i testi; il caso senza immagini resta nel codice e nei test.)
     Non segnalato in UI che un taglio viene da un'altra serie (la riga è identica alle altre):
     un "Series 1 design" nella riga di stato è un'opzione proposta, non decisa.
   Sotto, **una card per taglio** (non più una riga
@@ -1806,8 +1807,8 @@ catalogo completo.
   `HomeScreen.kt`, non il generico `StatsLine` di Commemorative: lì il terzo valore è un
   intervallo di anni senza etichetta, qui serve la parola "series"). "Coins" = le righe dei tagli
   di tutte le serie, **8 per serie anche per i tagli rimasti invariati** (`regularProgress().total`:
-  328 = 41 serie × 8: le 303 immagini, 17 righe ereditate da Francia e Spagna e le 8 del Vaticano
-  2026 senza foto; era 303 = `RegularIssueImage`, cioè i disegni distinti, cambiato il 2026-10-04
+  328 = 41 serie × 8: 311 immagini, comprese dal 2026-12-26 le 8 del Vaticano 2026, e 17 righe
+  ereditate da Francia e Spagna; era 303 = `RegularIssueImage`, cioè i disegni distinti, cambiato il 2026-10-04
   perché la barra del paese deve dire 24 per la Francia e la Spagna, come le righe che si vedono),
   non le 4 monete della fascia. Fascia con foto reali (BCE, sopra) e rotazione giornaliera come Commemorative (§
   Impostazioni "Rotate home coins"). **Ordine dei 4 tagli**: `1-5 cent · 1€ · 2€ · 10-50 cent`
@@ -2557,6 +2558,39 @@ descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con
   emette anche il testo inglese.
 
 ## Cose da sapere sul dataset (non ovvie dal codice)
+
+### Foto del Vaticano dal CFN e Lussemburgo 2023 (2026-12-26, ramo `claude/vatican-coins-ba1403`)
+
+Richiesta del proprietario: "completiamo la serie". La BCE non aveva la foto di 6 commemorative vaticane (Marconi 2024;
+Michelangelo, Sede vacante e Giubileo 2025; Magistero di Leone XIV e 400 anni della Basilica 2026) né della serie divisionale di
+Leone XIV. **Eccezione, solo per il Vaticano**: la foto si prende dal CFN, l'ufficio numismatico vaticano, in hotlink come le
+altre. Vale solo per la foto: la tiratura resta "—", mai il numero annunciato. Appena la BCE pubblica la sua, vince la BCE
+(passi in NOTES.md della pipeline § Foto del Vaticano dal CFN).
+
+- **Il totale delle Regular resta 328**: le 8 righe del Vaticano 2026 c'erano già dal 2026-10-04 con il segnaposto. Crescono i
+  disegni con foto (da 303 a 311) e chi aveva segnato quelle monete le ritrova: stessa serie, stesso taglio, stesso anno.
+- **La fonte della foto si ricava dall'indirizzo** (`isCfnPhoto`, `Coin.imageSource()`). `fonteDati` fa parte della chiave della
+  moneta e non si tocca. Scartato un campo nuovo: voleva una migrazione Room per dieci foto. Dove testo e foto vengono da due
+  posti i crediti lo dicono, "Text" e "Image"; per le due del 2026 c'è una sola voce.
+- **Ritaglio** (`PaperCoin.kt`, `PaperPhotoFrame.kt`): sul sito la moneta è piccola al centro di un foglio bianco, e le
+  commemorative non avevano nessun ritaglio. Si cerca la moneta dall'alto, riga per riga; la Marconi poggia su un pavimento grigio
+  con il riflesso, e lì si tiene solo il disco. Un granello isolato non conta. Se non si trova una moneta intera, la foto resta com'è.
+- **Scaricamento in anticipo**: gli errori si contano sito per sito, e fuori dalla BCE si scarica una foto alla volta. Prima un
+  rifiuto del CFN avrebbe fermato anche le quasi 900 foto della BCE. Ora sono 909 foto, 159 MB.
+- **Scartati**: la foto grande del sito (2000x2485, fino a 850 KB: sul telefono quasi non si distingue da quella media, 41-66 KB);
+  copiare le foto nell'app o su un nostro spazio (contro la regola del solo hotlink); la stessa cosa per Croazia, Irlanda, San
+  Marino, Portogallo e Finlandia.
+
+**Lussemburgo 2023**: il titolo inglese era solo "Luxembourg", perché nella pagina BCE sta fuori dal paragrafo. Ora è "The 25th
+anniversary of the membership of Grand Duke Henri to the International Olympic Committee". Corretto il lettore nella pipeline, non
+il dato. La chiave nasce dal titolo, quindi c'è una riga in `FROZEN_COIN_KEYS`: chi ha la moneta la tiene, e un backup vecchio la
+ritrova (`PublishedCoinKeysTest.theLuxembourg2023CoinWithTheWrongTitleIsStillOwned`).
+
+**Provato sul telefono**: serie 6 del Vaticano, commemorative vaticane (Marconi senza pavimento), Lussemburgo 2023 in italiano e
+inglese, tema chiaro e scuro, Home (616 e 328); lo scaricamento in anticipo è arrivato in fondo, foto CFN comprese. Collezione
+identica riga per riga (94 e 206 voci) dopo il ripopolamento del catalogo. Sulla release R8 solo Home ed elenco del 2026.
+**Non provato dal vivo**: Lussemburgo 2023 già in collezione e un ripristino da Drive (il proprietario non ha quella moneta: ci
+sono solo i test).
 
 - **616 monete dal 2026-12-23** (584 + 32 del 2026). La BCE ha pubblicato la pagina 2026 con 22 monete: 19 sono quelle che
   avevamo dagli emittenti nazionali, 3 sono nuove (Monaco Valentinois, Belgio 100 anni NMBS/SNCB, Lituania indipendenza

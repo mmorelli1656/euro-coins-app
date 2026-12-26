@@ -10,7 +10,8 @@
     - fonte emittente_nazionale: tirature SEMPRE nulle, anche quelle Numista per finitura (prima di una fonte UE sono il
       numero annunciato dall'emittente, diviso: Croazia Vukovar 490 000 + 5 000 + 5 000 = i 500 000 annunciati; scelta
       del proprietario del 2026-10-09: meglio "-"), mentre zecca, designer e N# di Numista si usano; e `note_storiche` dell'asset, tradotta in inglese a mano. Una moneta nazionale che
-      l'asset non ha ancora entra senza nota, con un avviso: la nota va scritta a mano in inglese.
+      l'asset non ha ancora entra senza nota, con un avviso: la nota va scritta a mano in inglese. La foto si usa: ce l'hanno
+      solo le vaticane, dal sito del CFN (src/sources/vatican_cfn.py della pipeline).
 
     Una moneta che cambia fonte o titolo ha bisogno di una riga in FrozenCoinKeys.kt: lo dice PublishedCoinKeysTest.
     Idempotente.
@@ -49,7 +50,11 @@ $new = foreach ($src in $source) {
     [pscustomobject]$o
 }
 
-$json = @($others + @($new)) | ConvertTo-Json -Compress -Depth 5
+# L'anno resta dov'era nel file (in fondo se e' nuovo): rifare un anno passato non cambia l'ordine degli altri.
+$at = 0; while ($at -lt $coins.Count -and $coins[$at].anno -ne $Year) { $at++ }
+$before = @($coins[0..($at - 1)] | Where-Object { $at -gt 0 })
+$after = @($coins | Select-Object -Skip $at | Where-Object { $_.anno -ne $Year })
+$json = @($before + @($new) + $after) | ConvertTo-Json -Compress -Depth 5
 [System.IO.File]::WriteAllText((Resolve-Path $Asset), $json, [System.Text.UTF8Encoding]::new($false))
 
 Write-Host ("Monete: {0} ({1} invariate, {2} del {3}, prima {4})" -f ($others.Count + @($new).Count), $others.Count, @($new).Count, $Year, $current.Count)

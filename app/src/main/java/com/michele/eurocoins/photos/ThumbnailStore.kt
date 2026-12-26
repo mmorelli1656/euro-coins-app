@@ -12,7 +12,7 @@ import java.io.IOException
  */
 private const val THUMBNAILS_VERSION = 1
 
-/** Tetto della cartella: le 899 miniature di oggi pesano molto meno, il resto è margine per foto cambiate e altre misure. */
+/** Tetto della cartella: le 909 miniature di oggi pesano molto meno, il resto è margine per foto cambiate e altre misure. */
 private const val MAX_BYTES = 40L * 1024 * 1024
 
 private const val WEBP_QUALITY = 92

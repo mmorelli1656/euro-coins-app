@@ -129,6 +129,14 @@ class TranslatedTextsTest : WithTexts(Texts.ITALIAN) {
             "San Marino|2",
         )
         val MANUAL_REGULAR_COINS = setOf(
+            "Città del Vaticano|6|1 cent",
+            "Città del Vaticano|6|1 euro",
+            "Città del Vaticano|6|10 cent",
+            "Città del Vaticano|6|2 cent",
+            "Città del Vaticano|6|2 euro",
+            "Città del Vaticano|6|20 cent",
+            "Città del Vaticano|6|5 cent",
+            "Città del Vaticano|6|50 cent",
             "Lussemburgo|2|1 cent",
             "Lussemburgo|2|1 euro",
             "Lussemburgo|2|10 cent",
