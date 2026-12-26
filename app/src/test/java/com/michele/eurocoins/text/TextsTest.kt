@@ -59,6 +59,14 @@ class TextsTest {
     }
 
     @Test
+    fun everyLanguageHasItsWidgetPreviews() {
+        // Immagini con le scritte dentro, da scripts/make-widget-previews.ps1: senza le sue, l'elenco dei widget è in inglese.
+        for (t in translations) for (name in listOf("commemorative", "regular", "both")) {
+            assertTrue(t.language, File("src/main/res/drawable-${t.language}/widget_preview_$name.xml").exists())
+        }
+    }
+
+    @Test
     fun languagesAreCalledByTheirOwnName() {
         for (texts in translations + english) {
             assertEquals("Italiano", texts.strings["language_italian"])
