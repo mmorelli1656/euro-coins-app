@@ -43,7 +43,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (450 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (454 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -135,6 +135,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   (tirature e registrazione per lettera), **doppioni e note** ed **export CSV**. **Niente pubblicità dal 2026-12-19** (tolti AdMob e UMP).
   Perdere il Pro non nasconde né cancella mai dati registrati. Nelle build di sviluppo, Impostazioni → Developer → "Pro
   source" Play / Pro / Free (l'account del proprietario ha già comprato il Pro di prova).
+- **Pannello Pro** (`ProSheet`, 2026-12-26): l'unico posto da cui si compra. Lo aprono la scheda "Go Pro" delle Impostazioni
+  (prezzo compreso) e ogni invito dell'app, senza lasciare la schermata; cinque righe con icone dello stesso stile (mai emoji).
 - **Insights**: History, Coins, Statistics (Pro; card personalizzabili; da Free pagina sfocata con l'invito, "non si deve
   leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile.
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
@@ -183,7 +185,8 @@ per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le mon
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
 pallini o frecce come indicatore di pagina; animazione "alla Tinder"; Undo flottante; doppia collezione semplice e
 dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a Designer; riga "Total (ECB)" nella card
-Mintages (2026-12-25: totali diversi da quelli Numista); contatori delle copie sempre in vista sotto le finiture, filtro
+Mintages (2026-12-25: totali diversi da quelli Numista); le righe del Pro dentro la scheda delle Impostazioni, "What's included" accanto a "Restore Pro" con acquisto diretto dal prezzo e
+una pagina per le donazioni (2026-12-26); contatori delle copie sempre in vista sotto le finiture, filtro
 "Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25); un colore diverso per Regular Issues, il bordo semitrasparente
 sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la moneta del giorno con foto, il "+"
 (nemmeno come unico punto cliccabile), lo sfondo finto nella schermata di scelta e le animazioni (2026-12-26).

@@ -48,6 +48,7 @@ import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.canSaveCollection
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.MintFinish
+import com.michele.eurocoins.data.missingFromDraft
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.RegularCollectionEntry
@@ -147,6 +148,16 @@ fun RegularCollectionSheet(
     val coins = remember(stateKey) {
         mutableStateMapOf<DraftKey, List<CoinDraft>>().apply {
             items.forEach { this[DraftKey(it.anno, it.variety, it.mint, it.quality)] = it.toDrafts() }
+        }
+    }
+    // Come in [CollectionSheet]: Pro sbloccato con il pannello aperto, le voci con zecca entrano nella bozza.
+    LaunchedEffect(canEditMints) {
+        if (canEditMints) {
+            missingFromDraft(currentItems, checked.keys.toSet()) { DraftKey(it.anno, it.variety, it.mint, it.quality) }.forEach {
+                val key = DraftKey(it.anno, it.variety, it.mint, it.quality)
+                coins[key] = it.toDrafts()
+                checked[key] = true
+            }
         }
     }
     var openCoins by remember(stateKey) { mutableStateOf<DraftKey?>(null) }

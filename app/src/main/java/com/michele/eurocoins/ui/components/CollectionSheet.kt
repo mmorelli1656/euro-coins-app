@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -68,6 +69,7 @@ import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
 import com.michele.eurocoins.data.MintFinish
+import com.michele.eurocoins.data.missingFromDraft
 import com.michele.eurocoins.data.finishesExcludedBy
 import com.michele.eurocoins.data.panelFinishes
 import com.michele.eurocoins.data.mintLettersFor
@@ -147,6 +149,15 @@ fun CollectionSheet(
     val coins = remember(coin.stableKey) {
         mutableStateMapOf<MintFinish, List<CoinDraft>>().apply {
             items.forEach { this[MintFinish(it.mint, it.quality)] = it.toDrafts() }
+        }
+    }
+    // Pro sbloccato con il pannello aperto: le voci con zecca entrano nella bozza, o "Save" le cancellerebbe.
+    LaunchedEffect(canEditMints) {
+        if (canEditMints) {
+            missingFromDraft(currentItems, checked.keys.toSet()) { MintFinish(it.mint, it.quality) }.forEach {
+                coins[MintFinish(it.mint, it.quality)] = it.toDrafts()
+                checked[MintFinish(it.mint, it.quality)] = true
+            }
         }
     }
     // La finitura di cui è aperta la pagina delle monete, al posto delle card.

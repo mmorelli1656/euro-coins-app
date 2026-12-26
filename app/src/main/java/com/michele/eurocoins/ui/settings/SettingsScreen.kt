@@ -1,17 +1,17 @@
 package com.michele.eurocoins.ui.settings
 
-import android.app.Activity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.TableView
-import androidx.compose.runtime.rememberCoroutineScope
 import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
 import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.data.collectionCsvFileName
 import com.michele.eurocoins.ui.components.CsvExportProPrompt
+import com.michele.eurocoins.ui.components.LocalProAccess
+import com.michele.eurocoins.data.pro.note
+import androidx.compose.ui.semantics.Role
 import java.time.LocalDate
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -137,7 +137,6 @@ fun SettingsScreen(
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) settingsViewModel.exportCsv(context.contentResolver, uri)
     }
-    val scope = rememberCoroutineScope()
 
     // Percorso di primo avvio: il passo corrente sopravvive alla rotazione. La pagina scorre da sola alla zona
     // evidenziata; la posizione della sezione Collection si legge dal layout (positionInParent dentro la colonna
@@ -338,11 +337,7 @@ fun SettingsScreen(
     }
 
     if (csvProPrompt) {
-        // "Go Pro" porta alla card del Pro, in cima a questa stessa pagina: lì c'è il prezzo.
-        CsvExportProPrompt(
-            onDismiss = { csvProPrompt = false },
-            onGoPro = { scope.launch { scroll.animateScrollTo(0) } },
-        )
+        CsvExportProPrompt(onDismiss = { csvProPrompt = false }, onGoPro = LocalProAccess.current.onGoPro)
     }
 
     if (confirmReset) {
@@ -533,20 +528,20 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
  */
 @Composable
 private fun ProSection(billing: ProBilling) {
-    val activity = LocalContext.current as Activity
     val pro by billing.state.collectAsState()
     // L'esito di un ripristino/acquisto resta finché si è qui; uscendo dalla schermata sparisce.
     DisposableEffect(Unit) { onDispose { billing.clearMessage() } }
 
-    ProCard(
-        isPro = pro.isPro,
-        price = pro.price,
-        busy = pro.busy,
-        onClick = { billing.purchase(activity) },
-        onRestore = { billing.restore() },
-    )
-    if (!pro.isPro) {
-        pro.message?.let {
+    // Colonna propria: `TourSpotBox` è un Box, senza la colonna il messaggio si sovrapporrebbe alla card.
+    Column {
+        ProCard(
+            isPro = pro.isPro,
+            price = pro.price,
+            busy = pro.busy,
+            onClick = LocalProAccess.current.onGoPro,
+            onRestore = { billing.restore() },
+        )
+        pro.note?.let {
             Text(
                 it,
                 style = MaterialTheme.typography.bodyMedium,
@@ -559,10 +554,10 @@ private fun ProSection(billing: ProBilling) {
 
 /**
  * Card Pro: neutra come le altre, l'accento è solo la corona nel verde dei campi dell'app; con il Pro attivo bordo e
- * cerchio verdigris, come ogni "posseduto". Senza Pro, a destra un pulsante pieno col prezzo di Play (l'unico
- * invito a pagare: la freccia prometteva una navigazione) e sotto un filetto e "Restore Pro" centrato: dentro la
- * card, non una scritta libera sul fondo.
- * Solo il pulsante avvia l'acquisto.
+ * cerchio verdigris, come ogni "posseduto". Senza Pro, a destra una pillola piena col prezzo di Play e sotto un filetto
+ * e "Restore Pro" centrato: dentro la card, non una scritta libera sul fondo.
+ * Tutta la parte alta, prezzo compreso, è UN pulsante che apre il pannello del Pro (2026-12-26): da qui non si compra, o si
+ * pagherebbe senza aver visto cosa include.
  */
 @Composable
 private fun ProCard(
@@ -587,6 +582,10 @@ private fun ProCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(
+                    if (isPro) Modifier
+                    else Modifier.clickable(enabled = !busy, onClickLabel = "See what's included", role = Role.Button, onClick = onClick),
+                )
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -608,22 +607,10 @@ private fun ProCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(if (isPro) "Euro Coins Pro" else "Go Pro", style = MaterialTheme.typography.titleMedium)
                 Text(
-                    when {
-                        isPro -> "Thank you for your support!"
-                        else -> "Statistics · Mints · CSV"
-                    },
+                    if (isPro) "Thank you for your support!" else "Statistics and more",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
                 )
-                if (!isPro) {
-                    Text(
-                        "Duplicates and notes",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                    )
-                }
             }
             if (isPro) {
                 Icon(Icons.Filled.Check, contentDescription = "Active", tint = primary)
@@ -632,7 +619,6 @@ private fun ProCard(
                     modifier = Modifier
                         .clip(CircleShape)
                         .background(primary)
-                        .clickable(enabled = !busy, onClick = onClick)
                         .padding(horizontal = 22.dp, vertical = 10.dp),
                 ) {
                     Text(

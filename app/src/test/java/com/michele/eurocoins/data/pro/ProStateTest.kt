@@ -58,4 +58,29 @@ class ProStateTest {
         assertEquals(true, effectivePro(playPro = false, mode = DebugProMode.PRO))
         assertEquals(false, effectivePro(playPro = true, mode = DebugProMode.FREE))
     }
+
+    @Test
+    fun unlockButtonShowsThePlayPriceOrNoPriceAtAll() {
+        assertEquals("Unlock for €2.99", unlockLabel("€2.99"))
+        assertEquals("Unlock", unlockLabel(null))
+        assertEquals("Unlock", unlockLabel(""))
+    }
+
+    @Test
+    fun unlockIsOffWhileBusyPendingOrAlreadyPro() {
+        assertEquals(true, ProState().canUnlock)
+        assertEquals(false, ProState(busy = true).canUnlock)
+        assertEquals(false, ProState(pending = true).canUnlock)
+        assertEquals(false, ProState(isPro = true).canUnlock)
+    }
+
+    @Test
+    fun pendingPaymentIsStillSaidAfterTheMessageIsCleared() {
+        assertEquals(null, ProState().note)
+        assertEquals("No connection", ProState(message = "No connection").note)
+        assertEquals("No connection", ProState(message = "No connection", pending = true).note)
+        assertEquals(PENDING_MESSAGE, ProState(pending = true).note)
+        // Con il Pro attivo non c'è più niente da dire accanto all'acquisto.
+        assertEquals(null, ProState(isPro = true, message = "Thank you for your support!").note)
+    }
 }

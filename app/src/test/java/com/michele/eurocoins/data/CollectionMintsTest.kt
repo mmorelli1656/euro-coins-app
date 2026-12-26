@@ -54,6 +54,21 @@ class CollectionMintsTest {
     }
 
     @Test
+    fun unlockingProWithThePanelOpenKeepsTheLetteredEntries() {
+        // Bozza aperta senza Pro (solo "No mint"), poi il Pro si sblocca lì: "Save" ora vale per tutte le zecche.
+        val existing = listOf(item(CoinQuality.STANDARD), item(CoinQuality.STANDARD, "D"), item(CoinQuality.BU, "A"))
+        val keyOf = { it: CollectionItem -> MintFinish(it.mint, it.quality) }
+        val draft = setOf(MintFinish(NO_MINT, CoinQuality.STANDARD), MintFinish(NO_MINT, CoinQuality.PROOF))
+        val added = missingFromDraft(existing, draft, keyOf).map(keyOf)
+        assertEquals(listOf(MintFinish("D", CoinQuality.STANDARD), MintFinish("A", CoinQuality.BU)), added)
+
+        val saved = save(existing, (draft + added).associateWith { none }, editable = null)
+        assertEquals((draft + added), saved.map(keyOf).toSet())
+        // Una voce già tolta dall'utente resta nella bozza (senza spunta) e non torna.
+        assertEquals(emptyList<CollectionItem>(), missingFromDraft(existing, draft + added, keyOf))
+    }
+
+    @Test
     fun removingEverythingInScopeKeepsTheLetteredEntries() {
         val lettered = item(CoinQuality.STANDARD, "A")
         val saved = save(listOf(item(CoinQuality.STANDARD), lettered), emptyMap(), editable = setOf(NO_MINT))

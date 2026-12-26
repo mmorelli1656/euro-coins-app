@@ -1932,6 +1932,33 @@ diversa dal telefono; Sheets e Numbers riconoscono entrambi. Scartata la riga `s
 Card Pro da Free: "Statistics · Mints · CSV" (una riga a 375 dp). Verificato sul telefono: file in Download con 298 righe
 (93 + 205, come il backup), invito da Free e "Go Pro" che torna alla card.
 
+**Scheda Pro e pannello (2026-12-26, approvati dopo tre mockup).** La scheda delle Impostazioni elencava le funzioni in due
+righe fitte ("Statistics · Mints · CSV" / "Duplicates and notes") e la pillola comprava subito, senza dire cosa si ottiene. Ora
+dice "Go Pro" / "Statistics and more" e tutta la parte alta, prezzo compreso, è un solo pulsante che apre un pannello dal basso
+(`ui/components/ProSheet.kt`): "Euro Coins Pro", una riga per funzione, "Unlock for" con il prezzo di Play (senza prezzo solo
+"Unlock") e "Pay once, keep it forever". **Si compra solo da lì** (`ProBilling.purchase` ha un solo chiamante). "Restore Pro"
+resta nella scheda; con il Pro attivo la scheda non cambia.
+- **Un pannello solo, in `MainActivity`** sopra la navigazione: `ProAccess.onGoPro` lo apre da qualunque schermata, senza più
+  portare alle Impostazioni (`openSettings()` tolta). I testi degli inviti sono quelli di prima; in Catalogs la card "German
+  mints" bloccata ora si tocca (diceva "Go Pro to unlock." e non portava da nessuna parte).
+- **Esiti**: il messaggio (Play non raggiungibile, pagamento in attesa) prende il posto di "Pay once…", accanto al pulsante. Un
+  pagamento in attesa è uno stato (`ProState.pending`) e non solo un messaggio: resta scritto e il pulsante resta spento anche
+  riaprendo il pannello, o si inviterebbe a pagare due volte. Una verifica silenziosa non tocca più `busy`: poteva finire a metà
+  di un acquisto e riaccendere il pulsante. Con il Pro attivo il pannello si chiude da solo.
+- **Rischio nato con l'acquisto sul posto, coperto**: comprando con il pannello di una moneta aperto, "Save" passava a valere per
+  tutte le zecche con una bozza che vedeva solo "No mint", e avrebbe cancellato le voci con zecca rimaste da un Pro perso. Ora
+  entrano nella bozza appena il Pro si sblocca (`missingFromDraft`, provato in `CollectionMintsTest`).
+- **Difetto vecchio corretto**: l'esito di "Restore Pro" si sovrapponeva alla scheda (`TourSpotBox` è un Box).
+- **"Support the developer" / "Help the app grow"**: era una riga grigia sotto il titolo, "Pro also supports the developer"; vista
+  sul telefono non si leggeva e il proprietario l'ha voluta come quinta riga. Provata con l'emoji 🙏 e scartata (i suoi colori
+  stonano): icona `VolunteerActivism`, una mano con un cuore, dello stesso stile delle altre.
+- **Scartati**: le righe dentro la scheda (troppo alta); "What's included" accanto a "Restore Pro" con acquisto diretto dal prezzo
+  (si comprava senza vedere cosa include); una pagina o scheda per le donazioni (concorrenza al Pro, regole di Google sui
+  pagamenti), semmai una mancia più avanti con molti utenti.
+- **Provato sul telefono** (build di sviluppo): scheda, prezzo, "Restore Pro", tutti gli inviti (CSV, Catalogs, Statistics, zecca e
+  note dal pannello della moneta, "View by mint", zecca e "View by year" nelle Regular), scuro a 1.0, chiaro a 1.3, chiusura da
+  solo quando Play ritrova l'acquisto. **Non provati**: l'acquisto vero, il pagamento in attesa o annullato, senza rete, TalkBack.
+
 Deciso il 2026-10-06 dal proprietario (la mia raccomandazione era togliere il banner "Go Pro" dalla v1
 e riaggiungerlo quando c'è qualcosa da vendere; scelto invece di costruire tutto prima della
 pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile Ads 25.5, UMP 4.0).
@@ -2002,9 +2029,8 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
     Catalogs → German mints, "Go Pro to split by mint …" nella riga), non "Part of Pro": stesso verbo del
     pulsante "Go Pro"; "Become Pro" scartato (suona come un'iscrizione, è un acquisto una tantum) e niente "!".
     Invariati i dialog ("Part of Euro Coins Pro, with no ads.": il pulsante "Go Pro" è già lì) e le etichette
-    del badge/TalkBack. **"Go Pro" porta alle
-    Impostazioni** (`ProAccess.onGoPro` → `openSettings()`), non avvia l'acquisto: resta SOLO la pillola col prezzo
-    a farlo. `LocalProAccess` e `LocalMintLetters` sono forniti da `MainActivity` (il `NavController` è stato
+    del badge/TalkBack. **"Go Pro" portava alle
+    Impostazioni** (`ProAccess.onGoPro` → `openSettings()`; dal 2026-12-26 apre il pannello `ProSheet`), non avvia l'acquisto. `LocalProAccess` e `LocalMintLetters` sono forniti da `MainActivity` (il `NavController` è stato
     sollevato lì). **Non verificato sul telefono.**
   - **Bug trovato e corretto di passaggio** in `export-regular-issues.ps1`: Germania 20 cent 2007 Standard
     mostrava 200.000 invece di 108.900.000 ("Doppione… tenuta la prima": due type Numista per lo stesso anno,
@@ -2183,7 +2209,7 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
   veri). Serve al test chiuso: un clic di un tester su un annuncio vero conta come traffico non valido per il TUO account AdMob.
   Un .aab con gli annunci di test non va pubblicato in produzione. **Mai cliccare sugli annunci veri dal proprio telefono.** Il manifest ha l'ID app
   (`com.google.android.gms.ads.APPLICATION_ID`, obbligatorio: senza l'SDK manda in crash l'app).
-- **Card nelle Impostazioni** (`ProSection`/`ProCard`, dopo due giri di mockup, 2026-10-08): sotto il backup,
+- **Card nelle Impostazioni** (`ProSection`/`ProCard`, dopo due giri di mockup, 2026-10-08; superata dalla scheda con pannello del 2026-12-26): sotto il backup,
   "Go Pro" / "Remove all ads", a destra un **pulsante pieno verdigris a pillola col prezzo di Play, nella
   valuta dell'utente** ("Remove ads" se il prodotto non si carica): è l'unico invito a pagare e SOLO lui avvia
   l'acquisto (prima la riga intera, con una freccia `>` che prometteva una navigazione e non un pagamento).
