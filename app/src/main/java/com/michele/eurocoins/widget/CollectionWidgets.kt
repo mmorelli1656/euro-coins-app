@@ -122,8 +122,8 @@ object CollectionWidgets {
         val kind = kindOf(context, id)
         if (manager == null || kind == null) return DEFAULT_WIDTH_DP to DEFAULT_HEIGHT_DP
         val (width, height) = size(manager, id, kind)
-        // Il riquadro dell'anteprima ha 16 dp di margine per parte, dentro altri 16 della pagina.
-        return minOf(width, context.resources.configuration.screenWidthDp - 64) to height
+        // Con 16 dp liberi per parte nella schermata di scelta.
+        return minOf(width, context.resources.configuration.screenWidthDp - 32) to height
     }
 
     private fun kindOf(context: Context, id: Int): Kind? {
