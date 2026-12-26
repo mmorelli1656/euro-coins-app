@@ -44,7 +44,8 @@ import com.michele.eurocoins.ui.detail.CoinPagerSession
 import com.michele.eurocoins.ui.home.HomeScreen
 import com.michele.eurocoins.ui.home.HomeViewModel
 import com.michele.eurocoins.ui.insights.InsightsScreen
-import com.michele.eurocoins.ui.insights.InsightsViewModel
+import com.michele.eurocoins.ui.insights.StatisticsScreen
+import com.michele.eurocoins.ui.insights.StatisticsViewModel
 import com.michele.eurocoins.ui.list.CoinFilter
 import com.michele.eurocoins.ui.list.CoinListScreen
 import com.michele.eurocoins.ui.list.CoinListViewModel
@@ -66,7 +67,8 @@ private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
-private const val ROUTE_DUPLICATES = "insights/duplicates"
+private const val ROUTE_STATISTICS = "statistics"
+private const val ROUTE_DUPLICATES = "statistics/duplicates"
 private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
 // `missing` (facoltativo, falso se manca): la lista si apre già filtrata su "Missing".
 // `quality` (facoltativo): la lista parte su "Owned" in quella finitura (nome di `CoinQuality`).
@@ -74,7 +76,7 @@ private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
 private const val ROUTE_COINS = "coins/{kind}/{value}?missing={missing}&quality={quality}&owned={owned}"
 private const val ROUTE_DETAIL = "detail/{coinId}"
 private const val ROUTE_REGULAR_ISSUES = "regular-issues"
-// `owned` (facoltativo): si apre sulla scheda All già su "Owned" (da Insights, "Your collection").
+// `owned` (facoltativo): si apre sulla scheda All già su "Owned" (da Statistics, "Your collection").
 private const val ROUTE_REGULAR_ISSUES_PATTERN = "regular-issues?owned={owned}"
 // `series` (facoltativo, 1-based): la schermata si apre già su quella serie.
 private const val ROUTE_REGULAR_ISSUE_COUNTRY = "regular-issues/{paese}?series={series}"
@@ -166,6 +168,7 @@ fun EuroCoinsNavHost(
                 onCommemorativeClick = { navController.navigate(ROUTE_BROWSE) },
                 onRegularIssuesClick = { navController.navigate(ROUTE_REGULAR_ISSUES) },
                 onInsightsClick = { navController.navigate(ROUTE_INSIGHTS) },
+                onStatisticsClick = { navController.navigate(ROUTE_STATISTICS) },
                 onSettingsClick = { navController.navigate(ROUTE_SETTINGS) },
                 showWelcome = tour == SetupTour.PENDING,
                 onSetUp = {
@@ -196,8 +199,11 @@ fun EuroCoinsNavHost(
             )
         }
         composable(ROUTE_INSIGHTS) {
-            val viewModel: InsightsViewModel = viewModel(
-                factory = viewModelFactory { initializer { InsightsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
+            InsightsScreen(onBack = { navController.popBackStack() })
+        }
+        composable(ROUTE_STATISTICS) {
+            val viewModel: StatisticsViewModel = viewModel(
+                factory = viewModelFactory { initializer { StatisticsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
             )
             // Un paese in "By country": la lista già su "Missing" (commemorative) o la schermata del paese (Regular).
             val openCommemorativeCountry = { paese: String ->
@@ -211,7 +217,7 @@ fun EuroCoinsNavHost(
                 val kind = if (joint) KIND_YEAR_COMMON else KIND_YEAR
                 navController.navigate("coins/$kind/$year?$ARG_MISSING=true")
             }
-            InsightsScreen(
+            StatisticsScreen(
                 viewModel = viewModel,
                 onCommemorativeCountryClick = openCommemorativeCountry,
                 onRegularCountryClick = { paese -> navController.navigate("regular-issues/${Uri.encode(paese)}") },
@@ -241,8 +247,8 @@ fun EuroCoinsNavHost(
             )
         }
         composable(ROUTE_DUPLICATES) {
-            val viewModel: InsightsViewModel = viewModel(
-                factory = viewModelFactory { initializer { InsightsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
+            val viewModel: StatisticsViewModel = viewModel(
+                factory = viewModelFactory { initializer { StatisticsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
             )
             DuplicatesScreen(viewModel = viewModel, onOpen = openSpent, onBack = { navController.popBackStack() })
         }

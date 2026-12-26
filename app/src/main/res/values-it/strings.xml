@@ -87,6 +87,7 @@
 
     <!-- RegularIssueText -->
     <string name="series_title">Serie %1$s</string>
+    <string name="belgium_series_note">Quelle del 2008 hanno un ritratto del re diverso; dal 2009 torna quello di prima. Per questo alcuni contano quattro serie.</string>
     <string name="series_position">%1$s di %2$s</string>
     <string name="choose_series">Scegli la serie</string>
     <string name="series_no_coins">Nessuna moneta</string>
@@ -236,13 +237,19 @@
     <string name="mints_owned_of">%1$s zecche su %2$s</string>
 
     <!-- MintStrip -->
-    <string name="no_mint">Senza zecca</string>
+    <string name="no_mint">Nessuna</string>
     <string name="mint">Zecca</string>
     <string name="part_of_pro">Fa parte di Pro</string>
     <string name="no_mint_recorded">Zecca non indicata</string>
     <string name="state_owned">segnata come posseduta</string>
     <string name="state_selected">selezionata</string>
     <string name="state_pro">fa parte di Pro</string>
+    <string name="mint_look">Cerca la lettera sulla moneta</string>
+    <string name="mint_look_where">Dov’è?</string>
+    <string name="mint_look_label">Dov’è la lettera della zecca?</string>
+    <string name="mint_info_title">Zecche tedesche</string>
+    <string name="mint_info_photo">La lettera D su una moneta tedesca da 1 euro, da vicino</string>
+    <string name="mint_info_text">Una piccola lettera dice dove è stata coniata. Qui è la **D**, accanto all’anno.</string>
 
     <!-- RegularCollectionSheet -->
     <string name="year">Anno</string>
@@ -311,6 +318,9 @@
     <string name="efs_look">Cerca una lettera in una stella</string>
     <string name="whats_efs">Cos’è EFS?</string>
     <string name="efs_text">Le monete greche del 2002 coniate all’estero hanno una lettera in una stella: **E** Spagna, **F** Francia, **S** Suomi (Finlandia). Quelle di Atene no.</string>
+    <string name="photo">Foto</string>
+    <string name="efs_photo">La lettera S in una stella, da vicino</string>
+    <string name="efs_photo_license">CC BY-SA 4.0, ritagliata</string>
     <string name="got_it">Ho capito</string>
 
     <!-- WidgetBackgroundSlider -->
@@ -504,6 +514,7 @@
 
     <!-- RegularIssueCountryScreen -->
     <string name="series_text">Testo della serie: %1$s</string>
+    <string name="series_text_noted">Testo della serie: %1$s, con una nostra nota sul 2008</string>
     <string name="not_owned">Non posseduta</string>
     <plurals name="years_owned">
         <item quantity="one">%1$s anno posseduto</item>
@@ -546,6 +557,27 @@
     <!-- InsightsScreen -->
     <string name="tab_history">Storia</string>
     <string name="tab_coins">Monete</string>
+    <string name="tab_finishes">Finiture</string>
+
+    <!-- FinishesTab -->
+    <string name="finishes_same_coin">La stessa moneta in FDC e in Proof.</string>
+    <string name="finishes_blank">Ogni moneta nasce da un tondello, un disco di metallo liscio. Una pressa lo colpisce tra due stampi. La finitura dipende da come si preparano.</string>
+    <string name="finishes_made">Com’è fatta</string>
+    <string name="finishes_looks">Si riconosce</string>
+    <string name="finishes_found">Si trova</string>
+    <string name="finishes_standard_made">In grandi quantità, per essere spesa.</string>
+    <string name="finishes_standard_looks">Può avere piccoli segni già da nuova.</string>
+    <string name="finishes_standard_found">Nel resto e in banca.</string>
+    <string name="finishes_bu_made">In serie limitate, con stampi nuovi. Mai usata.</string>
+    <string name="finishes_bu_looks">È lucida, ma lo sfondo non è a specchio.</string>
+    <string name="finishes_bu_found">In confezione: serie dell’anno e coincard.</string>
+    <string name="finishes_proof_made">Una alla volta, con tondelli scelti con cura e stampi lucidati.</string>
+    <string name="finishes_proof_looks">Sfondo a specchio, che può sembrare scuro, e figure opache.</string>
+    <string name="finishes_proof_found">In astuccio, in poche copie. Costa di più.</string>
+    <string name="finishes_care">Come tenerle</string>
+    <string name="finishes_care_text">Prendi le monete per il bordo e non pulirle: possono perdere valore.</string>
+    <string name="finishes_photo_of">Foto %1$s</string>
+    <string name="finishes_coin">2 euro Vaticano 2026</string>
 
     <!-- BadgesCard -->
     <string name="badge_first_coin">Prima moneta</string>
@@ -634,7 +666,7 @@
         <item quantity="other">%1$s monete con prezzo, dalla più cara</item>
     </plurals>
 
-    <!-- StatisticsTab -->
+    <!-- StatisticsScreen -->
     <string name="no_cards">Nessuna scheda</string>
     <string name="no_cards_text">Puoi riaccenderle quando vuoi.</string>
     <string name="stats_pro">Le statistiche fanno parte di Pro</string>

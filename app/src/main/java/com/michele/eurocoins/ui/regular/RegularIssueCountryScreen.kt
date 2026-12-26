@@ -47,6 +47,7 @@ import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.displayDescription
 import com.michele.eurocoins.data.displayTextSource
 import com.michele.eurocoins.data.seriesPeriod
+import com.michele.eurocoins.data.hasOwnNote
 import com.michele.eurocoins.data.seriesTextLabel
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
@@ -190,7 +191,7 @@ fun RegularIssueCountryScreen(
  * La descrizione della serie in una card espandibile (`NotesCard`, la stessa di ABOUT THIS COIN
  * nel dettaglio commemorative: 4 righe + "Show more"), sotto i tagli. La fonte resta SEMPRE visibile
  * sotto la card, anche chiusa: l'attribuzione non deve dipendere da un tocco. Senza descrizione
- * non compare niente.
+ * non compare niente. Se dentro c'è una frase nostra ([hasOwnNote]) il credito lo dice.
  */
 @Composable
 private fun SeriesAbout(
@@ -206,7 +207,7 @@ private fun SeriesAbout(
         // Fonte del testo sopra: EC per quasi tutte le serie, altrove la fonte che lo ha fornito
         // (BCL, CFN, Monaco Tribune). Qui e non nel dettaglio del taglio, dove questo testo non c'è.
         Text(
-            text = str(R.string.series_text, series.displayTextSource()),
+            text = str(if (series.hasOwnNote) R.string.series_text_noted else R.string.series_text, series.displayTextSource()),
             // Stesso stile dei crediti dei dettagli (13 sp Medium): sta sul fondo grigio-verde.
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             fontWeight = FontWeight.Medium,

@@ -471,6 +471,66 @@ Tre widget gratis: Commemorative e Regular Issues (2×2), Both (4×2), con il no
 - **Animazioni** (l'ondina che si carica): chieste il 2026-12-26, sconsigliate e non fatte. `RemoteViews` non anima
   liberamente e l'app non sa quando il widget viene guardato.
 
+### Statistics a un tocco dalla Home (2026-12-26)
+
+Statistics, la funzione principale del Pro, era la terza scheda di Insights, che si apre sempre su History: due passaggi, e
+nessun segno in Home che esistesse. Ora ha un cerchio suo nella barra della Home e una pagina sua (`StatisticsScreen`, rotta
+`statistics`; `statistics/duplicates` per i doppioni). Insights resta con History e Coins e lo swipe tra le due. La divisione
+segue l'argomento: **History e Coins parlano dell'euro, Statistics della propria collezione**.
+
+- **Cerchi**: Insights (libro, `MenuBook`), Statistics (barre, `BarChart`, la stessa icona del pannello Pro), Impostazioni. La
+  vecchia icona di Insights era un grafico: accanto a quella di Statistics si sarebbero confuse. Nel mockup approvato il
+  cerchio di Statistics era menta; nel codice è uguale agli altri, perché nell'app la menta vuol dire "scelto" e da Free un
+  cerchio colorato sembrerebbe pubblicità.
+- **Scartata la versione 2 del mockup**, una scheda bassa di Statistics sotto le due verdi: toglie spazio alle monete e da Free
+  sembrerebbe pubblicità.
+- **Nessun lucchetto in Home** da Free: la pagina sfocata con l'invito dice già che è del Pro.
+- **"Customize" resta in fondo alla pagina**, come deciso il 2026-11-01 (a portata di pollice), non nella barra.
+- **Codice**: `InsightsViewModel` è diventato `StatisticsViewModel` (serve solo a Statistics e Duplicates), `StatisticsTab.kt` è
+  `StatisticsContent.kt`. `InsightsScreen` non ha più un ViewModel. Calcoli, preferenze e database non cambiano.
+- **Provato sul telefono (2026-12-26, build debug)**: Home in italiano chiara, e scura con font 1.3 (il titolo avanza molto
+  spazio anche a 360 dp), Home inglese; Statistics con il Pro (chiara, scura con font 1.3) e da Free (chiara e scura), "Go Pro" apre il pannello e
+  indietro torna alla pagina; lista di un paese, obiettivo e moneta delle Spese: al ritorno la pagina è alla stessa altezza;
+  "Customize"; Insights con lo swipe tra le due schede. **Non provati**: il tasto dentro una medaglia (stessa destinazione della riga del
+  paese, provata), la pagina Duplicates (nessun doppione nella collezione vera), TalkBack dal vivo (i nomi dei cerchi ci
+  sono nelle due lingue) e una release R8.
+
+### Finiture e lettere sulle monete (2026-12-26)
+
+Il pannello della collezione chiede di scegliere tra Standard, BU e Proof, e per Germania e Grecia 2002 anche una lettera, ma
+nell'app non c'era scritto che cosa fossero né dove guardare.
+
+- **Scheda "Finishes" di Insights** (`FinishesTab`): due foto affiancate, una frase per finitura. Le foto sono della stessa moneta e
+  della stessa fonte (2 € Vaticano 2026 dal CFN): due monete o due luci diverse non sarebbero un confronto onesto. Quelle grandi
+  (circa 500 e 620 KB), perché nelle piccole la moneta è di 340 px. Si caricano solo aprendo la scheda, non con `PhotoDownloader`.
+- **Il nome**: la prima proposta era "Guida", con anche i "casi particolari". Il proprietario ha preferito "Finiture" e solo quelle:
+  "Guida" è vago; i microstati sono già in History, le emissioni comuni si spiegano nella pagina della moneta, il Belgio sta
+  meglio nella sua serie e le zecche non c'entrano con le finiture.
+- **Le lettere si spiegano dove si scelgono** (mockup approvato): la foto della stella in cima a "What's EFS?" e, sotto i chip delle
+  zecche tedesche, una riga uguale ("Look for the letter on the coin · Where?", `MintLetterHint`) con la "D" da vicino e le
+  città. Si apre anche senza Pro. La frase parla solo della moneta in foto: sulle commemorative la lettera può stare altrove.
+- **Fonte della stella**: le foto BCE della Grecia non mostrano la lettera. Quella di Wikimedia Commons è di Robin Boitard,
+  CC BY-SA 4.0, approvata dal proprietario con autore e licenza in vista. Scartate le foto di Numista, dei negozi e dei
+  collezionisti senza licenza. Wikimedia risponde 403 al nome di rete predefinito di OkHttp: `CoinCrop` ne manda uno generico
+  dell'app, senza dati personali. Come le altre foto è un hotlink: il ritaglio si fa disegnando, non si salva niente.
+- **Il testo delle finiture** (secondo giro, stessa sera): la prima versione aveva una frase per finitura, "può essere migliorato
+  con qualche dettaglio in più". Ora un accenno al tondello (richiesta sua) e per ognuna le stesse tre righe: com'è fatta, come si
+  riconosce, dove si trova; in fondo una card su come tenerle. Fonti lette: Monnaie de Paris (stampi nuovi per le BU, tondelli
+  scelti e coniatura una alla volta per le Proof) e Royal Canadian Mint (bordo, niente pulizia). Scartati i colpi di pressa e le
+  monete al minuto: le pagine che li davano (US Mint, Royal Australian Mint) non si aprivano.
+- **Belgio**: nel 2008 il re ha un ritratto diverso e dal 2009 torna quello di prima, così altrove le serie sono quattro. Qui restano
+  tre (cambiarle toccherebbe le chiavi della collezione). La frase era sopra la card, solo nella serie 2; il proprietario la voleva
+  "integrata con il resto della descrizione": ora sta dentro il testo, subito prima della serie del 2014, in tutte e tre le
+  serie perché la descrizione è una sola. Il credito dice che la nota è nostra. `SeriesOwnNoteTest` controlla le due lingue.
+- **Provato sul telefono (2026-12-26, build debug, con le foto leggere di `main`)**: Finiture in italiano scuro e in inglese chiaro con
+  font 1.3 (i tre nomi delle schede ci stanno); swipe tra le schede; Belgio serie 1 (senza frase) e 2; pannello e riquadro della Germania
+  con il Pro e da Free; riquadro EFS della Grecia. I primi cerchi del CFN lasciavano un filo bianco del foglio: rifatti misurando il
+  bordo della moneta. Poi, a parte: il testo
+  nuovo delle finiture (italiano, e inglese con font 1.3) e la frase del Belgio dentro la descrizione. La colonna delle etichette era in
+  `sp` e da Android 14 le misure grandi in `sp` non crescono: ora è sei volte il testo. **Da rivedere**: quella colonna in
+  italiano con font 1.3, corretta dopo la prova. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
+  senza rete, TalkBack e una release R8.
+
 ## Collezione utente
 
 Ogni moneta ha una **casella** nell'elenco (vuota / piena con spunta). Un
@@ -823,6 +883,9 @@ della sezione Collection), con 220 dp di spazio in fondo per la scheda del passo
   indietro a metà percorso.
 
 ### Insights (2026-10-25, unito a `main` il 2026-11-02)
+
+**Dal 2026-12-26 Statistics non è più qui**: è una pagina sua (§ Statistics a un tocco dalla Home). Sotto, dove si legge "scheda
+Statistics", ora è la pagina; il contenuto delle card è lo stesso.
 
 Pagina raggiunta dall'icona grafico accanto all'ingranaggio della Home (`ROUTE_INSIGHTS`, `ui/insights/`), con **tre
 schede a segmenti** (stessa grammatica di Years / Countries / All): **History** (si apre per prima: la storia, gli stati
@@ -3532,7 +3595,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   (`scrollResetKey`). In Insights nessun conflitto: nelle tre schede non c'è nulla che scorra di lato, e Statistics da
   Free resta sfocata anche a metà gesto. Ogni pagina resta sorgente di Haze per conto suo (più sorgenti nello stesso
   stato): il vetro sfoca anche durante lo scorrimento. Release R8 firmata con la chiave di debug: meno dell'1% di
-  fotogrammi in ritardo, anche verso All con 616 monete, quindi niente pagine precomposte. **Trappola nelle prove**:
+  fotogrammi in ritardo, anche verso All con 616 monete, quindi niente pagine precomposte. (Dal 2026-12-26 le schede di Insights sono due: Statistics è una pagina a sé.) **Trappola nelle prove**:
   `adb shell "run-as … sh -c 'cat > shared_prefs/…'"` resta in attesa di input e blocca la chat; le preferenze si
   scrivono con `adb push` in `/data/local/tmp/` e `run-as … cp`, ad app chiusa.
 

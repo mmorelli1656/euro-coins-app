@@ -84,14 +84,14 @@ import com.michele.eurocoins.ui.regular.DenominationCoin
 import com.michele.eurocoins.ui.regular.coinScaleFor
 
 /**
- * Scheda "Statistics" di Insights (Pro). Mockup approvato il 2026-10-25 (la mappa a tessere dei paesi è stata scartata
+ * Il contenuto della pagina Statistics (Pro), dentro [StatisticsScreen]. Mockup approvato il 2026-10-25 (la mappa a tessere dei paesi è stata scartata
  * per un elenco, "Added over time" tolta perché le monete si registrano a gruppi e il grafico sarebbe a scalini):
  * Your collection, By country (con i due cataloghi), Milestones, By year, By finish e, solo se almeno una voce ha un
  * prezzo, Spending. Da Free si vede un'anteprima sfocata di "Your collection" con l'invito al Pro. Niente valore di
  * mercato né classifica di rarità (nessuna fonte affidabile: vedi STORIA.md § Insights).
  */
 @Composable
-internal fun StatisticsTab(
+internal fun StatisticsContent(
     stats: CollectionStats?,
     onCommemorativeCountry: (String) -> Unit,
     onRegularCountry: (String) -> Unit,
@@ -123,7 +123,7 @@ internal fun StatisticsTab(
     }
 }
 
-/** Le card della scheda, le stesse per il Pro e (sfocate) per chi non lo è. */
+/** Le card della pagina, le stesse per il Pro e (sfocate) per chi non lo è. */
 @Composable
 private fun StatisticsCards(
     stats: CollectionStats,
@@ -200,7 +200,7 @@ internal fun CardBody(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
- * Una card della scheda: titolo sempre nitido e corpo che da Free si sfoca ([CardBody]). Davanti al titolo un simbolo a tratto
+ * Una card della pagina: titolo sempre nitido e corpo che da Free si sfoca ([CardBody]). Davanti al titolo un simbolo a tratto
  * sottile in verdigris (2026-11-01, variante A dopo mockup; scartata la B, icona in un quadrato tinto: sei elementi colorati in più
  * sulla pagina): serve a riconoscere le card scorrendo e dà il tono "gioco". Resta nitido anche da Free, come il titolo.
  */

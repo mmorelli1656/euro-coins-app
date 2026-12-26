@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (509 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (512 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -151,18 +151,26 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   vuota; "No finish" ha solo il numero. In più una nota generale per moneta (nelle Regular per anno e varietà). La spesa somma
   le singole monete. "×N" nelle liste conta solo le voci doppie; card e pagina "Duplicates" in Statistics ("spare" = copie
   oltre la prima). I totali contano monete diverse, mai copie. CSV: una riga per moneta. Senza Pro si legge e non si cambia.
-- **Pro** (acquisto una tantum `euro_coins_pro`, 2,99 €): sblocca **Statistics** (Insights), **zecche tedesche A D F G J**
+- **Pro** (acquisto una tantum `euro_coins_pro`, 2,99 €): sblocca **Statistics**, **zecche tedesche A D F G J**
   (tirature e registrazione per lettera), **doppioni e note** ed **export CSV**. **Niente pubblicità dal 2026-12-19** (tolti AdMob e UMP).
   Perdere il Pro non nasconde né cancella mai dati registrati. Nelle build di sviluppo, Impostazioni → Developer → "Pro
   source" Play / Pro / Free (l'account del proprietario ha già comprato il Pro di prova).
 - **Pannello Pro** (`ProSheet`, 2026-12-26): l'unico posto da cui si compra. Lo aprono la scheda "Go Pro" delle Impostazioni
   (prezzo compreso) e ogni invito dell'app, senza lasciare la schermata; cinque righe con icone dello stesso stile (mai emoji).
-- **Insights**: History, Coins, Statistics (Pro; card personalizzabili; da Free pagina sfocata con l'invito, "non si deve
-  leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
+- **Statistics** (Pro): pagina sua, a un tocco dalla Home (2026-12-26, `StatisticsScreen`, rotta `statistics`; prima era la terza
+  scheda di Insights). Card personalizzabili ("Customize" in fondo, a portata di pollice); da Free pagina sfocata con l'invito,
+  "non si deve leggere nulla". Ogni card deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
+- **Insights** ("Scopri"): History, Coins e Finishes, libere: parlano dell'euro, non della collezione. Una scheda in più = una voce di `InsightsTab`.
+- **Finishes** ("Finiture", 2026-12-26): solo Standard / BU / Proof, con due foto della STESSA moneta (2 € Vaticano 2026, CFN), un accenno ai tondelli e le stesse tre
+  domande per ogni finitura (com'è fatta, come si riconosce, dove si trova). Solo fatti letti nelle fonti citate.
+- **Lettere sulle monete** (2026-12-26): la foto sta dove si sceglie la lettera, nel riquadro di "What's EFS?" (Grecia 2002) e in quello di
+  "Where?" sotto le zecche tedesche (aperto anche senza Pro). La stella greca è di Robin Boitard, CC BY-SA 4.0: **autore, licenza e "ritagliata"
+  restano sempre scritti sotto**. Wikimedia rifiuta il nome di rete predefinito: si passa da `CoinCrop`.
+- **Belgio**: le serie restano 3; nella descrizione comune una frase NOSTRA sul 2008 (`belgium_series_note`), e il credito sotto lo dice ("with our note on 2008").
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
-- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights si cambiano anche con uno swipe
+- **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Scelta della serie** (2026-12-26, pagina di un paese delle Regular): il titolo "Series 4" è una scheda con la pillola
   menta "4 of 6" (posizione) che apre un pannello dal basso con periodo e monete possedute per serie (stesso conto della
@@ -200,7 +208,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
   Scaricare un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
-  alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. Insights e Impostazioni in cerchi tonali.
+  alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. In alto tre cerchi
+  tonali UGUALI: Insights (libro), Statistics (barre), Impostazioni. Statistics non è menta: la menta vuol dire "scelto" (2026-12-26).
   Dietro le monete una luce morbida (ellisse bianca sfumata, 2026-12-25).
 - **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 616 / collected" a sinistra e a destra un anello
   ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
@@ -210,7 +219,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 ## Da non riproporre (il perché in STORIA.md)
 
-Mosaico 2×2 o schede basse nella Home; "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
+Mosaico 2×2 o schede basse nella Home; in Insights una scheda "Guida" con casi particolari (Belgio, microstati, emissioni comuni) o le lettere di zecca dentro Finishes (2026-12-26); una scheda bassa di Statistics nella Home (2026-12-26); "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
 posto delle due schede (2026-12-20); barra "liquido" piena; ritaglio a cerchio della foto del dettaglio; filtro
 per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le monete della stessa famiglia in Coins; card
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
@@ -263,6 +272,12 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   tempi. Non provati dal vivo: installazione da zero, soli dati mobili, microstati nascosti e rimostrati. STORIA.md § Foto più leggere.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
+- **Statistics a un tocco dalla Home** (2026-12-26, unito a `main` con il sì del
+  proprietario): racconto e prove in STORIA.md § Statistics a un tocco dalla Home.
+- **Finiture, foto delle lettere e nota sul Belgio** (2026-12-26, ramo `claude/finishes-tab`, unito a
+  `main` con il sì del proprietario). Racconto e prove in STORIA.md § Finiture e lettere sulle monete.
+- **Chip "No mint"** (2026-12-26): in italiano è "Nessuna" ("Senza zecca" era tagliata; scartata "No zecca"), e con i caratteri grandi la
+  scritta si rimpicciolisce da sola. Non ancora visto sul telefono.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.

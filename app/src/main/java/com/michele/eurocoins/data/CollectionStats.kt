@@ -101,7 +101,7 @@ sealed interface SpentTarget {
     data class Denomination(val paese: String, val ordine: Int, val taglio: String) : SpentTarget
 }
 
-/** Tutti i numeri della scheda Statistics di Insights, calcolati in un colpo solo da catalogo e collezione. */
+/** Tutti i numeri della pagina Statistics, calcolati in un colpo solo da catalogo e collezione. */
 data class CollectionStats(
     val commemorative: Progress,
     val regular: Progress,

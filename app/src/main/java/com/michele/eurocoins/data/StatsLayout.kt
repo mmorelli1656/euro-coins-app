@@ -1,7 +1,7 @@
 package com.michele.eurocoins.data
 
 /**
- * Le card della scheda Statistics di Insights che l'utente Pro può mostrare, nascondere e riordinare (2026-11-01, mockup
+ * Le card della pagina Statistics che l'utente Pro può mostrare, nascondere e riordinare (2026-11-01, mockup
  * approvato). [key] è il nome stabile salvato nelle preferenze: non si cambia, anche se il titolo mostrato cambia.
  */
 enum class StatsCard(val key: String) {
@@ -15,7 +15,7 @@ enum class StatsCard(val key: String) {
 }
 
 /**
- * Ordine e card nascoste della scheda Statistics. Una preferenza di VISUALIZZAZIONE sul telefono (come il tema): non va nel
+ * Ordine e card nascoste della pagina Statistics. Una preferenza di VISUALIZZAZIONE sul telefono (come il tema): non va nel
  * backup e non tocca i dati, che si calcolano comunque. Chi non è Pro vede sempre la pagina predefinita (la sfocata d'invito).
  *
  * Il salvataggio è tollerante, perché una card nuova aggiunta in un aggiornamento non deve sparire per chi ha già salvato:

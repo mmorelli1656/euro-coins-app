@@ -36,12 +36,30 @@ private val EDGE_LETTERING_BOILERPLATE = Regex("""\s*""" + EDGE_SENTENCE)
  * generica sul bordo del 2 euro. Solo in visualizzazione: `descrizione` resta com'è nel dataset e
  * nel database, e l'asset non cambia (quindi nessun ripopolamento).
  */
-fun RegularIssueSeries.displayDescription(): String =
+fun RegularIssueSeries.displayDescription(): String = withOwnNote(
     (CoinTexts.of(this)?.text ?: descrizione)
         .replace(OUTER_RING_BOILERPLATE, "")
         .replace(EDGE_LETTERING_TAIL, ".")
         .replace(EDGE_LETTERING_BOILERPLATE, "")
-        .trim()
+        .trim(),
+)
+
+/** Dove comincia, nel testo sul Belgio (inglese e italiano), la frase sulla serie del 2014: la nostra va subito prima. */
+private val BELGIUM_2014_SENTENCE = Regex("""(?= (?:As of|Nel) 2014\b)""")
+
+/** Questa serie ha una frase NOSTRA dentro la descrizione: il credito sotto la card deve dirlo. Vedi [withOwnNote]. */
+val RegularIssueSeries.hasOwnNote: Boolean get() = paese == "Belgio"
+
+/**
+ * Il Belgio (2026-12-26, richiesta del proprietario: "integrata con il resto della descrizione"): nel 2008 il re ha un ritratto
+ * diverso e dal 2009 torna quello di prima, così altrove le serie sono quattro. Qui restano tre, con le loro chiavi. La frase sta
+ * dove il testo parla della seconda serie, e in tutte e tre le serie perché il testo è lo stesso ("About series 1–3").
+ */
+private fun RegularIssueSeries.withOwnNote(text: String): String {
+    if (!hasOwnNote || text.isEmpty()) return text
+    val at = BELGIUM_2014_SENTENCE.find(text)?.range?.first ?: text.length
+    return text.substring(0, at) + " " + str(R.string.belgium_series_note) + text.substring(at)
+}
 
 /**
  * Titolo della serie in UI: sempre "Series N", mai l'intestazione della fonte (`intestazioneRaw`:

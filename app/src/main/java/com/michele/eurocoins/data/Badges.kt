@@ -7,7 +7,7 @@ import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 
 /**
- * Le medaglie di Insights → Statistics (2026-11-01, mockup approvato): dodici "badge" con un progresso e quattro "just for
+ * Le medaglie di Statistics (2026-11-01, mockup approvato): dodici "badge" con un progresso e quattro "just for
  * fun" che premiano un gesto. Si DERIVANO dalla collezione ogni volta, senza salvare niente: non vanno nel backup, non si
  * perdono ripristinando, non servono migrazioni.
  */

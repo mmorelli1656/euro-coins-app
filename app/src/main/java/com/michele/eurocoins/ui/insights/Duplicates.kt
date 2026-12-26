@@ -96,7 +96,7 @@ internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DuplicatesScreen(viewModel: InsightsViewModel, onOpen: (SpentTarget) -> Unit, onBack: () -> Unit) {
+fun DuplicatesScreen(viewModel: StatisticsViewModel, onOpen: (SpentTarget) -> Unit, onBack: () -> Unit) {
     val stats by viewModel.stats.collectAsState()
     val isPro = LocalProAccess.current.isPro
     LaunchedEffect(isPro) { if (!isPro) onBack() }

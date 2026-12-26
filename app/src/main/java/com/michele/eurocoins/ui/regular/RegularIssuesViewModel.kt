@@ -95,7 +95,7 @@ class RegularIssuesViewModel(
     private val repository: RegularIssueRepository,
     /** Scheda che si apre per prima, scelta in Impostazioni: letta una volta alla creazione, come in `BrowseViewModel`. */
     initialMode: RegularBrowseMode = RegularBrowseMode.COUNTRIES,
-    /** Si apre sulla scheda All già su "Owned" (da Insights, "Your collection": tocco su Regular Issues). */
+    /** Si apre sulla scheda All già su "Owned" (da Statistics, "Your collection": tocco su Regular Issues). */
     startOwned: Boolean = false,
 ) : ViewModel() {
 

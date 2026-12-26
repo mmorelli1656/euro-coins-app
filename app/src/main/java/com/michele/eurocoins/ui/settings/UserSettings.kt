@@ -147,7 +147,7 @@ class UserSettings(context: Context) {
     }
 
     /**
-     * Ordine e card nascoste della scheda Statistics di Insights (solo Pro). Preferenza di VISUALIZZAZIONE del telefono, come il
+     * Ordine e card nascoste della pagina Statistics (solo Pro). Preferenza di VISUALIZZAZIONE del telefono, come il
      * tema: non va nel backup e non tocca i dati. Vedi [StatsLayout].
      */
     val statsLayout: StateFlow<StatsLayout> = _statsLayout.asStateFlow()

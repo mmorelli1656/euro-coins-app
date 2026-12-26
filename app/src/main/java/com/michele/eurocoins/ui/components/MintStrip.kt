@@ -9,10 +9,14 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.mintLetterCity
@@ -41,6 +46,8 @@ fun mintChipLabel(mint: String): String = if (mint == NO_MINT) str(R.string.no_m
  *
  * [locked] = senza Pro: la riga resta visibile con il lucchetto (le lettere già registrate si vedono, vedi i
  * puntini) ma un tocco apre l'invito al Pro ([onLockedTap]) invece di scegliere la zecca.
+ *
+ * Sotto i chip c'è [MintLetterHint], che dice dove cercare la lettera.
  */
 @Composable
 fun MintStrip(
@@ -87,11 +94,14 @@ fun MintStrip(
                     selected = isSelected,
                     onClick = { if (locked) onLockedTap() else onSelect(mint) },
                     label = {
-                        Text(
+                        // Con i caratteri grandi "No mint" / "Nessuna" non starebbe nel chip: si rimpicciolisce, mai tagliata.
+                        val style = LocalTextStyle.current
+                        BasicText(
                             text = mintChipLabel(mint),
                             maxLines = 1,
                             softWrap = false,
-                            textAlign = TextAlign.Center,
+                            style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
+                            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
                             modifier = Modifier.fillMaxWidth(),
                         )
                     },
@@ -117,4 +127,5 @@ fun MintStrip(
             }
         }
     }
+    MintLetterHint(paese = paese, selected = selected)
 }
