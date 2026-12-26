@@ -4,7 +4,7 @@ package com.michele.eurocoins.data
  * Una riga dell'elenco di un taglio: quel taglio in UNA serie di UN paese, come lo vede la serie
  * ([denomination]: serie di origine e immagine già ritagliata alla finestra di anni, vedi
  * [denominationsOf]). [viewedSeries] è la serie in cui compare la riga (e la cui posizione è
- * [seriesNumber], 1-based come nei chip), [items] le annate in collezione dentro la finestra.
+ * [seriesNumber], 1-based come nei titoli), [items] le annate in collezione dentro la finestra.
  */
 data class DenominationRow(
     val paese: String,

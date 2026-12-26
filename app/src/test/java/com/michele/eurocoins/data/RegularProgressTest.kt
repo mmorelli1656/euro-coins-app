@@ -58,6 +58,33 @@ class RegularProgressTest {
     }
 
     @Test
+    fun perSeriesCountsTheCheckedRowsOfThatSeries() {
+        val france = forCountry("Francia").sortedBy { it.ordineCronologico } // come nel database
+        val s1 = france.first { it.ordineCronologico == 1 }
+        val s2 = france.first { it.ordineCronologico == 2 }
+        // Il 5 cent e' una moneta sola della serie 1: conta nella serie in cui l'anno spunta la casella. Due annate
+        // o due finiture dello stesso taglio nella stessa serie sono sempre una moneta.
+        val collection = listOf(
+            item(s1, "5 cent", 2005), item(s1, "5 cent", 2006), item(s1, "5 cent", 2006, CoinQuality.PROOF),
+            item(s1, "5 cent", 2023),
+            item(s2, "2 euro", 2022),
+        )
+        val perSeries = france.ownedPerSeries(collection)
+        assertEquals(listOf(1, 2, 0), perSeries)
+        assertEquals(france.regularProgress(collection).owned, perSeries.sum())
+        france.forEachIndexed { index, series ->
+            assertEquals(denominationsOf(france, series).count { it.rowItems(collection).isNotEmpty() }, perSeries[index])
+        }
+    }
+
+    @Test
+    fun perSeriesHasOneCountForEverySeriesAlsoWithoutPhotos() {
+        val vatican = forCountry("Città del Vaticano").sortedBy { it.ordineCronologico }
+        val last = vatican.last() // 2026, senza foto
+        assertEquals(listOf(0, 0, 0, 0, 0, 1), vatican.ownedPerSeries(listOf(item(last, "2 euro", 2026))))
+    }
+
+    @Test
     fun everySeriesHasEightRows() {
         // 41 serie x 8 = 328: il totale di Home
         assertEquals(41 * 8, all.regularProgress(emptyList()).total)

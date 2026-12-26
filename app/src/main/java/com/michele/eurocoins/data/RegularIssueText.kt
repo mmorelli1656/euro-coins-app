@@ -48,7 +48,7 @@ fun RegularIssueSeries.displayDescription(): String =
  * "2022 – second series 1 and 2 euro coins", "Coat of arms / Leo XIV"...), lunga e disomogenea da
  * paese a paese. [number] è la posizione (1-based) della serie nella lista del paese, NON
  * `numeroSerieIpotesi`: quel campo raggruppa varianti minori sotto lo stesso numero (Belgio: 2002 e
- * 2008 sono entrambe "1") e può ripetersi, due chip dicevano entrambi "Series 1".
+ * 2008 sono entrambe "1") e può ripetersi, due serie si chiamavano entrambe "Series 1".
  */
 fun seriesTitle(number: Int): String = str(R.string.series_title, number)
 
@@ -92,17 +92,13 @@ fun seriesPeriod(allForCountry: List<RegularIssueSeries>, series: RegularIssueSe
     return period(series)
 }
 
-/** Titolo del chip: "Series 2 · 2022", solo "Series 2" se l'inizio non è noto. */
-fun seriesChipLabel(number: Int, period: SeriesPeriod): String =
-    period.from?.let { "${seriesTitle(number)} · $it" } ?: seriesTitle(number)
-
 /**
  * Etichetta della card della descrizione: "About this series" se il testo è solo di [series],
  * "About series 1–3" se lo stesso testo compare identico su più serie dello stesso paese (Belgio,
  * Francia, Spagna, Paesi Bassi, Vaticano 1-5, Monaco 1-2: la Commissione europea pubblica UN testo
- * per paese e la pipeline lo copia su ogni serie). Senza questo, passando da un chip all'altro la
+ * per paese e la pipeline lo copia su ogni serie). Senza questo, passando da una serie all'altra la
  * stessa descrizione sembra un errore; con l'etichetta dice invece da sé di essere comune. I numeri
- * sono le posizioni (1-based) nella lista del paese, come nei chip.
+ * sono le posizioni (1-based) nella lista del paese, come nei titoli.
  */
 fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssueSeries): String {
     val ordered = allForCountry.sortedBy { it.ordineCronologico }

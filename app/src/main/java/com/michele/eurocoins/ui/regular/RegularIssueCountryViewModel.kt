@@ -12,6 +12,7 @@ import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.SeriesDenomination
 import com.michele.eurocoins.data.denominationsOf
 import com.michele.eurocoins.data.displayCountry
+import com.michele.eurocoins.data.ownedPerSeries
 import com.michele.eurocoins.data.ownedYearsOf
 import com.michele.eurocoins.data.rowItems
 import com.michele.eurocoins.data.flagEmojiForCountry
@@ -41,8 +42,10 @@ data class DenominationUiState(
 data class RegularIssueCountryUiState(
     val countryName: String = "",
     val flag: String = "",
-    /** Tutte le serie del paese: il selettore in cima compare solo se ce n'è più di una. */
+    /** Tutte le serie del paese: la scheda-titolo apre la scelta solo se ce n'è più di una. */
     val seriesList: List<RegularIssueSeries> = emptyList(),
+    /** Monete possedute in ogni serie di [seriesList], vedi `ownedPerSeries`. */
+    val ownedPerSeries: List<Int> = emptyList(),
     val selectedIndex: Int = 0,
     /** Tagli della serie selezionata, uno per card (non più una riga orizzontale unica). */
     val denominations: List<DenominationUiState> = emptyList(),
@@ -53,7 +56,7 @@ data class RegularIssueCountryUiState(
 /**
  * Le serie di un singolo paese (ordine già garantito da `ordineCronologico`, vedi
  * `RegularIssueDao.observeAll`) più la collezione utente sulle monete circolanti. Con più di una
- * serie (Belgio 3, Vaticano 6...) l'utente sceglie quale vedere con un selettore a chip; la lista
+ * serie (Belgio 3, Vaticano 6...) l'utente sceglie quale vedere dal pannello `SeriesPickerSheet`; la lista
  * sotto è una card per taglio (stesso linguaggio di `CoinRow` in Commemorative), non più una riga
  * orizzontale dentro un'unica card di serie.
  */
@@ -105,6 +108,7 @@ class RegularIssueCountryViewModel(
             countryName = forCountry.firstOrNull()?.displayCountry() ?: paese,
             flag = flagEmojiForCountry(paese),
             seriesList = forCountry,
+            ownedPerSeries = forCountry.ownedPerSeries(collection),
             selectedIndex = safeIndex,
             denominations = denominations,
         )

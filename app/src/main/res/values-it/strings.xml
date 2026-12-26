@@ -87,6 +87,9 @@
 
     <!-- RegularIssueText -->
     <string name="series_title">Serie %1$s</string>
+    <string name="series_position">%1$s di %2$s</string>
+    <string name="choose_series">Scegli la serie</string>
+    <string name="series_no_coins">Nessuna moneta</string>
     <string name="series_open">%1$s – oggi</string>
     <string name="about_series">Su questa serie</string>
     <string name="about_series_range">Sulle serie %1$s–%2$s</string>

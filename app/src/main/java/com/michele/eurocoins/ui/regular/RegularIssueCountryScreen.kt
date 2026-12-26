@@ -12,10 +12,7 @@ import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.quickTapForRegular
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,10 +44,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.RegularIssueSeries
-import com.michele.eurocoins.data.SeriesPeriod
 import com.michele.eurocoins.data.displayDescription
 import com.michele.eurocoins.data.displayTextSource
-import com.michele.eurocoins.data.seriesChipLabel
 import com.michele.eurocoins.data.seriesPeriod
 import com.michele.eurocoins.data.seriesTextLabel
 import com.michele.eurocoins.data.seriesTitle
@@ -63,8 +57,8 @@ import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
  * Serie divisionali (1 cent - 2 euro) di un singolo paese. Con più di una serie (cambio di
- * ritratto/stemma: Belgio 3, Vaticano 6...) un selettore a chip in cima sceglie quale mostrare;
- * sotto, una card per taglio (stesso linguaggio di `CoinRow` in Commemorative — miniatura, stato
+ * ritratto/stemma: Belgio 3, Vaticano 6...) il titolo in cima è una scheda che apre il pannello per scegliere
+ * quale mostrare ([SeriesTitle], [SeriesPickerSheet]); sotto, una card per taglio (stesso linguaggio di `CoinRow` in Commemorative — miniatura, stato
  * di possesso, casella), non più una riga orizzontale scorrevole dentro un'unica card di serie.
  * La casella apre `RegularCollectionSheet` per registrare le annate possedute di quel taglio.
  */
@@ -81,6 +75,7 @@ fun RegularIssueCountryScreen(
     var editing by remember { mutableStateOf<DenominationUiState?>(null) }
     // Quick add su un taglio con dettagli (anni, finiture, prezzo, data): conferma di rimozione, mai il pannello.
     var removing by remember { mutableStateOf<DenominationUiState?>(null) }
+    var choosingSeries by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var viewport by remember { mutableStateOf<Rect?>(null) }
 
@@ -108,11 +103,13 @@ fun RegularIssueCountryScreen(
                 .verticalScroll(scrollState)
                 .padding(bottom = 16.dp),
         ) {
-            if (state.seriesList.size > 1) {
-                SeriesChipRow(state.seriesList, state.selectedIndex, viewModel::onSelectSeries)
-            }
             state.selectedSeries?.let { series ->
-                SeriesHeader(number = state.selectedIndex + 1, period = seriesPeriod(state.seriesList, series))
+                SeriesTitle(
+                    number = state.selectedIndex + 1,
+                    count = state.seriesList.size,
+                    period = seriesPeriod(state.seriesList, series),
+                    onChoose = { choosingSeries = true },
+                )
             }
             for (denom in state.denominations) {
                 key(denom.image.taglio) {
@@ -140,6 +137,16 @@ fun RegularIssueCountryScreen(
                 )
             }
         }
+    }
+
+    if (choosingSeries) {
+        SeriesPickerSheet(
+            seriesList = state.seriesList,
+            selectedIndex = state.selectedIndex,
+            ownedPerSeries = state.ownedPerSeries,
+            onSelect = viewModel::onSelectSeries,
+            onDismiss = { choosingSeries = false },
+        )
     }
 
     val current = editing
@@ -176,53 +183,6 @@ fun RegularIssueCountryScreen(
             },
             onDismiss = { removing = null },
         )
-    }
-}
-
-@Composable
-private fun SeriesChipRow(seriesList: List<RegularIssueSeries>, selectedIndex: Int, onSelect: (Int) -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        seriesList.forEachIndexed { i, series ->
-            FilterChip(
-                selected = i == selectedIndex,
-                onClick = { onSelect(i) },
-                label = { Text(seriesChipLabel(i + 1, seriesPeriod(seriesList, series))) },
-            )
-        }
-    }
-}
-
-/**
- * Titolo della serie (il numero) con il periodo sotto, come dato secondario. La descrizione e' in
- * [SeriesAbout], sotto i tagli.
- */
-@Composable
-private fun SeriesHeader(number: Int, period: SeriesPeriod) {
-    // Titolo 20 sp Bold (come i titoli di sezione delle Impostazioni) e periodo 15 sp: a 16/13 sp il titolo
-    // non staccava dal testo delle card sotto (14/13 sp). 8 dp prima della prima card.
-    Column(modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 8.dp)) {
-        Text(
-            seriesTitle(number),
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = if (period.label == null) 4.dp else 0.dp),
-        )
-        // Periodo come dato secondario sotto il titolo (variante A scelta dopo mockup): il numero resta
-        // il titolo, l'anno non compete con lui.
-        period.label?.let {
-            Text(
-                text = it,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 2.dp),
-            )
-        }
     }
 }
 
