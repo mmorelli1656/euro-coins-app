@@ -113,7 +113,7 @@ internal suspend fun <T> downloadEach(
     return !all.incomplete && guards.values.none { it.incomplete }
 }
 
-/** Impronta di tutte le foto da avere: se è quella dell'ultimo scaricamento finito non c'è niente da fare. */
+/** Impronta di tutte le foto da avere, miniature e grandi: se è quella dell'ultimo giro finito non c'è niente da fare. */
 fun fingerprint(thumbnails: List<CoinThumbnail>): String =
-    MessageDigest.getInstance("SHA-256").digest(thumbnails.map { it.key }.sorted().joinToString("\n").toByteArray())
+    MessageDigest.getInstance("SHA-256").digest((thumbnails.map { it.key }.sorted() + LargePhotoStore.ID).joinToString("\n").toByteArray())
         .joinToString("") { "%02x".format(it) }

@@ -32,6 +32,9 @@ data class CoinThumbnail(val url: String, val sizePx: Int, val style: ThumbnailS
     val key: String get() = "$url|$sizePx|${transformations.joinToString("|") { it.cacheKey }}"
 
     val fileName: String
-        get() = MessageDigest.getInstance("SHA-256").digest(key.toByteArray())
-            .take(16).joinToString("") { "%02x".format(it) } + ".webp"
+        get() = webpName(key)
 }
+
+/** Nome del file di una foto salvata, dalla sua identità. */
+internal fun webpName(key: String): String =
+    MessageDigest.getInstance("SHA-256").digest(key.toByteArray()).take(16).joinToString("") { "%02x".format(it) } + ".webp"

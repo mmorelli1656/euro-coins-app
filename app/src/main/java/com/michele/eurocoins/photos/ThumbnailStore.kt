@@ -7,15 +7,19 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Alza questo numero se cambia il modo di preparare le miniature senza che cambi la `cacheKey` di una trasformazione
- * (per esempio la qualità del WebP): le vecchie si cancellano da sole al primo avvio.
+ * Alza questo numero se cambia il modo di preparare le miniature senza che cambi la `cacheKey` di una trasformazione: le
+ * vecchie si cancellano da sole al primo avvio e si rifanno dalle foto grandi ([LargePhotoStore]), senza riscaricare niente.
  */
 private const val THUMBNAILS_VERSION = 1
 
-/** Tetto della cartella: le 909 miniature di oggi pesano molto meno, il resto è margine per foto cambiate e altre misure. */
-private const val MAX_BYTES = 40L * 1024 * 1024
+/**
+ * Quanto spazio lasciare a ciò che non è una miniatura degli elenchi: le monete della Home (8 nuove al giorno, una settimana
+ * abbondante) e le foto di un catalogo passato.
+ */
+private const val MAX_OTHER_BYTES = 4L * 1024 * 1024
 
-private const val WEBP_QUALITY = 92
+/** Dal 2026-12-26, prima 92: a questa misura non si distinguono. Quelle già fatte a 92 restano, non vale rifarle. */
+private const val WEBP_QUALITY = 85
 
 /**
  * Le miniature già ridotte e nitide, un file WebP l'una. Stanno in [root] (dentro `noBackupFilesDir`) e non nella cache
@@ -40,20 +44,24 @@ class ThumbnailStore(private val root: File) {
 
     /** Scrive su un file temporaneo e poi lo rinomina: un'app chiusa a metà non lascia una miniatura tagliata. */
     fun write(thumbnail: CoinThumbnail, bitmap: Bitmap) = writeAtomically(file(thumbnail)) { out ->
-        bitmap.compress(webp, WEBP_QUALITY, out)
+        bitmap.compress(lossyWebp, WEBP_QUALITY, out)
     }
 
-    /** Toglie le versioni passate e, oltre il tetto, le miniature più vecchie. Una volta per avvio, fuori dal thread principale. */
-    fun tidy(maxBytes: Long = MAX_BYTES) {
+    /**
+     * Toglie le versioni passate e, oltre il tetto, le più vecchie tra quelle che non sono in [catalog] (le miniature degli
+     * elenchi, mai toccate). Fuori dal thread principale.
+     */
+    fun tidy(catalog: Collection<CoinThumbnail>, maxOtherBytes: Long = MAX_OTHER_BYTES) {
         root.listFiles()?.filter { it != dir }?.forEach { it.deleteRecursively() }
-        val files = dir.listFiles().orEmpty()
-        filesToDrop(files.map { StoredFile(it.name, it.length(), it.lastModified()) }, maxBytes).forEach { File(dir, it).delete() }
+        val names = catalog.mapTo(HashSet()) { it.fileName }
+        val others = dir.listFiles().orEmpty().filter { it.name !in names }
+        filesToDrop(others.map { StoredFile(it.name, it.length(), it.lastModified()) }, maxOtherBytes).forEach { File(dir, it).delete() }
     }
-
-    @Suppress("DEPRECATION")
-    private val webp: Bitmap.CompressFormat
-        get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
 }
+
+@Suppress("DEPRECATION")
+internal val lossyWebp: Bitmap.CompressFormat
+    get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
 
 /** Lo spazio finito o un disco che non scrive non devono togliere la foto dallo schermo: si resta senza la copia pronta. */
 internal fun writeAtomically(target: File, write: (java.io.OutputStream) -> Boolean) {

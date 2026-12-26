@@ -89,7 +89,11 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: Context): ImageLoader = photos.imageLoader
 
     /** Le foto scaricate in anticipo, solo con il Wi-Fi: lo tiene acceso `MainActivity` finché è in primo piano. */
-    val photoDownloader: PhotoDownloader by lazy { PhotoDownloader(this, photos, repository.coins, regularIssueRepository.series) }
+    val photoDownloader: PhotoDownloader by lazy {
+        PhotoDownloader(this, photos, repository.coins, regularIssueRepository.series) {
+            repository.exportSnapshot().first to regularIssueRepository.exportSnapshot().first
+        }
+    }
 
     val repository: CoinRepository by lazy {
         val db = CoinDatabase.getInstance(this)
