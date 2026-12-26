@@ -150,9 +150,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Designer**: in interfaccia solo "Designer" (mai l'incisore); un nome "probabile" ha l'icona di attenzione in oro.
 - **"Joint"** (2026-12-25): la pillola sulla card dell'anno (mai "Common issue"); dove c'è spazio "Joint issue".
 - **Widget** (2026-12-26, gratis): Commemorative e Regular Issues (2×2) e Both (4×2), anello e "x of y" come la Home; tutto
-  il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 0-100% (traccia dell'anello al 45%, in Home 22%): nelle Impostazioni
-  (vale per tutti e azzera le scelte singole) o nella schermata "Widget" del singolo widget, che ha dietro lo sfondo del
-  telefono. **Mai il meta-data `miuiWidget`**: HyperOS toglie l'app dal suo elenco dei widget. Cambiato il disegno, rifare
+  il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 0-100% (traccia dell'anello al 45%, in Home 22%), solo
+  nella schermata "Widget" del singolo widget, che ha dietro lo sfondo del telefono: niente sezione nelle Impostazioni
+  (tolta il 2026-12-26, inutile per chi non ha widget). **Mai il meta-data `miuiWidget`**: HyperOS toglie l'app dal suo elenco dei widget. Cambiato il disegno, rifare
   le anteprime con `scripts\make-widget-previews.ps1`.
 
 ## Aspetto (restyling del 2026-12-19, ramo `palette`)

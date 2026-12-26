@@ -400,6 +400,10 @@ Tre widget gratis: Commemorative e Regular Issues (2×2), Both (4×2), con il no
 - **Schermata "Widget"** (`WidgetConfigActivity`): si apre aggiungendo il widget; è esportata e lavora solo sui nostri
   widget. La finestra mostra lo sfondo vero del telefono (`windowShowWallpaper`, senza permessi): sul fondo scuro
   dell'app la trasparenza quasi non si vedeva, e il riquadro dietro l'anteprima cambiava con i colori scelti.
+- **Sezione "Widgets" nelle Impostazioni**, tolta il 2026-12-26 su richiesta del proprietario: inutile per chi non ha widget.
+  Valeva per tutti i widget e azzerava le scelte singole; con lei sono spariti `UserSettings.widgetStyle` e `WidgetState.style`.
+  Scartato mostrarla solo a chi ha un widget. Conseguenza: dove il tasto di modifica non compare (HyperOS), per cambiare
+  aspetto si toglie il widget e si rimette.
 - **HyperOS e il tasto di modifica**: quello di Android non compare. Con i meta-data `miuiWidget` e `miuiWidgetVersion` e
   l'opzione `miuiEditUri` ([guida Xiaomi](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1584)) compariva, ma i
   widget piccoli diventavano quadrati senza dirlo nelle opzioni (testi tagliati) e soprattutto **Euro Coins spariva
