@@ -237,7 +237,7 @@
     <string name="mints_owned_of">%1$s zecche su %2$s</string>
 
     <!-- MintStrip -->
-    <string name="no_mint">Senza zecca</string>
+    <string name="no_mint">Nessuna</string>
     <string name="mint">Zecca</string>
     <string name="part_of_pro">Fa parte di Pro</string>
     <string name="no_mint_recorded">Zecca non indicata</string>
