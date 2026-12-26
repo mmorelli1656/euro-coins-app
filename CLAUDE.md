@@ -43,7 +43,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (454 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (473 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -91,7 +91,10 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Se una migrazione aggiunge una colonna già presente nel JSON, alzare `CoinRepository.SEED_VERSION`.
 - **In interfaccia mai i campi grezzi**: paese con `displayCountry()`, titolo con `displayTema()`, zecca con `displayMint()`
   (nome del paese della zecca), licenza con `displayImageLicense()`, fonte con `displaySourceName()`.
-- **Immagini**: mai nell'APK, hotlink alla fonte (BCE, BCL) con la cache di Coil. Stato del segnaposto:
+- **Immagini**: mai nell'APK, hotlink alla fonte (BCE, BCL). Le originali stanno nella cache di Coil, le miniature già pronte
+  in `noBackupFilesDir/thumbnails` (pacchetto `photos/`): ogni miniatura si chiede con `thumbnailRequest(CoinThumbnail)`.
+  Se cambia il modo di prepararle si alza `THUMBNAILS_VERSION`. Tutte le foto (899, 158 MB) si scaricano in anticipo ad app
+  aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`). Stato del segnaposto:
   `painter.state.collectAsState()`, MAI `.value`.
 - **Licenze**: foto BCE "uso editoriale" e dati Numista nell'asset e nel repo PUBBLICO: rischio noto, accettato dal
   proprietario (2026-10-05/06). Nell'app restano sempre "Data: Numista N#…" e il link.
@@ -221,6 +224,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 - **Rami**: il 2026-12-26 `ad-free`, `csv-export`, `simple-mode` e `palette` sono stati uniti a `main` e cancellati.
   **`main` non è pushato**: il push pubblica anche la privacy policy (GitHub Pages), va fatto insieme al .aab senza annunci.
+- **Ramo `fast-photos`** (2026-12-26): foto veloci (miniature pronte, scaricamento in anticipo, dissolvenza di 120 ms). Da
+  unire a `main` solo con il sì del proprietario. Racconto e misure in STORIA.md § Foto più veloci.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.

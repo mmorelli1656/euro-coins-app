@@ -105,7 +105,8 @@ interamente nella pipeline.
 4. **Le immagini non sono bundlate nell'APK**: vengono caricate on-demand
    con Coil direttamente dagli URL originali della fonte
    (`Coin.urlImmagineFonte`, salvato così com'era in `data/processed/`),
-   con cache su disco automatica di Coil dopo il primo caricamento. Scelta
+   con cache su disco automatica di Coil dopo il primo caricamento (dal
+   2026-12-26 anche in anticipo, in Wi-Fi: § Foto più veloci). Scelta
    deliberata (vedi conversazione che ha avviato questo repo): APK leggero
    a scapito di richiedere rete la prima volta che si vede un'immagine.
 5. **Serie divisionali: tre file della pipeline, uniti da uno script.** La
@@ -320,6 +321,63 @@ La pillola "Common issue" sulla card dell'anno era a 9 sp, illeggibile, e scritt
 Nelle due schede della Home, dietro le monete, un'ellisse bianca tenue sfumata a zero le stacca dal verde (soprattutto
 quelle color rame). Scelta sul mockup ("solo la luce"): scartati un colore diverso per Regular Issues, un bordo
 semitrasparente e una riga di totali in fondo.
+
+### Foto più veloci (2026-12-26, ramo `fast-photos`)
+
+Richiesta del proprietario: "il caricamento delle monete sulla home e nelle varie liste non è fulmineo e non mi piace che si
+veda il caricamento". Quando l'ha detto aveva sul telefono una build di DEBUG, molto più lenta di quella di Play.
+
+**Misure** (telefono del proprietario, release R8 firmata con la chiave di debug, tempi dall'avvio del processo o dalla
+comparsa della prima riga; strumentazione temporanea mai committata). La rete della BCE varia moltissimo da una prova
+all'altra, quindi con la cache vuota contano solo gli intervalli:
+
+| | Prima | Dopo |
+|---|---|---|
+| Home, foto già sul telefono | 50-76 ms | 50-55 ms |
+| Prima schermata di Commemorative / Regular, foto già sul telefono | 40 / 34 ms | 20 / 28 ms |
+| Righe che mostrano il cerchio vuoto scorrendo in fretta, foto già sul telefono | 170 su 170 (un fotogramma) | 5 (la prima schermata) |
+| Home a cache vuota | 0,7-2,1 s | 0,6-2,4 s |
+| Prima schermata di Commemorative a cache vuota | 1,3-2,7 s | 0,7-2,0 s |
+| Prima schermata di Regular Issues a cache vuota | 1,2-1,4 s | 1,0-1,5 s |
+| File scaricati per la prima Home (16 foto) | 24-32 | 16 |
+
+Lettura onesta: **a cache vuota decide la rete, non il codice**; lettura, decodifica e nitidezza insieme costavano già solo
+12-16 ms a foto. Quello che toglie davvero l'attesa è avere le foto PRIMA: scaricarle tutte è durato meno di un minuto in
+Wi-Fi, 899 foto, zero errori.
+
+**Com'è fatto** (pacchetto `photos/`):
+- `CoinThumbnail` (URL, misura, stile) è il dato della richiesta Coil; `CoinThumbnailFetcher` guarda in `ThumbnailStore` e
+  solo se manca prepara la miniatura dall'originale e la salva (WebP, qualità 92). La cartella è in `noBackupFilesDir` e non
+  in cache, che Android svuota per prima; tetto di 40 MB, via le più vecchie. Il nome del file è l'impronta di URL, misura e
+  `cacheKey` delle trasformazioni: se cambia uno di questi la miniatura si rifà da sola; per il resto c'è
+  `THUMBNAILS_VERSION`.
+- `PhotoDownloader` (acceso da `MainActivity` solo in primo piano): 2 foto alla volta, parte dopo 4 secondi e prima di ogni
+  foto aspetta che nessuna schermata ne stia aspettando una. Solo con rete convalidata, non a consumo e NON cellulare (certi
+  operatori dichiarano "non a consumo" anche i dati mobili). Si ferma a 4 errori di fila, subito su 403/429/503, e sotto 1 GB
+  libero (Android comincia a svuotare le cache attorno ai 500 MB). Salta ciò che c'è già, quindi riprende da solo; finito il
+  giro salva l'impronta dell'elenco e non ricontrolla più finché il catalogo non cambia. Se poi Android svuota la cache le
+  miniature restano, e le foto grandi si riscaricano una alla volta quando servono. Niente WorkManager né notifiche: basta
+  mentre si usa l'app. Nessun permesso nuovo (`ACCESS_NETWORK_STATE` c'era già, dalle librerie).
+- Anche le foto della **Home** sono copie pronte (stili `HOME` e `HOME_REGULAR`, 540 px, senza nitidezza): con 899 foto nella
+  cache di Coil il solo indice costa ~25 ms all'avvio, e lette da lì le monete arrivavano a ~80 ms, dopo il primo fotogramma
+  e quindi con la dissolvenza. Dalle copie pronte sono in memoria prima del primo disegno.
+- La cache di Coil resta quella predefinita (2% del disco, tra 10 e 250 MB): le originali sono 158 MB, contate una per una,
+  non i 130 stimati all'inizio.
+- `DownloadQueue`: la stessa foto chiesta due volte insieme si scarica una volta (Coil 3.1 lo faceva due volte: precaricamento
+  e schermata). Le foto di domani della Home partono solo quando quelle di oggi sono arrivate.
+- `PrefetchThumbnails` annulla le righe ormai lontane; chi ha già iniziato a scaricare finisce, perché interrompere a metà
+  chiude anche la connessione.
+- `CoinThumbnailPhoto` (unico per elenchi, podio e doppioni) disegna subito una miniatura già in memoria: con
+  `SubcomposeAsyncImage` anche quelle passavano per un fotogramma di cerchio vuoto.
+- **Dissolvenza** di 120 ms, solo quando la foto arriva dalla rete o dal disco, anche nella Home. In passato lì era stata
+  scartata perché le monete comparivano una dopo l'altra: con le foto precaricate in `onCreate` di norma non si vede.
+
+**Provato sul telefono**: chiusura a metà scaricamento e ripresa senza ripetere nessuna foto; riapertura a giro finito senza
+nessuna richiesta di rete; modalità aereo con Home ed elenchi scorsi in fretta, zero foto mancanti. **Non provato dal vivo**:
+passaggio dal Wi-Fi ai dati mobili a metà scaricamento e poco spazio (coperti solo dagli unit test sulle regole).
+
+**Non fatto**: più scaricamenti insieme (era nel piano approvato). Con 10 invece di 5, prove alternate: nessuna differenza, e
+si pesa di più sul sito della BCE.
 
 ### Widget della schermata del telefono (2026-12-25/26)
 
@@ -1044,7 +1102,7 @@ regge un pulsante pieno):
   niente da salvare, foto in cache di Coil), una moneta per paese, solo con foto, rispetta Hide
   microstates perché parte da `repository.coins`. Spento: set fisso (i primi 4 paesi). La Home
   precarica in Coil le foto del set di DOMANI (`nextShowcase`): domani è già pronta, anche
-  offline se oggi l'app è stata aperta online. **Foto che non si carica: catena per moneta** (`ShowcaseCoin`): foto di oggi → foto dello stesso slot dell'ultimo set mostrato per intero (`UserSettings.lastShowcase`, salvato quando le 4 sono arrivate; sta già nella cache su disco di Coil, quindi regge anche offline) → moneta DISEGNATA (2€ bimetallica, `FallbackCoins`) se non c'è altro. NON ci sono foto BCE nell'APK come set predefinito: licenza "uso editoriale", da chiarire prima di pubblicare (§ Backlog). **NESSUNA animazione di entrata** (scelta dell'utente: la dissolvenza per moneta di Coil dava comparse scaglionate; una dissolvenza coordinata dopo aver atteso tutte le foto risultava "lenta"; le monete devono esserci all'apertura, come prima della rotazione). Per esserci al primo fotogramma la Home non aspetta il database: `UserSettings` salva gli URL del set di OGGI e di DOMANI (`saveShowcaseUrls`, chiavi `showcase_day_<giorno>`) e `HomeViewModel` li usa subito all'avvio (ripiego: l'ultimo set mostrato); quando arriva il database il set calcolato coincide e non si nota nulla. Le foto sono già nella cache su disco perché la Home le precarica il giorno prima. **Decodifica già in `onCreate`** (2026-10-06, `preloadHomeShowcase`, `HomeShowcase.kt`): misurato su release a freddo, `AsyncImage` partiva solo dopo il layout (60-160 ms dopo `onCreate`) e la foto arrivava ~40 ms più tardi dalla cache su disco, quindi il primo fotogramma usciva coi tondi vuoti e le monete comparivano dopo. Ora `MainActivity` accoda le 8 foto prima di `setContent`, in parallelo alla composizione, e la Home le trova in memoria (`MEMORY_CACHE`, pronte prima del primo disegno). Funziona perché la richiesta è costruita in un punto solo (`showcaseRequest`) con `Size.ORIGINAL`: la chiave della cache in memoria contiene la dimensione, e con quella del layout il precaricamento non potrebbe indovinarla; cambiare la richiesta in `ShowcaseCoin` senza passare da lì rompe l'incontro. Gli URL sono quelli del primo fotogramma (`firstFrameShowcaseUrls`, gli stessi del ViewModel). (Prima non gestito: foto che non si carica il
+  offline se oggi l'app è stata aperta online. **Foto che non si carica: catena per moneta** (`ShowcaseCoin`): foto di oggi → foto dello stesso slot dell'ultimo set mostrato per intero (`UserSettings.lastShowcase`, salvato quando le 4 sono arrivate; sta già nella cache su disco di Coil, quindi regge anche offline) → moneta DISEGNATA (2€ bimetallica, `FallbackCoins`) se non c'è altro. NON ci sono foto BCE nell'APK come set predefinito: licenza "uso editoriale", da chiarire prima di pubblicare (§ Backlog). **NESSUNA animazione di entrata** (scelta dell'utente: la dissolvenza per moneta di Coil dava comparse scaglionate; una dissolvenza coordinata dopo aver atteso tutte le foto risultava "lenta"; le monete devono esserci all'apertura, come prima della rotazione). Per esserci al primo fotogramma la Home non aspetta il database: `UserSettings` salva gli URL del set di OGGI e di DOMANI (`saveShowcaseUrls`, chiavi `showcase_day_<giorno>`) e `HomeViewModel` li usa subito all'avvio (ripiego: l'ultimo set mostrato); quando arriva il database il set calcolato coincide e non si nota nulla. Le foto sono già nella cache su disco perché la Home le precarica il giorno prima. **Decodifica già in `onCreate`** (2026-10-06, `preloadHomeShowcase`, `HomeShowcase.kt`): misurato su release a freddo, `AsyncImage` partiva solo dopo il layout (60-160 ms dopo `onCreate`) e la foto arrivava ~40 ms più tardi dalla cache su disco, quindi il primo fotogramma usciva coi tondi vuoti e le monete comparivano dopo. Ora `MainActivity` accoda le 8 foto prima di `setContent`, in parallelo alla composizione, e la Home le trova in memoria (`MEMORY_CACHE`, pronte prima del primo disegno). Funziona perché la richiesta è costruita in un punto solo (`showcaseRequest`) con una misura fissa (`Size.ORIGINAL`; dal 2026-12-26 540 px, § Foto più veloci): la chiave della cache in memoria contiene la dimensione, e con quella del layout il precaricamento non potrebbe indovinarla; cambiare la richiesta in `ShowcaseCoin` senza passare da lì rompe l'incontro. Gli URL sono quelli del primo fotogramma (`firstFrameShowcaseUrls`, gli stessi del ViewModel). (Prima non gestito: foto che non si carica il
   giorno stesso.) **Vale anche per la fascia di Regular Issues** (stessa impostazione, stesso
   `ShowcaseCoin`): `pickShowcase` è stato scomposto in un nucleo generico `pickByCountry`
   (paese → elemento, stessa logica "una scelta per paese, deterministica sul giorno") più due
@@ -2851,7 +2909,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   perno sui chiari a 170/255 e non a 128, altrimenti i chiari si schiarirebbero verso il bianco dello
   sfondo; `THUMBNAIL_CONTRAST` = 1.2, 1.0 lo spegne, oltre ~1.4 l'argento brucia). Solo le
   miniature degli elenchi; nelle Regular Issues la nitidezza viene dopo `RegularIssueImageTrim`;
-  `PrefetchThumbnails` non ha la trasformazione (precarica solo la cache su disco). Valori da
+  dal 2026-12-26 la miniatura pronta si salva anche su disco (§ Foto più veloci). Valori da
   ritoccare: `THUMBNAIL_SHARPEN_AMOUNT` (sopra ~1.2 compare un alone sui bordi) e `THUMBNAIL_CONTRAST`.
   Punto debole noto: nel ritaglio a fondo trasparente della 1 euro francese 2022 (`RegularIssueImageTrim`
   su sfondo nero) la nitidezza lavora anche sul bordo con alfa parziale: non verificato sul telefono.
