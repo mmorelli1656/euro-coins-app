@@ -3,7 +3,9 @@
     Disegna le immagini di anteprima dei widget (res/drawable/widget_preview_*.xml).
 .DESCRIPTION
     Alcuni launcher (HyperOS) mostrano nell'elenco dei widget solo `previewImage`, e un'immagine non puo' avere
-    testo vero: le scritte diventano tracciati di un vettoriale. Da rilanciare se cambia il disegno del widget.
+    testo vero: le scritte diventano tracciati di un vettoriale. Da rilanciare se cambia il disegno del widget o uno dei
+    suoi testi, che si leggono da strings.xml: una serie di immagini per ogni lingua (drawable, drawable-it...). Il
+    launcher sceglie con la lingua del telefono, non con quella scelta nell'app.
     La geometria dell'anello ripete quella di RingGeometry.kt. I numeri sono di esempio, mai quelli di qualcuno.
 .PARAMETER Font
     Un file Roboto (licenza libera). Per esempio quello di un telefono Android:
@@ -15,7 +17,7 @@ $ErrorActionPreference = "Stop"
 Add-Type -AssemblyName PresentationCore
 Add-Type -AssemblyName WindowsBase
 
-$drawable = Join-Path $PSScriptRoot "..\app\src\main\res\drawable"
+$res = (Resolve-Path (Join-Path $PSScriptRoot "..\app\src\main\res")).Path
 $fontUri = New-Object System.Uri((Resolve-Path $Font).Path)
 $regular = New-Object System.Windows.Media.GlyphTypeface($fontUri)
 $bold = New-Object System.Windows.Media.GlyphTypeface($fontUri, [System.Windows.Media.StyleSimulations]::BoldSimulation)
@@ -93,15 +95,17 @@ function Get-Ring([double]$cx, [double]$cy, [double]$size, [double]$fraction) {
 
 }
 
-# Un catalogo (nome, anello, numeri) centrato in $cx.
-function Get-Half([double]$cx, [string]$title, [int]$owned, [int]$total) {
+# Un catalogo (nome, anello, numeri) centrato in $cx. $of: "**%1$s** of %2$s", i pezzi tra ** in grassetto.
+function Get-Half([double]$cx, [string]$title, [int]$owned, [int]$total, [string]$of) {
     Get-Fill (Get-TextPath @(@{ face = $bold; text = $title; size = 14.5 }) $cx 23) "widget_on_fill"
     Get-Ring $cx 84 104 ($owned / $total)
-    $count = @(@{ face = $bold; text = "$owned"; size = 18 }, @{ face = $regular; text = " of $total"; size = 14 })
+    $parts = $of.Replace('%1$s', "$owned").Replace('%2$s', "$total") -split '\*\*'
+    if ($parts.Count -ne 3 -or $parts[0]) { throw "ring_owned_of non comincia con il numero in grassetto: $of" }
+    $count = @(@{ face = $bold; text = $parts[1]; size = 18 }, @{ face = $regular; text = $parts[2]; size = 14 })
     Get-Fill (Get-TextPath $count $cx 158) "widget_on_fill"
 }
 
-function Write-Preview([string]$name, [int]$width, [int]$height, $paths) {
+function Write-Preview([string]$drawable, [string]$name, [int]$width, [int]$height, $paths) {
     $xml = @(
         '<?xml version="1.0" encoding="utf-8"?>'
         '<!-- Generato da scripts/make-widget-previews.ps1: non modificare a mano. -->'
@@ -116,15 +120,30 @@ function Write-Preview([string]$name, [int]$width, [int]$height, $paths) {
         ''
     ) -join "`n"
     [System.IO.File]::WriteAllText((Join-Path $drawable "$name.xml"), $xml, (New-Object System.Text.UTF8Encoding($false)))
-    "$name.xml: $([math]::Round($xml.Length / 1024, 1)) KB"
+    "$(Split-Path $drawable -Leaf)/$name.xml: $([math]::Round($xml.Length / 1024, 1)) KB"
 }
 
 # Le proporzioni dei riquadri dell'elenco dei widget: quadrato per i 2x2, circa 2,15 a 1 per il 4x2.
-Write-Preview "widget_preview_commemorative" 170 170 (Get-Half 85 "Commemorative" 154 616)
-Write-Preview "widget_preview_regular" 170 170 (Get-Half 85 "Regular Issues" 164 328)
-$both = @(
-    Get-Half 91 "Commemorative" 154 616
-    Get-Fill (Get-RoundRect 182.5 16 1 138 0.5) "widget_line"
-    Get-Half 275 "Regular Issues" 164 328
-)
-Write-Preview "widget_preview_both" 366 170 $both
+foreach ($values in Get-ChildItem $res -Directory -Filter "values*") {
+    $file = Join-Path $values.FullName "strings.xml"
+    if (-not (Test-Path $file)) { continue }
+    $xml = New-Object System.Xml.XmlDocument
+    $xml.Load($file)
+    $text = @{}
+    foreach ($key in "commemorative", "regular_issues_short", "ring_owned_of") {
+        $text[$key] = $xml.SelectSingleNode("/resources/string[@name='$key']").InnerText
+        if (-not $text[$key]) { throw "Manca $key in $file" }
+    }
+    $of = $text["ring_owned_of"]
+    $drawable = Join-Path $res ($values.Name -replace '^values', 'drawable')
+    New-Item -ItemType Directory -Force $drawable | Out-Null
+
+    Write-Preview $drawable "widget_preview_commemorative" 170 170 (Get-Half 85 $text["commemorative"] 154 616 $of)
+    Write-Preview $drawable "widget_preview_regular" 170 170 (Get-Half 85 $text["regular_issues_short"] 164 328 $of)
+    $both = @(
+        Get-Half 91 $text["commemorative"] 154 616 $of
+        Get-Fill (Get-RoundRect 182.5 16 1 138 0.5) "widget_line"
+        Get-Half 275 $text["regular_issues_short"] 164 328 $of
+    )
+    Write-Preview $drawable "widget_preview_both" 366 170 $both
+}

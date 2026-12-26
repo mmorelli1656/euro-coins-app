@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (492 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (493 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -161,7 +161,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 0-100% (traccia dell'anello al 45%, in Home 22%), solo
   nella schermata "Widget" del singolo widget, che ha dietro lo sfondo del telefono: niente sezione nelle Impostazioni
   (tolta il 2026-12-26, inutile per chi non ha widget). **Mai il meta-data `miuiWidget`**: HyperOS toglie l'app dal suo elenco dei widget. Cambiato il disegno, rifare
-  le anteprime con `scripts\make-widget-previews.ps1`.
+  le anteprime con `scripts\make-widget-previews.ps1` (una serie per lingua, `drawable-it`).
 
 ## Aspetto (restyling del 2026-12-19, ramo `palette`)
 
