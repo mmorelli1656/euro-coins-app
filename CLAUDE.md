@@ -164,7 +164,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 0-100% (traccia dell'anello al 45%, in Home 22%), solo
   nella schermata "Widget" del singolo widget, che ha dietro lo sfondo del telefono: niente sezione nelle Impostazioni
   (tolta il 2026-12-26, inutile per chi non ha widget). **Mai il meta-data `miuiWidget`**: HyperOS toglie l'app dal suo elenco dei widget. Cambiato il disegno, rifare
-  le anteprime con `scripts\make-widget-previews.ps1`.
+  le anteprime con `scripts\make-widget-previews.ps1` (una serie per lingua, `drawable-it`).
 
 ## Aspetto (restyling del 2026-12-19, ramo `palette`)
 

@@ -870,7 +870,7 @@
     <string name="row_thickness">Spessore</string>
     <string name="row_edge">Bordo</string>
     <string name="map_description">%1$s: la mappa sulla faccia comune del 50 cent</string>
-    <string name="widget_preview_commemorative">154 di 616</string>
-    <string name="widget_preview_regular">82 di 328</string>
+    <string name="widget_preview_commemorative">154 su 616</string>
+    <string name="widget_preview_regular">82 su 328</string>
     <string name="widget_screen_title">Widget</string>
 </resources>
