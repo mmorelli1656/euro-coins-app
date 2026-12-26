@@ -94,5 +94,6 @@ private fun FinishRow(finish: CoinQuality, text: String) {
 }
 
 // Le foto grandi del CFN (2000×2485): quelle piccole (450 px, moneta di 340) sarebbero sfocate in un cerchio di 150 dp.
-private val BU_PHOTO = CoinCropPhoto("https://www.cfn.va/5853-large_default/a.jpg", 2000f, 2485f, centerX = 1011f, centerY = 1271f, radius = 757f)
-private val PROOF_PHOTO = CoinCropPhoto("https://www.cfn.va/6026-large_default/a.jpg", 2000f, 2485f, centerX = 1014f, centerY = 1246f, radius = 768f)
+// I cerchi stanno qualche pixel dentro il bordo misurato della moneta: sul bordo giusto resterebbe un filo bianco del foglio.
+private val BU_PHOTO = CoinCropPhoto("https://www.cfn.va/5853-large_default/a.jpg", 2000f, 2485f, centerX = 1007f, centerY = 1270f, radius = 743f)
+private val PROOF_PHOTO = CoinCropPhoto("https://www.cfn.va/6026-large_default/a.jpg", 2000f, 2485f, centerX = 1000f, centerY = 1242f, radius = 746f)

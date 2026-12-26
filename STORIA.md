@@ -516,6 +516,11 @@ nell'app non c'era scritto che cosa fossero né dove guardare.
 - **Belgio**: nel 2008 il re ha un ritratto diverso e dal 2009 torna quello di prima, così altrove le serie sono quattro. Qui restano
   tre (cambiarle toccherebbe le chiavi della collezione) e la serie 2 ha una frase nostra (`ownNote`) sopra la card della
   descrizione, lontano dal credito della fonte. `SeriesOwnNoteTest` controlla che compaia solo lì.
+- **Provato sul telefono (2026-12-26, build debug, con le foto leggere di `main`)**: Finiture in italiano scuro e in inglese chiaro con
+  font 1.3 (i tre nomi delle schede ci stanno); swipe tra le schede; Belgio serie 1 (senza frase) e 2; pannello e riquadro della Germania
+  con il Pro e da Free; riquadro EFS della Grecia. I primi cerchi del CFN lasciavano un filo bianco del foglio: rifatti misurando il
+  bordo della moneta. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
+  senza rete, TalkBack e una release R8.
 
 ## Collezione utente
 

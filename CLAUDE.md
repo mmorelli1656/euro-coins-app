@@ -274,7 +274,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Statistics a un tocco dalla Home** (2026-12-26, ramo `claude/stats-home-514cdc`, da unire a `main` solo con il sì del
   proprietario): racconto e prove in STORIA.md § Statistics a un tocco dalla Home.
 - **Finiture, foto delle lettere e nota sul Belgio** (2026-12-26, ramo `claude/finishes-tab`, che parte da quello di Statistics: da
-  unire a `main` solo con il sì del proprietario). Racconto in STORIA.md § Finiture e lettere sulle monete. Non ancora viste sul telefono.
+  unire a `main` solo con il sì del proprietario). Racconto e prove in STORIA.md § Finiture e lettere sulle monete.
+- **Da correggere** (visto il 2026-12-26, c'era già): in italiano il chip "Senza zecca" (`MintStrip`) è tagliato a 375 dp, l'ultima lettera non si legge.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
