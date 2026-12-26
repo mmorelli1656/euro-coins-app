@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (511 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (512 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -161,11 +161,12 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   scheda di Insights). Card personalizzabili ("Customize" in fondo, a portata di pollice); da Free pagina sfocata con l'invito,
   "non si deve leggere nulla". Ogni card deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
 - **Insights** ("Scopri"): History, Coins e Finishes, libere: parlano dell'euro, non della collezione. Una scheda in più = una voce di `InsightsTab`.
-- **Finishes** ("Finiture", 2026-12-26): solo Standard / BU / Proof, con due foto della STESSA moneta (2 € Vaticano 2026, CFN).
+- **Finishes** ("Finiture", 2026-12-26): solo Standard / BU / Proof, con due foto della STESSA moneta (2 € Vaticano 2026, CFN), un accenno ai tondelli e le stesse tre
+  domande per ogni finitura (com'è fatta, come si riconosce, dove si trova). Solo fatti letti nelle fonti citate.
 - **Lettere sulle monete** (2026-12-26): la foto sta dove si sceglie la lettera, nel riquadro di "What's EFS?" (Grecia 2002) e in quello di
   "Where?" sotto le zecche tedesche (aperto anche senza Pro). La stella greca è di Robin Boitard, CC BY-SA 4.0: **autore, licenza e "ritagliata"
   restano sempre scritti sotto**. Wikimedia rifiuta il nome di rete predefinito: si passa da `CoinCrop`.
-- **Belgio**: le serie restano 3; nella serie 2 una frase NOSTRA (`ownNote`), fuori dal testo della fonte e mai attribuita a lei.
+- **Belgio**: le serie restano 3; nella descrizione comune una frase NOSTRA sul 2008 (`belgium_series_note`), e il credito sotto lo dice ("with our note on 2008").
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.

@@ -513,6 +513,7 @@
 
     <!-- RegularIssueCountryScreen -->
     <string name="series_text">Series text: %1$s</string>
+    <string name="series_text_noted">Series text: %1$s, with our note on 2008</string>
     <string name="not_owned">Not owned</string>
     <plurals name="years_owned">
         <item quantity="one">%1$s year owned</item>
@@ -559,10 +560,21 @@
 
     <!-- FinishesTab -->
     <string name="finishes_same_coin">The same coin in BU and in Proof.</string>
-    <string name="finishes_proof_dark">Proof is like a mirror: it reflects, so the background can look dark.</string>
-    <string name="finishes_standard_text">The everyday coin. It can have marks even when new.</string>
-    <string name="finishes_bu_text">Brilliant uncirculated: never used, usually sold in a pack.</string>
-    <string name="finishes_proof_text">Mirror background and matt figures. The finest one, made in small numbers.</string>
+    <string name="finishes_blank">Every coin starts as a blank, a smooth metal disc. A press strikes it between two dies. How they are prepared makes the finish.</string>
+    <string name="finishes_made">Made</string>
+    <string name="finishes_looks">Looks</string>
+    <string name="finishes_found">Found</string>
+    <string name="finishes_standard_made">In large numbers, to be spent.</string>
+    <string name="finishes_standard_looks">It can have small marks even when new.</string>
+    <string name="finishes_standard_found">In your change and at the bank.</string>
+    <string name="finishes_bu_made">In limited numbers, with new dies. Never used.</string>
+    <string name="finishes_bu_looks">Shiny, but the background is not a mirror.</string>
+    <string name="finishes_bu_found">In packs: year sets and coin cards.</string>
+    <string name="finishes_proof_made">One at a time, from carefully chosen blanks and polished dies.</string>
+    <string name="finishes_proof_looks">Mirror background, which can look dark, and matt figures.</string>
+    <string name="finishes_proof_found">In a case, in small numbers. It costs more.</string>
+    <string name="finishes_care">Handling</string>
+    <string name="finishes_care_text">Hold coins by the edge and do not clean them: they can lose value.</string>
     <string name="finishes_photo_of">%1$s photo</string>
     <string name="finishes_coin">2 euro Vatican City 2026</string>
 

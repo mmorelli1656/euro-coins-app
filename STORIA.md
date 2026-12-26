@@ -513,13 +513,20 @@ nell'app non c'era scritto che cosa fossero né dove guardare.
   CC BY-SA 4.0, approvata dal proprietario con autore e licenza in vista. Scartate le foto di Numista, dei negozi e dei
   collezionisti senza licenza. Wikimedia risponde 403 al nome di rete predefinito di OkHttp: `CoinCrop` ne manda uno generico
   dell'app, senza dati personali. Come le altre foto è un hotlink: il ritaglio si fa disegnando, non si salva niente.
+- **Il testo delle finiture** (secondo giro, stessa sera): la prima versione aveva una frase per finitura, "può essere migliorato
+  con qualche dettaglio in più". Ora un accenno al tondello (richiesta sua) e per ognuna le stesse tre righe: com'è fatta, come si
+  riconosce, dove si trova; in fondo una card su come tenerle. Fonti lette: Monnaie de Paris (stampi nuovi per le BU, tondelli
+  scelti e coniatura una alla volta per le Proof) e Royal Canadian Mint (bordo, niente pulizia). Scartati i colpi di pressa e le
+  monete al minuto: le pagine che li davano (US Mint, Royal Australian Mint) non si aprivano.
 - **Belgio**: nel 2008 il re ha un ritratto diverso e dal 2009 torna quello di prima, così altrove le serie sono quattro. Qui restano
-  tre (cambiarle toccherebbe le chiavi della collezione) e la serie 2 ha una frase nostra (`ownNote`) sopra la card della
-  descrizione, lontano dal credito della fonte. `SeriesOwnNoteTest` controlla che compaia solo lì.
+  tre (cambiarle toccherebbe le chiavi della collezione). La frase era sopra la card, solo nella serie 2; il proprietario la voleva
+  "integrata con il resto della descrizione": ora sta dentro il testo, subito prima della serie del 2014, in tutte e tre le
+  serie perché la descrizione è una sola. Il credito dice che la nota è nostra. `SeriesOwnNoteTest` controlla le due lingue.
 - **Provato sul telefono (2026-12-26, build debug, con le foto leggere di `main`)**: Finiture in italiano scuro e in inglese chiaro con
   font 1.3 (i tre nomi delle schede ci stanno); swipe tra le schede; Belgio serie 1 (senza frase) e 2; pannello e riquadro della Germania
   con il Pro e da Free; riquadro EFS della Grecia. I primi cerchi del CFN lasciavano un filo bianco del foglio: rifatti misurando il
-  bordo della moneta. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
+  bordo della moneta. **Non ancora visti**: il testo
+  nuovo delle finiture e la frase del Belgio dentro la descrizione. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
   senza rete, TalkBack e una release R8.
 
 ## Collezione utente

@@ -87,7 +87,7 @@
 
     <!-- RegularIssueText -->
     <string name="series_title">Serie %1$s</string>
-    <string name="belgium_series_note">Nel 2008 il re ha un ritratto diverso; dal 2009 torna quello di prima. Per questo alcuni contano quattro serie.</string>
+    <string name="belgium_series_note">Quelle del 2008 hanno un ritratto del re diverso; dal 2009 torna quello di prima. Per questo alcuni contano quattro serie.</string>
     <string name="series_position">%1$s di %2$s</string>
     <string name="choose_series">Scegli la serie</string>
     <string name="series_no_coins">Nessuna moneta</string>
@@ -514,6 +514,7 @@
 
     <!-- RegularIssueCountryScreen -->
     <string name="series_text">Testo della serie: %1$s</string>
+    <string name="series_text_noted">Testo della serie: %1$s, con una nostra nota sul 2008</string>
     <string name="not_owned">Non posseduta</string>
     <plurals name="years_owned">
         <item quantity="one">%1$s anno posseduto</item>
@@ -560,10 +561,21 @@
 
     <!-- FinishesTab -->
     <string name="finishes_same_coin">La stessa moneta in FDC e in Proof.</string>
-    <string name="finishes_proof_dark">Il Proof è a specchio: riflette, quindi lo sfondo può sembrare scuro.</string>
-    <string name="finishes_standard_text">La moneta di tutti i giorni. Può avere segni già da nuova.</string>
-    <string name="finishes_bu_text">Fior di conio: mai usata, di solito venduta in confezione.</string>
-    <string name="finishes_proof_text">Fondo a specchio e figure opache. La più curata, in poche copie.</string>
+    <string name="finishes_blank">Ogni moneta nasce da un tondello, un disco di metallo liscio. Una pressa lo colpisce tra due stampi. La finitura dipende da come si preparano.</string>
+    <string name="finishes_made">Com’è fatta</string>
+    <string name="finishes_looks">Si riconosce</string>
+    <string name="finishes_found">Si trova</string>
+    <string name="finishes_standard_made">In grandi quantità, per essere spesa.</string>
+    <string name="finishes_standard_looks">Può avere piccoli segni già da nuova.</string>
+    <string name="finishes_standard_found">Nel resto e in banca.</string>
+    <string name="finishes_bu_made">In serie limitate, con stampi nuovi. Mai usata.</string>
+    <string name="finishes_bu_looks">È lucida, ma lo sfondo non è a specchio.</string>
+    <string name="finishes_bu_found">In confezione: serie dell’anno e coincard.</string>
+    <string name="finishes_proof_made">Una alla volta, con tondelli scelti con cura e stampi lucidati.</string>
+    <string name="finishes_proof_looks">Sfondo a specchio, che può sembrare scuro, e figure opache.</string>
+    <string name="finishes_proof_found">In astuccio, in poche copie. Costa di più.</string>
+    <string name="finishes_care">Come tenerle</string>
+    <string name="finishes_care_text">Prendi le monete per il bordo e non pulirle: possono perdere valore.</string>
     <string name="finishes_photo_of">Foto %1$s</string>
     <string name="finishes_coin">2 euro Vaticano 2026</string>
 
