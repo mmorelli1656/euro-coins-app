@@ -279,7 +279,7 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Chip "No mint"** (2026-12-26): in italiano è "Nessuna" ("Senza zecca" era tagliata; scartata "No zecca"), e con i caratteri grandi la
   scritta si rimpicciolisce da sola. Visto sul telefono in italiano, font 1.0 e 1.3.
 - **Testo che non ci sta** (2026-12-26): in uno spazio fisso si usa `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Nel pannello della
-  collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto, non ancora visto sul telefono.
+  collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto e visto sul telefono (1.0 e 1.3). Mai aggiungergli `TextOverflow.Ellipsis`: rimpicciolisce tutto.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
