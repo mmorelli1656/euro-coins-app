@@ -533,7 +533,8 @@ costo suoi: un prezzo e una data in comune erano "molto limitanti". Dove le due 
 - **Trappole nelle prove**: uscendo dall'app con monete di prova in collezione parte il backup automatico, che le carica su
   Drive: prima delle prove spegnere "Back up automatically" (è successo il 2026-12-25). Quella volta il file è arrivato ma la
   risposta no: l'app ha scritto "Network unavailable" e ha tenuto come riferimento il backup di prima, e tolte le monete di
-  prova diceva "Up to date" con su Drive un file diverso. Difetto raro e già presente prima, non corretto. Cambiando
+  prova diceva "Up to date" con su Drive un file diverso. Difetto già presente prima, corretto il 2026-12-26 (§ Backup su
+  Google Drive, "Caricamento senza risposta"). Cambiando
   `font_scale` la finestra si ricrea e per un attimo `mCurrentFocus` è vuoto: non è un'altra app.
 
 ### Doppioni e note (2026-12-25, Pro)
@@ -1118,6 +1119,29 @@ collezione su Drive.
   del dialog di sovrascrittura e di nuovo in `BackupService.backup`): un backup vuoto non serve e
   cancellerebbe quello buono. Conseguenza accettata: non si può svuotare di proposito il backup su
   Drive dall'app.
+- **Caricamento senza risposta** (2026-12-26, dopo il caso del 2026-12-25): se la rete cade dopo che Drive ha ricevuto il
+  file, l'app legge un errore ma su Drive c'è già il contenuto nuovo. Prima l'istantanea restava quella vecchia e, tolte le
+  modifiche, lo stato diceva "Up to date" con su Drive altro. Stessa cosa, **senza nemmeno un errore**, uscendo dalle
+  Impostazioni a caricamento in corso: il ViewModel muore, la coroutine si annulla e l'istantanea non si salvava. Ora un
+  attimo prima di scrivere il file attuale lo si segna in `filesDir/backup_unconfirmed.json`
+  (`BackupSnapshotStore.markUnconfirmed`), e lo toglie solo `save`. Finché c'è, `backupStatus` confronta la collezione con
+  tutti e due i file e tiene il numero più alto: "Up to date" solo se è vero qualunque cosa sia arrivata, altrimenti
+  "N changes not backed up", che fa anche ripartire il salvataggio automatico. **Nessun testo nuovo** e formato del backup
+  identico. Scartato un semplice sì/no "esito incerto": con la collezione uguale all'istantanea non ci sarebbe stato un
+  numero da mostrare e serviva un quarto stato con il suo testo. Scartato anche rileggere il file da Drive dopo l'errore:
+  la rete è appena caduta.
+  - Il segno si mette dopo le letture e la copia "precedente", non all'inizio: offline il file non parte, e non si deve
+    dare un falso allarme. Un secondo tentativo fallito non sostituisce un dubbio che conta con uno uguale all'istantanea.
+  - Un backup partito si finisce anche se la schermata si chiude (`NonCancellable`), e "Sign out" lo aspetta: altrimenti
+    riscriverebbe l'istantanea del vecchio account.
+  - **Ripristino**: l'istantanea si dimentica PRIMA di sostituire la collezione e si riscrive alla fine. Interrotto a metà
+    lascia "non verificabile", quindi niente salvataggio automatico di una collezione ripristinata a pezzi.
+  - **Copia precedente**: regola delle 24 ore invariata. Un nuovo tentativo entro un giorno sovrascrive il file incerto e non
+    tocca la precedente; dopo un giorno il file incerto la sostituisce, come qualunque altro backup.
+  - Primo backup in assoluto senza risposta: resta "non verificabile" e il salvataggio automatico non parte, come prima (non
+    si sovrascrive in silenzio ciò che potrebbe essere di un altro telefono). Si rifà a mano.
+  - Prove: `BackupLostResponseTest`, 15 test con un Drive finto (`DriveTransport`) che riceve il file e perde la risposta.
+    **Non provato** sul telefono né su Drive vero.
 - **Salvataggio automatico** (`AutoBackup`, ottobre 2026): quando l'utente esce dall'app
   (`MainActivity.onStop`) e la collezione è cambiata (`Pending`), carica in silenzio il backup
   (token Drive senza schermate: `GoogleAccountManager.silentDriveToken`; se serve il consenso non

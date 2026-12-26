@@ -3,10 +3,12 @@ package com.michele.eurocoins.data.backup
 import com.michele.eurocoins.data.CollectionDao
 import com.michele.eurocoins.data.GoalStore
 import com.michele.eurocoins.data.RegularCollectionDao
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Messaggio quando non c'è niente da salvare: la collezione locale è vuota. */
 const val EMPTY_COLLECTION_MESSAGE = "Your collection is empty, so there's nothing to back up."
@@ -21,7 +23,8 @@ data class BackupInfo(val latest: String?)
  * e il ripristino SOSTITUISCE la collezione locale.
  *
  * Tiene in [snapshots] una copia dell'ultimo file caricato o ripristinato: è il riferimento con
- * cui [observeStatus] dice se la collezione locale è aggiornata. Backup manuale e automatico
+ * cui [observeStatus] dice se la collezione locale è aggiornata. Un caricamento di cui non si sa l'esito resta segnato lì
+ * finché un backup non riesce ([BackupSnapshotStore.markUnconfirmed]). Backup manuale e automatico
  * passano da qui e si escludono a vicenda ([mutex]).
  */
 class BackupService(
@@ -50,8 +53,12 @@ class BackupService(
             regularNotes = regularCollectionDao.getAllNotes(),
             exportedAt = System.currentTimeMillis(),
         )
-        drive.upload(token, BackupFile.encode(file))
-        snapshots.save(file)
+        // Chi chiama può sparire a metà (il ViewModel muore con la schermata Impostazioni): il file arriverebbe su Drive senza
+        // che il telefono lo sappia. Una volta partito, il backup si finisce.
+        withContext(NonCancellable) {
+            drive.upload(token, BackupFile.encode(file), beforeWrite = { snapshots.markUnconfirmed(file) })
+            snapshots.save(file)
+        }
         items.size + regularItems.size
     }
 
@@ -69,18 +76,24 @@ class BackupService(
             ?: throw BackupException(if (usePrevious) "No previous version found on this Google account." else "No backup found on this Google account.")
         val file = BackupFile.decode(drive.download(token, info.id))
         val items = file.items.mapNotNull { it.toCollectionItem() }
-        // Un file precedente alla versione 8 non sa niente di note: quelle delle monete che restano non si toccano.
-        collectionDao.replaceAll(items, notes = if (file.includesNotes) file.notes.map { it.toCollectionNote() } else null)
-        var restored = items.size
-        if (file.includesRegularIssues) {
-            val regularItems = file.regularItems.mapNotNull { it.toCollectionItem() }
-            regularCollectionDao.replaceAll(regularItems, notes = if (file.includesNotes) file.regularNotes.map { it.toCollectionNote() } else null)
-            restored += regularItems.size
+        // Sostituire la collezione sono più scritture: chi esce dalla schermata non deve lasciarla a metà.
+        withContext(NonCancellable) {
+            // Prima si dimentica il riferimento: se l'app viene chiusa a metà lo stato è "non verificabile", quindi né un "Up to
+            // date" falso né un salvataggio automatico di una collezione ripristinata a pezzi.
+            snapshots.clear()
+            // Un file precedente alla versione 8 non sa niente di note: quelle delle monete che restano non si toccano.
+            collectionDao.replaceAll(items, notes = if (file.includesNotes) file.notes.map { it.toCollectionNote() } else null)
+            var restored = items.size
+            if (file.includesRegularIssues) {
+                val regularItems = file.regularItems.mapNotNull { it.toCollectionItem() }
+                regularCollectionDao.replaceAll(regularItems, notes = if (file.includesNotes) file.regularNotes.map { it.toCollectionNote() } else null)
+                restored += regularItems.size
+            }
+            // Gli obiettivi si sostituiscono solo se il file li porta (versione 6): un backup più vecchio non deve cancellare quelli del telefono.
+            if (file.includesGoals) goalStore.replaceAll(file.goals.mapNotNull { it.toGoal() })
+            if (!usePrevious) snapshots.save(file)
+            restored
         }
-        // Gli obiettivi si sostituiscono solo se il file li porta (versione 6): un backup più vecchio non deve cancellare quelli del telefono.
-        if (file.includesGoals) goalStore.replaceAll(file.goals.mapNotNull { it.toGoal() })
-        if (usePrevious) snapshots.clear() else snapshots.save(file)
-        restored
     }
 
     /**
@@ -104,23 +117,26 @@ class BackupService(
     suspend fun currentStatus(): BackupStatus =
         backupStatus(
             snapshots.snapshot.value, collectionDao.getAll(), regularCollectionDao.getAll(), goalStore.goals.value,
-            collectionDao.getAllNotes(), regularCollectionDao.getAllNotes(),
+            collectionDao.getAllNotes(), regularCollectionDao.getAllNotes(), snapshots.unconfirmed.value,
         )
 
     /** Come [currentStatus] ma aggiornato a ogni modifica della collezione o del backup. */
     fun observeStatus(): Flow<BackupStatus> = combine(
         collectionDao.observeAll(),
         regularCollectionDao.observeAll(),
-        snapshots.snapshot,
+        // `combine` accetta al massimo cinque flussi diversi: i due file e le due note viaggiano insieme.
+        combine(snapshots.snapshot, snapshots.unconfirmed, ::Pair),
         goalStore.goals,
-        // `combine` accetta al massimo cinque flussi diversi: le due note viaggiano insieme.
         combine(collectionDao.observeNotes(), regularCollectionDao.observeNotes(), ::Pair),
-    ) { items, regularItems, snapshot, goals, (notes, regularNotes) ->
-        backupStatus(snapshot, items, regularItems, goals, notes, regularNotes)
+    ) { items, regularItems, (snapshot, unconfirmed), goals, (notes, regularNotes) ->
+        backupStatus(snapshot, items, regularItems, goals, notes, regularNotes, unconfirmed)
     }
 
-    /** Si dimentica l'ultimo backup noto (cambio di account): lo stato torna "non verificabile". */
-    fun forgetSnapshot() = snapshots.clear()
+    /**
+     * Si dimentica l'ultimo backup noto (cambio di account): lo stato torna "non verificabile". Aspetta un backup in corso,
+     * che altrimenti riscriverebbe l'istantanea del vecchio account subito dopo.
+     */
+    suspend fun forgetSnapshot() = withContext(NonCancellable) { mutex.withLock { snapshots.clear() } }
 
     /** Data del backup attuale su Drive. */
     suspend fun backupInfo(token: String): BackupInfo = BackupInfo(latest = drive.find(token)?.modifiedTime)

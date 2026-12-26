@@ -25,7 +25,7 @@ data class DriveBackupInfo(val id: String, val modifiedTime: String?)
  * Due file: il backup attuale ([FILE_NAME]) e la **versione precedente** ([PREVIOUS_FILE_NAME]).
  * Il salvataggio automatico non deve mai poter distruggere un backup buono (vedi [upload]).
  */
-class DriveBackupClient {
+class DriveBackupClient internal constructor(private val transport: DriveTransport = HttpDriveTransport) {
 
     /** Il backup attuale, o null se non ne è mai stato fatto uno. */
     suspend fun find(token: String): DriveBackupInfo? = find(token, FILE_NAME)
@@ -51,8 +51,11 @@ class DriveBackupClient {
      * precedente": così salvataggi ravvicinati non cancellano l'ultima copia buona (un reset seguito
      * da pochi acquisti non porta subito via la collezione di prima), e chi se ne accorge ha un giorno
      * per ripristinarla.
+     *
+     * [beforeWrite] si chiama un attimo prima di sovrascrivere il backup attuale: da lì in poi un errore NON vuol dire che
+     * Drive abbia ancora il file di prima (la risposta può perdersi dopo che il file è arrivato). Un errore precedente sì.
      */
-    suspend fun upload(token: String, content: String): Unit = withContext(Dispatchers.IO) {
+    suspend fun upload(token: String, content: String, beforeWrite: () -> Unit = {}): Unit = withContext(Dispatchers.IO) {
         val existing = find(token)
         if (existing != null) {
             val previous = find(token, PREVIOUS_FILE_NAME)
@@ -60,6 +63,7 @@ class DriveBackupClient {
                 write(token, PREVIOUS_FILE_NAME, download(token, existing.id), previous)
             }
         }
+        beforeWrite()
         write(token, FILE_NAME, content, existing)
     }
 
@@ -88,7 +92,30 @@ class DriveBackupClient {
         call("GET", "$API/files/$fileId?alt=media", token).decodeToString()
     }
 
-    private fun call(method: String, url: String, token: String, body: ByteArray? = null, contentType: String? = null): ByteArray {
+    private fun call(method: String, url: String, token: String, body: ByteArray? = null, contentType: String? = null): ByteArray =
+        transport.call(method, url, token, body, contentType)
+
+    private fun JsonObject.string(key: String): String? = get(key)?.jsonPrimitive?.content
+
+    companion object {
+        const val FILE_NAME = "euro-coins-collection.json"
+        const val PREVIOUS_FILE_NAME = "euro-coins-collection-previous.json"
+        private const val API = "https://www.googleapis.com/drive/v3"
+        private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
+        private const val BOUNDARY = "euro-coins-backup-boundary"
+    }
+}
+
+/** Una chiamata HTTP a Drive: separata da [DriveBackupClient] per poterla sostituire nei test. */
+internal fun interface DriveTransport {
+    /** @throws BackupException se la risposta non è positiva, o se la rete cade (anche DOPO che Drive ha ricevuto [body]). */
+    fun call(method: String, url: String, token: String, body: ByteArray?, contentType: String?): ByteArray
+}
+
+internal object HttpDriveTransport : DriveTransport {
+    private const val TIMEOUT_MS = 20_000
+
+    override fun call(method: String, url: String, token: String, body: ByteArray?, contentType: String?): ByteArray {
         val connection = (URL(url).openConnection() as HttpURLConnection).apply {
             requestMethod = "POST".takeIf { method == "PATCH" } ?: method
             // HttpURLConnection non supporta PATCH: si passa da POST con l'override standard di Google.
@@ -118,17 +145,6 @@ class DriveBackupClient {
         } finally {
             connection.disconnect()
         }
-    }
-
-    private fun JsonObject.string(key: String): String? = get(key)?.jsonPrimitive?.content
-
-    companion object {
-        const val FILE_NAME = "euro-coins-collection.json"
-        const val PREVIOUS_FILE_NAME = "euro-coins-collection-previous.json"
-        private const val API = "https://www.googleapis.com/drive/v3"
-        private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3"
-        private const val BOUNDARY = "euro-coins-backup-boundary"
-        private const val TIMEOUT_MS = 20_000
     }
 }
 
