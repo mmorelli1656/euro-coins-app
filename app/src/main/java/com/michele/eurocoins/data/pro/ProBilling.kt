@@ -17,6 +17,8 @@ import com.android.billingclient.api.acknowledgePurchase
 import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.michele.eurocoins.BuildConfig
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -134,9 +136,9 @@ class ProBilling(context: Context) {
         val ownership = applyPurchases(result.purchasesList)
         if (userInitiated) {
             val message = when (ownership) {
-                Ownership.OWNED -> "Purchase restored. Thank you!"
+                Ownership.OWNED -> str(R.string.pro_restored)
                 Ownership.PENDING -> PENDING_MESSAGE
-                Ownership.NONE -> "No purchase found on this Google account."
+                Ownership.NONE -> str(R.string.pro_none)
             }
             _state.update { it.copy(busy = false, message = message) }
         }
@@ -150,7 +152,7 @@ class ProBilling(context: Context) {
                     it.copy(
                         busy = false,
                         message = when (ownership) {
-                            Ownership.OWNED -> "Thank you for your support!"
+                            Ownership.OWNED -> str(R.string.pro_thanks)
                             Ownership.PENDING -> PENDING_MESSAGE
                             Ownership.NONE -> null
                         },
@@ -227,6 +229,6 @@ class ProBilling(context: Context) {
         const val KEY_IS_PRO = "is_pro"
         const val KEY_DEBUG_PRO = "debug_pro"
         const val KEY_DEBUG_MODE = "debug_pro_mode"
-        const val UNAVAILABLE = "Google Play is unavailable. Try again later."
+        val UNAVAILABLE: String get() = str(R.string.pro_unavailable)
     }
 }

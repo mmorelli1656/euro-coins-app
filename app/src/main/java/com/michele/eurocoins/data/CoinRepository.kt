@@ -37,8 +37,11 @@ class CoinRepository(
     // Browse o un elenco i dati ci sono già e la prima schermata si costruisce senza aspettare Room.
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** Catalogo visibile: senza i microstati quando l'utente li ha nascosti dalle Impostazioni. */
-    val coins: SharedFlow<List<Coin>> = combine(dao.observeAll(), hideMicrostates) { all, hide ->
+    /**
+     * Catalogo visibile: senza i microstati quando l'utente li ha nascosti dalle Impostazioni. Si ricalcola se cambia la
+     * lingua: l'ordine è quello dei nomi dei paesi mostrati.
+     */
+    val coins: SharedFlow<List<Coin>> = combine(dao.observeAll(), hideMicrostates, CoinTexts.ready) { all, hide, _ ->
         (if (hide) all.filterNot { it.isMicrostate } else all).inCatalogOrder()
     }.shareIn(scope, SharingStarted.Eagerly, replay = 1)
 

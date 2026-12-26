@@ -1,5 +1,7 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import java.time.LocalDate
 
 /**
@@ -167,7 +169,7 @@ fun collectionStats(
     val seriesPerCountry = series.groupBy { it.paese }.mapValues { it.value.size }
     // Un paese con una sola serie si nomina senza "Series 1".
     fun seriesLabel(s: RegularIssueSeries, number: Int) =
-        if ((seriesPerCountry[s.paese] ?: 1) > 1) "${s.displayCountry()}, ${seriesTitle(number)}" else s.displayCountry()
+        if ((seriesPerCountry[s.paese] ?: 1) > 1) str(R.string.stats_country_series, s.displayCountry(), seriesTitle(number)) else s.displayCountry()
     val closestSeries = seriesMissing.filter { it.missing > 0 }.minWithOrNull(
         compareBy({ it.missing }, { it.series.displayCountry() }, { it.number }),
     )

@@ -1,12 +1,13 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class PurchaseDatesTest {
+class PurchaseDatesTest : WithTexts() {
 
     private val march12 = LocalDate.of(2026, 3, 12).toEpochDay()
     private val june3 = LocalDate.of(2026, 6, 3).toEpochDay()

@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.localDecimals
+import com.michele.eurocoins.text.str
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -52,7 +55,7 @@ fun mintLetterTable(
  */
 fun formatCompactMintage(value: Long): String {
     if (value < 1_000L) return value.toString()
-    val units = listOf("k" to 3, "M" to 6, "B" to 9)
+    val units = listOf(R.string.unit_thousand to 3, R.string.unit_million to 6, R.string.unit_billion to 9)
     var index = units.indexOfLast { value >= BigDecimal.TEN.pow(it.second).toLong() }
     var scaled = scaled(value, units[index].second)
     // 999.950 arrotonda a "1000.0 k": in realtà è "1.0 M".
@@ -60,7 +63,7 @@ fun formatCompactMintage(value: Long): String {
         index++
         scaled = scaled(value, units[index].second)
     }
-    return scaled.toPlainString() + " " + units[index].first
+    return localDecimals(scaled.toPlainString()) + " " + str(units[index].first)
 }
 
 private fun scaled(value: Long, exponent: Int): BigDecimal =

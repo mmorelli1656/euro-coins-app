@@ -1,8 +1,10 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CollectionDao
 import com.michele.eurocoins.data.GoalStore
 import com.michele.eurocoins.data.RegularCollectionDao
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -11,7 +13,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Messaggio quando non c'è niente da salvare: la collezione locale è vuota. */
-const val EMPTY_COLLECTION_MESSAGE = "Your collection is empty, so there's nothing to back up."
+val EMPTY_COLLECTION_MESSAGE: String get() = str(R.string.backup_empty_collection)
 
 /** Data (ISO-8601) del backup attuale su Drive; null = non esiste. */
 data class BackupInfo(val latest: String?)
@@ -73,7 +75,7 @@ class BackupService(
      */
     suspend fun restore(token: String, usePrevious: Boolean = false): Int = mutex.withLock {
         val info = (if (usePrevious) drive.findPrevious(token) else drive.find(token))
-            ?: throw BackupException(if (usePrevious) "No previous version found on this Google account." else "No backup found on this Google account.")
+            ?: throw BackupException(if (usePrevious) str(R.string.error_no_previous) else str(R.string.error_no_backup))
         val file = BackupFile.decode(drive.download(token, info.id))
         val items = file.items.mapNotNull { it.toCollectionItem() }
         // Sostituire la collezione sono più scritture: chi esce dalla schermata non deve lasciarla a metà.
@@ -147,7 +149,7 @@ class BackupService(
      * non si legge (assente, rete, file rovinato) il dialog non la offre, ma l'ultimo backup deve leggersi.
      */
     suspend fun restorePreview(token: String): RestorePreview {
-        val latestInfo = drive.find(token) ?: throw BackupException("No backup found on this Google account.")
+        val latestInfo = drive.find(token) ?: throw BackupException(str(R.string.error_no_backup))
         val latest = RestoreCopy(latestInfo.modifiedTime, BackupFile.decode(drive.download(token, latestInfo.id)).contents())
         val previous = try {
             drive.findPrevious(token)?.let { info ->

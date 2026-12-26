@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -11,7 +12,7 @@ import org.junit.Test
  * L'elenco degli anni del pannello di collezione, sull'asset vero (che porta `anno_inizio`/
  * `anno_fine` anche nell'export senza dati Numista: non vengono da Numista).
  */
-class RegularYearOptionsTest {
+class RegularYearOptionsTest : WithTexts() {
 
     // Gradle esegue gli unit test con la cartella del modulo (app/) come directory corrente.
     private val series: List<RegularIssueSeries> = Json { ignoreUnknownKeys = true }

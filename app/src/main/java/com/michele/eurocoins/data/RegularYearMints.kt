@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /** Quanto è affidabile la zecca di un anno (livelli della pipeline: certa, probabile, non nota). */
 enum class MintLevel { CERTAIN, PROBABLE, UNKNOWN }
 
@@ -14,7 +17,7 @@ data class YearMintLabel(val level: MintLevel, val countries: List<String>) {
         get() = when (level) {
             MintLevel.CERTAIN -> countries.joinToString(", ")
             MintLevel.PROBABLE -> countries.joinToString(", ") + " ?"
-            MintLevel.UNKNOWN -> "not known"
+            MintLevel.UNKNOWN -> str(R.string.mint_not_known)
         }
 
     /** Chiave di confronto per raggruppare gli anni consecutivi in un solo periodo. */

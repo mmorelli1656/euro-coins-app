@@ -16,6 +16,8 @@ import com.google.android.gms.common.api.Scope
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.michele.eurocoins.BuildConfig
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -64,12 +66,12 @@ class GoogleAccountManager(context: Context) {
         } catch (_: GetCredentialCancellationException) {
             return null
         } catch (e: GetCredentialException) {
-            throw BackupException("Google sign-in failed. Please try again.", e)
+            throw BackupException(str(R.string.error_sign_in), e)
         }
         if (credential !is CustomCredential ||
             credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
         ) {
-            throw BackupException("Google sign-in returned an unexpected credential.")
+            throw BackupException(str(R.string.error_credential))
         }
         val google = GoogleIdTokenCredential.createFrom(credential.data)
         prefs.edit().putString(KEY_EMAIL, google.id).putString(KEY_NAME, google.displayName).apply()
@@ -93,13 +95,13 @@ class GoogleAccountManager(context: Context) {
         val result = suspendCancellableCoroutine { cont ->
             Identity.getAuthorizationClient(context).authorize(request)
                 .addOnSuccessListener { cont.resume(it) }
-                .addOnFailureListener { cont.resumeWithException(BackupException("Google Drive authorization failed. Please check your connection and try again.", it)) }
+                .addOnFailureListener { cont.resumeWithException(BackupException(str(R.string.error_drive_auth), it)) }
         }
         if (result.hasResolution()) {
-            val pending = result.pendingIntent ?: throw BackupException("Google Drive authorization needs consent but gave no way to ask.")
+            val pending = result.pendingIntent ?: throw BackupException(str(R.string.error_drive_consent))
             return DriveAuthorization.NeedsConsent(pending.intentSender)
         }
-        val token = result.accessToken ?: throw BackupException("Google Drive did not return an access token.")
+        val token = result.accessToken ?: throw BackupException(str(R.string.error_drive_token))
         return DriveAuthorization.Granted(token)
     }
 
@@ -115,9 +117,9 @@ class GoogleAccountManager(context: Context) {
     fun tokenFromConsent(context: Context, data: Intent?): String {
         try {
             return Identity.getAuthorizationClient(context).getAuthorizationResultFromIntent(data).accessToken
-                ?: throw BackupException("Google Drive did not return an access token.")
+                ?: throw BackupException(str(R.string.error_drive_token))
         } catch (e: com.google.android.gms.common.api.ApiException) {
-            throw BackupException("Google Drive access was not granted.", e)
+            throw BackupException(str(R.string.error_drive_denied), e)
         }
     }
 

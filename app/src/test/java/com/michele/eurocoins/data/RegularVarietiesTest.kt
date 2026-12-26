@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -10,7 +11,7 @@ import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /** La varietà EFS della Grecia 2002: dove è offerta nel pannello di collezione e con quale lettera. */
-class RegularVarietiesTest {
+class RegularVarietiesTest : WithTexts() {
 
     private fun series(paese: String, ordine: Int) = RegularIssueSeries(
         paese = paese, zeccaEmittente = paese, zeccaRaw = paese, ordineCronologico = ordine,

@@ -1,7 +1,9 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.str
 import java.text.NumberFormat
-import java.util.Locale
 
 /**
  * Tiratura riassunta di una qualità nella card compatta: total e caption null se non c'è alcun dato.
@@ -30,7 +32,7 @@ fun summarizeMintages(tirature: List<RegularIssueMintage>, quality: CoinQuality)
         else -> {
             val yearsWithData = forQuality.map { it.anno }.distinct().size
             val allYears = tirature.map { it.anno }.distinct().size
-            val caption = if (yearsWithData == allYears) "all years" else "$yearsWithData of $allYears years"
+            val caption = if (yearsWithData == allYears) str(R.string.mintage_all_years) else str(R.string.mintage_some_years, yearsWithData, allYears)
             MintageSummary(forQuality.sumOf { it.tiratura }, caption)
         }
     }
@@ -61,4 +63,4 @@ fun groupMintagesByYear(tirature: List<RegularIssueMintage>): List<Pair<Int, Map
  * è scritta da nessuna parte (una riga Total nella tabella per anno è stata proposta e scartata).
  */
 fun formatCardMintage(value: Long, compact: Boolean): String =
-    if (compact) formatCompactMintage(value) else NumberFormat.getIntegerInstance(Locale.ENGLISH).format(value)
+    if (compact) formatCompactMintage(value) else NumberFormat.getIntegerInstance(Texts.locale).format(value)

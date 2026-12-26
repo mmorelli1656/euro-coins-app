@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import java.time.LocalDate
 import kotlinx.serialization.decodeFromString
@@ -11,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** I conti della scheda Statistics di Insights, sul catalogo vero (commemorative e Regular Issues). */
-class CollectionStatsTest {
+class CollectionStatsTest : WithTexts() {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val coins: List<Coin> = json.decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())

@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -11,7 +12,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Le medaglie di Insights → Statistics, sul catalogo vero: derivate dalla collezione, mai salvate. */
-class BadgesTest {
+class BadgesTest : WithTexts() {
 
     private val json = Json { ignoreUnknownKeys = true }
     private val coins: List<Coin> = json.decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())

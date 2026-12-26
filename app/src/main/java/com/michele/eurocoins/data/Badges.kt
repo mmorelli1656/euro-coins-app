@@ -1,6 +1,10 @@
 package com.michele.eurocoins.data
 
-import java.util.Locale
+import androidx.annotation.PluralsRes
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.formatEuro
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 
 /**
  * Le medaglie di Insights → Statistics (2026-11-01, mockup approvato): dodici "badge" con un progresso e quattro "just for
@@ -79,22 +83,22 @@ internal fun badgesOf(
     val m = stats.milestones
     val out = mutableListOf<Badge>()
 
-    fun count(id: BadgeId, have: Int, goal: Int, what: String) {
+    fun count(id: BadgeId, have: Int, goal: Int, @PluralsRes ownNote: Int) {
         val earned = have >= goal
         out += Badge(
             id, earned, have.coerceAtMost(goal), goal,
-            note = if (earned) "You own $have $what." else "${goal - have} to go.",
+            note = if (earned) plural(ownNote, have) else plural(R.plurals.badge_more_to_go, goal - have),
             go = if (earned) null else BadgeTarget.AllMissing,
-            goLabel = if (earned) null else "Browse the coins you're missing",
+            goLabel = if (earned) null else str(R.string.badge_browse_missing),
         )
     }
-    count(BadgeId.FIRST_COIN, owned, 1, "coins")
-    count(BadgeId.COINS_100, commemorativeOwned, 100, "commemorative coins")
-    count(BadgeId.COINS_250, commemorativeOwned, 250, "commemorative coins")
-    count(BadgeId.COINS_500, commemorativeOwned, 500, "commemorative coins")
+    count(BadgeId.FIRST_COIN, owned, 1, R.plurals.badge_own_coins)
+    count(BadgeId.COINS_100, commemorativeOwned, 100, R.plurals.badge_own_commemorative)
+    count(BadgeId.COINS_250, commemorativeOwned, 250, R.plurals.badge_own_commemorative)
+    count(BadgeId.COINS_500, commemorativeOwned, 500, R.plurals.badge_own_commemorative)
 
-    out += Badge(BadgeId.FIRST_BU, stats.finishes.bu >= 1, stats.finishes.bu.coerceAtMost(1), 1, note = finishNote(stats.finishes.bu, "BU"))
-    out += Badge(BadgeId.FIRST_PROOF, stats.finishes.proof >= 1, stats.finishes.proof.coerceAtMost(1), 1, note = finishNote(stats.finishes.proof, "Proof"))
+    out += Badge(BadgeId.FIRST_BU, stats.finishes.bu >= 1, stats.finishes.bu.coerceAtMost(1), 1, note = finishNote(stats.finishes.bu, CoinQuality.BU.label))
+    out += Badge(BadgeId.FIRST_PROOF, stats.finishes.proof >= 1, stats.finishes.proof.coerceAtMost(1), 1, note = finishNote(stats.finishes.proof, CoinQuality.PROOF.label))
 
     // "Completa il primo X": la barra segue il candidato più vicino (37 / 40), non un vuoto 0 / 1.
     fun firstOf(
@@ -102,16 +106,15 @@ internal fun badgesOf(
         completed: List<String>,
         closest: Progress?,
         next: MilestoneNext?,
-        verb: String,
     ) {
         val earned = completed.isNotEmpty()
         out += Badge(
             id, earned,
             progress = if (earned) 1 else closest?.owned ?: 0,
             target = if (earned) 1 else closest?.total?.takeIf { it > 0 } ?: 1,
-            note = if (earned) "Completed: ${nameList(completed)}." else next?.let { "${it.label} is the closest: ${it.remaining} to go." },
+            note = if (earned) str(R.string.badge_completed, nameList(completed)) else next?.let { plural(R.plurals.badge_closest, it.remaining, it.remaining, it.label) },
             go = if (earned) null else next?.let { BadgeTarget.Milestone(it.target) },
-            goLabel = if (earned) null else next?.let { "$verb ${it.label}" },
+            goLabel = if (earned) null else next?.let { str(R.string.badge_show_missing, it.label) },
         )
     }
 
@@ -122,28 +125,28 @@ internal fun badgesOf(
     val closestJoint = stats.yearRows.filter { it.joint && it.progress.owned < it.progress.total }
         .minWithOrNull(compareBy({ it.progress.total - it.progress.owned }, { -it.anno }))?.progress
 
-    firstOf(BadgeId.JOINT_ISSUE, completedJoint, closestJoint, m.nextJoint, "Show what's missing for")
-    firstOf(BadgeId.FIRST_COUNTRY, completedCountries, closestCountry, m.nextCountry, "Show what's missing for")
+    firstOf(BadgeId.JOINT_ISSUE, completedJoint, closestJoint, m.nextJoint)
+    firstOf(BadgeId.FIRST_COUNTRY, completedCountries, closestCountry, m.nextCountry)
 
     run {
         val earned = completedCountries.size >= 5
         out += Badge(
             BadgeId.FIVE_COUNTRIES, earned, completedCountries.size.coerceAtMost(5), 5,
-            note = if (earned) "Completed: ${nameList(completedCountries)}." else "You have completed ${completedCountries.size} of 5.",
+            note = if (earned) str(R.string.badge_completed, nameList(completedCountries)) else str(R.string.badge_completed_of, completedCountries.size, 5),
             go = if (earned) null else m.nextCountry?.let { BadgeTarget.Milestone(it.target) },
-            goLabel = if (earned) null else m.nextCountry?.let { "Show what's missing for ${it.label}" },
+            goLabel = if (earned) null else m.nextCountry?.let { str(R.string.badge_show_missing, it.label) },
         )
     }
 
-    firstOf(BadgeId.FIRST_SERIES, seriesInfo.completed, seriesInfo.closest, m.nextSeries, "Show what's missing for")
+    firstOf(BadgeId.FIRST_SERIES, seriesInfo.completed, seriesInfo.closest, m.nextSeries)
 
     run {
         val earned = seriesInfo.completed.size >= 10
         out += Badge(
             BadgeId.TEN_SERIES, earned, seriesInfo.completed.size.coerceAtMost(10), 10,
-            note = if (earned) "${seriesInfo.completed.size} series completed." else "You have completed ${seriesInfo.completed.size} of 10.",
+            note = if (earned) str(R.string.badge_series_completed, seriesInfo.completed.size) else str(R.string.badge_completed_of, seriesInfo.completed.size, 10),
             go = if (earned) null else m.nextSeries?.let { BadgeTarget.Milestone(it.target) },
-            goLabel = if (earned) null else m.nextSeries?.let { "Show what's missing for ${it.label}" },
+            goLabel = if (earned) null else m.nextSeries?.let { str(R.string.badge_show_missing, it.label) },
         )
     }
 
@@ -155,9 +158,9 @@ internal fun badgesOf(
     out += Badge(
         BadgeId.BIG_SPENDER, bigSpender, spent.coerceAtMost(BIG_SPENDER_CENTS.toLong()).toInt(), BIG_SPENDER_CENTS,
         note = when {
-            bigSpender -> "You have spent ${euro(spent)}. Worth every cent."
-            stats.spending == null -> "Add prices to your coins to get started."
-            else -> "${euro(spent)} of ${euro(BIG_SPENDER_CENTS.toLong())} so far."
+            bigSpender -> str(R.string.badge_spent, formatEuro(spent))
+            stats.spending == null -> str(R.string.badge_add_prices)
+            else -> str(R.string.badge_spent_so_far, formatEuro(spent), formatEuro(BIG_SPENDER_CENTS.toLong()))
         },
     )
     out += tripleThreat(coins, items)
@@ -167,7 +170,7 @@ internal fun badgesOf(
             regularItems.count { it.atMost(faceValueCents(it.taglio)) }
     out += Badge(
         BadgeId.POCKET_CHANGE, lucky > 0, if (lucky > 0) 1 else 0, 1,
-        note = if (lucky > 0) "$lucky ${if (lucky == 1) "coin" else "coins"} at or under face value." else "Add a price of €2.00 or less to a coin.",
+        note = if (lucky > 0) plural(R.plurals.badge_face_value, lucky) else str(R.string.badge_add_cheap_price, formatEuro(200L)),
     )
     // La serie EFS intera: gli otto tagli della Grecia 2002 con la lettera nella stella (E, F, S), non una moneta sola.
     val efsCoins = greekEfsLetterGroups().sumOf { it.taglios.size }
@@ -177,16 +180,16 @@ internal fun badgesOf(
     val hunted = efsOwned >= efsCoins
     out += Badge(
         BadgeId.LETTER_HUNTER, hunted, efsOwned, efsCoins,
-        note = if (hunted) "All $efsCoins Greek 2002 coins with a letter in the star." else "Still to find: ${efsMissing.joinToString(", ")}.",
+        note = if (hunted) str(R.string.badge_efs_all, efsCoins) else str(R.string.badge_efs_missing, efsMissing.joinToString(", ")),
         go = if (hunted) null else BadgeTarget.Milestone(MilestoneTarget.RegularCountry("Grecia", 1)),
-        goLabel = if (hunted) null else "Show the Greek coins",
+        goLabel = if (hunted) null else str(R.string.badge_show_greek),
     )
     // L'ordine lo decide [BadgeId], non quello in cui si calcolano.
     return BadgeId.entries.mapNotNull { id -> out.firstOrNull { it.id == id } }
 }
 
 private fun finishNote(count: Int, label: String) =
-    if (count >= 1) "You own $count $label ${if (count == 1) "coin" else "coins"}." else null
+    if (count >= 1) plural(R.plurals.badge_own_finish, count, count, label) else null
 
 /** La stessa moneta in tutte e tre le finiture: la barra segue la moneta che ne ha di più. */
 private fun tripleThreat(coins: List<Coin>, items: List<CollectionItem>): Badge {
@@ -200,12 +203,12 @@ private fun tripleThreat(coins: List<Coin>, items: List<CollectionItem>): Badge 
     return Badge(
         BadgeId.TRIPLE_THREAT, earned, count.coerceAtMost(3), 3,
         note = when {
-            earned -> "${coin?.displayCountry()} ${coin?.anno} in all three finishes."
-            coin != null -> "${coin.displayCountry()} ${coin.anno} has $count of 3 finishes."
+            earned -> str(R.string.badge_all_finishes, coin?.displayCountry().orEmpty(), coin?.anno?.toString().orEmpty())
+            coin != null -> str(R.string.badge_some_finishes, coin.displayCountry(), coin.anno.toString(), count)
             else -> null
         },
         go = if (earned || coin == null) null else BadgeTarget.Spent(SpentTarget.Commemorative(coin.id)),
-        goLabel = if (earned || coin == null) null else "Show ${coin.displayCountry()} ${coin.anno}",
+        goLabel = if (earned || coin == null) null else str(R.string.badge_show_coin, coin.displayCountry(), coin.anno.toString()),
     )
 }
 
@@ -232,9 +235,9 @@ private fun fiveMints(
     return Badge(
         BadgeId.FIVE_MINTS, earned, count.coerceAtMost(5), 5,
         note = when {
-            earned -> "One coin from A, D, F, G and J."
-            count == 0 -> "Record the mint of your German coins to get started."
-            else -> "Best so far: $count of 5 mints."
+            earned -> str(R.string.badge_mints_all)
+            count == 0 -> str(R.string.badge_mints_none)
+            else -> str(R.string.badge_mints_some, count)
         },
         go = when {
             earned -> null
@@ -243,11 +246,8 @@ private fun fiveMints(
         },
         goLabel = when {
             earned -> null
-            target != null -> "Show that coin"
-            else -> "Show the German coins"
+            target != null -> str(R.string.badge_show_that)
+            else -> str(R.string.badge_show_german)
         },
     )
 }
-
-/** 10000 → "€100.00" (la card Spending usa lo stesso formato, qui senza dipendere dalla UI). */
-private fun euro(cents: Long): String = "€" + String.format(Locale.US, "%.2f", cents / 100.0)

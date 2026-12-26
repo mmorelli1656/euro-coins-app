@@ -1,6 +1,8 @@
 package com.michele.eurocoins.data.backup
 
 import android.content.Context
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -80,7 +82,7 @@ class AutoBackup(
         prefs.edit().putLong(KEY_LAST_ATTEMPT, now).apply()
         try {
             val token = accounts.silentDriveToken(appContext)
-                ?: throw BackupException("Google Drive needs your approval again. Open Settings and tap Back up now.")
+                ?: throw BackupException(str(R.string.error_drive_approval))
             service.backup(token)
             setError(null)
         } catch (e: BackupException) {
@@ -106,7 +108,7 @@ class AutoBackup(
         const val KEY_LAST_ATTEMPT = "last_attempt"
         const val KEY_ERROR = "error"
         const val KEY_ERROR_AT = "error_at"
-        const val GENERIC_ERROR = "Something went wrong."
+        val GENERIC_ERROR: String get() = str(R.string.error_generic)
     }
 }
 

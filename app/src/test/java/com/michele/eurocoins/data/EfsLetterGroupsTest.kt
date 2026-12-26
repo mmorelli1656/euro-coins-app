@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -8,7 +9,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** La spiegazione dell'EFS: la tabella "dove cercare" raggruppata per lettera, derivata dalla stessa tabella della varietà. */
-class EfsLetterGroupsTest {
+class EfsLetterGroupsTest : WithTexts() {
 
     @Test
     fun threeRowsGroupedByLetterInDenominationOrder() {

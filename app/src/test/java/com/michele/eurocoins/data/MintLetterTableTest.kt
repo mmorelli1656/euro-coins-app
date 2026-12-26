@@ -1,10 +1,11 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class MintLetterTableTest {
+class MintLetterTableTest : WithTexts() {
 
     private val letters = MintLetters.parse(
         """

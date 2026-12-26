@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /**
  * Cosa contiene un backup, per il dialog di ripristino: monete distinte per catalogo, contate come il Reset (una
  * commemorativa con più finiture conta una volta, un taglio Regular con più annate conta una volta).
@@ -13,9 +16,9 @@ data class BackupContents(val commemorative: Int, val regular: Int?) {
     /** "93 Commemorative · 184 Regular Issues": una riga, le sezioni vuote o assenti saltate; "Empty" se non c'è niente. */
     fun summaryLine(): String =
         listOfNotNull(
-            commemorative.takeIf { it > 0 }?.let { "$it Commemorative" },
-            regular?.takeIf { it > 0 }?.let { "$it Regular Issues" },
-        ).joinToString(" · ").ifEmpty { "Empty" }
+            commemorative.takeIf { it > 0 }?.let { str(R.string.backup_commemorative, it) },
+            regular?.takeIf { it > 0 }?.let { str(R.string.backup_regular, it) },
+        ).joinToString(" · ").ifEmpty { str(R.string.backup_empty) }
 }
 
 /** Le monete che un ripristino metterebbe in collezione (le voci con una qualità non riconosciuta si saltano, come nel ripristino). */

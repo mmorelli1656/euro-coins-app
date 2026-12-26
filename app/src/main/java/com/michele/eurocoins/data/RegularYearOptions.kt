@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /**
  * Una voce dell'elenco anni del pannello di collezione: un anno, più la varietà quando quell'anno
  * ne offre una ([VARIETY_EFS], Grecia 2002). La varietà è una VOCE A PARTE e non un'opzione dentro
@@ -10,13 +13,13 @@ package com.michele.eurocoins.data
 data class YearOption(val year: Int, val variety: String = "") {
     val label: String
         get() = when {
-            year == NO_YEAR -> "No year"
+            year == NO_YEAR -> str(R.string.no_year)
             variety.isEmpty() -> year.toString()
             else -> "$year · ${varietyName(variety)}"
         }
 }
 
-private fun varietyName(code: String): String = if (code == VARIETY_EFS) "EFS variety" else code
+private fun varietyName(code: String): String = if (code == VARIETY_EFS) str(R.string.efs_variety) else code
 
 /** Primo anno dell'elenco quando il dato non c'è (asset vecchio): l'ingresso nell'euro. */
 private const val FALLBACK_START_YEAR = 2002
@@ -60,7 +63,7 @@ fun defaultYearOption(options: List<YearOption>, owned: Collection<YearOption>):
 
 /** Testo breve di un anno nei chip e nelle etichette: "2008", "2002 EFS" per la varietà, "No year" per la voce senza anno. */
 fun YearOption.chipLabel(): String = when {
-    year == NO_YEAR -> "No year"
+    year == NO_YEAR -> str(R.string.no_year)
     variety.isEmpty() -> "$year"
     else -> "$year $variety"
 }

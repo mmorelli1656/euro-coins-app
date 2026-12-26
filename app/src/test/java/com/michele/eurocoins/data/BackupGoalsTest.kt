@@ -7,6 +7,7 @@ import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.data.backup.backupStatus
 import com.michele.eurocoins.data.backup.toBackupGoal
 import com.michele.eurocoins.data.backup.toGoal
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -15,7 +16,7 @@ import org.junit.Assert.fail
 import org.junit.Test
 
 /** Gli obiettivi personali nel backup (formato v6): scritti solo se ci sono, mai cancellati da un file che non li porta. */
-class BackupGoalsTest {
+class BackupGoalsTest : WithTexts() {
 
     private val italy = Goal(GoalKind.COUNTRY, "Italia")
     private val coins = Goal(GoalKind.COINS, "150")

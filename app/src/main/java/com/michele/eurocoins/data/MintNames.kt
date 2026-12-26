@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
+
 /**
  * Zecca fisica → paese della zecca ("Rome" → "Italy"), per [displayMint]. Il dataset
  * mescola città ("Rome", "Berlin", "Kremnica"), istituzioni ("Monnaie de Paris", "Royal Dutch
@@ -20,30 +23,30 @@ package com.michele.eurocoins.data
  * numista_divisional della pipeline.
  */
 private val MINT_COUNTRY = mapOf(
-    "Austrian Mint" to "Austria",
-    "Berlin" to "Germany",
-    "Hamburg Mint" to "Germany",
-    "Munich" to "Germany",
-    "State Mint of Karlsruhe / State Mints of Baden-Württemberg" to "Germany",
-    "State Mint of Stuttgart / State Mints of Baden-Württemberg" to "Germany",
-    "Croatian Mint" to "Croatia",
-    "Imprensa Nacional - Casa da Moeda" to "Portugal",
-    "Irish Mint" to "Ireland",
-    "Kremnica" to "Slovakia",
-    "Lithuanian Mint" to "Lithuania",
-    "Mint of Finland" to "Finland",
-    "Mint of Poland" to "Poland",
-    "Monnaie de Paris" to "France",
-    "National Mint of the Bank of Greece" to "Greece",
-    "Rome" to "Italy",
-    "Royal Dutch Mint" to "Netherlands",
-    "Royal Mint" to "United Kingdom",
-    "Royal Mint of Belgium" to "Belgium",
-    "Royal Mint of Madrid" to "Spain",
+    "Austrian Mint" to R.string.country_austria,
+    "Berlin" to R.string.country_germany,
+    "Hamburg Mint" to R.string.country_germany,
+    "Munich" to R.string.country_germany,
+    "State Mint of Karlsruhe / State Mints of Baden-Württemberg" to R.string.country_germany,
+    "State Mint of Stuttgart / State Mints of Baden-Württemberg" to R.string.country_germany,
+    "Croatian Mint" to R.string.country_croatia,
+    "Imprensa Nacional - Casa da Moeda" to R.string.country_portugal,
+    "Irish Mint" to R.string.country_ireland,
+    "Kremnica" to R.string.country_slovakia,
+    "Lithuanian Mint" to R.string.country_lithuania,
+    "Mint of Finland" to R.string.country_finland,
+    "Mint of Poland" to R.string.country_poland,
+    "Monnaie de Paris" to R.string.country_france,
+    "National Mint of the Bank of Greece" to R.string.country_greece,
+    "Rome" to R.string.country_italy,
+    "Royal Dutch Mint" to R.string.country_netherlands,
+    "Royal Mint" to R.string.country_united_kingdom,
+    "Royal Mint of Belgium" to R.string.country_belgium,
+    "Royal Mint of Madrid" to R.string.country_spain,
 )
 
 /** Paese della zecca; il testo grezzo se non è in tabella. */
-fun mintCountry(raw: String): String = MINT_COUNTRY[raw] ?: raw
+fun mintCountry(raw: String): String = MINT_COUNTRY[raw]?.let { str(it) } ?: raw
 
 /** `true` se [raw] ha un paese in tabella (per i test sul dataset). */
 internal fun isKnownMint(raw: String): Boolean = raw in MINT_COUNTRY

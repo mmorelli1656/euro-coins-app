@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.text.WithTexts
 import com.michele.eurocoins.ui.regular.matchesDenomination
 import java.io.File
 import kotlinx.serialization.decodeFromString
@@ -9,7 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-class RegularDenominationRowsTest {
+class RegularDenominationRowsTest : WithTexts() {
 
     private val all: List<RegularIssueSeries> = Json { ignoreUnknownKeys = true }
         .decodeFromString<List<RegularIssueSeriesJson>>(File("src/main/assets/regular_issues.json").readText())

@@ -5,12 +5,13 @@ import com.michele.eurocoins.data.backup.BackupFile
 import com.michele.eurocoins.data.backup.BackupItem
 import com.michele.eurocoins.data.backup.RegularBackupItem
 import com.michele.eurocoins.data.backup.contents
+import com.michele.eurocoins.text.WithTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** Cosa dice il dialog di ripristino: monete distinte per catalogo e totale, come il Reset. */
-class BackupContentsTest {
+class BackupContentsTest : WithTexts() {
 
     private fun item(coinKey: String, quality: String = "STANDARD") = BackupItem(
         coinKey = coinKey, quality = quality, anno = 2012, paese = "Italia", tema = "X", addedAt = 1L,

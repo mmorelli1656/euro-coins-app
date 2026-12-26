@@ -1,5 +1,7 @@
 package com.michele.eurocoins.data
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -70,19 +72,19 @@ private class GoalTarget(val label: String, val progress: Progress, val go: Badg
 
 private fun goalTarget(goal: Goal, stats: CollectionStats): GoalTarget? = when (goal.kind) {
     GoalKind.COUNTRY -> stats.commemorativeCountries.firstOrNull { it.paese == goal.key }?.let {
-        GoalTarget("Complete ${it.name}", it.progress, BadgeTarget.Milestone(MilestoneTarget.CommemorativeCountry(it.paese)))
+        GoalTarget(str(R.string.goal_complete, it.name), it.progress, BadgeTarget.Milestone(MilestoneTarget.CommemorativeCountry(it.paese)))
     }
     GoalKind.YEAR -> goal.key.toIntOrNull()?.let { year ->
         stats.years.firstOrNull { it.anno == year }?.let {
-            GoalTarget("Complete $year", it.progress, BadgeTarget.Milestone(MilestoneTarget.Year(year, jointOnly(stats, year))))
+            GoalTarget(str(R.string.goal_complete, year.toString()), it.progress, BadgeTarget.Milestone(MilestoneTarget.Year(year, jointOnly(stats, year))))
         }
     }
     GoalKind.SERIES -> stats.seriesStats.firstOrNull { it.key == goal.key }?.let {
-        GoalTarget("Complete ${it.label}", it.progress, BadgeTarget.Milestone(MilestoneTarget.RegularCountry(it.paese, it.number)))
+        GoalTarget(str(R.string.goal_complete, it.label), it.progress, BadgeTarget.Milestone(MilestoneTarget.RegularCountry(it.paese, it.number)))
     }
     // Le monete di un obiettivo sono le commemorative possedute (le Regular hanno il loro catalogo).
     GoalKind.COINS -> goal.key.toIntOrNull()?.let { target ->
-        GoalTarget("Reach $target coins", Progress(stats.commemorative.owned.coerceAtMost(target), target), BadgeTarget.AllMissing)
+        GoalTarget(str(R.string.goal_reach, target), Progress(stats.commemorative.owned.coerceAtMost(target), target), BadgeTarget.AllMissing)
     }
 }
 
@@ -114,7 +116,7 @@ fun goalOptions(kind: GoalKind, stats: CollectionStats, existing: List<Goal>): L
             val total = stats.commemorative.total
             generateSequence((owned / COIN_STEP + 1) * COIN_STEP) { it + COIN_STEP }
                 .takeWhile { it <= total }.take(COIN_CHOICES).toList()
-                .map { option(it.toString(), "$it coins", Progress(owned, it)) }
+                .map { option(it.toString(), str(R.string.goal_coins, it), Progress(owned, it)) }
         }
     }
 }

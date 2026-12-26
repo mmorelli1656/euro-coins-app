@@ -1,5 +1,8 @@
 package com.michele.eurocoins.data
 
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.serialization.Serializable
 
 /**
@@ -11,7 +14,7 @@ import kotlinx.serialization.Serializable
  * `CollectionItem`/`RegularCollectionItem`, che usano il proprio `TypeConverter` a stringa.
  */
 @Serializable
-enum class CoinQuality(val label: String) {
+enum class CoinQuality(@param:StringRes private val labelRes: Int) {
     /**
      * "Finitura non indicata" (2026-12-19, mockup approvato): la voce che crea il tocco della Simple mode, dove
      * l'utente ha detto solo "ce l'ho". Fa il paio con [NO_YEAR] e [NO_MINT]. Prima il tocco salvava Standard, una
@@ -20,11 +23,13 @@ enum class CoinQuality(val label: String) {
      * (Shine, filtri "Owned quality", medaglie), non compare tra le colonne delle tirature. Prima costante, così
      * nei pannelli e nelle card viene prima delle finiture vere (come "No year" tra gli anni).
      */
-    NO_FINISH("No finish"),
-    STANDARD("Standard"),
-    BU("BU"),
-    PROOF("Proof"),
+    NO_FINISH(R.string.quality_no_finish),
+    STANDARD(R.string.quality_standard),
+    BU(R.string.quality_bu),
+    PROOF(R.string.quality_proof),
     ;
+
+    val label: String get() = str(labelRes)
 
     companion object {
         /** Le finiture vere, nell'ordine dei pannelli e delle tirature: tutte tranne [NO_FINISH]. */
