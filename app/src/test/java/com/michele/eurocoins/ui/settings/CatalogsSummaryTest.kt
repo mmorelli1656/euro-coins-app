@@ -5,15 +5,15 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
- * La riga "Microstates, start tab and German mints" delle Impostazioni: il titolo dice cosa c'è dentro e, SOLO se
- * qualcosa è nascosto, una riga sotto lo dice (cambia ciò che si vede e i totali).
+ * La riga "Catalogs" delle Impostazioni: il sottotitolo dice cosa c'è dentro e, SOLO se
+ * qualcosa è nascosto, dice quello (cambia ciò che si vede e i totali).
  */
 class CatalogsSummaryTest {
 
     @Test
-    fun theTitleNamesWhatIsInsideAndIsTheSameForFreeAndPro() {
+    fun theSubtitleNamesWhatIsInsideAndIsTheSameForFreeAndPro() {
         // Le zecche si nominano anche da Free (bloccate): è l'unico posto dove si scopre che esistono.
-        assertEquals("Microstates, start tab and German mints", CATALOGS_ROW_TITLE)
+        assertEquals("Microstates, start tab, mints", CATALOGS_ROW_TEXT)
     }
 
     @Test

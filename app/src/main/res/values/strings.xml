@@ -573,7 +573,8 @@
     <string name="badge_pocket_text">Add a coin you got for its face value or less, like a 2 euro from your change. Price it at €2.00 or less.</string>
     <string name="badge_hunter">ΕΥΡΩ hunter</string>
     <string name="badge_hunter_text">Find all eight Greek 2002 coins with a letter in the star (E, F or S): the whole EFS series.</string>
-    <string name="badges_earned">%1$s of %2$s earned. Tap one for details.</string>
+    <string name="badges_earned">%1$s of %2$s earned</string>
+    <string name="tap_badge">**Tap** a badge for details.</string>
     <string name="badge_cell_earned">earned</string>
     <string name="badge_cell_not_yet">not yet, %1$s</string>
     <string name="badge_earned">Earned</string>
@@ -598,21 +599,20 @@
         <item quantity="one">spare coin</item>
         <item quantity="other">spare coins</item>
     </plurals>
-    <string name="see_all">See all</string>
     <plurals name="spare_count">
         <item quantity="one">%1$s spare</item>
         <item quantity="other">%1$s spare</item>
     </plurals>
-    <string name="no_duplicates">No duplicates.</string>
+    <string name="no_duplicates">No duplicates yet. Identical coins you add show up here.</string>
 
     <!-- MilestonesCard -->
     <string name="goals_empty">Set a goal for yourself, like completing a country.</string>
     <string name="new_milestone">New milestone</string>
     <string name="goals_max">Up to %1$s at a time. Remove one to add another.</string>
     <string name="goal_suggested">Suggested: Complete %1$s</string>
-    <plurals name="goal_to_go_tap">
-        <item quantity="one">%1$s to go. Tap to add it.</item>
-        <item quantity="other">%1$s to go. Tap to add it.</item>
+    <plurals name="goal_left">
+        <item quantity="one">%1$s to go</item>
+        <item quantity="other">%1$s to go</item>
     </plurals>
     <string name="goal_done">Done · well played</string>
     <plurals name="goal_to_go">
@@ -639,13 +639,13 @@
     <string name="stats_pro">Statistics is part of Pro</string>
     <string name="stats_pro_text">Your collection in numbers.</string>
     <string name="stats_of_coins">of %1$s coins · %2$s</string>
-    <string name="progress_hint">Closest first. Tap one to see what\'s missing.</string>
+    <string name="progress_hint">Closest to complete first.</string>
     <string name="show_all_years">Show all %1$s years</string>
     <string name="show_all_countries">Show all %1$s countries</string>
     <string name="show_fewer">Show fewer</string>
     <string name="progress_complete">%1$s / %2$s · complete</string>
     <string name="progress_missing">%1$s / %2$s · %3$s missing</string>
-    <string name="finishes_hint">Commemorative coins by finish. Tap to see them.</string>
+    <string name="finishes_hint">Your commemorative coins, by finish.</string>
     <string name="finishes_note">A coin can have more than one finish.</string>
     <string name="finish_share">%1$s%% of your %2$s</string>
     <string name="none_yet">None yet</string>
@@ -656,31 +656,28 @@
     <string name="per_year">Per year, from %1$s items with a price and a date.</string>
 
     <!-- CatalogSettingsScreen -->
-    <string name="catalogs_row">Microstates, start tab and German\u00A0mints</string>
+    <string name="catalogs_row">Microstates, start tab, mints</string>
     <string name="micro_hidden_both">Microstates hidden in both</string>
     <string name="micro_hidden_commemorative">Microstates hidden in Commemorative</string>
     <string name="micro_hidden_regular">Microstates hidden in Regular Issues</string>
     <string name="mints_hidden">German mints hidden</string>
     <string name="catalogs">Catalogs</string>
     <string name="show_mints">Show mints</string>
-    <string name="show_mints_text">Mint letters on German coins</string>
-    <string name="mints_note_pro">Record which mint (A, D, F, G, J) each coin comes from and see mintages by mint. Hiding it keeps what you saved.</string>
-    <string name="mints_note_free">Record which mint (A, D, F, G, J) each coin comes from and see mintages by mint. Go Pro to unlock.</string>
+    <string name="show_mints_text">Record the mint (A, D, F, G, J) and see its mintages.</string>
+    <string name="show_mints_text_pro">Record the mint (A, D, F, G, J) and see its mintages. Hiding this keeps your data.</string>
 
     <!-- SettingsScreen -->
     <string name="section_account">Account and backup</string>
     <string name="simple_mode">Simple mode</string>
-    <string name="simple_mode_text">Only track which coins you have</string>
-    <string name="simple_mode_info">One tap adds or removes a coin. Turn it off to add **finish, year, price and date**.</string>
+    <string name="simple_mode_text">One tap adds or removes a coin, without **finish, year, price and date**</string>
     <string name="appearance">Appearance</string>
-    <string name="rotate_coins">Rotate home coins</string>
-    <string name="rotate_coins_text">Shows a different set of coins on the home screen every day.</string>
+    <string name="rotate_coins">Different coins every day</string>
+    <string name="rotate_coins_text">On the home screen</string>
     <string name="theme">Theme</string>
     <string name="language_title">Language</string>
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colors</string>
-    <string name="danger_zone">Danger zone</string>
     <string name="skip">Skip</string>
     <string name="next">Next</string>
     <string name="reset_question">Reset collection?</string>
@@ -689,7 +686,6 @@
     <string name="hide_microstates">Hide microstates</string>
     <string name="hide_microstates_text">Andorra, Monaco, San Marino, Vatican</string>
     <string name="default_tab">Default tab</string>
-    <string name="default_tab_text">Opens first in %1$s</string>
     <string name="developer">Developer</string>
     <string name="debug_only">Debug only</string>
     <string name="pro_source">Pro source</string>
@@ -717,10 +713,10 @@
     </plurals>
     <string name="reset_backup_old">Anything added since your last backup on %1$s can\'t be restored.</string>
     <string name="reset_no_backup">There\'s no backup on Google Drive, so this can\'t be undone.</string>
-    <string name="csv_row_text">Your collection as a spreadsheet</string>
     <string name="debug_free">Free</string>
 
     <!-- SettingsViewModel -->
+    <string name="csv_row_text">Your collection as a spreadsheet</string>
     <string name="csv_failed">Couldn\'t save the file. Try again.</string>
     <plurals name="csv_saved">
         <item quantity="one">Saved %1$s entry.</item>
@@ -850,7 +846,7 @@
     <string name="hide_steps">Hide the steps</string>
     <string name="show_steps">Show the steps</string>
     <string name="also_using">Also using the euro</string>
-    <string name="also_using_text">4 countries use the euro and mint their own coins under agreements with the EU. They are not euro area members. Tap one for its details.</string>
+    <string name="also_using_text">4 countries use the euro and mint their own coins under agreements with the EU. They are not euro area members.</string>
     <string name="compare_maps">Compare the old and the new map</string>
     <string name="hide_maps">Hide the maps</string>
     <string name="show_maps">Show the maps</string>

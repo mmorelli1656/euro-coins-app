@@ -1,10 +1,13 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import com.michele.eurocoins.ui.components.TapHint
+import com.michele.eurocoins.ui.components.ExpandArrow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -30,11 +33,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,11 +45,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -60,7 +57,6 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.flagEmojiForIsoCode
-import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.detail.DetailCard
 import com.michele.eurocoins.ui.detail.SourceCredits
@@ -100,7 +96,7 @@ internal fun CoinsTab() {
     }
 }
 
-/** Titolo di una card: 20 sp Bold nel colore del testo, come i titoli di sezione delle Impostazioni. */
+/** Titolo di una card: 20 sp Bold nel colore del testo. */
 @Composable
 internal fun InsightsTitle(text: String) {
     Text(text = text, style = sansTitleMedium().copy(fontSize = 20.sp, fontWeight = FontWeight.Bold))
@@ -128,7 +124,7 @@ private fun JoiningCard() {
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable { roadOpen = !roadOpen }
+                    .clickable(role = Role.Button) { roadOpen = !roadOpen }
                     .heightIn(min = 32.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -136,11 +132,7 @@ private fun JoiningCard() {
                     Text(ROAD_YEARS, style = sansTitleMedium())
                     Body(ROAD_TEXT)
                 }
-                Icon(
-                    imageVector = Icons.Filled.ExpandMore,
-                    contentDescription = if (roadOpen) str(R.string.hide_steps) else str(R.string.show_steps),
-                    modifier = Modifier.rotate(chevronAngle(roadOpen)),
-                )
+                ExpandArrow(roadOpen, contentDescription = if (roadOpen) str(R.string.hide_steps) else str(R.string.show_steps))
             }
             Reveal(roadOpen) {
                 ROAD_STEPS.forEach { step ->
@@ -195,6 +187,7 @@ private fun AgreementCard() {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
+        TapHint(str(R.string.tap_country), Modifier.padding(top = 4.dp))
         CountryGrid(
             items = EURO_AGREEMENTS.map { it.iso to it.name },
             selected = selected,
@@ -280,7 +273,7 @@ private fun CountryItem(iso: String, name: String, selected: Boolean, onClick: (
             .heightIn(min = 40.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable { onClick(iso) }
+            .clickable(role = Role.Button) { onClick(iso) }
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -303,16 +296,12 @@ private fun CommonSideCompare() {
             .padding(top = 8.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.secondaryContainer)
-            .clickable { open = !open }
+            .clickable(role = Role.Button) { open = !open }
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(str(R.string.compare_maps), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Icon(
-            imageVector = Icons.Filled.ExpandMore,
-            contentDescription = if (open) str(R.string.hide_maps) else str(R.string.show_maps),
-            modifier = Modifier.rotate(chevronAngle(open)),
-        )
+        ExpandArrow(open, contentDescription = if (open) str(R.string.hide_maps) else str(R.string.show_maps))
     }
     Reveal(open) {
         Row(
@@ -328,28 +317,6 @@ private fun CommonSideCompare() {
             text = COMMON_SIDE_TEXT,
             style = justifiedStyle(),
             modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-        )
-    }
-}
-
-/**
- * L'invito a toccare sotto il titolo di History e di Coins (2026-11-01, mockup approvato): bandiere e monete sembrano testo
- * fisso, e "Tap" in una frase grigia non si notava. Su una riga sua, con l'icona del dito e "Tap" in grassetto nel colore
- * primario, il resto in grigio come il sottotesto. Le bandiere e le monete restano senza riquadro (21 bordi sarebbero troppo).
- */
-@Composable
-private fun TapHint(text: String, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(
-            imageVector = Icons.Outlined.TouchApp,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(
-            text = markedText(text, SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
@@ -375,13 +342,6 @@ internal fun Reveal(visible: Boolean, content: @Composable ColumnScope.() -> Uni
     ) {
         Column(content = content)
     }
-}
-
-/** La freccia gira con la stessa durata del contenuto che apre. */
-@Composable
-private fun chevronAngle(open: Boolean): Float {
-    val angle by animateFloatAsState(if (open) 180f else 0f, tween(200, easing = FastOutSlowInEasing), label = "chevron")
-    return angle
 }
 
 @Composable
@@ -490,7 +450,7 @@ private fun CoinChoice(taglio: String, selected: Boolean, onClick: () -> Unit, m
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

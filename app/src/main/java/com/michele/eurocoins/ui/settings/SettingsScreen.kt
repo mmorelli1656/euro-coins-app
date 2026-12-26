@@ -2,10 +2,16 @@ package com.michele.eurocoins.ui.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Tab
 import androidx.compose.material.icons.outlined.TableView
+import androidx.compose.material.icons.outlined.VisibilityOff
 import com.michele.eurocoins.R
-import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.data.collectionCsvFileName
@@ -33,9 +39,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,12 +48,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -68,7 +67,8 @@ import com.michele.eurocoins.ui.components.PillSegmented
 import com.michele.eurocoins.ui.components.DialogTitle
 import com.michele.eurocoins.ui.components.DialogWarning
 import com.michele.eurocoins.ui.components.coinsText
-import com.michele.eurocoins.ui.components.InfoNote
+import com.michele.eurocoins.ui.components.OpensArrow
+import com.michele.eurocoins.ui.components.ProPill
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -85,7 +85,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
@@ -96,7 +95,6 @@ import com.michele.eurocoins.ui.backup.BackupSection
 import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.ui.backup.BackupUiState
 import com.michele.eurocoins.ui.backup.BackupViewModel
-import com.michele.eurocoins.ui.backup.SettingsCard
 import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.text.AppLanguage
@@ -185,8 +183,9 @@ fun SettingsScreen(
                 spot = headerSpotFor(collectionSpot),
                 modifier = Modifier.onGloballyPositioned { collectionTop = it.positionInParent().y.roundToInt() },
             ) { SectionHeader(str(R.string.collection)) }
-            TourSpotBox(collectionSpot) {
-                SettingsCard {
+            SettingsGroup {
+                // Il percorso guidato evidenzia SOLO questa riga: Cataloghi e CSV, nella stessa card, porterebbero fuori.
+                TourSpotBox(collectionSpot) {
                     SwitchRow(
                         // "Simple mode" e non più "Quick add" (2026-12-19, mockup approvato): è una modalità vera, il
                         // pannello dei dettagli non si apre più. La chiave salvata resta `quick_add`.
@@ -194,66 +193,54 @@ fun SettingsScreen(
                         subtitle = str(R.string.simple_mode_text),
                         checked = quickAdd,
                         onCheckedChange = settingsViewModel::setQuickAdd,
-                    )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                    // Cosa cambia, dentro la card perché spiega l'interruttore; i dettagli nominati uno per uno ("details"
-                    // da solo non lo dice).
-                    InfoNote(
-                        text = markedText(
-                            str(R.string.simple_mode_info),
-                            SpanStyle(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface),
-                        ),
-                        verticalAlignment = Alignment.Top,
+                        icon = Icons.Outlined.CheckCircle,
                     )
                 }
-            }
-            Spacer(Modifier.height(10.dp))
-            TourSpotBox(otherSpot) {
-                ExportCsvRow(
-                    isPro = isPro,
-                    message = exportMessage,
-                    onClick = {
-                        when {
-                            !isPro -> csvProPrompt = true
-                            owned.total == 0 -> settingsViewModel.showExportMessage(
-                                ExportMessage(str(R.string.add_coins_first), isError = false),
-                            )
-                            else -> {
-                                settingsViewModel.showExportMessage(null)
-                                exportLauncher.launch(collectionCsvFileName(LocalDate.now()))
-                            }
-                        }
-                    },
-                )
+                TourSpotBox(otherSpot) {
+                    Column {
+                        RowDivider()
+                        // Microstati, scheda iniziale e zecche tedesche stanno in una sottopagina: si toccano una volta sola.
+                        ActionRow(
+                            icon = Icons.Outlined.AutoStories,
+                            title = str(R.string.catalogs),
+                            subtitle = catalogsHiddenNote(
+                                hideCommemorative = hideCommemorativeMicrostates,
+                                hideRegular = hideRegularMicrostates,
+                                // Senza Pro la funzione si vede sempre (bloccata): "nascosta" vale solo con il Pro.
+                                germanMintsHidden = isPro && !showMints,
+                            ) ?: CATALOGS_ROW_TEXT,
+                            onClick = onCatalogsClick,
+                        ) { OpensArrow() }
+                        RowDivider()
+                        // L'esito ("Saved 298 entries.") prende il posto del sottotitolo.
+                        ActionRow(
+                            icon = Icons.Outlined.TableView,
+                            title = str(R.string.pro_csv_title),
+                            subtitle = exportMessage?.text ?: str(R.string.csv_row_text),
+                            subtitleIsError = exportMessage?.isError == true,
+                            announceSubtitle = true,
+                            onClick = {
+                                when {
+                                    !isPro -> csvProPrompt = true
+                                    owned.total == 0 -> settingsViewModel.showExportMessage(
+                                        ExportMessage(str(R.string.add_coins_first), isError = false),
+                                    )
+                                    else -> {
+                                        settingsViewModel.showExportMessage(null)
+                                        exportLauncher.launch(collectionCsvFileName(LocalDate.now()))
+                                    }
+                                }
+                            },
+                        ) { if (isPro) OpensArrow() else ProPill() }
+                    }
+                }
             }
 
             TourSpotBox(otherSpot) {
                 Column {
-                    // Microstati, scheda iniziale e zecche tedesche stanno in una sottopagina (controlli che si toccano una volta
-                    // sola): qui una riga che dice COSA c'è dentro, e solo se qualcosa è nascosto lo dice sotto.
-                    SectionHeader(str(R.string.catalogs))
-                    CatalogsRow(
-                        hiddenNote = catalogsHiddenNote(
-                            hideCommemorative = hideCommemorativeMicrostates,
-                            hideRegular = hideRegularMicrostates,
-                            // Senza Pro la funzione si vede sempre (bloccata): "nascosta" vale solo con il Pro.
-                            germanMintsHidden = isPro && !showMints,
-                        ),
-                        onClick = onCatalogsClick,
-                    )
-
                     SectionHeader(str(R.string.appearance))
-                    SettingsCard {
-                        // Stesso ordine delle sezioni dei cataloghi: prima l'interruttore, poi il selettore a segmenti.
-                        SwitchRow(
-                            title = str(R.string.rotate_coins),
-                            subtitle = str(R.string.rotate_coins_text),
-                            checked = rotateHomeCoins,
-                            onCheckedChange = settingsViewModel::setRotateHomeCoins,
-                        )
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(str(R.string.theme), style = MaterialTheme.typography.titleMedium)
+                    SettingsGroup {
+                        ChoiceRow(Icons.Outlined.DarkMode, str(R.string.theme)) {
                             // Ordine Auto, Light, Dark = ordine dell'enum; "Auto" segue il telefono.
                             SegmentedChoice(
                                 options = ThemeMode.entries,
@@ -262,9 +249,8 @@ fun SettingsScreen(
                                 onSelect = settingsViewModel::setThemeMode,
                             )
                         }
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(str(R.string.language_title), style = MaterialTheme.typography.titleMedium)
+                        RowDivider()
+                        ChoiceRow(Icons.Outlined.Language, str(R.string.language_title)) {
                             SegmentedChoice(
                                 options = AppLanguage.entries,
                                 selected = AppLanguage.fromCode(language) ?: AppLanguage.ENGLISH,
@@ -272,6 +258,14 @@ fun SettingsScreen(
                                 onSelect = settingsViewModel::setLanguage,
                             )
                         }
+                        RowDivider()
+                        SwitchRow(
+                            title = str(R.string.rotate_coins),
+                            subtitle = str(R.string.rotate_coins_text),
+                            checked = rotateHomeCoins,
+                            onCheckedChange = settingsViewModel::setRotateHomeCoins,
+                            icon = Icons.Outlined.Autorenew,
+                        )
                     }
 
                     // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.
@@ -286,8 +280,21 @@ fun SettingsScreen(
                         )
                     }
 
-                    SectionHeader(str(R.string.danger_zone))
-                    ResetRow(owned = owned, onClick = { confirmReset = true })
+                    // In fondo e da sola, senza titolo: "Zona pericolosa" gridava, e la conferma protegge già. Niente freccia:
+                    // è un'azione, non una pagina.
+                    Spacer(Modifier.height(24.dp))
+                    val hasCoins = owned.total > 0
+                    SettingsGroup {
+                        ActionRow(
+                            icon = Icons.Outlined.Delete,
+                            title = str(R.string.reset_collection),
+                            // Solo il totale: il dettaglio per sezione sta nel dialog di conferma.
+                            subtitle = if (hasCoins) plural(R.plurals.reset_count, owned.total) else str(R.string.collection_empty_now),
+                            destructive = true,
+                            enabled = hasCoins,
+                            onClick = { confirmReset = true },
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -354,27 +361,12 @@ fun SettingsScreen(
 
 }
 
-@Composable
-internal fun SectionHeader(
-    title: String,
-    first: Boolean = false,
-) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp, lineHeight = 26.sp),
-        // Neutro: il colore primario è riservato agli elementi interattivi, i titoli non devono sembrarlo.
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.padding(start = 4.dp, top = if (first) 4.dp else 24.dp, bottom = 8.dp),
-    )
-}
-
 /**
  * Card di un catalogo (Commemorative o Regular Issues): interruttore dei microstati e scheda che si
  * apre per prima. Le due card sono identiche nella forma, cambiano solo le opzioni del selettore.
  */
 @Composable
 internal fun <T> CatalogCard(
-    catalogName: String,
     hideMicrostates: Boolean,
     onHideMicrostatesChange: (Boolean) -> Unit,
     options: List<T>,
@@ -382,21 +374,16 @@ internal fun <T> CatalogCard(
     label: (T) -> String,
     onSelect: (T) -> Unit,
 ) {
-    SettingsCard {
+    SettingsGroup {
         SwitchRow(
             title = str(R.string.hide_microstates),
             subtitle = str(R.string.hide_microstates_text),
             checked = hideMicrostates,
             onCheckedChange = onHideMicrostatesChange,
+            icon = Icons.Outlined.VisibilityOff,
         )
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(str(R.string.default_tab), style = MaterialTheme.typography.titleMedium)
-            Text(
-                str(R.string.default_tab_text, catalogName),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        RowDivider()
+        ChoiceRow(Icons.Outlined.Tab, str(R.string.default_tab)) {
             SegmentedChoice(options = options, selected = selected, label = label, onSelect = onSelect)
         }
     }
@@ -442,7 +429,7 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
         Surface(
             shape = RoundedCornerShape(50),
             color = MaterialTheme.colorScheme.secondaryContainer,
-            modifier = Modifier.padding(start = 10.dp, top = 16.dp),
+            modifier = Modifier.padding(start = 10.dp, top = 14.dp),
         ) {
             Text(
                 str(R.string.debug_only),
@@ -501,7 +488,7 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            OpensArrow()
         }
     }
 }
@@ -624,79 +611,6 @@ private fun ProCard(
     }
 }
 
-/** Riga distruttiva: bordo e testo in colore d'errore; il tocco apre la conferma, non cancella. */
-@Composable
-private fun ResetRow(owned: OwnedCounts, onClick: () -> Unit) {
-    val error = MaterialTheme.colorScheme.error
-    val shape = RoundedCornerShape(14.dp)
-    val enabled = owned.total > 0
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else 0.5f)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .border(1.dp, error, shape)
-            .clickable(enabled = enabled, onClick = onClick)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Icon(Icons.Filled.Delete, contentDescription = null, tint = error)
-        Column(modifier = Modifier.weight(1f)) {
-            Text(str(R.string.reset_collection), style = MaterialTheme.typography.titleMedium, color = error)
-            Text(
-                // Solo il totale: il dettaglio per sezione ("2 commemorative coins and 4 Regular Issues coins") sta nel dialog di conferma.
-                if (enabled) plural(R.plurals.reset_count, owned.total) else str(R.string.collection_empty_now),
-                style = MaterialTheme.typography.bodyMedium,
-                color = error,
-            )
-        }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = error)
-    }
-}
-
-/** Riga con titolo, spiegazione e interruttore (stessa resa per tutte le opzioni on/off). */
-@Composable
-internal fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    /** false = bloccato (opzione del Pro senza Pro): attenuato e non toccabile. */
-    enabled: Boolean = true,
-) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(modifier = Modifier.weight(1f).alpha(if (enabled) 1f else 0.6f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        // Colori espliciti: l'outline del tema scuro (34351F) è quasi uguale alla card, quindi da spento bordo e pallino usano onSurfaceVariant e la traccia lo sfondo.
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            enabled = enabled,
-            thumbContent = if (checked) {
-                { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
-            } else {
-                null
-            },
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                checkedIconColor = MaterialTheme.colorScheme.primary,
-                uncheckedTrackColor = MaterialTheme.colorScheme.background,
-                uncheckedThumbColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                uncheckedBorderColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        )
-    }
-}
-
 /**
  * Cosa dire sul backup nel dialog del Reset: se la collezione si potrà ripristinare e da quando.
  * Il Reset non tocca Drive, ma il suo effetto dipende da quanto il backup è aggiornato. Niente consigli
@@ -725,94 +639,6 @@ internal fun resetBackupNote(state: BackupUiState, coins: Int = 2): String {
  */
 internal fun resetBackupNoteIsWarning(state: BackupUiState): Boolean =
     state.account == null || state.localStatus != BackupStatus.UpToDate
-
-/** Riga che apre la sottopagina dei cataloghi: la frase del contenuto, l'avviso se qualcosa è nascosto e la freccia. */
-@Composable
-private fun CatalogsRow(hiddenNote: String?, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-            .padding(14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(CATALOGS_ROW_TITLE, style = MaterialTheme.typography.titleMedium)
-            hiddenNote?.let {
-                Text(
-                    text = it,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/**
- * Riga "Export to CSV" (2026-12-19, mockup approvato): card a sé sotto quella di Simple mode, come la riga di Catalogs.
- * Con il Pro la freccia (apre il "Salva con nome"); senza, la pillola menta "Pro" con il lucchetto e il tocco apre
- * l'invito. L'esito ("Saved 298 entries.") sta sotto la card, in rosso solo se il salvataggio è fallito.
- */
-@Composable
-private fun ExportCsvRow(isPro: Boolean, message: ExportMessage?, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
-    val colors = MaterialTheme.colorScheme
-    Column {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(colors.surface)
-                .clickable(onClick = onClick)
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Icon(
-                Icons.Outlined.TableView,
-                contentDescription = null,
-                tint = if (isPro) colors.primary else colors.onSurfaceVariant,
-            )
-            Column(modifier = Modifier.weight(1f)) {
-                Text(str(R.string.pro_csv_title), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = str(R.string.csv_row_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            if (isPro) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = colors.onSurfaceVariant)
-            } else {
-                Row(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(colors.secondaryContainer)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
-                    Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(14.dp), tint = colors.onSecondaryContainer)
-                    Text("Pro", style = MaterialTheme.typography.labelLarge, color = colors.onSecondaryContainer)
-                }
-            }
-        }
-        message?.let {
-            Text(
-                text = it.text,
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (it.isError) colors.error else colors.onSurfaceVariant,
-                modifier = Modifier.padding(start = 4.dp, top = 6.dp),
-            )
-        }
-    }
-}
 
 private val DebugProMode.label: String
     get() = when (this) {

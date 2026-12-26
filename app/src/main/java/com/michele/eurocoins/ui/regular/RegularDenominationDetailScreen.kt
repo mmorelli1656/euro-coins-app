@@ -49,7 +49,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -395,7 +394,7 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
             InfoNote(
                 text = str(R.string.mintages_missing),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                horizontalArrangement = Arrangement.Center,
+                textAlign = TextAlign.Center,
             )
         }
         if (distinctYears > 1) {
@@ -404,8 +403,6 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 4.dp),
             ) {
                 Text(str(R.string.view_by_year))
-                Spacer(Modifier.width(4.dp))
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
             }
         }
         HorizontalDivider(

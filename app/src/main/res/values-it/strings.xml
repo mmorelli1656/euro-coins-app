@@ -574,7 +574,8 @@
     <string name="badge_pocket_text">Aggiungi una moneta avuta al valore facciale o meno, come un 2 euro dal resto. Segna 2,00 € o meno.</string>
     <string name="badge_hunter">Caccia a ΕΥΡΩ</string>
     <string name="badge_hunter_text">Trova le otto monete greche del 2002 con la lettera nella stella (E, F o S): tutta la serie EFS.</string>
-    <string name="badges_earned">%1$s su %2$s ottenute. Toccane una per i dettagli.</string>
+    <string name="badges_earned">%1$s su %2$s ottenute</string>
+    <string name="tap_badge">**Tocca** una medaglia per i dettagli.</string>
     <string name="badge_cell_earned">ottenuta</string>
     <string name="badge_cell_not_yet">non ancora, %1$s</string>
     <string name="badge_earned">Ottenuta</string>
@@ -599,21 +600,20 @@
         <item quantity="one">doppione</item>
         <item quantity="other">doppioni</item>
     </plurals>
-    <string name="see_all">Vedi tutti</string>
     <plurals name="spare_count">
         <item quantity="one">%1$s doppione</item>
         <item quantity="other">%1$s doppioni</item>
     </plurals>
-    <string name="no_duplicates">Nessun doppione.</string>
+    <string name="no_duplicates">Nessun doppione. Le monete uguali che aggiungi compaiono qui.</string>
 
     <!-- MilestonesCard -->
     <string name="goals_empty">Scegli un obiettivo, come completare un paese.</string>
     <string name="new_milestone">Nuovo obiettivo</string>
     <string name="goals_max">Massimo %1$s insieme. Togline uno per aggiungerne un altro.</string>
     <string name="goal_suggested">Prossimo passo: completa %1$s</string>
-    <plurals name="goal_to_go_tap">
-        <item quantity="one">Ne manca %1$s. Tocca per aggiungerlo.</item>
-        <item quantity="other">Ne mancano %1$s. Tocca per aggiungerlo.</item>
+    <plurals name="goal_left">
+        <item quantity="one">Ne manca %1$s</item>
+        <item quantity="other">Ne mancano %1$s</item>
     </plurals>
     <string name="goal_done">Fatto · ottimo lavoro</string>
     <plurals name="goal_to_go">
@@ -640,13 +640,13 @@
     <string name="stats_pro">Le statistiche fanno parte di Pro</string>
     <string name="stats_pro_text">La tua collezione in numeri.</string>
     <string name="stats_of_coins">su %1$s monete · %2$s</string>
-    <string name="progress_hint">Prima i più vicini. Tocca per vedere cosa manca.</string>
+    <string name="progress_hint">Prima i più vicini al completamento.</string>
     <string name="show_all_years">Mostra tutti i %1$s anni</string>
     <string name="show_all_countries">Mostra tutti i %1$s paesi</string>
     <string name="show_fewer">Mostra meno</string>
     <string name="progress_complete">%1$s / %2$s · completo</string>
     <string name="progress_missing">%1$s / %2$s · ancora %3$s</string>
-    <string name="finishes_hint">Commemorative per finitura. Tocca per vederle.</string>
+    <string name="finishes_hint">Le tue commemorative, per finitura.</string>
     <string name="finishes_note">Una moneta può avere più finiture.</string>
     <string name="finish_share">%1$s%% delle tue %2$s</string>
     <string name="none_yet">Ancora nessuna</string>
@@ -657,31 +657,28 @@
     <string name="per_year">Per anno, da %1$s monete con prezzo e data.</string>
 
     <!-- CatalogSettingsScreen -->
-    <string name="catalogs_row">Microstati, scheda iniziale e zecche tedesche</string>
+    <string name="catalogs_row">Microstati, scheda iniziale, zecche</string>
     <string name="micro_hidden_both">Microstati nascosti in entrambi</string>
     <string name="micro_hidden_commemorative">Microstati nascosti nelle Commemorative</string>
     <string name="micro_hidden_regular">Microstati nascosti nelle Ordinarie</string>
     <string name="mints_hidden">Zecche tedesche nascoste</string>
     <string name="catalogs">Cataloghi</string>
     <string name="show_mints">Mostra le zecche</string>
-    <string name="show_mints_text">Lettere di zecca sulle monete tedesche</string>
-    <string name="mints_note_pro">Segna la zecca (A, D, F, G, J) di ogni moneta e vedi le tirature per zecca. Se la nascondi, i dati salvati restano.</string>
-    <string name="mints_note_free">Segna la zecca (A, D, F, G, J) di ogni moneta e vedi le tirature per zecca. Si sblocca con Pro.</string>
+    <string name="show_mints_text">Registra la zecca (A, D, F, G, J) e vedi le tirature.</string>
+    <string name="show_mints_text_pro">Registra la zecca (A, D, F, G, J) e vedi le tirature. Se le nascondi, i dati restano.</string>
 
     <!-- SettingsScreen -->
     <string name="section_account">Account e backup</string>
     <string name="simple_mode">Modalità semplice</string>
-    <string name="simple_mode_text">Segna solo quali monete hai</string>
-    <string name="simple_mode_info">Un tocco aggiunge o toglie una moneta. Spegnila per aggiungere **finitura, anno, prezzo e data**.</string>
+    <string name="simple_mode_text">Un tocco aggiunge o toglie una moneta, senza **finitura, anno, prezzo e data**</string>
     <string name="appearance">Aspetto</string>
-    <string name="rotate_coins">Monete a rotazione</string>
-    <string name="rotate_coins_text">Ogni giorno monete diverse nella schermata iniziale.</string>
+    <string name="rotate_coins">Monete diverse ogni giorno</string>
+    <string name="rotate_coins_text">Nella schermata iniziale</string>
     <string name="theme">Tema</string>
     <string name="language_title">Lingua</string>
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colori</string>
-    <string name="danger_zone">Zona pericolosa</string>
     <string name="skip">Salta</string>
     <string name="next">Avanti</string>
     <string name="reset_question">Azzerare la collezione?</string>
@@ -690,7 +687,6 @@
     <string name="hide_microstates">Nascondi i microstati</string>
     <string name="hide_microstates_text">Andorra, Monaco, San Marino, Vaticano</string>
     <string name="default_tab">Scheda iniziale</string>
-    <string name="default_tab_text">Si apre per prima in %1$s</string>
     <string name="developer">Sviluppatore</string>
     <string name="debug_only">Solo per le prove</string>
     <string name="pro_source">Origine del Pro</string>
@@ -718,10 +714,10 @@
     </plurals>
     <string name="reset_backup_old">Ciò che hai aggiunto dopo l’ultimo backup del %1$s non si può ripristinare.</string>
     <string name="reset_no_backup">Non c’è un backup su Google Drive: non si può tornare indietro.</string>
-    <string name="csv_row_text">La collezione in un foglio di calcolo</string>
     <string name="debug_free">Gratis</string>
 
     <!-- SettingsViewModel -->
+    <string name="csv_row_text">La collezione in un foglio di calcolo</string>
     <string name="csv_failed">File non salvato. Riprova.</string>
     <plurals name="csv_saved">
         <item quantity="one">Salvata %1$s voce.</item>
@@ -851,7 +847,7 @@
     <string name="hide_steps">Nascondi le tappe</string>
     <string name="show_steps">Mostra le tappe</string>
     <string name="also_using">Anche loro usano l’euro</string>
-    <string name="also_using_text">4 paesi usano l’euro e coniano monete proprie per accordo con l’UE. Non fanno parte dell’area euro. Toccane uno per i dettagli.</string>
+    <string name="also_using_text">4 paesi usano l’euro e coniano monete proprie per accordo con l’UE. Non fanno parte dell’area euro.</string>
     <string name="compare_maps">Confronta le due mappe</string>
     <string name="hide_maps">Nascondi le mappe</string>
     <string name="show_maps">Mostra le mappe</string>

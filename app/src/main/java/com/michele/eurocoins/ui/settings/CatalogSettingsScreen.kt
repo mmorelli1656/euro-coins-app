@@ -1,16 +1,15 @@
 package com.michele.eurocoins.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.outlined.Factory
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -21,13 +20,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.backup.SettingsCard
 import com.michele.eurocoins.ui.browse.BrowseMode
-import com.michele.eurocoins.ui.components.InfoNote
+import com.michele.eurocoins.ui.components.ProPill
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.regular.RegularBrowseMode
 import com.michele.eurocoins.ui.theme.appBarColors
@@ -47,19 +44,15 @@ internal fun RegularBrowseMode.settingsLabel(): String = when (this) {
 }
 
 /**
- * Titolo della riga che apre la sottopagina dei cataloghi nelle Impostazioni (variante A del mockup del
- * 2026-10-13): una frase che dice COSA c'è dentro, uguale per Free e Pro (le zecche si nominano anche se sono
- * bloccate: da Free è l'unico posto dove si scopre che esistono). Prima il titolo era "Catalog options", che
- * ripeteva la sezione "Catalogs", e il riepilogo elencava le schede iniziali ("Commemorative: Countries / Regular
- * Issues: Countries"): prolisso e poco utile, la scheda iniziale si cambia una volta sola.
- * Tra "German" e "mints" c'è uno spazio NON separabile (U+00A0): sul telefono la frase va a capo dopo "and" e
- * senza, a capo dopo "German", "mints" restava da solo sulla seconda riga.
+ * Sottotitolo della riga "Catalogs" nelle Impostazioni: dice COSA c'è dentro, uguale per Free e Pro (le zecche si nominano
+ * anche se sono bloccate: da Free è l'unico posto dove si scopre che esistono). Se qualcosa è nascosto lascia il posto a
+ * [catalogsHiddenNote].
  */
-internal val CATALOGS_ROW_TITLE: String get() = str(R.string.catalogs_row)
+internal val CATALOGS_ROW_TEXT: String get() = str(R.string.catalogs_row)
 
 /**
- * Riga di avviso sotto il titolo: SOLO ciò che è nascosto (microstati, zecche tedesche), perché cambia ciò che si
- * vede e i totali. `null` se non è nascosto niente: allora la riga è il solo titolo.
+ * Sottotitolo della riga quando qualcosa è nascosto: SOLO ciò che è nascosto (microstati, zecche tedesche), perché cambia ciò che si
+ * vede e i totali. `null` se non è nascosto niente: allora vale [CATALOGS_ROW_TEXT].
  */
 internal fun catalogsHiddenNote(
     hideCommemorative: Boolean,
@@ -117,7 +110,6 @@ fun CatalogSettingsScreen(
             // i microstati si nascondono in modo indipendente e la scheda iniziale è quella del catalogo.
             SectionHeader(str(R.string.commemorative), first = true)
             CatalogCard(
-                catalogName = str(R.string.commemorative),
                 hideMicrostates = hideCommemorativeMicrostates,
                 onHideMicrostatesChange = settingsViewModel::setHideCommemorativeMicrostates,
                 options = BrowseMode.entries,
@@ -128,7 +120,6 @@ fun CatalogSettingsScreen(
 
             SectionHeader(str(R.string.regular_issues))
             CatalogCard(
-                catalogName = str(R.string.regular_issues),
                 hideMicrostates = hideRegularMicrostates,
                 onHideMicrostatesChange = settingsViewModel::setHideRegularMicrostates,
                 options = RegularBrowseMode.entries,
@@ -138,30 +129,27 @@ fun CatalogSettingsScreen(
             )
 
             // Le zecche tedesche valgono per ENTRAMBI i cataloghi, quindi una card a sé e non dentro una delle due.
-            // Sta qui e non in "Collection" (2026-10-12): come "Hide microstates" mostra o nasconde una parte dei
-            // cataloghi, non è un comportamento come Quick add. Opzione del Pro: senza, bloccata.
+            // Sta qui e non in "Collection" (2026-10-12): come "Hide microstates" mostra o nasconde una parte dei cataloghi.
             SectionHeader(str(R.string.pro_mints))
-            // Da bloccata tutta la card apre il pannello del Pro: la nota dice "Go Pro to unlock." e deve portare da qualche parte.
-            val goPro = LocalProAccess.current.onGoPro
-            SettingsCard(
-                modifier = if (isPro) Modifier else Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClickLabel = str(R.string.go_pro), onClick = goPro),
-            ) {
-                SwitchRow(
-                    title = str(R.string.show_mints),
-                    subtitle = str(R.string.show_mints_text),
-                    // Senza Pro il valore effettivo è sempre "acceso" (la funzione si vede, bloccata, con gli inviti).
-                    checked = showMints || !isPro,
-                    onCheckedChange = settingsViewModel::setShowMints,
-                    enabled = isPro,
-                )
-                InfoNote(
-                    text = if (isPro) {
-                        str(R.string.mints_note_pro)
-                    } else {
-                        str(R.string.mints_note_free)
-                    },
-                    modifier = Modifier.padding(top = 8.dp),
-                )
+            SettingsGroup {
+                if (isPro) {
+                    SwitchRow(
+                        title = str(R.string.show_mints),
+                        subtitle = str(R.string.show_mints_text_pro),
+                        checked = showMints,
+                        onCheckedChange = settingsViewModel::setShowMints,
+                        icon = Icons.Outlined.Factory,
+                    )
+                } else {
+                    // Senza Pro la funzione si vede sempre, bloccata: la riga ha la pillola "Pro" e apre il pannello del Pro.
+                    ActionRow(
+                        icon = Icons.Outlined.Factory,
+                        title = str(R.string.show_mints),
+                        subtitle = str(R.string.show_mints_text),
+                        onClick = LocalProAccess.current.onGoPro,
+                        onClickLabel = str(R.string.go_pro),
+                    ) { ProPill() }
+                }
             }
             Spacer(Modifier.height(24.dp))
         }

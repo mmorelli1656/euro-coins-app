@@ -25,7 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -339,6 +338,6 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
         }
         // "No finish" non ha prezzo (il pannello non lo chiede): niente trattino, che direbbe "manca".
         if (!noFinish) PriceText(coins)
-        if (hasList) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        if (hasList) OpensArrow()
     }
 }

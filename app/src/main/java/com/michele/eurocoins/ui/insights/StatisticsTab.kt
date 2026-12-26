@@ -1,5 +1,9 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.ui.semantics.Role
+import com.michele.eurocoins.ui.components.TapSignSize
+import com.michele.eurocoins.ui.components.ExpandArrow
+import com.michele.eurocoins.ui.components.OpensArrow
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.formatEuro
@@ -36,16 +40,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -68,7 +67,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.ui.components.PillSegmented
-import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.CollectionStats
 import com.michele.eurocoins.data.CoinQuality
@@ -151,8 +149,7 @@ private fun StatisticsCards(
         layout.visible.forEach { card ->
             when (card) {
                 StatsCard.COLLECTION -> YourCollectionCard(stats, onCommemorativeOwned, onRegularOwned)
-                // Senza doppioni la card non esce, come Expenses senza prezzi: non avrebbe niente da aprire.
-                StatsCard.DUPLICATES -> if (!stats.duplicates.isEmpty) DuplicatesCard(stats.duplicates, onDuplicates)
+                StatsCard.DUPLICATES -> DuplicatesCard(stats.duplicates, onDuplicates)
                 StatsCard.PROGRESS -> ProgressCard(stats, onCommemorativeCountry, onRegularCountry, onYear, onValue)
                 StatsCard.MILESTONES -> MilestonesCard(stats, goals, onBadgeGo)
                 StatsCard.BADGES -> BadgesCard(stats.badges, onBadgeGo)
@@ -372,7 +369,7 @@ private fun CatalogRow(name: String, progress: Progress, onOpen: () -> Unit) {
             .fillMaxWidth()
             .padding(top = 6.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(enabled = enabled, onClick = onOpen)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
             .padding(top = 8.dp, bottom = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -383,8 +380,8 @@ private fun CatalogRow(name: String, progress: Progress, onOpen: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Box(modifier = Modifier.size(24.dp)) {
-                if (enabled) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Box(modifier = Modifier.size(TapSignSize)) {
+                if (enabled) OpensArrow()
             }
         }
         StatBar(progress.fraction, Modifier.padding(top = 4.dp))
@@ -476,18 +473,24 @@ private fun ProgressCard(
             shown.forEach { ProgressRow(it) }
         }
         if (!isValues && sorted.size > PROGRESS_SHOWN) {
-            Text(
-                text = if (showAll) str(R.string.show_fewer) else str(if (byOther) R.string.show_all_years else R.string.show_all_countries, sorted.size),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
+            // Si allarga qui sotto: la freccia in giù, a differenza di "See all" della spesa che apre un pannello.
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable(enabled = !LocalLockedStats.current) { showAll = !showAll }
-                    .padding(vertical = 12.dp),
-            )
+                    .clickable(enabled = !LocalLockedStats.current, role = Role.Button) { showAll = !showAll }
+                    .heightIn(min = 48.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (showAll) str(R.string.show_fewer) else str(if (byOther) R.string.show_all_years else R.string.show_all_countries, sorted.size),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                ExpandArrow(showAll, tint = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
@@ -500,7 +503,7 @@ private fun ProgressRow(item: ProgressItem) {
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(onClick = item.onClick)
+            .clickable(role = Role.Button, onClick = item.onClick)
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -516,7 +519,7 @@ private fun ProgressRow(item: ProgressItem) {
             }
             StatBar(p.fraction, Modifier.padding(top = 4.dp))
         }
-        Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        OpensArrow()
     }
 }
 
@@ -575,7 +578,7 @@ private fun FinishRow(quality: CoinQuality, count: Int, ownedCoins: Int, onFinis
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(10.dp))
-            .clickable(enabled = enabled) { onFinish(quality) }
+            .clickable(enabled = enabled, role = Role.Button) { onFinish(quality) }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -593,8 +596,8 @@ private fun FinishRow(quality: CoinQuality, count: Int, ownedCoins: Int, onFinis
             StatBar(share, Modifier.padding(top = 4.dp))
         }
         // La freccia c'è solo dove il tocco apre qualcosa; lo spazio resta, così le barre restano allineate.
-        Box(modifier = Modifier.size(24.dp)) {
-            if (enabled) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(modifier = Modifier.size(TapSignSize)) {
+            if (enabled) OpensArrow()
         }
     }
 }
@@ -604,16 +607,14 @@ internal fun euro(cents: Long): String = formatEuro(cents.coerceAtLeast(0L))
 @Composable
 private fun SpendingCard(s: SpendingStats, onSpentItem: (SpentTarget) -> Unit) {
     StatCard(StatsCard.EXPENSES.title, StatsCard.EXPENSES.icon) {
-        Row(modifier = Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.primary)
-            Hint(
-                if (s.itemsWithPrice < s.totalItems) {
-                    str(R.string.based_on_some, s.itemsWithPrice, s.totalItems)
-                } else {
-                    str(R.string.based_on_all, s.totalItems)
-                },
-            )
-        }
+        Hint(
+            if (s.itemsWithPrice < s.totalItems) {
+                str(R.string.based_on_some, s.itemsWithPrice, s.totalItems)
+            } else {
+                str(R.string.based_on_all, s.totalItems)
+            },
+            Modifier.padding(top = 6.dp),
+        )
         // IntrinsicSize.Min: con il font ingrandito "Average per item" va a capo e i due riquadri restano alti uguali.
         Row(
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 12.dp),

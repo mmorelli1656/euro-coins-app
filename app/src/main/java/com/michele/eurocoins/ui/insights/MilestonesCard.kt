@@ -1,5 +1,9 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.ui.semantics.Role
+import com.michele.eurocoins.ui.components.TapSignSize
+import com.michele.eurocoins.ui.components.OpensArrow
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -27,9 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -52,7 +52,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.michele.eurocoins.ui.components.PillSegmented
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
@@ -121,7 +120,7 @@ private fun SuggestionRow(option: GoalOption, onTap: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .clickable(enabled = !LocalLockedStats.current, onClick = onTap)
+            .clickable(enabled = !LocalLockedStats.current, onClickLabel = str(R.string.new_milestone), role = Role.Button, onClick = onTap)
             .padding(horizontal = 4.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -129,8 +128,10 @@ private fun SuggestionRow(option: GoalOption, onTap: () -> Unit) {
         ProgressRing(option.progress)
         Column(modifier = Modifier.weight(1f)) {
             Text(str(R.string.goal_suggested, option.label), style = MaterialTheme.typography.bodyLarge)
-            Hint(plural(R.plurals.goal_to_go_tap, option.progress.total - option.progress.owned))
+            Hint(plural(R.plurals.goal_left, option.progress.total - option.progress.owned))
         }
+        // Il tocco aggiunge l'obiettivo, non apre niente: un "+" e non la freccia.
+        Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(TapSignSize))
     }
 }
 
@@ -141,7 +142,7 @@ private fun GoalRowView(row: GoalRow, onGo: (BadgeTarget) -> Unit, onRemove: () 
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .clickable(enabled = go != null) { go?.let(onGo) }
+            .clickable(enabled = go != null, role = Role.Button) { go?.let(onGo) }
             .padding(start = 4.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -156,8 +157,8 @@ private fun GoalRowView(row: GoalRow, onGo: (BadgeTarget) -> Unit, onRemove: () 
             }
         }
         // La freccia c'è solo dove il tocco apre qualcosa; lo spazio resta, così le X restano allineate.
-        Box(modifier = Modifier.size(24.dp)) {
-            if (go != null) Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Box(modifier = Modifier.size(TapSignSize)) {
+            if (go != null) OpensArrow()
         }
         IconButton(onClick = onRemove, modifier = Modifier.size(40.dp), enabled = !LocalLockedStats.current) {
             Icon(

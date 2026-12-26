@@ -616,7 +616,7 @@ giorno: vedi la sezione sopra.
 - **Togliere**: la conferma dice quante monete sono in tutto e che la nota va via; compare anche togliendo tutte le spunte e
   premendo Save, se c'è una nota. In Simple mode una moneta con più copie o con una nota chiede sempre conferma.
 - **Liste**: "×N" sull'angolo della foto somma SOLO le voci doppie (`duplicateCount`): 2002 ×2, 2003 e 2004 dice ×2, non ×4.
-- **Duplicates**: card in Statistics, solo se c'è almeno un doppione, che apre una pagina unica per i due cataloghi
+- **Duplicates**: card in Statistics (dal 2026-12-26 sempre, anche senza doppioni: "No duplicates yet…"), che apre una pagina unica per i due cataloghi
   (`ui/insights/Duplicates.kt`, `data/Duplicates.kt`), una riga per voce. Scartati il filtro nelle liste, che li divideva in due
   posti, e la condivisione.
 - **Senza Pro**: una sola riga con il lucchetto in fondo al pannello. Con il Pro perso copie e note si leggono ("Edit copies and
@@ -678,7 +678,7 @@ La sezione qui sotto è la storia del Quick add; dove contraddice quella sopra v
 Impostazione GLOBALE (Impostazioni → sezione "Collection", interruttore "Quick add", spento di default,
 `UserSettings.quickAdd`, fornita alle schermate con `LocalQuickAdd` da `MainActivity`): il tocco sulla casella di
 una moneta aggiunge o toglie la voce più semplice senza aprire il pannello. **Dentro la stessa card**, sotto un filetto,
-una `InfoNote` su più righe (icona allineata alla prima, `InfoNote(AnnotatedString, verticalAlignment = Top)`): "A coin
+(tolta il 2026-12-26, § Impostazioni) una `InfoNote` su più righe (icona allineata alla prima, `InfoNote(AnnotatedString, verticalAlignment = Top)`): "A coin
 with **BU or Proof, a year, a price or a date** asks you to confirm before it's removed." (2026-10-10,
 variante A dopo mockup, poi il verbo cambiato quando il tocco ha smesso di aprire il pannello (era "opens its details instead, so nothing is removed by mistake"): prima era fuori dalla card e diceva "Coins with a price, date or extra details still open the
 form", giudicata poco esplicativa: "extra details" non dice quali e "the form" non è un nome che l'utente conosce, il
@@ -743,7 +743,7 @@ la prima idea (due schermate di benvenuto con login e scelta della modalità) è
 controlli veri nel posto dove si ritrovano e non lascia schermate finte da tenere allineate; il salto alle Impostazioni
 parte da un tocco ("Set up"), non da solo (un cambio di schermata senza gesto disorienta). **Evidenziazione senza
 spotlight**: bordo da 2,5 dp nel colore primario con un alone, disegnato FUORI dai limiti (4 dp, il contenuto non si sposta);
-le altre zone (card Pro, Catalogs, Appearance, Danger zone) a 38% e con i tocchi assorbiti da un `clickable` (non da un
+le altre zone (card Pro, Catalogs, Appearance, Danger zone) a 38% e con i tocchi assorbiti da un `clickable` (non da un (dal 2026-12-26 si evidenzia solo la riga di Simple mode, § Impostazioni)
 `pointerInput` che consuma: impedirebbe lo scorrimento da lì); la pagina scorre da sola alla zona (`positionInParent`
 della sezione Collection), con 220 dp di spazio in fondo per la scheda del passo. "Skip" chiude tutto il percorso.
 - **Stato**: `UserSettings.setupTour` (`PENDING`/`DONE`, chiave `setup_tour`), solo "da fare / fatto"; il passo vive nella
@@ -1036,6 +1036,24 @@ velo sulla pagina. Testi, posizione, misure e sfocatura invariati. Provato in ch
 
 ### Impostazioni
 
+**Riordino del 2026-12-26 (disegno approvato dal proprietario: "un po' caotiche", soprattutto sottotesti e note con i
+simbolini)**. Dove non coincide con i paragrafi sotto vale questo. Prima: cinque titoli da 20 sp (due con una riga sola),
+icone solo su alcune righe, Simple mode spiegata due volte, Reset tutto rosso con il bordo. Ora quattro blocchi: **Account and
+backup** con sotto la scheda del Pro; **Collection**, UNA card con Simple mode, Catalogs ed Export to CSV; **Appearance** (Theme,
+Language, "Different coins every day"); **Reset collection** in fondo, da sola e senza titolo, rossi solo icona e nome. I pezzi
+stanno in `ui/settings/SettingsRows.kt` (`SettingsGroup`, `ActionRow`, `SwitchRow`, `ChoiceRow`): icona a tratto grigia per ogni
+riga, al massimo un sottotitolo, filetto allineato ai nomi, titoli dei gruppi a 13 sp in grigio. Grigie e non verdi le icone:
+in una pagina con interruttori verdi e selettori menta il verde deve restare a ciò che è acceso.
+- **Righe con interruttore**: si tocca tutta la riga e TalkBack legge un interruttore solo con il suo nome (prima l'interruttore
+  non aveva nome).
+- **CSV**: l'esito ("Saved 298 entries.") compare come sottotitolo della riga, in rosso se fallisce, e TalkBack lo legge da solo.
+- **Catalogs**: il sottotitolo dice cosa c'è dentro o, se qualcosa è nascosto, quello (`catalogsHiddenNote`).
+- **Sottopagina Catalogs**: stesso stile. La nota lunga delle zecche è una frase, "Record the mint and see mintages for each";
+  da Free al posto dell'interruttore spento c'è la pillola "Pro" con il lucchetto, la stessa del CSV, e la riga apre il Pro.
+- **Percorso guidato**: evidenzia SOLO la riga di Simple mode, non tutta la card: Catalogs e CSV sono attenuate e non si toccano,
+  o porterebbero fuori dal percorso. Per questo la card non ritaglia il contenuto (la cornice esce di 4 dp) e lo fa ogni riga.
+- **Scartati**: la nota con la "i" sotto Simple mode, "Danger zone" (la conferma protegge già), la sezione Catalogs con una riga sola.
+
 Schermata principale (`SettingsScreen`), sezioni: Account and backup (con la card Go Pro
 sotto, senza titolo proprio; § Pro e pubblicità), **Collection** (Quick add, § omonima sotto), **Catalogs** (una sola riga
 che apre la sottopagina `CatalogSettingsScreen`, vedi sotto), Appearance, Danger zone.
@@ -1147,6 +1165,38 @@ regge un pulsante pieno):
   (non collegato, modifiche non salvate, nessun backup: `resetBackupNoteIsWarning`), testo normale se il backup è
   aggiornato (una rassicurazione non è un avviso). Sostituisce l'elenco puntato "This removes the following coins:"
   descritto sopra; il testo scorre con il font ingrandito.
+
+### Segni di tocco e simboli delle note (2026-12-26, disegno approvato)
+
+Il proprietario: "l'indicazione di tap che a volte ha un simbolo altre no". C'erano due frecce diverse (`ChevronRight` e
+`KeyboardArrowRight`) in tre colori, la freccia in giù su pulsanti che aprono un pannello, e "Tap…" scritto anche accanto alla
+freccia. La regola è in CLAUDE.md § Aspetto, i segni in `ui/components/TapSigns.kt`. Cosa è cambiato, schermata per schermata:
+- **Statistics**: "See all" accanto alla freccia tolto da Duplicates; via "Tap…" da Progress e By finish (la freccia c'è); "Show all
+  N countries" ora ha la freccia in giù, perché si allarga lì ("See all" della spesa no: apre un pannello); il suggerimento di
+  Milestones ha un "+", perché il tocco aggiunge; nelle medaglie "Tap a badge" è una riga sua con il dito, come nelle altre schede.
+- **History**: l'invito a toccare anche nella card degli stati per accordo, con lo stesso dito.
+- **Dettagli**: "View by year" e "View by mint" senza freccia: sono pulsanti e aprono un pannello dal basso, non un menu lì sotto.
+- **Impostazioni**: freccia grigia su Catalogs e CSV; Reset senza freccia, è un'azione.
+- **Restano senza segno** le righe della spesa e dei doppioni: sono monete in un elenco, come in tutte le liste.
+- **Non toccato** il tasto della scelta della serie, da riprendere a parte.
+- **TalkBack**: le righe da cui è sparita la frase sono dichiarate pulsanti.
+
+**Note**: `InfoNote` aveva la "i" verde, la stessa della riga EFS che però si tocca. Ora è testo e basta (monete in arrivo, tirature
+mancanti, Simple mode nel dettaglio, base della spesa). Restano il punto esclamativo oro del designer incerto e il triangolo rosso.
+Scartati: un'icona grigia davanti alle note (un simbolo che non dice niente), la freccia su ogni pulsante che apre un pannello.
+
+**Provato sul telefono** (2026-12-26, build debug): Impostazioni e Cataloghi (chiaro in italiano; scuro in inglese con font 1.3; con
+e senza Pro), guida iniziale (le righe spente non rispondono), History, Statistics, lista 2026, dettaglio di una commemorativa
+tedesca e di una Regular. Corretti lì: titolo delle righe a 16 sp, "Un tocco, senza dettagli" (andavano a capo) e il libro di
+Cataloghi, `AutoStories` al posto di `MenuBook` (mezza pagina piena, pesava più delle altre icone). Non visti: il "+" del
+suggerimento di Milestones (c'è solo senza obiettivi, e toglierli avrebbe cambiato il backup vero) e TalkBack dal vivo.
+
+**Ripresa dei sottotesti** (2026-12-26): il proprietario ha trovato troppo corto quello di Simple mode ("prima era più esplicativo"),
+e così anche CSV e zecche. Tornati completi, anche su due o tre righe: cosa manca in Simple mode, "Your collection as a
+spreadsheet", le lettere A D F G J e, con il Pro, che nascondere le zecche non toglie i dati. Un sottotesto si accorcia solo se
+non toglie un'informazione. Restano tolti "Tap…" accanto a una freccia, "Danger zone" e "Opens first in…" (lo dice il titolo).
+In Simple mode tornano in evidenza "finish, year, price and date" (`**` nel testo, mezzo grassetto): il proprietario se lo ricordava.
+La card **Duplicates** ora c'è sempre: senza doppioni spariva, e il proprietario l'ha cercata senza trovarla. Visti sul telefono in italiano, chiaro.
 
 ### Backup su Google Drive
 
@@ -2617,7 +2667,7 @@ sono solo i test).
   larga e le sue condizioni d'uso non si sono potute leggere; Irlanda (centralbank.ie) permette il riuso citando la
   fonte, ma ha la moneta in capsula e, per gli U2, la foto della band. Servirebbe ritagliarle e ospitarle noi, contro la regola
   del solo hotlink: si aspetta la BCE.
-- **613 monete dal 2026-10-08** (584 + 29 del 2026; storia fino al 2026-12-23). **Nota nella lista dell'anno 2026** (`InfoNote`, `ui/components/`: icona "i" `primary` da 16 dp + testo grigio da 13 sp, senza riquadro; scelta dopo mockup, testo C): "More coins and details are on the way." sotto "N coins", solo per `CoinFilter.Year(2026)` senza `commonOnly` (`IN_PROGRESS_YEAR`/`IN_PROGRESS_NOTE` in `CoinListScreen.kt`, `headerNote`); a 2026 completo si cancellano le due costanti. Scartati i testi più lunghi (andavano a due righe) e "coming soon". **Come sono entrate**: la BCE non ha ancora la pagina
+- **613 monete dal 2026-10-08** (584 + 29 del 2026; storia fino al 2026-12-23). **Nota nella lista dell'anno 2026** (`InfoNote`, `ui/components/`; dal 2026-12-26 senza icona: icona "i" `primary` da 16 dp + testo grigio da 13 sp, senza riquadro; scelta dopo mockup, testo C): "More coins and details are on the way." sotto "N coins", solo per `CoinFilter.Year(2026)` senza `commonOnly` (`IN_PROGRESS_YEAR`/`IN_PROGRESS_NOTE` in `CoinListScreen.kt`, `headerNote`); a 2026 completo si cancellano le due costanti. Scartati i testi più lunghi (andavano a due righe) e "coming soon". **Come sono entrate**: la BCE non ha ancora la pagina
   2026, quindi la pipeline le ha prese dagli emittenti nazionali (`fonte_dati = "emittente_nazionale"`,
   mostrato come "National issuer" nei crediti; `eurlex_notice` = "EU Official Journal" quando usciranno gli
   avvisi UE). **Senza foto** (`url_immagine_fonte` nullo: segnaposto `€`), **senza dati Numista** (tirature per

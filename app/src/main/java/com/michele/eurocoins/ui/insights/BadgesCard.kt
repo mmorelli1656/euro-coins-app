@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.insights
 
+import com.michele.eurocoins.ui.components.TapHint
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -123,6 +124,7 @@ internal fun BadgesCard(badges: List<Badge>, onGo: (BadgeTarget) -> Unit) {
     val selected = badges.firstOrNull { it.id.name == selectedName }
     StatCard(StatsCard.BADGES.title, StatsCard.BADGES.icon) {
         Hint(str(R.string.badges_earned, badges.count { it.earned }, badges.size), Modifier.padding(top = 2.dp))
+        TapHint(str(R.string.tap_badge), Modifier.padding(top = 4.dp))
         BadgeGrid(
             badges = badges,
             selected = selected,

@@ -155,7 +155,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Pannello Pro** (`ProSheet`, 2026-12-26): l'unico posto da cui si compra. Lo aprono la scheda "Go Pro" delle Impostazioni
   (prezzo compreso) e ogni invito dell'app, senza lasciare la schermata; cinque righe con icone dello stesso stile (mai emoji).
 - **Insights**: History, Coins, Statistics (Pro; card personalizzabili; da Free pagina sfocata con l'invito, "non si deve
-  leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile.
+  leggere nulla"). Ogni card di Statistics deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
@@ -178,12 +178,20 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   (chip, selezioni), **oro** solo decorativo (segnaposto €) e per l'avviso del designer incerto, rosso solo per ciò che
   distrugge. `onSurfaceVariant` è il testo secondario grigio.
 - **Superfici**: le card neutre NON hanno contorno (si staccano per tono); i bordi restano solo dove dicono qualcosa
-  (posseduta, finitura spuntata, Pro attivo, Reset, barra di ricerca). Pannelli dal basso su `surface`, tranne quelli
+  (posseduta, finitura spuntata, Pro attivo, barra di ricerca). Pannelli dal basso su `surface`, tranne quelli
   della collezione e delle tirature per anno.
 - **Controlli**: ogni selettore a segmenti è `PillSegmented` (pillola che scorre; menta nello scuro, bianca con ombra nel
   chiaro). Nessun `SegmentedButton` di Material.
 - **Forme**: pillola = controllo o etichetta; rettangolo con angoli morbidi = contenuto. Angoli 22 dp (schede della Home,
   foto del dettaglio), 14 dp per le altre card.
+- **Segni di tocco** (2026-12-26, `ui/components/TapSigns.kt`): un segno, un significato. `OpensArrow` (freccia grigia a destra) =
+  apre una pagina o un pannello; `ExpandArrow` (in giù) = si allarga sul posto; "apri fuori" = sito esterno; "+" = aggiunge.
+  Nessun segno su pulsanti (anche se aprono un pannello), chip, pillole, monete nelle liste, schede dei paesi e azioni (Reset).
+  "Tocca…" solo con `TapHint` (dito davanti), dove una freccia non si può mettere: bandiere, medaglie, monete disegnate.
+- **Simboli delle note**: "i" verde solo se si tocca e apre una spiegazione; punto esclamativo oro = dato incerto; triangolo
+  rosso = si sta per perdere qualcosa. Ogni altra nota è testo grigio senza simbolo (`InfoNote`).
+- **Impostazioni** (2026-12-26, `SettingsRows.kt`): una card per gruppo, titoli piccoli e grigi, icona grigia per ogni riga, al
+  massimo un sottotitolo, che va anche su due o tre righe se accorciarlo toglie un'informazione; Reset in fondo, da solo.
 - **Tipografia**: serif solo per i titoli delle barre in alto, i titoli delle due schede della Home e gli
   anni/tagli grandi di Years e Values; il resto sans.
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
@@ -245,6 +253,9 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
   (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
   (consigliata) o un pulsante nell'angolo.
+- **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5` unito a `main` con il sì del proprietario):
+  regole in § Aspetto, racconto in STORIA.md. Non visti dal vero il "+" del suggerimento di Milestones, la card Duplicates con
+  doppioni veri e il grassetto nel sottotesto di Simple mode.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
