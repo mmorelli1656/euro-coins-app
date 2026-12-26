@@ -4,10 +4,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.AlertDialog
@@ -22,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -56,7 +56,14 @@ fun DesignerValue(name: String, probable: Boolean, label: String, modifier: Modi
         return
     }
     var showInfo by remember { mutableStateOf(false) }
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+    // Si tocca tutto il blocco, nome compreso: prima l'area di tocco era la sola riga dell'etichetta, alta 40 dp, e la
+    // staccava dal nome più di "Mint" sopra.
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(role = Role.Button, onClickLabel = str(R.string.about_credit)) { showInfo = true },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Text(
             text = name,
             style = sansTitleMedium(),
@@ -67,14 +74,11 @@ fun DesignerValue(name: String, probable: Boolean, label: String, modifier: Modi
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = str(R.string.designer_approximate, name) },
         )
         Row(
-            modifier = Modifier
-                .heightIn(min = 40.dp)
-                .clickable(role = Role.Button, onClickLabel = str(R.string.about_credit)) { showInfo = true },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            // spazio vuoto grande come l'icona: l'etichetta resta centrata sotto il nome, non spostata a sinistra
-            Spacer(Modifier.size(18.dp))
+            // Centrata la coppia etichetta + icona. Prima uno spazio vuoto a sinistra teneva al centro la sola etichetta, e
+            // sembrava spostata a destra (proprietario, 2026-12-26).
             Text(
                 text = label,
                 style = MaterialTheme.typography.bodySmall,
@@ -84,7 +88,7 @@ fun DesignerValue(name: String, probable: Boolean, label: String, modifier: Modi
                 imageVector = Icons.Outlined.ErrorOutline,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.secondary,
-                modifier = Modifier.size(18.dp),
+                modifier = Modifier.size(16.dp),
             )
         }
     }

@@ -368,7 +368,7 @@
     <!-- BackupSection -->
     <string name="backup_now">Salva ora</string>
     <string name="restore">Ripristina</string>
-    <string name="backup_auto">Salva in automatico</string>
+    <string name="backup_auto">Backup automatico</string>
     <string name="backup_auto_on">Quando esci dall’app</string>
     <string name="backup_auto_later">Parte dopo il primo backup</string>
     <string name="overwrite_question">Sostituire il backup?</string>

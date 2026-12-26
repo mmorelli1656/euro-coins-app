@@ -2520,7 +2520,9 @@ descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con
   apostrofi (`data/Search.kt`).
 - **CSV**: intestazioni e valori nella lingua dell'app; separatori come prima, dalle impostazioni del telefono.
 - **Una lingua in più** (es. tedesco): `values-de/strings.xml`, `texts_de.json`, la lingua in `TRANSLATED_LANGUAGES`
-  (`CoinTexts`), in `Texts` (locale e formati), in `AppLanguage` (la voce nelle Impostazioni) e in `localeFilters` di `app/build.gradle.kts`.
+  (`CoinTexts`), in `Texts` (locale e formati), in `AppLanguage` (la voce nelle Impostazioni: con
+  la terza lingua la barra a segmenti va sostituita da una riga "Lingua · Italiano ›" che apre un elenco, chiesto dal
+  proprietario il 2026-12-26) e in `localeFilters` di `app/build.gradle.kts`.
 - **Glossario**: Regular Issues = Ordinarie; Mintage = Tiratura; Mint = Zecca; BU = FDC; Proof = Proof; No finish = Senza
   finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned / Missing nei
   filtri = Mie / Mancanti ("Possedute" andava a capo con i caratteri grandi); Incomplete = Da finire; Vatican City = Vaticano; Values = Tagli; Insights = Scopri; Milestones = Obiettivi; Badges = Medaglie; Simple mode = Modalità
