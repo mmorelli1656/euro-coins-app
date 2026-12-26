@@ -38,21 +38,29 @@ class PhotoDownloader(
     private val photos: CoinPhotos,
     private val coins: Flow<List<Coin>>,
     private val series: Flow<List<RegularIssueSeries>>,
+    /** I due cataloghi interi: [coins] e [series] non hanno i microstati quando l'utente li nasconde. */
+    private val wholeCatalog: suspend () -> Pair<List<Coin>, List<RegularIssueSeries>>,
 ) {
     /** Va chiamata mentre l'app è in primo piano: annullarla ferma tutto, un cambio di rete anche. */
     suspend fun run(thumbnailPx: Int) = withContext(Dispatchers.IO) {
         delay(START_DELAY_MS)
-        // Tutti e due i cataloghi, o le foto di quello non ancora letto sembrerebbero di troppo a chi fa pulizia.
+        // Tutti e due i cataloghi: con uno solo il giro sembrerebbe finito.
         val wanted = combine(coins, series) { c, s -> if (c.isEmpty() || s.isEmpty()) emptyList() else catalogThumbnails(c, s, thumbnailPx) }
             .filter { it.isNotEmpty() }
             .distinctUntilChanged()
-            .onEach { all ->
-                photos.thumbnails.tidy(all)
-                photos.large.tidy(all.map { it.url })
-            }
+            .onEach { tidy(thumbnailPx) }
         combine(wanted, context.networkStates().map(::mayDownloadAhead)) { all, allowed -> all to allowed }
             .distinctUntilChanged()
             .collectLatest { (all, allowed) -> prepareAll(all, allowed) }
+    }
+
+    /** Sul catalogo intero: chi nasconde i microstati e poi li rimostra deve ritrovarne le foto. */
+    private suspend fun tidy(thumbnailPx: Int) {
+        val (allCoins, allSeries) = wholeCatalog()
+        if (allCoins.isEmpty() || allSeries.isEmpty()) return
+        val all = catalogThumbnails(allCoins, allSeries, thumbnailPx)
+        photos.thumbnails.tidy(all)
+        photos.large.tidy(all.map { it.url })
     }
 
     private suspend fun prepareAll(all: List<CoinThumbnail>, mayDownload: Boolean) {

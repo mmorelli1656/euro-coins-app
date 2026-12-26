@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (504 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (509 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -102,11 +102,14 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Se una migrazione aggiunge una colonna già presente nel JSON, alzare `CoinRepository.SEED_VERSION`.
 - **In interfaccia mai i campi grezzi**: paese con `displayCountry()`, titolo con `displayTema()`, zecca con `displayMint()`
   (nome del paese della zecca), licenza con `displayImageLicense()`, fonte con `displaySourceName()`.
-- **Immagini**: mai nell'APK, hotlink alla fonte (BCE, BCL, CFN). Le originali stanno nella cache di Coil, le miniature già pronte
-  in `noBackupFilesDir/thumbnails` (pacchetto `photos/`): ogni miniatura si chiede con `thumbnailRequest(CoinThumbnail)`.
-  Se cambia il modo di prepararle si alza `THUMBNAILS_VERSION`. Tutte le foto (909, 159 MB) si scaricano in anticipo ad app
-  aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`; gli errori si contano per sito, fuori dalla BCE una foto alla volta). Stato del segnaposto:
-  `painter.state.collectAsState()`, MAI `.value`.
+- **Immagini**: mai nell'APK, hotlink alla fonte (BCE, BCL, CFN). Di ogni foto si tengono due copie WebP in `noBackupFilesDir`
+  (pacchetto `photos/`): la miniatura pronta (`thumbnails`, si chiede con `thumbnailRequest(CoinThumbnail)`) e la **foto grande**
+  (`photos`, `LargePhotoStore`: intera, senza ritagli né nitidezza, qualità 85, lato massimo 1080). L'originale si butta appena fatte
+  (dal 2026-12-26): i ritagli si applicano leggendo la foto grande, che `DownloadQueue` serve al posto della rete.
+  Cambiato il modo di preparare le miniature si alza `THUMBNAILS_VERSION` (si rifanno da sole, senza rete);
+  **`LARGE_PHOTOS_VERSION` solo se indispensabile: ogni telefono riscarica 159 MB**. Tutte le foto (909) si scaricano in anticipo ad
+  app aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`; gli errori si contano per sito, fuori
+  dalla BCE una foto alla volta). Stato del segnaposto: `painter.state.collectAsState()`, MAI `.value`.
 - **Testi italiani delle monete**: `assets/texts_it.json` (`CoinTexts`), dalle pagine italiane della BCE; tradotti da noi solo
   quelli elencati in `TranslatedTextsTest`. Sono solo da mostrare: `tema` resta inglese perché da lì viene la chiave. Dopo ogni
   aggiornamento del catalogo: `scripts/build_translations.py` nella pipeline, poi `scripts\export-texts.ps1` (il test dice cosa manca).
@@ -256,6 +259,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5` unito a `main` con il sì del proprietario):
   regole in § Aspetto, racconto in STORIA.md. Non visti dal vero il "+" del suggerimento di Milestones, la card Duplicates con
   doppioni veri e il grassetto nel sottotesto di Simple mode.
+- **Foto più leggere** (2026-12-26, ramo `claude/light-photos-c82630`, NON ancora unito): dati dell'app da circa 180 a 63,5 MB, stessi
+  tempi. Non provati dal vivo: installazione da zero, soli dati mobili, microstati nascosti e rimostrati. STORIA.md § Foto più leggere.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
