@@ -20,8 +20,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Risolve un [CoinThumbnail]: la copia pronta sul telefono se c'è, altrimenti la foto originale (dalla cache di Coil o
- * dalla rete) ridotta e resa nitida, salvata per la prossima volta.
+ * Risolve un [CoinThumbnail]: la copia pronta sul telefono se c'è, altrimenti la foto ([LargePhotoStore], cache di Coil
+ * o rete) ridotta e resa nitida, salvata per la prossima volta.
  */
 class CoinThumbnailFetcher(
     private val thumbnail: CoinThumbnail,
@@ -62,13 +62,14 @@ class CoinThumbnailFetcher(
     }
 }
 
-/** La foto originale con le trasformazioni della miniatura; in memoria va solo la miniatura, non due volte la stessa cosa. */
+/** La foto intera con le trasformazioni della miniatura; in memoria va solo la miniatura, non due volte la stessa cosa. */
 private fun originalRequest(options: Options, thumbnail: CoinThumbnail): ImageRequest =
     ImageRequest.Builder(options.context)
         .data(thumbnail.url)
         .size(if (isCfnPhoto(thumbnail.url)) Size.ORIGINAL else Size(thumbnail.sizePx, thumbnail.sizePx))
         .transformations(thumbnail.transformations)
         .memoryCachePolicy(CachePolicy.DISABLED)
+        .networkCachePolicy(options.networkCachePolicy)
         .inBackground(options.extras[BackgroundPhoto] ?: false)
         .build()
 

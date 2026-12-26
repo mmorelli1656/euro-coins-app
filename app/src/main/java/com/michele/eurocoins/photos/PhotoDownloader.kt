@@ -21,14 +21,16 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withContext
 
 /** L'app appena aperta ha di meglio da fare. */
 private const val START_DELAY_MS = 4_000L
 
 /**
- * Scarica una volta tutte le foto del catalogo e ne prepara le miniature, mentre l'app è aperta e il telefono è su una
- * rete non a consumo. Non tiene un segno di dove è arrivato: ciò che è già sul telefono si salta, quindi riprende da solo.
+ * Prepara miniatura e foto grande di tutto il catalogo, mentre l'app è aperta. Prima, con qualunque rete o senza, quelle il
+ * cui originale è già sul telefono (chi aveva l'app di prima, le foto viste con i dati mobili); poi, solo con una rete non a
+ * consumo, scarica le altre. Non tiene un segno di dove è arrivato: ciò che è pronto si salta, quindi riprende da solo.
  * Le foto che una schermata aspetta passano davanti ([CoinPhotos.awaitIdle] prima di ognuna).
  */
 class PhotoDownloader(
@@ -37,21 +39,35 @@ class PhotoDownloader(
     private val coins: Flow<List<Coin>>,
     private val series: Flow<List<RegularIssueSeries>>,
 ) {
-    private val prefs = context.getSharedPreferences("photos", Context.MODE_PRIVATE)
-
     /** Va chiamata mentre l'app è in primo piano: annullarla ferma tutto, un cambio di rete anche. */
     suspend fun run(thumbnailPx: Int) = withContext(Dispatchers.IO) {
         delay(START_DELAY_MS)
-        photos.thumbnails.tidy()
-        val wanted = combine(coins, series) { c, s -> catalogThumbnails(c, s, thumbnailPx) }.filter { it.isNotEmpty() }
-        combine(wanted, context.networkStates().map(::mayDownloadAhead)) { all, allowed -> if (allowed) all else emptyList() }
+        // Tutti e due i cataloghi, o le foto di quello non ancora letto sembrerebbero di troppo a chi fa pulizia.
+        val wanted = combine(coins, series) { c, s -> if (c.isEmpty() || s.isEmpty()) emptyList() else catalogThumbnails(c, s, thumbnailPx) }
+            .filter { it.isNotEmpty() }
             .distinctUntilChanged()
-            .collectLatest { all -> if (all.isNotEmpty()) downloadMissing(all) }
+            .onEach { all ->
+                photos.thumbnails.tidy(all)
+                photos.large.tidy(all.map { it.url })
+            }
+        combine(wanted, context.networkStates().map(::mayDownloadAhead)) { all, allowed -> all to allowed }
+            .distinctUntilChanged()
+            .collectLatest { (all, allowed) -> prepareAll(all, allowed) }
     }
 
-    private suspend fun downloadMissing(all: List<CoinThumbnail>) {
+    private suspend fun prepareAll(all: List<CoinThumbnail>, mayDownload: Boolean) {
         val target = fingerprint(all)
-        if (prefs.getString(KEY_DONE, null) == target) return
+        if (photos.prepared == target) return
+        downloadEach(
+            items = all.filter { photos.hasOriginal(it.url) || (!isReady(it) && photos.large.find(it.url) != null) },
+            isReady = { false },
+            mayGoOn = {
+                photos.awaitIdle()
+                true
+            },
+            download = { prepare(it, network = false) },
+        )
+        if (!mayDownload) return
         val complete = downloadEach(
             items = all,
             isReady = ::isReady,
@@ -60,28 +76,31 @@ class PhotoDownloader(
                 context.cacheDir.usableSpace >= MIN_FREE_BYTES
             },
             site = { siteOf(it.url) },
-            download = ::download,
+            download = { prepare(it, network = true) },
         )
-        if (complete) prefs.edit().putString(KEY_DONE, target).apply()
+        if (complete) photos.prepared = target
     }
 
     private fun isReady(thumbnail: CoinThumbnail): Boolean =
-        photos.thumbnails.has(thumbnail) && photos.imageLoader.diskCache.holds(thumbnail.url)
+        photos.thumbnails.has(thumbnail) && photos.large.find(thumbnail.url) != null
 
-    /** La foto grande nella cache di Coil (per il dettaglio) e la miniatura pronta, senza occupare la memoria. */
-    private suspend fun download(thumbnail: CoinThumbnail): PhotoOutcome {
-        val request = if (photos.thumbnails.has(thumbnail)) {
-            ImageRequest.Builder(context).data(thumbnail.url).size(thumbnail.sizePx)
-        } else {
-            thumbnailRequest(context, thumbnail).newBuilder(context)
+    /** Miniatura e foto grande da un solo scaricamento (o da nessuno), senza occupare la memoria. */
+    private suspend fun prepare(thumbnail: CoinThumbnail, network: Boolean): PhotoOutcome {
+        val request = when {
+            !photos.thumbnails.has(thumbnail) -> thumbnailRequest(context, thumbnail).newBuilder(context)
+            photos.large.find(thumbnail.url) != null || photos.hasOriginal(thumbnail.url) -> null
+            else -> ImageRequest.Builder(context).data(thumbnail.url).size(thumbnail.sizePx)
         }
-        val result = photos.imageLoader.execute(request.memoryCachePolicy(CachePolicy.DISABLED).inBackground(true).build())
-        val error = (result as? ErrorResult)?.throwable ?: return PhotoOutcome.READY
-        return outcomeOfHttpError((error as? HttpException)?.response?.code)
-    }
-
-    private companion object {
-        const val KEY_DONE = "downloaded"
+        if (request != null) {
+            val result = photos.imageLoader.execute(
+                request.memoryCachePolicy(CachePolicy.DISABLED)
+                    .networkCachePolicy(if (network) CachePolicy.ENABLED else CachePolicy.DISABLED)
+                    .inBackground(true).build(),
+            )
+            val error = (result as? ErrorResult)?.throwable
+            if (error != null) return outcomeOfHttpError((error as? HttpException)?.response?.code)
+        }
+        return if (photos.keepLarge(thumbnail.url)) PhotoOutcome.READY else PhotoOutcome.FAILED
     }
 }
 
@@ -112,6 +131,8 @@ private fun Context.networkStates(): Flow<NetworkState?> = callbackFlow {
             trySend(null)
         }
     }
+    // Senza nessuna rete il sistema non chiama mai: va detto subito, o chi aspetta di saperlo non parte.
+    if (manager.activeNetwork == null) trySend(null)
     manager.registerDefaultNetworkCallback(callback)
     awaitClose { manager.unregisterNetworkCallback(callback) }
 }.distinctUntilChanged()

@@ -50,7 +50,7 @@ class ThumbnailStoreTest {
         val good = File(root, "v1/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("foto") }
         val half = File(root, "v1/y.webp.1.tmp").apply { writeText("y") }
         val store = ThumbnailStore(root)
-        store.tidy()
+        store.tidy(listOf(coin))
         assertFalse(old.exists())
         assertFalse(half.exists())
         assertTrue(good.exists())
@@ -64,6 +64,17 @@ class ThumbnailStoreTest {
         assertEquals(emptyList<String>(), filesToDrop(files, 120))
         assertEquals(listOf("a"), filesToDrop(files, 100))
         assertEquals(listOf("a", "b"), filesToDrop(files, 50))
+    }
+
+    @Test
+    fun `il tetto vale per le foto della Home, mai per le miniature del catalogo`() {
+        val list = File(folder.root, "v1/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("catalogo"); setLastModified(1_000) }
+        val home = (1..3).map { day ->
+            File(folder.root, "v1/${coin.copy(url = "https://x/$day", sizePx = 540, style = ThumbnailStyle.HOME).fileName}").apply { writeText("0123456789"); setLastModified(day * 10_000L) }
+        }
+        ThumbnailStore(folder.root).tidy(listOf(coin), maxOtherBytes = 20)
+        assertTrue("la più vecchia di tutte, ma è del catalogo", list.exists())
+        assertEquals(listOf(false, true, true), home.map { it.exists() })
     }
 
     @Test
