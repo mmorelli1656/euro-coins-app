@@ -30,7 +30,7 @@ private enum class Catalog(
     val open: WidgetRequest,
 ) {
     COMMEMORATIVE(R.string.commemorative, WidgetRequest.OPEN_COMMEMORATIVE),
-    REGULAR(R.string.regular_issues, WidgetRequest.OPEN_REGULAR),
+    REGULAR(R.string.regular_issues_short, WidgetRequest.OPEN_REGULAR),
     ;
 
     val title: String get() = str(titleRes)

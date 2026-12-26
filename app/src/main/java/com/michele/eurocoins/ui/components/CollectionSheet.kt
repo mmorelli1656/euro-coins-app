@@ -59,7 +59,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.canSaveCollection
@@ -77,6 +79,7 @@ import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.text.localDecimals
+import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
@@ -373,6 +376,8 @@ internal fun FinishCard(
     // Con i caratteri di sistema ingranditi e il tondo delle copie "Standard" non ci starebbe (57 dp su 87 a 1.3): si
     // stringono gli spazi e il campo del prezzo, invece di alzare la card a chi ingrandisce il testo.
     val tight = isPro && LocalDensity.current.fontScale > 1.1f
+    // Fuori dall'inglese i sottotitoli sono più lunghi ("Fondo specchio"): si stringono solo gli spazi, il prezzo resta largo.
+    val snug = tight || (isPro && Texts.language.value != Texts.ENGLISH)
     // Solo bordo, mai fondo pieno: con la spunta verde già presente, il lilla a tutta card era
     // ridondante ("pesante" secondo l'utente) e competeva con il verde come segnale di stato.
     // Bordo pieno (non più al 40% di opacità) e più spesso (2.5 dp, era 1.5): su fondo bianco un
@@ -384,7 +389,7 @@ internal fun FinishCard(
     )
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (tight && !many) 4.dp else 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(CardHeight)
@@ -395,7 +400,7 @@ internal fun FinishCard(
                 if (many) Modifier.clickable(role = Role.Button, onClickLabel = str(R.string.see_the_coins), onClick = onOpenCoins)
                 else Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
             )
-            .padding(horizontal = if (tight) 10.dp else 12.dp, vertical = 8.dp),
+            .padding(horizontal = if (snug) 10.dp else 12.dp, vertical = 8.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -431,6 +436,8 @@ internal fun FinishCard(
                 Text(
                     text = shownDate ?: if (many) coinsLabel(coins.size) else quality.descriptor,
                     style = MaterialTheme.typography.bodySmall,
+                    // Via anche la spaziatura di Material tra le lettere (0,4 sp).
+                    letterSpacing = if (snug) 0.sp else TextUnit.Unspecified,
                     fontWeight = if (shownDate != null) FontWeight.Medium else null,
                     color = if (shownDate != null) colors.onSurface else colors.onSurfaceVariant,
                     maxLines = 1,

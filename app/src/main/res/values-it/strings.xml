@@ -162,7 +162,7 @@
     <!-- CollectionCsv -->
     <string name="csv_header">Catalogo|Paese|Anno|Moneta|Serie|Finitura|Zecca|Variante|Pezzo|Prezzo (EUR)|Data|Aggiunta|Nota moneta|Nota</string>
     <string name="csv_commemorative">Commemorative</string>
-    <string name="csv_regular">Ordinarie</string>
+    <string name="csv_regular">Emissioni ordinarie</string>
     <string name="csv_file_name">euro-coins-collezione-%1$s.csv</string>
 
     <!-- CoinPages -->
@@ -195,7 +195,7 @@
     <!-- CollectionSheet -->
     <string name="finish_standard">Circolante</string>
     <string name="finish_bu">Fior di conio</string>
-    <string name="finish_proof">A specchio</string>
+    <string name="finish_proof">Fondo specchio</string>
     <string name="finish_none">Dalla modalità semplice</string>
     <string name="my_collection">La mia collezione</string>
     <string name="cancel">Annulla</string>
@@ -356,7 +356,9 @@
     <string name="home_stats">**%1$s** monete · **%2$s** paesi · **%3$s**</string>
     <string name="home_regular_stats">**%1$s** monete · **%2$s** paesi · **%3$s** serie</string>
     <string name="commemorative">Commemorative</string>
-    <string name="regular_issues">Ordinarie</string>
+    <string name="regular_issues">Emissioni ordinarie</string>
+    <!-- Dove lo spazio è poco: widget, selettore e righe di Statistiche. -->
+    <string name="regular_issues_short">Ordinarie</string>
 
     <!-- MintLetters -->
     <string name="city_berlin">Berlino</string>
@@ -422,7 +424,7 @@
     <string name="restore_text_date">La collezione su questo telefono sarà sostituita dal backup su Google Drive (%1$s).</string>
     <string name="restore_text">La collezione su questo telefono sarà sostituita dal backup su Google Drive.</string>
     <string name="backup_contains">Il backup contiene</string>
-    <string name="restore_no_regular">Le Ordinarie non sono in questo backup: le tue restano come sono.</string>
+    <string name="restore_no_regular">Le emissioni ordinarie non sono in questo backup: le tue restano come sono.</string>
     <string name="replace">Sostituisci</string>
     <string name="older_copy">Copia più vecchia su Drive</string>
     <string name="date_unknown">Data sconosciuta</string>

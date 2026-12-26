@@ -357,6 +357,7 @@
     <string name="home_regular_stats">**%1$s** coins · **%2$s** countries · **%3$s** series</string>
     <string name="commemorative">Commemorative</string>
     <string name="regular_issues">Regular Issues</string>
+    <string name="regular_issues_short">Regular Issues</string>
 
     <!-- MintLetters -->
     <string name="city_berlin">Berlin</string>

@@ -2523,8 +2523,9 @@ descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con
   (`CoinTexts`), in `Texts` (locale e formati), in `AppLanguage` (la voce nelle Impostazioni: con
   la terza lingua la barra a segmenti va sostituita da una riga "Lingua · Italiano ›" che apre un elenco, chiesto dal
   proprietario il 2026-12-26) e in `localeFilters` di `app/build.gradle.kts`.
-- **Glossario**: Regular Issues = Ordinarie; Mintage = Tiratura; Mint = Zecca; BU = FDC; Proof = Proof; No finish = Senza
-  finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned / Missing nei
+- **Glossario**: Regular Issues = Emissioni ordinarie ("Ordinarie" dove lo spazio è poco: widget e
+  Statistics; scartato "Emissioni regolari", scelta del proprietario del 2026-12-26); Mintage = Tiratura; Mint = Zecca; BU = FDC; Proof = Proof, con "Fondo specchio" sotto; No finish = Senza
+  finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned = Posseduta (scartato "Ce l'ho"); Owned / Missing nei
   filtri = Mie / Mancanti ("Possedute" andava a capo con i caratteri grandi); Incomplete = Da finire; Vatican City = Vaticano; Values = Tagli; Insights = Scopri; Milestones = Obiettivi; Badges = Medaglie; Simple mode = Modalità
   semplice; Go Pro = Passa a Pro; EFS variety = Variante EFS; Shine = Finiture; Expenses = Spese.
 - **Licenza dell'immagine → `Coin.displayImageLicense()`

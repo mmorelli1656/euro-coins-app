@@ -355,7 +355,7 @@ private fun YourCollectionCard(stats: CollectionStats, onCommemorativeOwned: () 
         }
         StatBar(stats.total.fraction, Modifier.padding(top = 6.dp))
         CatalogRow(str(R.string.commemorative), stats.commemorative, onCommemorativeOwned)
-        CatalogRow(str(R.string.regular_issues), stats.regular, onRegularOwned)
+        CatalogRow(str(R.string.regular_issues_short), stats.regular, onRegularOwned)
     }
 }
 
@@ -461,7 +461,7 @@ private fun ProgressCard(
         PillSegmented(
             options = listOf(false, true),
             selected = regular,
-            label = { if (it) str(R.string.regular_issues) else str(R.string.commemorative) },
+            label = { if (it) str(R.string.regular_issues_short) else str(R.string.commemorative) },
             onSelect = { regular = it; showAll = false },
             modifier = Modifier.padding(top = 12.dp),
         )
