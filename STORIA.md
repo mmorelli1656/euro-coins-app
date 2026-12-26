@@ -2496,35 +2496,30 @@ non da una prova: serve un backup vero), `-ExcludeNumista`.
 
 ## Lingua
 
-L'app (chrome UI e contenuto mostrato) è in inglese, hardcoded direttamente
-nel codice Compose — nessuna infrastruttura di localizzazione Android
-(`values-it/`, `strings.xml` multipli) perché non serve ancora: c'è una sola
-lingua da servire.
+Fino al 2026-12-26 l'app era solo in inglese, con le frasi scritte nel codice. Ora è in inglese e in italiano: menu, widget,
+descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con descrizioni inglesi sembrano un lavoro a metà.
 
-- Testo scritto da noi (label, titoli, placeholder, messaggi) → inglese
-  hardcoded in Kotlin.
-- Testo che viene dal dataset (`tema`, `noteStoriche`) → già inglese perché
-  la fonte BCE scrive in inglese; mostrato verbatim, nessuna traduzione.
-- **Nome del paese mostrato in UI → `Coin.displayCountry()`
-  ([CountryNames.kt](app/src/main/java/com/michele/eurocoins/data/CountryNames.kt)),
-  non `paese`/`zeccaEmittente` direttamente.** Sotto, la fonte è `zeccaRaw`:
-  il testo originale così come letto dalla fonte BCE (in inglese:
-  `"Belgium"`, `"Croatia"`...), salvato dalla pipeline prima di qualsiasi
-  mapping sull'enum `ZeccaEmittente` (che invece usa nomi italiani, es.
-  `"Città del Vaticano"`). Non è una traduzione fatta da noi.
-  `zeccaRaw` però **non è consistente su tutti i record dello stesso
-  paese**: verificato sull'intero dataset che 2 dei 24 paesi hanno pagine
-  BCE che scrivono il nome in modo diverso — `"Vatican"` (20 monete) vs
-  `"Vatican City"` (14), `"Netherlands"` (3) vs `"The Netherlands"` (1); la
-  forma canonica scelta è `"Vatican City"` e `"Netherlands"`.
-  `displayCountry()` normalizza questi 2 casi più Irlanda (`"EIRE"` e
-  `"IRELAND"` → `"Ireland"`), chiave sul `paese` stabile. **Maiuscolo**: 31
-  monete su 584 hanno `zeccaRaw` tutto maiuscolo (`"SPAIN"`, `"ITALY"`...): se
-  il testo è interamente maiuscolo `displayCountry()` lo porta alle sole
-  iniziali maiuscole; per tutti gli altri fallback a `zeccaRaw`. `paese`/
-  `zeccaEmittente` restano nell'entity Room e nella ricerca (come
-  fallback, insieme a `zeccaRaw`) per compatibilità con lo schema
-  pydantic della pipeline, ma non vengono più renderizzati direttamente.
+- **Quale lingua**: quella del telefono se è l'italiano, altrimenti l'inglese. Nessuna scelta nelle Impostazioni.
+- **Testi scritti da noi**: `values/strings.xml` (inglese, la base) e `values-it/strings.xml`, letti con `str()` e `plural()`
+  (`text/Texts.kt`). Scartato `stringResource` con un `Context` passato altrove: metà delle frasi nasce in funzioni pure di
+  `data/` (medaglie, statistiche, CSV, errori del backup) e ci sarebbero stati due modi di fare la stessa cosa. Date, numeri e
+  plurali seguono la lingua dei testi, non quella del telefono: un telefono francese vede tutto in inglese.
+- **Testi delle monete**: titoli e storie dalle pagine ITALIANE della BCE, non da un traduttore (616 commemorative: 604 BCE,
+  12 nostre; 41 serie: 36 BCE, 5 nostre). Stanno in `assets/texts_it.json`, non in Room: nessuna migrazione, e un testo che
+  manca si vede in inglese. Come si rifanno: NOTES.md della pipeline e `scripts/export-texts.ps1`.
+- **La collezione non dipende dalla lingua**: la chiave viene dal titolo inglese; nel database e nei backup qualità, zecche,
+  "No year" e "No finish" restano codici. Cambia solo ciò che si mostra.
+- **Nomi dei paesi**: una sola tabella (`data/Countries.kt`), chiave sul `paese` italiano del dataset. Prima erano tre, e le
+  commemorative mostravano `zeccaRaw` con le eccezioni di Vaticano, Paesi Bassi e Irlanda; i nomi inglesi sono gli stessi.
+- **Ricerca**: trova una moneta con le parole inglesi e italiane in tutte e due le lingue, senza badare ad accenti e
+  apostrofi (`data/Search.kt`).
+- **CSV**: intestazioni e valori nella lingua dell'app; separatori come prima, dalle impostazioni del telefono.
+- **Una lingua in più** (es. tedesco): `values-de/strings.xml`, `texts_de.json`, la lingua in `TRANSLATED_LANGUAGES`
+  (`CoinTexts`), in `Texts` (locale e formati) e in `localeFilters` di `app/build.gradle.kts`.
+- **Glossario**: Regular Issues = Ordinarie; Mintage = Tiratura; Mint = Zecca; BU = FDC; Proof = Proof; No finish = Senza
+  finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned / Missing =
+  Possedute / Mancanti; Values = Tagli; Insights = Scopri; Milestones = Obiettivi; Badges = Medaglie; Simple mode = Modalità
+  semplice; Go Pro = Passa a Pro; EFS variety = Variante EFS; Shine = Finiture; Expenses = Spese.
 - **Licenza dell'immagine → `Coin.displayImageLicense()`
   ([ImageLicenseNames.kt](app/src/main/java/com/michele/eurocoins/data/ImageLicenseNames.kt))**,
   non `licenzaImmagine` direttamente. La pipeline salva un valore **italiano**
@@ -2536,13 +2531,6 @@ lingua da servire.
   l'enum; il ripiego sul testo originale lo copre (un valore nuovo compare in
   italiano, si nota e si aggiunge una riga). Soluzione definitiva: la pipeline
   emette anche il testo inglese.
-- **Se in futuro serve l'italiano come lingua dei contenuti**, arriverà come
-  dato aggiuntivo dalla pipeline (una nuova fonte/campo), non come
-  traduzione automatica del dataset esistente — vedi il commento su
-  `Coin.kt` (`tema`/`noteStoriche`). Fino ad allora non introdurre
-  assunzioni tipo "un solo blob di testo per lingua" che renderebbero quel
-  giorno più doloroso, ma non costruire infrastruttura i18n prima che serva
-  davvero.
 
 ## Cose da sapere sul dataset (non ovvie dal codice)
 
@@ -2692,7 +2680,7 @@ lingua da servire.
 ## Convenzioni di lavoro
 
 - **Lingua**: commenti/KDoc, `CLAUDE.md` e messaggi di commit in italiano; testi
-  mostrati dall'app in inglese (vedi § Lingua).
+  mostrati dall'app in inglese e in italiano (vedi § Lingua).
 - **Commit**: messaggi lunghi che spiegano il *perché* e le alternative scartate,
   con il trailer `Co-Authored-By`. **Dal 2026-10-07 (app in pubblicazione su Google Play) NON si
   pubblica più direttamente su `main`**: ogni chat lavora su un ramo/worktree suo e NON fa merge né
@@ -3299,7 +3287,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   - **Nitidezza leggera sulla foto grande** (`DetailSharpen`, 0.45, alla risoluzione originale
     prima dell'ingrandimento; niente contrasto): vedi § Decisioni di prodotto, "Visibilità delle
     miniature", punto (5).
-- **Nomi paese in inglese** presi da `zeccaRaw`, non tradotti nell'app.
+- **Nomi paese in inglese** presi da `zeccaRaw`, non tradotti nell'app. (Superata il 2026-12-26: vedi § Lingua.)
 - **STORIA dal 2026-12-20**: la barra "liquido" descritta qui sotto non c'è più, sostituita dall'anello "wavy"
   (punto "Home, anello wavy" più sopra); restano le sue animazioni (`rememberProgressAnimation`) e le ragioni dei tempi.
 - **Barra "x / y collected" della home: animata, con onda vettoriale disegnata a
