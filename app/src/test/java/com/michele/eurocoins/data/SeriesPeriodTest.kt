@@ -51,12 +51,6 @@ class SeriesPeriodTest : WithTexts() {
         assertEquals("2002 – today", period("Austria", 1).label)
         assertEquals("2014 – today", period("Andorra", 1).label)
     }
-
-    @Test
-    fun chipLabelHasNumberAndStartYear() {
-        assertEquals("Series 2 · 2022", seriesChipLabel(2, SeriesPeriod(2022, 2023)))
-        assertEquals("Series 6", seriesChipLabel(6, SeriesPeriod(null, null)))
-    }
 }
 
 class SeriesTextLabelTest : WithTexts() {

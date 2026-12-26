@@ -155,6 +155,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
+- **Scelta della serie** (2026-12-26, pagina di un paese delle Regular): il titolo "Series 4" è una scheda con la pillola
+  menta "4 of 6" (posizione) che apre un pannello dal basso con periodo e monete possedute per serie (stesso conto della
+  card del paese: le caselle spuntate in quella serie). Con una sola serie restano titolo e periodo.
 - **Designer**: in interfaccia solo "Designer" (mai l'incisore); un nome "probabile" ha l'icona di attenzione in oro.
 - **"Joint"** (2026-12-25): la pillola sulla card dell'anno (mai "Common issue"); dove c'è spazio "Joint issue".
 - **Widget** (2026-12-26, gratis): Commemorative e Regular Issues (2×2) e Both (4×2), anello e "x of y" come la Home; tutto
@@ -197,7 +200,8 @@ per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le mon
 pallini o frecce come indicatore di pagina; animazione "alla Tinder"; Undo flottante; doppia collezione semplice e
 dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a Designer; riga "Total (ECB)" nella card
 Mintages (2026-12-25: totali diversi da quelli Numista); le righe del Pro dentro la scheda delle Impostazioni, "What's included" accanto a "Restore Pro" con acquisto diretto dal prezzo e
-una pagina per le donazioni (2026-12-26); contatori delle copie sempre in vista sotto le finiture, filtro
+una pagina per le donazioni (2026-12-26); per scegliere la serie i chip in riga, la pillola unica, le pillole che scorrono,
+le foto nei pulsanti, il menu ancorato sotto il titolo e la freccia in giù (2026-12-26); contatori delle copie sempre in vista sotto le finiture, filtro
 "Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25); un colore diverso per Regular Issues, il bordo semitrasparente
 sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la moneta del giorno con foto, il "+"
 (nemmeno come unico punto cliccabile), lo sfondo finto nella schermata di scelta e le animazioni (2026-12-26).
@@ -232,6 +236,9 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 - **Rami**: il 2026-12-26 `ad-free`, `csv-export`, `simple-mode` e `palette` sono stati uniti a `main` e cancellati.
   **`main` non è pushato**: il push pubblica anche la privacy policy (GitHub Pages), va fatto insieme al .aab senza annunci.
+- **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
+  (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
+  (consigliata) o un pulsante nell'angolo.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello

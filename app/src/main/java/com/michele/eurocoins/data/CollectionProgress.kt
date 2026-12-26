@@ -18,7 +18,7 @@ fun List<Coin>.progress(ownedKeys: Set<String>): Progress =
  * serie, lo stesso criterio della casella spuntata nella riga: il 5 cent francese del 2005 riempie la
  * riga della serie 1, quello del 2023 la riga della serie 2 (stessa moneta, finestre diverse). Non le
  * annate: un taglio con tre annate nella stessa serie conta 1. Stesso conto per la barra della Home
- * e per quella della card del paese. Una serie senza immagini (Vaticano 2026) non ha righe.
+ * e per quella della card del paese. Una serie senza immagini (Vaticano 2026) ha le sue 8 righe con il segnaposto.
  */
 fun List<RegularIssueSeries>.regularProgress(collection: List<RegularCollectionItem>): Progress {
     val byKey = collection.groupBy { it.seriesKey to it.taglio }
@@ -26,11 +26,24 @@ fun List<RegularIssueSeries>.regularProgress(collection: List<RegularCollectionI
     var total = 0
     for (country in groupBy { it.paese }.values) {
         for (series in country) {
-            for (row in denominationsOf(country, series)) {
-                total++
-                if (row.rowItemsFrom(byKey).isNotEmpty()) owned++
-            }
+            val rows = denominationsOf(country, series)
+            total += rows.size
+            owned += rows.ownedRows(byKey)
         }
     }
     return Progress(owned, total)
 }
+
+/**
+ * Monete possedute in ciascuna serie di UN paese (nell'ordine della lista), per il pannello di scelta della serie: le
+ * caselle che si trovano spuntate aprendo quella serie, con lo stesso conto di [regularProgress] (di cui la somma è il
+ * totale della card del paese). Una stessa moneta invariata può contare in più serie, una per finestra di anni.
+ */
+fun List<RegularIssueSeries>.ownedPerSeries(collection: List<RegularCollectionItem>): List<Int> {
+    val byKey = collection.groupBy { it.seriesKey to it.taglio }
+    return map { series -> denominationsOf(this, series).ownedRows(byKey) }
+}
+
+/** Righe (tagli di una serie) con almeno una voce in collezione dentro la finestra: monete diverse, mai annate o copie. */
+private fun List<SeriesDenomination>.ownedRows(byKey: Map<Pair<String, String>, List<RegularCollectionItem>>): Int =
+    count { it.rowItemsFrom(byKey).isNotEmpty() }

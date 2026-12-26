@@ -214,7 +214,7 @@ app/src/main/java/com/michele/eurocoins/
 │   ├── RegularSeriesDenominations.kt # denominationsOf(): gli 8 tagli di una serie, quelli invariati ereditati dalla precedente, ritagliati alla finestra di anni della serie
 │   ├── RegularDenominationRows.kt # denominationRows(): le righe di un taglio in tutti i paesi (una per serie), per l'elenco di un taglio e le card Denominations
 │   ├── RegularAllRows.kt     # allDenominationRows()/RegularAllSort/matchesAllQuery(): l'elenco di tutte le righe (scheda All), ordine e ricerca, logica pura, testata
-│   ├── RegularIssueText.kt   # displayDescription() (senza la frase sul bordo esterno), seriesTitle()/seriesChipLabel()/seriesPeriod() — titoli e periodo delle serie
+│   ├── RegularIssueText.kt   # displayDescription() (senza la frase sul bordo esterno), seriesTitle()/seriesPeriod() — titoli e periodo delle serie
 │   ├── MintLetters.kt        # tirature per lettera di zecca (Germania) da assets/mint_letters.json, asset opzionale; mintLetterCity()
 │   ├── MintLetterTable.kt    # mintLetterTable()/formatCompactMintage(): la tabella a zecche affiancate, logica pura, testata
 │   ├── backup/               # BackupFile, GoogleAccountManager, DriveBackupClient, BackupService
@@ -1471,10 +1471,25 @@ catalogo completo.
   al 100% con una moneta per taglio anche se mancano gli altri anni. Senza mockup: componente
   esistente nella stessa posizione di `CardFooter` in `BrowseScreen.kt`. `RegularProgressTest`.
 - **`RegularIssueCountryScreen`**: con più di una serie per il paese (Belgio
-  3, Monaco 3, Città del Vaticano 6...) un **selettore a chip** in cima
-  (`FilterChip`, riuso dello stesso componente di `FilterSheet`) sceglie
-  quale mostrare — con una sola serie il selettore non compare.
-  - **Titoli: chip "Series 2 · 2022", intestazione "Series 2" con il periodo sotto**
+  3, Monaco 3, Città del Vaticano 6...) il titolo in cima è una **scheda che apre la scelta della
+  serie** (`SeriesPicker.kt`) — con una sola serie restano titolo e periodo, senza niente da toccare.
+  - **Scelta della serie (2026-12-26, approvata dopo cinque mockup)**: al posto della riga di
+    `FilterChip` ("Series 2 · 2022"), che con 6 serie scorreva fuori schermo. Scheda con "Series 4",
+    il periodo sotto e a destra una pillola menta "4 of 6" con il simbolo a due punte (`UnfoldMore`);
+    si tocca tutta, e per TalkBack è un solo pulsante ("Series 4, 2014 – 2016, 4 of 6, Choose
+    series"). Il pannello dal basso ha una riga per serie: numero, periodo completo e monete possedute
+    ("3 coins", "–"), quella scelta in menta; il tocco sceglie e chiude. **Il conto per serie**
+    (`ownedPerSeries`) è quello della card del paese: le righe spuntate aprendo quella serie, mai
+    annate o copie, quindi la somma è il totale del paese e un taglio invariato conta nella serie in
+    cui è spuntata la casella. Scartati: pillola unica (con 6 serie si stringe), pillole separate che
+    scorrono (troppo simili ai chip), foto delle monete nei pulsanti, menu ancorato sotto il titolo
+    (nell'app tutto si apre dal basso), freccia in giù (indica un menu che si apre lì sotto).
+    **Provato sul telefono** (release R8): Belgio (8 + 4 + 4 = le 16 della card), Vaticano (6 serie,
+    anche la 2026 senza foto), Austria (una serie), chiaro e scuro, italiano e inglese, caratteri a
+    1.3. Non provati dal vivo: l'arrivo su una serie precisa (ci portano solo la medaglia di una
+    serie non ancora ottenuta o un obiettivo, e la collezione del proprietario ha già le medaglie) e
+    TalkBack (letta solo l'etichetta della scheda dall'albero di accessibilità).
+  - **Titoli: "Series 2" con il periodo sotto**
     ("2022 – 2023", "2024 – today", solo "2005" se è un anno solo; `onSurfaceVariant`). **Dimensioni: titolo 20 sp Bold
     (come i titoli di sezione delle Impostazioni), periodo 15 sp, 8 dp prima della prima card**:
     a 16 / 13 sp il titolo non staccava dal testo delle card sotto (14 / 13 sp) ed era più piccolo del
@@ -1483,8 +1498,8 @@ catalogo completo.
     "Series 2 · 2022 – 2023"): il periodo non deve competere col titolo. **Mai
     `intestazioneRaw`** ("2022 – second series 1 and 2 euro coins"...: lunga e disomogenea
     da paese a paese, l'utente non la voleva) e **mai l'anno da solo al posto del numero**:
-    due serie del Vaticano partono entrambe nel 2005, i chip direbbero lo stesso. Il testo
-    sta in `RegularIssueText.kt` (`seriesTitle`, `seriesChipLabel`, `seriesPeriod`), usato
+    due serie del Vaticano partono entrambe nel 2005, avrebbero lo stesso nome. Il testo
+    sta in `RegularIssueText.kt` (`seriesTitle`, `seriesPeriod`), usato
     anche dal sottotitolo di `RegularCollectionSheet` ("Paese · Series N", senza anno).
     **Periodo** (`seriesPeriod`): inizio = primo anno delle immagini, mai prima del 2002
     (le monete datate 1999-2001 di Belgio/Francia/Monaco non fanno partire una serie), senza
@@ -1502,7 +1517,7 @@ catalogo completo.
     muro di testo che spingeva i tagli fuori schermo, **e sta SOTTO la lista dei tagli** (con
     la sua riga della fonte): qui si usano i tagli e le caselle, il testo è contesto da leggere
     una volta, come ABOUT THIS COIN nel dettaglio (ultima card dopo dati e collezione); in
-    cima restano chip, titolo e periodo, e il primo taglio parte subito. Spostata su
+    cima restano titolo e periodo, e il primo taglio parte subito. Spostata su
     richiesta senza mockup (componente invariato). Costo noto: sta a ~650 dp dal titolo, sotto
     la piega. È `NotesCard` di Commemorative tale e
     quale (4 righe + "Show more", giustificato, animazione a mano — nessun disegno nuovo,
