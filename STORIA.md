@@ -2499,8 +2499,9 @@ non da una prova: serve un backup vero), `-ExcludeNumista`.
 Fino al 2026-12-26 l'app era solo in inglese, con le frasi scritte nel codice. Ora è in inglese e in italiano: menu, widget,
 descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con descrizioni inglesi sembrano un lavoro a metà.
 
-- **Quale lingua**: quella del telefono se è l'italiano, altrimenti l'inglese; oppure quella scelta in Impostazioni → Aspetto → "Lingua" (Sistema /
-  Italiano / English, chiesta dal proprietario il 2026-12-26 cercandola nell'app). Ogni lingua è scritta con il suo nome.
+- **Quale lingua**: quella del telefono se è l'italiano, altrimenti l'inglese; oppure quella scelta in Impostazioni → Aspetto → "Lingua" (Italiano /
+  English, chiesta dal proprietario il 2026-12-26 cercandola nell'app). Niente "Sistema": con due lingue è un doppione; chi
+  non tocca niente segue il telefono, e nell'elenco di domani potrà tornare come "Lingua del telefono". Ogni lingua è scritta con il suo nome.
   Scelta nostra e non la "lingua per app" di Android: quella c'è solo da Android 13 e cambierebbe anche separatori e
   decimali del CSV, che restano quelli del telefono. Al cambio si ricrea l'activity; i widget seguono `Texts.language`.
   Google Play di suo manda solo i testi della lingua del telefono: `bundle { language { enableSplit = false } }`, un difetto

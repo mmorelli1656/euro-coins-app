@@ -267,7 +267,7 @@ fun SettingsScreen(
                             Text(str(R.string.language_title), style = MaterialTheme.typography.titleMedium)
                             SegmentedChoice(
                                 options = AppLanguage.entries,
-                                selected = language,
+                                selected = AppLanguage.fromCode(language) ?: AppLanguage.ENGLISH,
                                 label = { it.label },
                                 onSelect = settingsViewModel::setLanguage,
                             )

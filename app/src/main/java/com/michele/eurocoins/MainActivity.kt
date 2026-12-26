@@ -92,7 +92,7 @@ class MainActivity : ComponentActivity() {
         }
 
         // Lingua cambiata dalle Impostazioni: si ricrea l'activity, come fa Android quando cambia quella del telefono. Non se
-        // i testi restano gli stessi ("System" e "Italiano" su un telefono italiano).
+        // i testi restano gli stessi (si tocca "Italiano" su un telefono italiano).
         lifecycleScope.launch {
             app.languagePreference.choice.map { Texts.language.value }.distinctUntilChanged().drop(1).collect { recreate() }
         }

@@ -62,7 +62,7 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
         installTexts()
     }
 
-    private fun installTexts() = Texts.install(AndroidTextSource(this, languagePreference.choice.value.code))
+    private fun installTexts() = Texts.install(AndroidTextSource(this, languagePreference.choice.value?.code))
 
     private fun widgetStates(): Flow<WidgetState> = combine(
         combine(

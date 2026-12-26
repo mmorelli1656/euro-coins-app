@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.AppLanguage
 import com.michele.eurocoins.text.LanguagePreference
+import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.data.CoinRepository
@@ -46,7 +47,8 @@ class SettingsViewModel(
     val quickAdd: StateFlow<Boolean> = settings.quickAdd
     val showMints: StateFlow<Boolean> = settings.showMints
     val themeMode: StateFlow<ThemeMode> = themePreference.mode
-    val language: StateFlow<AppLanguage> = languagePreference.choice
+    /** La lingua che si VEDE, scelta o del telefono: nel selettore una delle due è sempre accesa. */
+    val language: StateFlow<String> = Texts.language
 
     /**
      * Monete possedute (commemorative in almeno una qualità, tagli di Regular Issues in almeno

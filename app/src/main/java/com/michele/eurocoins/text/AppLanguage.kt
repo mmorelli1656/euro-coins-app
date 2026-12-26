@@ -12,11 +12,11 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 
 /**
- * Lingua scelta nelle Impostazioni: [SYSTEM] segue il telefono, le altre la forzano ([code]). Ogni lingua si chiama con il
- * SUO nome qualunque sia quella dell'app: chi finisce in una lingua che non legge deve ritrovare la propria.
+ * Le lingue che si possono scegliere nelle Impostazioni. Ognuna si chiama con il SUO nome qualunque sia quella dell'app: chi
+ * finisce in una lingua che non legge deve ritrovare la propria. Niente "Sistema" (tolto il 2026-12-26): con due lingue è un
+ * doppione di una delle due. Chi non sceglie segue il telefono (`null` in [LanguagePreference.choice]).
  */
-enum class AppLanguage(val code: String?, @param:StringRes private val labelRes: Int) {
-    SYSTEM(null, R.string.theme_system),
+enum class AppLanguage(val code: String, @param:StringRes private val labelRes: Int) {
     ITALIAN(Texts.ITALIAN, R.string.language_italian),
     ENGLISH(Texts.ENGLISH, R.string.language_english),
     ;
@@ -24,8 +24,8 @@ enum class AppLanguage(val code: String?, @param:StringRes private val labelRes:
     val label: String get() = str(labelRes)
 
     companion object {
-        /** Valore assente o sconosciuto (prima installazione, lingua tolta): si torna al telefono. */
-        fun fromCode(code: String?): AppLanguage = entries.firstOrNull { it.code == code } ?: SYSTEM
+        /** null = valore assente o sconosciuto (mai scelta, lingua tolta): si segue il telefono. */
+        fun fromCode(code: String?): AppLanguage? = entries.firstOrNull { it.code == code }
     }
 }
 
@@ -37,8 +37,8 @@ enum class AppLanguage(val code: String?, @param:StringRes private val labelRes:
 class LanguagePreference(private val context: Context) {
     private val _choice = MutableStateFlow(load(context))
 
-    /** Emette DOPO che [Texts] ha già la lingua nuova. */
-    val choice: StateFlow<AppLanguage> = _choice.asStateFlow()
+    /** La lingua scelta, null finché l'app segue il telefono. Emette DOPO che [Texts] ha già la lingua nuova. */
+    val choice: StateFlow<AppLanguage?> = _choice.asStateFlow()
 
     fun set(language: AppLanguage) {
         prefs(context).edit().putString(KEY_CODE, language.code).apply()
@@ -52,7 +52,7 @@ class LanguagePreference(private val context: Context) {
 
         private fun prefs(context: Context) = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-        fun load(context: Context): AppLanguage = AppLanguage.fromCode(prefs(context).getString(KEY_CODE, null))
+        fun load(context: Context): AppLanguage? = AppLanguage.fromCode(prefs(context).getString(KEY_CODE, null))
     }
 }
 
@@ -62,7 +62,7 @@ class LanguagePreference(private val context: Context) {
  * tema, orientamento e misure restano del telefono.
  */
 fun Activity.applyChosenLanguage(base: Context) {
-    val code = LanguagePreference.load(base).code ?: return
+    val code = LanguagePreference.load(base)?.code ?: return
     val override = Configuration().apply {
         fontScale = 0f
         setLocale(Locale.forLanguageTag(code))

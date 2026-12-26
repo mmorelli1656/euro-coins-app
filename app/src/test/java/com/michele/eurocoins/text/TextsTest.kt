@@ -2,6 +2,7 @@ package com.michele.eurocoins.text
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -51,10 +52,10 @@ class TextsTest {
     @Test
     fun everyLanguageCanBeChosen() {
         // Una cartella `values-xx` nuova senza la sua voce nelle Impostazioni si potrebbe avere solo cambiando il telefono.
-        assertEquals((translations.map { it.language } + "en").sorted(), AppLanguage.entries.mapNotNull { it.code }.sorted())
+        assertEquals((translations.map { it.language } + "en").sorted(), AppLanguage.entries.map { it.code }.sorted())
         assertEquals(AppLanguage.ITALIAN, AppLanguage.fromCode("it"))
-        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode(null))
-        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromCode("xx"))
+        assertNull(AppLanguage.fromCode(null))
+        assertNull(AppLanguage.fromCode("xx"))
     }
 
     @Test
