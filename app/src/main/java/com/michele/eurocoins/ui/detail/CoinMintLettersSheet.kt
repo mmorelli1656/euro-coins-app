@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
@@ -73,7 +72,6 @@ fun CoinMintLettersEntry(coin: Coin) {
         if (access.isPro) {
             TextButton(onClick = { open = true }) {
                 Text(str(R.string.view_by_mint))
-                Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.padding(start = 4.dp).size(18.dp))
             }
         } else {
             FilledTonalButton(onClick = { open = true }) {

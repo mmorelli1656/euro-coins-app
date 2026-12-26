@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -86,7 +87,7 @@ internal fun MostExpensive(ranking: List<SpentItem>, onOpen: (SpentTarget) -> Un
                     .fillMaxWidth()
                     .padding(top = 6.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .clickable(enabled = !locked) { sheetOpen = true }
+                    .clickable(enabled = !locked, role = Role.Button) { sheetOpen = true }
                     .padding(vertical = 12.dp),
             )
         } else {
@@ -227,7 +228,7 @@ private fun SpentRow(rank: Int, item: SpentItem, showDivider: Boolean, onOpen: (
  * microstato nascosto dalle Impostazioni, la riga non è cliccabile.
  */
 private fun Modifier.openOnTap(item: SpentItem, onOpen: (SpentTarget) -> Unit): Modifier =
-    item.target?.let { target -> clip(RoundedCornerShape(10.dp)).clickable { onOpen(target) } } ?: this
+    item.target?.let { target -> clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button) { onOpen(target) } } ?: this
 
 /** La foto del lato nazionale in un cerchio, con lo stesso trattamento (nitidezza, anello, segnaposto) degli elenchi. */
 @Composable

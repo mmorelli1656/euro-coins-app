@@ -574,7 +574,8 @@
     <string name="badge_pocket_text">Aggiungi una moneta avuta al valore facciale o meno, come un 2 euro dal resto. Segna 2,00 € o meno.</string>
     <string name="badge_hunter">Caccia a ΕΥΡΩ</string>
     <string name="badge_hunter_text">Trova le otto monete greche del 2002 con la lettera nella stella (E, F o S): tutta la serie EFS.</string>
-    <string name="badges_earned">%1$s su %2$s ottenute. Toccane una per i dettagli.</string>
+    <string name="badges_earned">%1$s su %2$s ottenute</string>
+    <string name="tap_badge">**Tocca** una medaglia per i dettagli.</string>
     <string name="badge_cell_earned">ottenuta</string>
     <string name="badge_cell_not_yet">non ancora, %1$s</string>
     <string name="badge_earned">Ottenuta</string>
@@ -599,7 +600,6 @@
         <item quantity="one">doppione</item>
         <item quantity="other">doppioni</item>
     </plurals>
-    <string name="see_all">Vedi tutti</string>
     <plurals name="spare_count">
         <item quantity="one">%1$s doppione</item>
         <item quantity="other">%1$s doppioni</item>
@@ -611,9 +611,9 @@
     <string name="new_milestone">Nuovo obiettivo</string>
     <string name="goals_max">Massimo %1$s insieme. Togline uno per aggiungerne un altro.</string>
     <string name="goal_suggested">Prossimo passo: completa %1$s</string>
-    <plurals name="goal_to_go_tap">
-        <item quantity="one">Ne manca %1$s. Tocca per aggiungerlo.</item>
-        <item quantity="other">Ne mancano %1$s. Tocca per aggiungerlo.</item>
+    <plurals name="goal_left">
+        <item quantity="one">Ne manca %1$s</item>
+        <item quantity="other">Ne mancano %1$s</item>
     </plurals>
     <string name="goal_done">Fatto · ottimo lavoro</string>
     <plurals name="goal_to_go">
@@ -640,13 +640,13 @@
     <string name="stats_pro">Le statistiche fanno parte di Pro</string>
     <string name="stats_pro_text">La tua collezione in numeri.</string>
     <string name="stats_of_coins">su %1$s monete · %2$s</string>
-    <string name="progress_hint">Prima i più vicini. Tocca per vedere cosa manca.</string>
+    <string name="progress_hint">Prima i più vicini al completamento.</string>
     <string name="show_all_years">Mostra tutti i %1$s anni</string>
     <string name="show_all_countries">Mostra tutti i %1$s paesi</string>
     <string name="show_fewer">Mostra meno</string>
     <string name="progress_complete">%1$s / %2$s · completo</string>
     <string name="progress_missing">%1$s / %2$s · ancora %3$s</string>
-    <string name="finishes_hint">Commemorative per finitura. Tocca per vederle.</string>
+    <string name="finishes_hint">Le tue commemorative, per finitura.</string>
     <string name="finishes_note">Una moneta può avere più finiture.</string>
     <string name="finish_share">%1$s%% delle tue %2$s</string>
     <string name="none_yet">Ancora nessuna</string>
@@ -845,7 +845,7 @@
     <string name="hide_steps">Nascondi le tappe</string>
     <string name="show_steps">Mostra le tappe</string>
     <string name="also_using">Anche loro usano l’euro</string>
-    <string name="also_using_text">4 paesi usano l’euro e coniano monete proprie per accordo con l’UE. Non fanno parte dell’area euro. Toccane uno per i dettagli.</string>
+    <string name="also_using_text">4 paesi usano l’euro e coniano monete proprie per accordo con l’UE. Non fanno parte dell’area euro.</string>
     <string name="compare_maps">Confronta le due mappe</string>
     <string name="hide_maps">Nascondi le mappe</string>
     <string name="show_maps">Mostra le mappe</string>

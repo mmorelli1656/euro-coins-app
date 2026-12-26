@@ -678,7 +678,7 @@ La sezione qui sotto è la storia del Quick add; dove contraddice quella sopra v
 Impostazione GLOBALE (Impostazioni → sezione "Collection", interruttore "Quick add", spento di default,
 `UserSettings.quickAdd`, fornita alle schermate con `LocalQuickAdd` da `MainActivity`): il tocco sulla casella di
 una moneta aggiunge o toglie la voce più semplice senza aprire il pannello. **Dentro la stessa card**, sotto un filetto,
-una `InfoNote` su più righe (icona allineata alla prima, `InfoNote(AnnotatedString, verticalAlignment = Top)`): "A coin
+(tolta il 2026-12-26, § Impostazioni) una `InfoNote` su più righe (icona allineata alla prima, `InfoNote(AnnotatedString, verticalAlignment = Top)`): "A coin
 with **BU or Proof, a year, a price or a date** asks you to confirm before it's removed." (2026-10-10,
 variante A dopo mockup, poi il verbo cambiato quando il tocco ha smesso di aprire il pannello (era "opens its details instead, so nothing is removed by mistake"): prima era fuori dalla card e diceva "Coins with a price, date or extra details still open the
 form", giudicata poco esplicativa: "extra details" non dice quali e "the form" non è un nome che l'utente conosce, il
@@ -743,7 +743,7 @@ la prima idea (due schermate di benvenuto con login e scelta della modalità) è
 controlli veri nel posto dove si ritrovano e non lascia schermate finte da tenere allineate; il salto alle Impostazioni
 parte da un tocco ("Set up"), non da solo (un cambio di schermata senza gesto disorienta). **Evidenziazione senza
 spotlight**: bordo da 2,5 dp nel colore primario con un alone, disegnato FUORI dai limiti (4 dp, il contenuto non si sposta);
-le altre zone (card Pro, Catalogs, Appearance, Danger zone) a 38% e con i tocchi assorbiti da un `clickable` (non da un
+le altre zone (card Pro, Catalogs, Appearance, Danger zone) a 38% e con i tocchi assorbiti da un `clickable` (non da un (dal 2026-12-26 si evidenzia solo la riga di Simple mode, § Impostazioni)
 `pointerInput` che consuma: impedirebbe lo scorrimento da lì); la pagina scorre da sola alla zona (`positionInParent`
 della sezione Collection), con 220 dp di spazio in fondo per la scheda del passo. "Skip" chiude tutto il percorso.
 - **Stato**: `UserSettings.setupTour` (`PENDING`/`DONE`, chiave `setup_tour`), solo "da fare / fatto"; il passo vive nella
@@ -1165,6 +1165,25 @@ regge un pulsante pieno):
   (non collegato, modifiche non salvate, nessun backup: `resetBackupNoteIsWarning`), testo normale se il backup è
   aggiornato (una rassicurazione non è un avviso). Sostituisce l'elenco puntato "This removes the following coins:"
   descritto sopra; il testo scorre con il font ingrandito.
+
+### Segni di tocco e simboli delle note (2026-12-26, disegno approvato)
+
+Il proprietario: "l'indicazione di tap che a volte ha un simbolo altre no". C'erano due frecce diverse (`ChevronRight` e
+`KeyboardArrowRight`) in tre colori, la freccia in giù su pulsanti che aprono un pannello, e "Tap…" scritto anche accanto alla
+freccia. La regola è in CLAUDE.md § Aspetto, i segni in `ui/components/TapSigns.kt`. Cosa è cambiato, schermata per schermata:
+- **Statistics**: "See all" accanto alla freccia tolto da Duplicates; via "Tap…" da Progress e By finish (la freccia c'è); "Show all
+  N countries" ora ha la freccia in giù, perché si allarga lì ("See all" della spesa no: apre un pannello); il suggerimento di
+  Milestones ha un "+", perché il tocco aggiunge; nelle medaglie "Tap a badge" è una riga sua con il dito, come nelle altre schede.
+- **History**: l'invito a toccare anche nella card degli stati per accordo, con lo stesso dito.
+- **Dettagli**: "View by year" e "View by mint" senza freccia: sono pulsanti e aprono un pannello dal basso, non un menu lì sotto.
+- **Impostazioni**: freccia grigia su Catalogs e CSV; Reset senza freccia, è un'azione.
+- **Restano senza segno** le righe della spesa e dei doppioni: sono monete in un elenco, come in tutte le liste.
+- **Non toccato** il tasto della scelta della serie, da riprendere a parte.
+- **TalkBack**: le righe da cui è sparita la frase sono dichiarate pulsanti.
+
+**Note**: `InfoNote` aveva la "i" verde, la stessa della riga EFS che però si tocca. Ora è testo e basta (monete in arrivo, tirature
+mancanti, Simple mode nel dettaglio, base della spesa). Restano il punto esclamativo oro del designer incerto e il triangolo rosso.
+Scartati: un'icona grigia davanti alle note (un simbolo che non dice niente), la freccia su ogni pulsante che apre un pannello.
 
 ### Backup su Google Drive
 
@@ -2635,7 +2654,7 @@ sono solo i test).
   larga e le sue condizioni d'uso non si sono potute leggere; Irlanda (centralbank.ie) permette il riuso citando la
   fonte, ma ha la moneta in capsula e, per gli U2, la foto della band. Servirebbe ritagliarle e ospitarle noi, contro la regola
   del solo hotlink: si aspetta la BCE.
-- **613 monete dal 2026-10-08** (584 + 29 del 2026; storia fino al 2026-12-23). **Nota nella lista dell'anno 2026** (`InfoNote`, `ui/components/`: icona "i" `primary` da 16 dp + testo grigio da 13 sp, senza riquadro; scelta dopo mockup, testo C): "More coins and details are on the way." sotto "N coins", solo per `CoinFilter.Year(2026)` senza `commonOnly` (`IN_PROGRESS_YEAR`/`IN_PROGRESS_NOTE` in `CoinListScreen.kt`, `headerNote`); a 2026 completo si cancellano le due costanti. Scartati i testi più lunghi (andavano a due righe) e "coming soon". **Come sono entrate**: la BCE non ha ancora la pagina
+- **613 monete dal 2026-10-08** (584 + 29 del 2026; storia fino al 2026-12-23). **Nota nella lista dell'anno 2026** (`InfoNote`, `ui/components/`; dal 2026-12-26 senza icona: icona "i" `primary` da 16 dp + testo grigio da 13 sp, senza riquadro; scelta dopo mockup, testo C): "More coins and details are on the way." sotto "N coins", solo per `CoinFilter.Year(2026)` senza `commonOnly` (`IN_PROGRESS_YEAR`/`IN_PROGRESS_NOTE` in `CoinListScreen.kt`, `headerNote`); a 2026 completo si cancellano le due costanti. Scartati i testi più lunghi (andavano a due righe) e "coming soon". **Come sono entrate**: la BCE non ha ancora la pagina
   2026, quindi la pipeline le ha prese dagli emittenti nazionali (`fonte_dati = "emittente_nazionale"`,
   mostrato come "National issuer" nei crediti; `eurlex_notice` = "EU Official Journal" quando usciranno gli
   avvisi UE). **Senza foto** (`url_immagine_fonte` nullo: segnaposto `€`), **senza dati Numista** (tirature per

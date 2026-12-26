@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.ui.semantics.Role
+import com.michele.eurocoins.ui.components.OpensArrow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,7 +19,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,7 +66,7 @@ internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
                 .fillMaxWidth()
                 .padding(top = 2.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .clickable(enabled = !locked, onClick = onOpen)
+                .clickable(enabled = !locked, role = Role.Button, onClick = onOpen)
                 .padding(vertical = 4.dp),
         ) {
             Text(
@@ -78,8 +79,7 @@ internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 10.dp).weight(1f),
             )
-            Text(str(R.string.see_all), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
-            Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            OpensArrow()
         }
     }
 }

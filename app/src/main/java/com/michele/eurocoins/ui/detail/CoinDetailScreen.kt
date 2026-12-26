@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.detail
 
+import com.michele.eurocoins.ui.components.ExpandArrow
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.displayNotes
 import com.michele.eurocoins.text.Texts
@@ -39,8 +40,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
@@ -442,11 +441,7 @@ fun NotesCard(
             ) {
                 Text(if (expanded) str(R.string.show_less) else str(R.string.show_more))
                 Spacer(Modifier.width(4.dp))
-                Icon(
-                    imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp),
-                )
+                ExpandArrow(expanded, tint = MaterialTheme.colorScheme.primary)
             }
         }
     }

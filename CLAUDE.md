@@ -175,12 +175,20 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   (chip, selezioni), **oro** solo decorativo (segnaposto €) e per l'avviso del designer incerto, rosso solo per ciò che
   distrugge. `onSurfaceVariant` è il testo secondario grigio.
 - **Superfici**: le card neutre NON hanno contorno (si staccano per tono); i bordi restano solo dove dicono qualcosa
-  (posseduta, finitura spuntata, Pro attivo, Reset, barra di ricerca). Pannelli dal basso su `surface`, tranne quelli
+  (posseduta, finitura spuntata, Pro attivo, barra di ricerca). Pannelli dal basso su `surface`, tranne quelli
   della collezione e delle tirature per anno.
 - **Controlli**: ogni selettore a segmenti è `PillSegmented` (pillola che scorre; menta nello scuro, bianca con ombra nel
   chiaro). Nessun `SegmentedButton` di Material.
 - **Forme**: pillola = controllo o etichetta; rettangolo con angoli morbidi = contenuto. Angoli 22 dp (schede della Home,
   foto del dettaglio), 14 dp per le altre card.
+- **Segni di tocco** (2026-12-26, `ui/components/TapSigns.kt`): un segno, un significato. `OpensArrow` (freccia grigia a destra) =
+  apre una pagina o un pannello; `ExpandArrow` (in giù) = si allarga sul posto; "apri fuori" = sito esterno; "+" = aggiunge.
+  Nessun segno su pulsanti (anche se aprono un pannello), chip, pillole, monete nelle liste, schede dei paesi e azioni (Reset).
+  "Tocca…" solo con `TapHint` (dito davanti), dove una freccia non si può mettere: bandiere, medaglie, monete disegnate.
+- **Simboli delle note**: "i" verde solo se si tocca e apre una spiegazione; punto esclamativo oro = dato incerto; triangolo
+  rosso = si sta per perdere qualcosa. Ogni altra nota è testo grigio senza simbolo (`InfoNote`).
+- **Impostazioni** (2026-12-26, `SettingsRows.kt`): una card per gruppo, titoli piccoli e grigi, icona grigia per ogni riga, al
+  massimo un sottotitolo; Reset in fondo, da solo.
 - **Tipografia**: serif solo per i titoli delle barre in alto, i titoli delle due schede della Home e gli
   anni/tagli grandi di Years e Values; il resto sans.
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
@@ -242,6 +250,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
   (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
   (consigliata) o un pulsante nell'angolo.
+- **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5`): scritti e con i test verdi; mancano le
+  prove sul telefono e il sì del proprietario per unirli a `main`. Regole in § Aspetto.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello

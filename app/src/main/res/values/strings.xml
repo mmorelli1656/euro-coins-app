@@ -573,7 +573,8 @@
     <string name="badge_pocket_text">Add a coin you got for its face value or less, like a 2 euro from your change. Price it at €2.00 or less.</string>
     <string name="badge_hunter">ΕΥΡΩ hunter</string>
     <string name="badge_hunter_text">Find all eight Greek 2002 coins with a letter in the star (E, F or S): the whole EFS series.</string>
-    <string name="badges_earned">%1$s of %2$s earned. Tap one for details.</string>
+    <string name="badges_earned">%1$s of %2$s earned</string>
+    <string name="tap_badge">**Tap** a badge for details.</string>
     <string name="badge_cell_earned">earned</string>
     <string name="badge_cell_not_yet">not yet, %1$s</string>
     <string name="badge_earned">Earned</string>
@@ -598,7 +599,6 @@
         <item quantity="one">spare coin</item>
         <item quantity="other">spare coins</item>
     </plurals>
-    <string name="see_all">See all</string>
     <plurals name="spare_count">
         <item quantity="one">%1$s spare</item>
         <item quantity="other">%1$s spare</item>
@@ -610,9 +610,9 @@
     <string name="new_milestone">New milestone</string>
     <string name="goals_max">Up to %1$s at a time. Remove one to add another.</string>
     <string name="goal_suggested">Suggested: Complete %1$s</string>
-    <plurals name="goal_to_go_tap">
-        <item quantity="one">%1$s to go. Tap to add it.</item>
-        <item quantity="other">%1$s to go. Tap to add it.</item>
+    <plurals name="goal_left">
+        <item quantity="one">%1$s to go</item>
+        <item quantity="other">%1$s to go</item>
     </plurals>
     <string name="goal_done">Done · well played</string>
     <plurals name="goal_to_go">
@@ -639,13 +639,13 @@
     <string name="stats_pro">Statistics is part of Pro</string>
     <string name="stats_pro_text">Your collection in numbers.</string>
     <string name="stats_of_coins">of %1$s coins · %2$s</string>
-    <string name="progress_hint">Closest first. Tap one to see what\'s missing.</string>
+    <string name="progress_hint">Closest to complete first.</string>
     <string name="show_all_years">Show all %1$s years</string>
     <string name="show_all_countries">Show all %1$s countries</string>
     <string name="show_fewer">Show fewer</string>
     <string name="progress_complete">%1$s / %2$s · complete</string>
     <string name="progress_missing">%1$s / %2$s · %3$s missing</string>
-    <string name="finishes_hint">Commemorative coins by finish. Tap to see them.</string>
+    <string name="finishes_hint">Your commemorative coins, by finish.</string>
     <string name="finishes_note">A coin can have more than one finish.</string>
     <string name="finish_share">%1$s%% of your %2$s</string>
     <string name="none_yet">None yet</string>
@@ -844,7 +844,7 @@
     <string name="hide_steps">Hide the steps</string>
     <string name="show_steps">Show the steps</string>
     <string name="also_using">Also using the euro</string>
-    <string name="also_using_text">4 countries use the euro and mint their own coins under agreements with the EU. They are not euro area members. Tap one for its details.</string>
+    <string name="also_using_text">4 countries use the euro and mint their own coins under agreements with the EU. They are not euro area members.</string>
     <string name="compare_maps">Compare the old and the new map</string>
     <string name="hide_maps">Hide the maps</string>
     <string name="show_maps">Show the maps</string>
