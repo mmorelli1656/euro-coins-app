@@ -1484,6 +1484,11 @@ catalogo completo.
     cui è spuntata la casella. Scartati: pillola unica (con 6 serie si stringe), pillole separate che
     scorrono (troppo simili ai chip), foto delle monete nei pulsanti, menu ancorato sotto il titolo
     (nell'app tutto si apre dal basso), freccia in giù (indica un menu che si apre lì sotto).
+    **Provato sul telefono** (release R8): Belgio (8 + 4 + 4 = le 16 della card), Vaticano (6 serie,
+    anche la 2026 senza foto), Austria (una serie), chiaro e scuro, italiano e inglese, caratteri a
+    1.3. Non provati dal vivo: l'arrivo su una serie precisa (ci portano solo la medaglia di una
+    serie non ancora ottenuta o un obiettivo, e la collezione del proprietario ha già le medaglie) e
+    TalkBack (letta solo l'etichetta della scheda dall'albero di accessibilità).
   - **Titoli: "Series 2" con il periodo sotto**
     ("2022 – 2023", "2024 – today", solo "2005" se è un anno solo; `onSurfaceVariant`). **Dimensioni: titolo 20 sp Bold
     (come i titoli di sezione delle Impostazioni), periodo 15 sp, 8 dp prima della prima card**:
