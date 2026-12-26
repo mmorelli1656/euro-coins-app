@@ -43,7 +43,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (435 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (450 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -115,7 +115,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   versione si scrive solo quando serve, così un telefono più vecchio può ancora ripristinare: 8 con copie o note, 7 con "No finish", 6 con
   obiettivi, 5 con zecche, altrimenti 4 (`BackupFile.versionFor`). Un file più nuovo dell'app si rifiuta. Mai caricare una
   collezione vuota. Il salvataggio automatico parte all'uscita dall'app solo con modifiche e un backup già fatto da QUESTO
-  telefono. Login e Drive veri non sono provabili dai test.
+  telefono. Login e Drive veri non sono provabili dai test. Un upload senza risposta resta segnato
+  (`BackupSnapshotStore.unconfirmed`) e fino al prossimo backup riuscito "Up to date" si dice solo se è vero in ogni caso.
 
 ## Funzioni in vigore (in breve)
 

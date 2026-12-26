@@ -26,6 +26,10 @@ sealed interface BackupStatus {
  * Stato del backup: confronta le voci locali con [snapshot], l'ultimo file caricato su Drive o
  * ripristinato. Un'istantanea della versione 1 non conteneva Regular Issues, quindi tutte le voci
  * Regular locali risultano "non salvate": dire "aggiornato" sarebbe falso, su Drive non ci sono.
+ *
+ * [unconfirmed] è un caricamento di cui non si è saputo l'esito ([BackupSnapshotStore.unconfirmed]): su Drive può esserci
+ * quel file o l'istantanea, quindi si confronta con tutti e due e vale il caso peggiore. "Up to date" resta possibile solo
+ * se è vero in ogni caso.
  */
 fun backupStatus(
     snapshot: BackupFile?,
@@ -34,41 +38,49 @@ fun backupStatus(
     goals: List<Goal> = emptyList(),
     notes: List<CollectionNote> = emptyList(),
     regularNotes: List<RegularCollectionNote> = emptyList(),
+    unconfirmed: BackupFile? = null,
 ): BackupStatus {
     snapshot ?: return BackupStatus.Unknown
+    val local = BackupFile.of(items, regularItems, goals, notes, regularNotes, exportedAt = 0L)
+    val total = maxOf(changesSince(snapshot, local), unconfirmed?.let { changesSince(it, local) } ?: 0)
+    return if (total == 0) BackupStatus.UpToDate else BackupStatus.Pending(total)
+}
+
+/** Quante voci di [local] (la collezione del telefono, come file) sono aggiunte, tolte o diverse rispetto al backup [reference]. */
+internal fun changesSince(reference: BackupFile, local: BackupFile): Int {
     val commemorative = countChanges(
         // La zecca è nella chiave: le istantanee di prima l'hanno vuota, quindi dopo l'aggiornamento non risulta
         // nessuna modifica che non ci sia.
-        old = snapshot.items.associateBy { Triple(it.coinKey, it.quality, it.mint) },
-        new = items.map { it.toBackupItem() }.associateBy { Triple(it.coinKey, it.quality, it.mint) },
+        old = reference.items.associateBy { Triple(it.coinKey, it.quality, it.mint) },
+        new = local.items.associateBy { Triple(it.coinKey, it.quality, it.mint) },
     )
-    val regular = if (snapshot.includesRegularIssues) {
+    val regular = if (reference.includesRegularIssues) {
         countChanges(
-            old = snapshot.regularItems.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.quality, it.variety, it.mint) },
-            new = regularItems.map { it.toBackupItem() }.associateBy {
-                listOf(it.seriesKey, it.taglio, it.anno, it.quality, it.variety, it.mint)
-            },
+            old = reference.regularItems.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.quality, it.variety, it.mint) },
+            new = local.regularItems.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.quality, it.variety, it.mint) },
         )
     } else {
-        regularItems.size
+        local.regularItems.size
     }
     // Gli obiettivi: aggiunti, tolti o raggiunti dall'ultimo backup. Un'istantanea precedente alla versione 6 non li portava, quindi quelli
     // locali risultano "non salvati" (come le Regular per la versione 1): dire "aggiornato" sarebbe falso.
-    val goalChanges = if (snapshot.includesGoals) {
-        countChanges(old = snapshot.goals.mapNotNull { it.toGoal() }.associateBy { it.id }, new = goals.associateBy { it.id })
+    val goalChanges = if (reference.includesGoals) {
+        countChanges(
+            old = reference.goals.mapNotNull { it.toGoal() }.associateBy { it.id },
+            new = local.goals.mapNotNull { it.toGoal() }.associateBy { it.id },
+        )
     } else {
-        goals.size
+        local.goals.size
     }
     // Le note: aggiunte, tolte o cambiate. Un'istantanea precedente alla versione 8 non ne ha, quindi quelle locali risultano non salvate.
     val noteChanges = countChanges(
-        old = snapshot.notes.associateBy { it.coinKey },
-        new = notes.map { it.toBackupNote() }.associateBy { it.coinKey },
+        old = reference.notes.associateBy { it.coinKey },
+        new = local.notes.associateBy { it.coinKey },
     ) + countChanges(
-        old = snapshot.regularNotes.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.variety) },
-        new = regularNotes.map { it.toBackupNote() }.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.variety) },
+        old = reference.regularNotes.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.variety) },
+        new = local.regularNotes.associateBy { listOf(it.seriesKey, it.taglio, it.anno, it.variety) },
     )
-    val total = commemorative + regular + goalChanges + noteChanges
-    return if (total == 0) BackupStatus.UpToDate else BackupStatus.Pending(total)
+    return commemorative + regular + goalChanges + noteChanges
 }
 
 /** Voci presenti solo in uno dei due insiemi, o presenti in entrambi ma diverse. */

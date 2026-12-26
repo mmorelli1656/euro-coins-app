@@ -1,6 +1,7 @@
 package com.michele.eurocoins.data
 
 import android.content.Context
+import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,8 +11,9 @@ import kotlinx.coroutines.flow.asStateFlow
  * (al massimo [MAX_GOALS]) e non hanno bisogno di migrazioni. Sono nel backup su Drive dalla versione 6 del formato (scritto
  * solo se c'è almeno un obiettivo, come per le zecche): vedi [com.michele.eurocoins.data.backup.BackupFile].
  */
-class GoalStore(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+class GoalStore internal constructor(private val prefs: SharedPreferences) {
+    constructor(context: Context) : this(context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE))
+
     private val _goals = MutableStateFlow(decodeGoals(prefs.getString(KEY_LIST, null)))
 
     val goals: StateFlow<List<Goal>> = _goals.asStateFlow()
