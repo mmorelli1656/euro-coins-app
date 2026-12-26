@@ -379,6 +379,64 @@ passaggio dal Wi-Fi ai dati mobili a metà scaricamento e poco spazio (coperti s
 **Non fatto**: più scaricamenti insieme (era nel piano approvato). Con 10 invece di 5, prove alternate: nessuna differenza, e
 si pesa di più sul sito della BCE.
 
+### Foto più leggere (2026-12-26, ramo `claude/light-photos-c82630`)
+
+Le foto occupavano circa 185 MB (159 di originali nella cache di Coil, 20 di miniature): troppo per un catalogo, richiesta del
+proprietario. Obiettivo 60-70 MB senza perdere velocità né qualità visibile.
+
+**La scoperta che ha deciso tutto**: su 815 originali misurati sul PC quasi tutti sono già di 270 o 540 px, solo 14 superano i
+700. Pesava la compressione JPEG (fino a 280 KB per 540 px), non la misura: ridurre il lato non serve, basta ricomprimere.
+
+| Copia WebP, 909 foto | Peso | Somiglianza media / peggiore |
+|---|---|---|
+| qualità 80 | 33 MB | 0,946 / 0,913 |
+| **qualità 85** | **41 MB** | 0,962 / 0,939 |
+| qualità 88 | 47 MB | 0,972 / 0,953 |
+| qualità 90 | 53 MB | 0,977 / 0,960 |
+
+(Somiglianza SSIM dopo la nitidezza del dettaglio, su 68 foto.) Affiancate alla grandezza del dettaglio, a 80 il viso di Monaco
+2022 comincia a lisciarsi, a 85 cambia solo la grana più fine. Lato massimo 1080 px: il riquadro del dettaglio è di 1038 px
+su questo telefono (non 840, come scritto altrove). Su un tablet perdono qualcosa solo quelle 14.
+
+**Com'è fatto**: `LargePhotoStore` tiene in `noBackupFilesDir/photos` una copia per indirizzo, **intera, senza ritagli né
+nitidezza**. L'originale passa dalla cache di Coil; `PhotoDownloader` ne fa miniatura e foto grande e poi lo toglie
+(`CoinPhotos.keepLarge`). `DownloadQueue` serve la foto grande al posto della rete, quindi dettaglio, miniature e Home non sanno
+niente del cambio.
+- Scartata la foto salvata già ritagliata e nitida (l'idea di partenza): ogni ritocco a ritagli o nitidezza sarebbe costato
+  159 MB di scaricamento a telefono, e lo stesso indirizzo può servire a più monete. Così ritagli e miniature si rifanno senza
+  rete; solo `LARGE_PHOTOS_VERSION` obbliga a riscaricare.
+- Scartata la cache per le foto grandi: quella di questo telefono era stata svuotata (1 MB rimasto), e il dettaglio
+  scaricava di nuovo le foto una per una.
+- **Chi ha già l'app**: gli originali si riusano, anche senza rete. Solo a giro finito la cache di Coil scende a 10 MB (ci
+  passano le due mappe del 50 cent): abbassarla prima li avrebbe buttati.
+- Un file vuoto o tagliato si riconosce dalla lunghezza scritta nel WebP e vale come mancante.
+- **Miniature**: le nuove a qualità 85 invece di 92 (circa 4 MB in meno, indistinguibili anche al doppio); le vecchie restano, non
+  vale rifarle. Il tetto della cartella ora vale solo per le monete della Home (4 MB): se ne aggiungono 8 al giorno, e col
+  tetto unico di prima dopo qualche settimana avrebbero spinto fuori le miniature degli elenchi.
+- La pulizia guarda il catalogo INTERO: i flussi dei repository non hanno i microstati quando sono nascosti, e la prima
+  versione ne avrebbe cancellato le foto.
+- Foto sostituita alla fonte: con un indirizzo nuovo si scarica e la vecchia si toglie; con lo stesso indirizzo resta la
+  vecchia, come prima (Coil non ricontrolla).
+
+**Misure** (telefono del proprietario, release R8 con la chiave di debug; originali ricostruiti dalle copie della pipeline, 810 su
+909, per non riscaricarli dai siti):
+
+| | Prima | Dopo |
+|---|---|---|
+| Dati dell'app (contati da Android) | 167 MB (con 810 originali; con tutti circa 180) | 63,5 MB |
+| App | 2,9 MB | 2,9 MB |
+| Home, foto già sul telefono | 47-55 ms | 47-59 ms (mediana 52 e 54) |
+| Prime righe di Commemorative | 10-12 ms | 7-10 ms |
+| Dettaglio, foto dal disco | 25-34 ms | 28-34 ms |
+| Conversione degli originali | - | 810 in circa 15 s, 23 ms di scrittura a foto |
+
+**Qualità decisa il 2026-12-26**: visto il confronto prima/dopo, il proprietario non distingue a occhio e si è affidato al parere
+di chi ha fatto il lavoro: 85. Se un giorno sembrasse poco, 90 costa circa 12 MB in più e un nuovo scaricamento a telefono.
+
+Provati: conversione e poi Home, elenchi e dettaglio in modalità aereo; interruzione a metà e ripresa; Francia 1 euro 2022
+(fondo nero) e Vaticano 2026 (foglio bianco); chiaro e scuro. I bordi dei ritagli Regular cambiano al massimo dell'1% (2% su una
+foto di 143 px). **Non provati dal vivo**: un'installazione da zero, i soli dati mobili, i microstati nascosti e rimostrati, un tablet.
+
 ### Widget della schermata del telefono (2026-12-25/26)
 
 Tre widget gratis: Commemorative e Regular Issues (2×2), Both (4×2), con il nome, l'anello ondulato della Home e "x of y".

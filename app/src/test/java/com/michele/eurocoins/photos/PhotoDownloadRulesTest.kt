@@ -110,6 +110,13 @@ class PhotoDownloadRulesTest {
     }
 
     @Test
+    fun `l'impronta di chi aveva solo le miniature non vale più`() {
+        val a = CoinThumbnail("https://x/a.jpg", 208, ThumbnailStyle.COMMEMORATIVE)
+        val before = java.security.MessageDigest.getInstance("SHA-256").digest(a.key.toByteArray()).joinToString("") { "%02x".format(it) }
+        assertNotEquals("le foto grandi mancano ancora", before, fingerprint(listOf(a)))
+    }
+
+    @Test
     fun `l'impronta non dipende dall'ordine ma dalle foto`() {
         val a = CoinThumbnail("https://x/a.jpg", 208, ThumbnailStyle.COMMEMORATIVE)
         val b = CoinThumbnail("https://x/b.jpg", 208, ThumbnailStyle.COMMEMORATIVE)
