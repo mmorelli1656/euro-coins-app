@@ -237,7 +237,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
 - **App in italiano** (ramo `claude/italian-5c7cd0`, 2026-12-26, non unito a `main`): interfaccia, widget, testi BCE, ricerca nelle
-  due lingue. I testi della pipeline sono nel suo ramo `italian-texts`, da unire con il sì. Da provare sul telefono. Fuori dal
+  due lingue. I testi della pipeline sono nel suo ramo `italian-texts`, da unire con il sì. Provata sul telefono (release R8, anche con
+  font 1.3 e cambio di lingua ad app aperta); non provati i widget in italiano, il file CSV salvato e TalkBack. Fuori dal
   repo restano in inglese la scheda di Google Play e la privacy policy: da tradurre a parte.
 - **Dati da correggere** (visti traducendo): il titolo inglese della moneta Lussemburgo 2023 del Granduca Henri è solo
   "Luxembourg" (serve una riga di chiave congelata); sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.

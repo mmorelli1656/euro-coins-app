@@ -2517,8 +2517,8 @@ descrizioni per TalkBack e testi delle monete insieme, perché menu italiani con
 - **Una lingua in più** (es. tedesco): `values-de/strings.xml`, `texts_de.json`, la lingua in `TRANSLATED_LANGUAGES`
   (`CoinTexts`), in `Texts` (locale e formati) e in `localeFilters` di `app/build.gradle.kts`.
 - **Glossario**: Regular Issues = Ordinarie; Mintage = Tiratura; Mint = Zecca; BU = FDC; Proof = Proof; No finish = Senza
-  finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned / Missing =
-  Possedute / Mancanti; Values = Tagli; Insights = Scopri; Milestones = Obiettivi; Badges = Medaglie; Simple mode = Modalità
+  finitura; Joint issue = Emissione comune; Duplicates e spare = Doppioni; copy = pezzo; Designer = Autore; Owned / Missing nei
+  filtri = Mie / Mancanti ("Possedute" andava a capo con i caratteri grandi); Incomplete = Da finire; Vatican City = Vaticano; Values = Tagli; Insights = Scopri; Milestones = Obiettivi; Badges = Medaglie; Simple mode = Modalità
   semplice; Go Pro = Passa a Pro; EFS variety = Variante EFS; Shine = Finiture; Expenses = Spese.
 - **Licenza dell'immagine → `Coin.displayImageLicense()`
   ([ImageLicenseNames.kt](app/src/main/java/com/michele/eurocoins/data/ImageLicenseNames.kt))**,

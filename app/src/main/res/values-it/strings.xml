@@ -70,7 +70,7 @@
     <string name="stats_country_series">%1$s, %2$s</string>
 
     <!-- Goals -->
-    <string name="goal_complete">Completa: %1$s</string>
+    <string name="goal_complete">Completa %1$s</string>
     <string name="goal_reach">Arriva a %1$s monete</string>
     <string name="goal_coins">%1$s monete</string>
 
@@ -193,9 +193,9 @@
     <string name="collected">in collezione</string>
 
     <!-- CollectionSheet -->
-    <string name="finish_standard">Da circolazione</string>
+    <string name="finish_standard">Circolante</string>
     <string name="finish_bu">Fior di conio</string>
-    <string name="finish_proof">Fondo specchio</string>
+    <string name="finish_proof">A specchio</string>
     <string name="finish_none">Dalla modalità semplice</string>
     <string name="my_collection">La mia collezione</string>
     <string name="cancel">Annulla</string>
@@ -460,11 +460,11 @@
 
     <!-- BrowseViewModel -->
     <string name="completion_all">Tutti</string>
-    <string name="completion_incomplete">Incompleti</string>
+    <string name="completion_incomplete">Da finire</string>
     <string name="completion_complete">Completi</string>
 
     <!-- CoinListOptions -->
-    <string name="filter_owned">Possedute</string>
+    <string name="filter_owned">Mie</string>
     <string name="filter_missing">Mancanti</string>
     <string name="sort_default">Predefinito</string>
     <string name="sort_country_az">Paese A → Z</string>
@@ -612,8 +612,8 @@
     </plurals>
     <string name="goal_done">Fatto · ottimo lavoro</string>
     <plurals name="goal_to_go">
-        <item quantity="one">%2$s / %3$s · ne manca %1$s</item>
-        <item quantity="other">%2$s / %3$s · ne mancano %1$s</item>
+        <item quantity="one">%2$s / %3$s · ancora %1$s</item>
+        <item quantity="other">%2$s / %3$s · ancora %1$s</item>
     </plurals>
     <string name="country">Paese</string>
     <string name="goal_series">Serie</string>
@@ -640,7 +640,7 @@
     <string name="show_all_countries">Mostra tutti i %1$s paesi</string>
     <string name="show_fewer">Mostra meno</string>
     <string name="progress_complete">%1$s / %2$s · completo</string>
-    <string name="progress_missing">%1$s / %2$s · mancano: %3$s</string>
+    <string name="progress_missing">%1$s / %2$s · ancora %3$s</string>
     <string name="finishes_hint">Commemorative per finitura. Tocca per vederle.</string>
     <string name="finishes_note">Una moneta può avere più finiture.</string>
     <string name="finish_share">%1$s%% delle tue %2$s</string>
@@ -742,7 +742,7 @@
     <string name="country_belgium">Belgio</string>
     <string name="country_bulgaria">Bulgaria</string>
     <string name="country_cyprus">Cipro</string>
-    <string name="country_vatican_city">Città del Vaticano</string>
+    <string name="country_vatican_city">Vaticano</string>
     <string name="country_croatia">Croazia</string>
     <string name="country_estonia">Estonia</string>
     <string name="country_finland">Finlandia</string>
