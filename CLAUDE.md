@@ -237,9 +237,9 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
-- **App in italiano** (ramo `claude/italian-5c7cd0`, 2026-12-26, non unito a `main`): interfaccia, widget, testi BCE, ricerca nelle
-  due lingue. I testi della pipeline sono nel suo ramo `italian-texts`, da unire con il sì. Provata sul telefono (release R8, anche con
-  font 1.3 e cambio di lingua ad app aperta); non provati i widget in italiano, il file CSV salvato e TalkBack. Fuori dal
+- **App in italiano** (2026-12-26, unita a `main`): interfaccia, widget, testi BCE, ricerca nelle due lingue, voce "Lingua"
+  (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
+  widget nelle due lingue, il file CSV salvato, TalkBack e la scelta della lingua nell'app installata da Play. Fuori dal
   repo restano in inglese la scheda di Google Play e la privacy policy: da tradurre a parte.
 - **Dati da correggere** (visti traducendo): il titolo inglese della moneta Lussemburgo 2023 del Granduca Henri è solo
   "Luxembourg" (serve una riga di chiave congelata); sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
@@ -250,7 +250,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   installata da Play), TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non
   compare: in quel caso si toglie il link `miuiEditUri`).
 - **Noto, non toccato**: la finestra di Reset conta le Regular per serie e taglio, la Home per riga: i numeri differiscono.
-- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, non unito a `main` né pushato: serve il sì. Finché
+- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026 e i testi italiani (`italian-texts`,
+  unito lì il 2026-12-26), non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
 - **Commemorative 2026 ancora da completare**: 10 senza foto né tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
   Finlandia Pietilä, Portogallo Gulbenkian). Quando la BCE aggiorna la pagina: passi in NOTES.md della pipeline
