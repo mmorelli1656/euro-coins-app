@@ -669,7 +669,7 @@
     <!-- SettingsScreen -->
     <string name="section_account">Account and backup</string>
     <string name="simple_mode">Simple mode</string>
-    <string name="simple_mode_text">One tap adds or removes a coin, without finish, year, price and date</string>
+    <string name="simple_mode_text">One tap adds or removes a coin, without **finish, year, price and date**</string>
     <string name="appearance">Appearance</string>
     <string name="rotate_coins">Different coins every day</string>
     <string name="rotate_coins_text">On the home screen</string>

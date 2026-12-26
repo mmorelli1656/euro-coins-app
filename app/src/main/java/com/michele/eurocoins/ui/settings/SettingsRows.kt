@@ -33,8 +33,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.text.markedText
 
 /**
  * I pezzi delle Impostazioni (riordino del 2026-12-26, disegno approvato): titoli piccoli e grigi, UNA card per gruppo e
@@ -195,7 +198,8 @@ private fun RowTexts(
         Text(title, style = rowTitleStyle(), color = titleColor)
         if (subtitle != null) {
             Text(
-                text = subtitle,
+                // Le parole tra `**` in evidenza, come nella nota che spiegava Simple mode: nero e mezzo grassetto, non un colore.
+                text = markedText(subtitle, SpanStyle(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = subtitleColor,
                 modifier = if (announceSubtitle) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
