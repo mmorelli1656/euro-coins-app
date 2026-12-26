@@ -312,6 +312,43 @@ seeding di ENTRAMBI i database (`HomeViewModel` chiama `repository.ensureSeeded(
 inserimento se più ViewModel lo chiamano). In alto
 a destra un'icona ingranaggio apre le Impostazioni (unico accesso: la pillola del tema e l'icona profilo non ci sono più).
 
+### Pillola "Joint" e luce nella Home (2026-12-25)
+
+La pillola "Common issue" sulla card dell'anno era a 9 sp, illeggibile, e scritta più grande copriva l'anno: ora è
+"Joint" a 12 sp. Dove c'è spazio i testi dicono "Joint issue". Scartata "Common": per un collezionista vuol dire "non rara".
+
+Nelle due schede della Home, dietro le monete, un'ellisse bianca tenue sfumata a zero le stacca dal verde (soprattutto
+quelle color rame). Scelta sul mockup ("solo la luce"): scartati un colore diverso per Regular Issues, un bordo
+semitrasparente e una riga di totali in fondo.
+
+### Widget della schermata del telefono (2026-12-25/26)
+
+Tre widget gratis: Commemorative e Regular Issues (2×2), Both (4×2), con il nome, l'anello ondulato della Home e "x of y".
+
+- **Tecnica**: `AppWidgetProvider` + `RemoteViews` (Glance non è nella cache offline), pacchetto `widget/`. L'anello è
+  disegnato in due bitmap bianche da colorare, con la geometria di `RingGeometry.kt` usata anche dalla Home. Finché il
+  processo è vivo aggiorna l'Application, ad app chiusa il receiver; nessun aggiornamento periodico. Il tocco arriva a
+  `MainActivity` (singleTop) e apre il catalogo sopra la Home.
+- **Anteprime nell'elenco**: HyperOS mostra solo `previewImage`, quindi un vettoriale per widget con le scritte fatte di
+  tracciati (`scripts\make-widget-previews.ps1`).
+- **Il "+"**, nel primo progetto: apriva la scheda All con la tastiera; poi la scheda iniziale delle Impostazioni, e a
+  quel punto faceva quasi la stessa cosa del resto del widget. Tolto, con il parametro di ricerca delle rotte. Scartato
+  lasciare cliccabile solo il "+": un widget che non risponde al tocco sembra rotto.
+- **Colori e sfondo**: "Euro Coins" o "Phone" (risorse risolte dal launcher con `RemoteViews.setColor`). Il colore delle
+  forme sta nel drawable: un `tint` nel layout vinceva sul colore scelto. Sfondo prima a tre scalini, poi slider 40-100%
+  (sotto il 40% su uno sfondo chiaro le scritte si perdono).
+- **Schermata "Widget"** (`WidgetConfigActivity`): si apre aggiungendo il widget; è esportata e lavora solo sui nostri
+  widget. La finestra mostra lo sfondo vero del telefono (`windowShowWallpaper`, senza permessi): sul fondo scuro
+  dell'app la trasparenza quasi non si vedeva, e il riquadro dietro l'anteprima cambiava con i colori scelti.
+- **HyperOS e il tasto di modifica**: quello di Android non compare. Con i meta-data `miuiWidget` e `miuiWidgetVersion` e
+  l'opzione `miuiEditUri` ([guida Xiaomi](https://dev.mi.com/xiaomihyperos/documentation/detail?pId=1584)) compariva, ma i
+  widget piccoli diventavano quadrati senza dirlo nelle opzioni (testi tagliati) e soprattutto **Euro Coins spariva
+  dall'elenco dei widget**, dove HyperOS tiene i widget Xiaomi solo se approvati. Tolti: non rimetterli. Resta il link
+  `eurocoins://widget/edit`; se così il tasto non compare si possono togliere link e intent-filter.
+- Il nome dell'app sotto i widget lo scrive il launcher.
+- **Animazioni** (l'ondina che si carica): chieste il 2026-12-26, sconsigliate e non fatte. `RemoteViews` non anima
+  liberamente e l'app non sa quando il widget viene guardato.
+
 ## Collezione utente
 
 Ogni moneta ha una **casella** nell'elenco (vuota / piena con spunta). Un

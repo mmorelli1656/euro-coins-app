@@ -43,7 +43,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (426 al 2026-12-25). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (435 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -142,6 +142,12 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Designer**: in interfaccia solo "Designer" (mai l'incisore); un nome "probabile" ha l'icona di attenzione in oro.
+- **"Joint"** (2026-12-25): la pillola sulla card dell'anno (mai "Common issue"); dove c'è spazio "Joint issue".
+- **Widget** (2026-12-26, gratis): Commemorative e Regular Issues (2×2) e Both (4×2), anello e "x of y" come la Home; tutto
+  il widget apre il catalogo. Colori "Euro Coins" / "Phone" (Android 12+) e sfondo con slider 40-100%: nelle Impostazioni
+  (vale per tutti e azzera le scelte singole) o nella schermata "Widget" del singolo widget, che ha dietro lo sfondo del
+  telefono. **Mai il meta-data `miuiWidget`**: HyperOS toglie l'app dal suo elenco dei widget. Cambiato il disegno, rifare
+  le anteprime con `scripts\make-widget-previews.ps1`.
 
 ## Aspetto (restyling del 2026-12-19, ramo `palette`)
 
@@ -161,6 +167,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   Scaricare un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi di pari peso (Commemorative, Regular Issues) con 4 monete a rotazione giornaliera centrate in
   alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. Insights e Impostazioni in cerchi tonali.
+  Dietro le monete una luce morbida (ellisse bianca sfumata, 2026-12-25).
 - **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 616 / collected" a sinistra e a destra un anello
   ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
   traccia piatta; percentuale intera, mai 100% se manca una moneta). Niente cerchio con la freccia (scelta del
@@ -176,7 +183,9 @@ per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le mon
 pallini o frecce come indicatore di pagina; animazione "alla Tinder"; Undo flottante; doppia collezione semplice e
 dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a Designer; riga "Total (ECB)" nella card
 Mintages (2026-12-25: totali diversi da quelli Numista); contatori delle copie sempre in vista sotto le finiture, filtro
-"Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25).
+"Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25); un colore diverso per Regular Issues, il bordo semitrasparente
+sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la moneta del giorno con foto, il "+"
+(nemmeno come unico punto cliccabile), lo sfondo finto nella schermata di scelta e le animazioni (2026-12-26).
 
 ## Rilascio
 
@@ -204,14 +213,18 @@ Mintages (2026-12-25: totali diversi da quelli Numista); contatori delle copie s
 - **La memoria è nei file, non nelle chat**: una decisione che conta va in CLAUDE.md, STORIA.md o in un commit prima di
   chiudere la chat. Se la master diventa pesante se ne apre un'altra, che riparte da qui.
 
-## Stato dei lavori (al 2026-12-23)
+## Stato dei lavori (al 2026-12-26)
 
 - **Rami**: `ad-free` → `csv-export` → `simple-mode` → `palette`, uno sopra l'altro, nessuno unito a `main` né pushato
   (esistono solo su questo PC). Basta unire `palette`, che li contiene tutti.
 - **Finito in `palette`**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home
   con anello ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede,
   doppioni e note, banner verde dell'invito (2026-12-25). Da provare ancora per doppioni e note: ripristino vero da
-  Drive, CSV sul telefono, copie con le zecche tedesche, release R8.
+  Drive, CSV sul telefono, copie con le zecche tedesche, release R8. Poi pillola "Joint", luce nella Home e widget.
+- **Widget, non provato**: release R8 dopo la schermata di scelta e lo slider, slider nelle Impostazioni, riavvio del
+  telefono, tema chiaro con i colori del telefono, TalkBack; il tasto di modifica di HyperOS tenendo premuto (senza
+  `miuiWidget` forse non compare: in quel caso si toglie il link `miuiEditUri`).
+- **Noto, non toccato**: la finestra di Reset conta le Regular per serie e taglio, la Home per riga: i numeri differiscono.
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
 - **Commemorative 2026 ancora da completare**: 10 senza foto né tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
