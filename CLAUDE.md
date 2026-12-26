@@ -250,8 +250,9 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
   (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
   (consigliata) o un pulsante nell'angolo.
-- **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5`): provati sul telefono e con i test verdi; manca
-  il sì del proprietario per unirli a `main`. Non visto dal vero il "+" del suggerimento di Milestones. Regole in § Aspetto.
+- **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5` unito a `main` con il sì del proprietario):
+  regole in § Aspetto, racconto in STORIA.md. Non visti dal vero il "+" del suggerimento di Milestones, la card Duplicates con
+  doppioni veri e il grassetto nel sottotesto di Simple mode.
 - **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
   120 ms. Racconto e misure in STORIA.md § Foto più veloci.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
