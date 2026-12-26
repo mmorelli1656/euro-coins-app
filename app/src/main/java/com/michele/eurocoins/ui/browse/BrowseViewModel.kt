@@ -1,13 +1,17 @@
 package com.michele.eurocoins.ui.browse
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.Progress
+import com.michele.eurocoins.data.countryMatches
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.flagEmoji
 import com.michele.eurocoins.data.progress
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -20,10 +24,13 @@ import kotlinx.coroutines.flow.update
 enum class BrowseMode { YEARS, COUNTRIES, ALL }
 
 /** Filtro sullo stato di completamento di una card (anno o paese). */
-enum class CompletionFilter(val label: String) {
-    ALL("All"),
-    INCOMPLETE("Incomplete"),
-    COMPLETE("Complete"),
+enum class CompletionFilter(@param:StringRes private val labelRes: Int) {
+    ALL(R.string.completion_all),
+    INCOMPLETE(R.string.completion_incomplete),
+    COMPLETE(R.string.completion_complete),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 /** [commonOnly] separa la card "anno" (monete del singolo paese) da quella "anno · comune". */
@@ -125,7 +132,7 @@ class BrowseViewModel(
                     )
                 }
                 .filter { it.progress.matches(p.countriesCompletion) }
-                .filter { p.countriesQuery.isBlank() || it.name.contains(p.countriesQuery.trim(), ignoreCase = true) }
+                .filter { p.countriesQuery.isBlank() || countryMatches(it.paese, p.countriesQuery) }
                 .let { list ->
                     if (p.countriesAscending) list.sortedBy { it.name } else list.sortedByDescending { it.name }
                 },

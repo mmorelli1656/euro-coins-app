@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.ui.components.rememberTabPagerState
 import com.michele.eurocoins.data.BadgeTarget
@@ -39,10 +42,13 @@ import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.theme.appBarColors
 
 /** Le tre schede di Insights: le prime due sono libere, "Statistics" è del Pro (lucchetto sull'etichetta da Free). */
-private enum class InsightsTab(val label: String, val proOnly: Boolean) {
-    HISTORY("History", false),
-    COINS("Coins", false),
-    STATISTICS("Statistics", true),
+private enum class InsightsTab(@param:StringRes private val labelRes: Int, val proOnly: Boolean) {
+    HISTORY(R.string.tab_history, false),
+    COINS(R.string.tab_coins, false),
+    STATISTICS(R.string.pro_statistics, true),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 /**
@@ -99,9 +105,9 @@ fun InsightsScreen(
         topBar = {
             TopAppBar(
                 colors = appBarColors(),
-                title = { Text("Insights") },
+                title = { Text(str(R.string.insights)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
                 },
             )
         },

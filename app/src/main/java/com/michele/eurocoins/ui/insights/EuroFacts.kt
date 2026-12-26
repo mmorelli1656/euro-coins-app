@@ -1,5 +1,14 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
+import com.michele.eurocoins.data.countryName
+import com.michele.eurocoins.data.formatPurchaseDate
+import com.michele.eurocoins.text.localDecimals
+import com.michele.eurocoins.text.ordinal
+import com.michele.eurocoins.text.str
+import java.time.LocalDate
+
 /**
  * Dati fissi della scheda "The euro" di Insights (2026-10-25): storia dell'euro, materiali delle monete e lato
  * comune. Non vengono dalla pipeline né da Numista: sono fatti pubblici ricavati dalle pagine della BCE, della
@@ -59,88 +68,97 @@ internal class AgreementState(
 )
 
 /** Solo le tappe che servono a capire come si è arrivati al 1999: una riga ciascuna. */
-internal val ROAD_STEPS = listOf(
-    RoadStep("1957", "Treaty of Rome", "Creates the European Economic Community."),
-    RoadStep("1979", "European Monetary System", "Keeps currencies within a narrow band."),
-    RoadStep("1989", "Delors Report", "3 stages to a single currency."),
-    RoadStep("1992", "Maastricht Treaty", "The legal basis for the euro."),
-    RoadStep("1995", "The name \"euro\"", "Leaders pick the name and the start date."),
-    RoadStep("1998", "The first eleven", "11 countries are chosen and the ECB starts."),
+internal val ROAD_STEPS: List<RoadStep> get() = listOf(
+    RoadStep("1957", str(R.string.road_1957), str(R.string.road_1957_text)),
+    RoadStep("1979", str(R.string.road_1979), str(R.string.road_1979_text)),
+    RoadStep("1989", str(R.string.road_1989), str(R.string.road_1989_text)),
+    RoadStep("1992", str(R.string.road_1992), str(R.string.road_1992_text)),
+    RoadStep("1995", str(R.string.road_1995), str(R.string.road_1995_text)),
+    RoadStep("1998", str(R.string.road_1998), str(R.string.road_1998_text)),
 )
 
 /** La voce chiusa che contiene le tappe, nello stesso formato delle altre: anno e sottotesto. */
 internal const val ROAD_YEARS = "1957–1998"
-internal const val ROAD_TEXT = "6 steps to the single currency."
+internal val ROAD_TEXT: String get() = str(R.string.road_text)
 
-private const val FIRST_GROUP = "1 Jan 1999"
-private const val COINS_2002 = "1 Jan 2002"
+/** "1 Jan 1999", "1 gen 1999". */
+private fun date(day: Int, month: Int, year: Int): String = formatPurchaseDate(LocalDate.of(year, month, day).toEpochDay())
+private fun firstOfYear(year: Int): String = date(1, 1, year)
 
-internal val EURO_ENTRIES = listOf(
+private val FIRST_GROUP: String get() = firstOfYear(1999)
+private val COINS_2002: String get() = firstOfYear(2002)
+
+/** "€1 = 6.55957 FRF", "1 € = 6,55957 FRF". */
+internal fun euroRate(rate: String, code: String): String = str(R.string.euro_rate, rate, code)
+
+internal val EURO_ENTRIES: List<EuroEntry> get() = listOf(
     EuroEntry(
         year = "1999",
-        text = "The euro starts, as money in accounts and payments. Coins and notes come later.",
+        text = str(R.string.euro_1999),
         members = listOf(
-            EuroMember("AT", "Austria", "Austrian schilling", "ATS", "13.7603", FIRST_GROUP, COINS_2002),
-            EuroMember("BE", "Belgium", "Belgian franc", "BEF", "40.3399", FIRST_GROUP, COINS_2002),
-            EuroMember("FI", "Finland", "Finnish markka", "FIM", "5.94573", FIRST_GROUP, COINS_2002),
-            EuroMember("FR", "France", "French franc", "FRF", "6.55957", FIRST_GROUP, COINS_2002),
-            EuroMember("DE", "Germany", "Deutsche Mark", "DEM", "1.95583", FIRST_GROUP, COINS_2002),
-            EuroMember("IE", "Ireland", "Irish pound", "IEP", "0.787564", FIRST_GROUP, COINS_2002),
-            EuroMember("IT", "Italy", "Italian lira", "ITL", "1,936.27", FIRST_GROUP, COINS_2002),
-            EuroMember("LU", "Luxembourg", "Luxembourg franc", "LUF", "40.3399", FIRST_GROUP, COINS_2002),
-            EuroMember("NL", "Netherlands", "Dutch guilder", "NLG", "2.20371", FIRST_GROUP, COINS_2002),
-            EuroMember("PT", "Portugal", "Portuguese escudo", "PTE", "200.482", FIRST_GROUP, COINS_2002),
-            EuroMember("ES", "Spain", "Spanish peseta", "ESP", "166.386", FIRST_GROUP, COINS_2002),
+            EuroMember("AT", countryName("Austria"), str(R.string.currency_ats), "ATS", localDecimals("13.7603"), FIRST_GROUP, COINS_2002),
+            EuroMember("BE", countryName("Belgio"), str(R.string.currency_bef), "BEF", localDecimals("40.3399"), FIRST_GROUP, COINS_2002),
+            EuroMember("FI", countryName("Finlandia"), str(R.string.currency_fim), "FIM", localDecimals("5.94573"), FIRST_GROUP, COINS_2002),
+            EuroMember("FR", countryName("Francia"), str(R.string.currency_frf), "FRF", localDecimals("6.55957"), FIRST_GROUP, COINS_2002),
+            EuroMember("DE", countryName("Germania"), str(R.string.currency_dem), "DEM", localDecimals("1.95583"), FIRST_GROUP, COINS_2002),
+            EuroMember("IE", countryName("Irlanda"), str(R.string.currency_iep), "IEP", localDecimals("0.787564"), FIRST_GROUP, COINS_2002),
+            EuroMember("IT", countryName("Italia"), str(R.string.currency_itl), "ITL", localDecimals("1,936.27"), FIRST_GROUP, COINS_2002),
+            EuroMember("LU", countryName("Lussemburgo"), str(R.string.currency_luf), "LUF", localDecimals("40.3399"), FIRST_GROUP, COINS_2002),
+            EuroMember("NL", countryName("Paesi Bassi"), str(R.string.currency_nlg), "NLG", localDecimals("2.20371"), FIRST_GROUP, COINS_2002),
+            EuroMember("PT", countryName("Portogallo"), str(R.string.currency_pte), "PTE", localDecimals("200.482"), FIRST_GROUP, COINS_2002),
+            EuroMember("ES", countryName("Spagna"), str(R.string.currency_esp), "ESP", localDecimals("166.386"), FIRST_GROUP, COINS_2002),
         ),
     ),
-    EuroEntry("2001", "The 12th country joins. Its coins and notes follow in 2002.", listOf(EuroMember("GR", "Greece", "Greek drachma", "GRD", "340.750", "1 Jan 2001", COINS_2002))),
+    EuroEntry("2001", str(R.string.euro_2001), listOf(EuroMember("GR", countryName("Grecia"), str(R.string.currency_grd), "GRD", localDecimals("340.750"), firstOfYear(2001), COINS_2002))),
     // Una tappa senza paesi: è qui che l'euro arriva in tasca (le banconote e le monete dei 12).
-    EuroEntry("2002", "Coins and notes begin, in the 12 countries.", emptyList()),
+    EuroEntry("2002", str(R.string.euro_2002), emptyList()),
     EuroEntry(
         year = "2007",
-        text = "The 13th country joins, with coins and notes from the first day. " +
-            "It is the first to use the redrawn common side.",
-        members = listOf(EuroMember("SI", "Slovenia", "Slovenian tolar", "SIT", "239.640", "1 Jan 2007", "1 Jan 2007")),
+        text = str(R.string.euro_2007),
+        members = listOf(EuroMember("SI", countryName("Slovenia"), str(R.string.currency_sit), "SIT", localDecimals("239.640"), firstOfYear(2007), firstOfYear(2007))),
         maps = true,
     ),
     EuroEntry(
-        "2008", "The 14th and 15th countries join.",
+        "2008", str(R.string.euro_2008),
         listOf(
-            EuroMember("CY", "Cyprus", "Cypriot pound", "CYP", "0.585274", "1 Jan 2008", "1 Jan 2008"),
-            EuroMember("MT", "Malta", "Maltese lira", "MTL", "0.429300", "1 Jan 2008", "1 Jan 2008"),
+            EuroMember("CY", countryName("Cipro"), str(R.string.currency_cyp), "CYP", localDecimals("0.585274"), firstOfYear(2008), firstOfYear(2008)),
+            EuroMember("MT", countryName("Malta"), str(R.string.currency_mtl), "MTL", localDecimals("0.429300"), firstOfYear(2008), firstOfYear(2008)),
         ),
     ),
-    EuroEntry("2009", "The 16th country joins.", listOf(EuroMember("SK", "Slovakia", "Slovak koruna", "SKK", "30.1260", "1 Jan 2009", "1 Jan 2009"))),
-    EuroEntry("2011", "The 17th country joins.", listOf(EuroMember("EE", "Estonia", "Estonian kroon", "EEK", "15.6466", "1 Jan 2011", "1 Jan 2011"))),
-    EuroEntry("2014", "The 18th country joins.", listOf(EuroMember("LV", "Latvia", "Latvian lats", "LVL", "0.702804", "1 Jan 2014", "1 Jan 2014"))),
-    EuroEntry("2015", "The 19th country joins.", listOf(EuroMember("LT", "Lithuania", "Lithuanian litas", "LTL", "3.45280", "1 Jan 2015", "1 Jan 2015"))),
-    EuroEntry("2023", "The 20th country joins.", listOf(EuroMember("HR", "Croatia", "Croatian kuna", "HRK", "7.53450", "1 Jan 2023", "1 Jan 2023"))),
-    EuroEntry("2026", "The 21st country joins.", listOf(EuroMember("BG", "Bulgaria", "Bulgarian lev", "BGN", "1.95583", "1 Jan 2026", "1 Jan 2026"))),
+    EuroEntry("2009", str(R.string.euro_joins, ordinal(16)), listOf(EuroMember("SK", countryName("Slovacchia"), str(R.string.currency_skk), "SKK", localDecimals("30.1260"), firstOfYear(2009), firstOfYear(2009)))),
+    EuroEntry("2011", str(R.string.euro_joins, ordinal(17)), listOf(EuroMember("EE", countryName("Estonia"), str(R.string.currency_eek), "EEK", localDecimals("15.6466"), firstOfYear(2011), firstOfYear(2011)))),
+    EuroEntry("2014", str(R.string.euro_joins, ordinal(18)), listOf(EuroMember("LV", countryName("Lettonia"), str(R.string.currency_lvl), "LVL", localDecimals("0.702804"), firstOfYear(2014), firstOfYear(2014)))),
+    EuroEntry("2015", str(R.string.euro_joins, ordinal(19)), listOf(EuroMember("LT", countryName("Lituania"), str(R.string.currency_ltl), "LTL", localDecimals("3.45280"), firstOfYear(2015), firstOfYear(2015)))),
+    EuroEntry("2023", str(R.string.euro_joins, ordinal(20)), listOf(EuroMember("HR", countryName("Croazia"), str(R.string.currency_hrk), "HRK", localDecimals("7.53450"), firstOfYear(2023), firstOfYear(2023)))),
+    EuroEntry("2026", str(R.string.euro_joins, ordinal(21)), listOf(EuroMember("BG", countryName("Bulgaria"), str(R.string.currency_bgn), "BGN", localDecimals("1.95583"), firstOfYear(2026), firstOfYear(2026)))),
 )
 
+/** "Italian lira (ITL)". */
+private fun former(@StringRes currency: Int, code: String): String = "${str(currency)} ($code)"
+
 /** Gli anni delle prime monete proprie: 2002 per Monaco, San Marino e Vaticano, 2014 per Andorra. */
-internal val EURO_AGREEMENTS = listOf(
+internal val EURO_AGREEMENTS: List<AgreementState> get() = listOf(
     AgreementState(
-        "AD", "Andorra", since = "2002", coins = COINS_2002,
+        "AD", countryName("Andorra"), since = "2002", coins = COINS_2002,
         // Due monete: una per riga, a destra, invece di una frase lunga che va a capo a metà parola.
-        replaced = "French franc (FRF)\nSpanish peseta (ESP)",
-        rate = "€1 = 6.55957 FRF\n€1 = 166.386 ESP",
-        ownCoinsFrom = "Jan 2014", agreement = "Signed 30 Jun 2011",
+        replaced = former(R.string.currency_frf, "FRF") + "\n" + former(R.string.currency_esp, "ESP"),
+        rate = euroRate(localDecimals("6.55957"), "FRF") + "\n" + euroRate(localDecimals("166.386"), "ESP"),
+        ownCoinsFrom = str(R.string.own_from_andorra), agreement = str(R.string.agreement_signed, date(30, 6, 2011)),
     ),
     AgreementState(
-        "MC", "Monaco", since = FIRST_GROUP, coins = COINS_2002,
-        replaced = "French franc (FRF)", rate = "€1 = 6.55957 FRF",
-        ownCoinsFrom = "2002", agreement = "In force 1 Dec 2011",
+        "MC", countryName("Monaco"), since = FIRST_GROUP, coins = COINS_2002,
+        replaced = former(R.string.currency_frf, "FRF"), rate = euroRate(localDecimals("6.55957"), "FRF"),
+        ownCoinsFrom = "2002", agreement = str(R.string.agreement_in_force, date(1, 12, 2011)),
     ),
     AgreementState(
-        "SM", "San Marino", since = FIRST_GROUP, coins = COINS_2002,
-        replaced = "Italian lira (ITL)", rate = "€1 = 1,936.27 ITL",
-        ownCoinsFrom = "2002", agreement = "In force 1 Sep 2012",
+        "SM", countryName("San Marino"), since = FIRST_GROUP, coins = COINS_2002,
+        replaced = former(R.string.currency_itl, "ITL"), rate = euroRate(localDecimals("1,936.27"), "ITL"),
+        ownCoinsFrom = "2002", agreement = str(R.string.agreement_in_force, date(1, 9, 2012)),
     ),
     AgreementState(
-        "VA", "Vatican City", since = FIRST_GROUP, coins = COINS_2002,
-        replaced = "Italian lira (ITL)", rate = "€1 = 1,936.27 ITL",
-        ownCoinsFrom = "2002", agreement = "In force 1 Jan 2010",
+        "VA", countryName("Città del Vaticano"), since = FIRST_GROUP, coins = COINS_2002,
+        replaced = former(R.string.currency_itl, "ITL"), rate = euroRate(localDecimals("1,936.27"), "ITL"),
+        ownCoinsFrom = "2002", agreement = str(R.string.agreement_in_force, date(1, 1, 2010)),
     ),
 )
 
@@ -149,15 +167,18 @@ internal val EURO_AGREEMENTS = listOf(
  * otto monete (la versione "una card che spiega" piaciuta al proprietario, al posto delle tre famiglie).
  * Misure come stringhe già pronte (mm e g).
  */
-internal enum class Magnetism(val label: String) {
+internal enum class Magnetism(@param:StringRes private val labelRes: Int) {
     /** 1, 2 e 5 cent: acciaio ricoperto di rame. */
-    STRONG("Strongly magnetic"),
+    STRONG(R.string.magnet_strong),
 
     /** 10, 20 e 50 cent: Nordic gold. */
-    NONE("Not magnetic"),
+    NONE(R.string.magnet_none),
 
     /** 1 e 2 euro: solo il centro, appena. */
-    CENTRE("Centre slightly magnetic"),
+    CENTRE(R.string.magnet_centre),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 internal class CoinMaterial(
@@ -171,48 +192,41 @@ internal class CoinMaterial(
     val magnetism: Magnetism,
 )
 
-private const val STEEL_TITLE = "Copper-covered steel"
-private const val STEEL_TEXT = "A steel disc with a copper covering. The steel is why a magnet picks the coin up."
-private const val NORDIC_TITLE = "Nordic gold"
-private const val NORDIC_TEXT = "A gold-coloured alloy of copper, aluminium, zinc and tin. There is no gold in it. " +
-    "The ECB says it is difficult to melt and used only for coins."
-private const val TWO_METALS_TITLE = "Two metals"
+private val STEEL_TITLE: String get() = str(R.string.steel)
+private val STEEL_TEXT: String get() = str(R.string.steel_text)
+private val NORDIC_TITLE: String get() = str(R.string.nordic)
+private val NORDIC_TEXT: String get() = str(R.string.nordic_text)
+private val TWO_METALS_TITLE: String get() = str(R.string.two_metals)
 
 /** Dall'1 cent al 2 euro; l'ordine è quello del selettore. */
-internal val COIN_MATERIALS = listOf(
-    CoinMaterial("1 cent", STEEL_TITLE, STEEL_TEXT, "16.25", "2.30", "1.67", "Smooth", Magnetism.STRONG),
-    CoinMaterial("2 cent", STEEL_TITLE, STEEL_TEXT, "18.75", "3.06", "1.67", "Smooth with a groove", Magnetism.STRONG),
-    CoinMaterial("5 cent", STEEL_TITLE, STEEL_TEXT, "21.25", "3.92", "1.67", "Smooth", Magnetism.STRONG),
-    CoinMaterial("10 cent", NORDIC_TITLE, NORDIC_TEXT, "19.75", "4.10", "1.93", "Fine scallops", Magnetism.NONE),
-    CoinMaterial("20 cent", NORDIC_TITLE, NORDIC_TEXT, "22.25", "5.74", "2.14", "Plain (flower shape)", Magnetism.NONE),
-    CoinMaterial("50 cent", NORDIC_TITLE, NORDIC_TEXT, "24.25", "7.80", "2.38", "Fine scallops", Magnetism.NONE),
+internal val COIN_MATERIALS: List<CoinMaterial> get() = listOf(
+    CoinMaterial("1 cent", STEEL_TITLE, STEEL_TEXT, localDecimals("16.25"), localDecimals("2.30"), localDecimals("1.67"), str(R.string.edge_smooth), Magnetism.STRONG),
+    CoinMaterial("2 cent", STEEL_TITLE, STEEL_TEXT, localDecimals("18.75"), localDecimals("3.06"), localDecimals("1.67"), str(R.string.edge_groove), Magnetism.STRONG),
+    CoinMaterial("5 cent", STEEL_TITLE, STEEL_TEXT, localDecimals("21.25"), localDecimals("3.92"), localDecimals("1.67"), str(R.string.edge_smooth), Magnetism.STRONG),
+    CoinMaterial("10 cent", NORDIC_TITLE, NORDIC_TEXT, localDecimals("19.75"), localDecimals("4.10"), localDecimals("1.93"), str(R.string.edge_scallops), Magnetism.NONE),
+    CoinMaterial("20 cent", NORDIC_TITLE, NORDIC_TEXT, localDecimals("22.25"), localDecimals("5.74"), localDecimals("2.14"), str(R.string.edge_plain), Magnetism.NONE),
+    CoinMaterial("50 cent", NORDIC_TITLE, NORDIC_TEXT, localDecimals("24.25"), localDecimals("7.80"), localDecimals("2.38"), str(R.string.edge_scallops), Magnetism.NONE),
     CoinMaterial(
         taglio = "1 euro",
         title = TWO_METALS_TITLE,
-        text = "A gold-coloured ring of nickel brass around a silver-coloured centre in three layers: cupronickel, " +
-            "nickel and cupronickel. Nickel brass is brass, which is copper and zinc, with nickel added. " +
-            "Cupronickel is copper with nickel.",
-        diameter = "23.25", weight = "7.50", thickness = "2.33", edge = "Interrupted milled",
+        text = str(R.string.one_euro_text),
+        diameter = localDecimals("23.25"), weight = localDecimals("7.50"), thickness = localDecimals("2.33"), edge = str(R.string.edge_interrupted),
         magnetism = Magnetism.CENTRE,
     ),
     CoinMaterial(
         taglio = "2 euro",
         title = TWO_METALS_TITLE,
-        text = "A silver-coloured ring of cupronickel around a gold-coloured centre in three layers: nickel brass, " +
-            "nickel and nickel brass. Cupronickel is copper with nickel. " +
-            "Nickel brass is brass, which is copper and zinc, with nickel added.",
-        diameter = "25.75", weight = "8.50", thickness = "2.20", edge = "Edge lettering, fine milled",
+        text = str(R.string.two_euro_text),
+        diameter = localDecimals("25.75"), weight = localDecimals("8.50"), thickness = localDecimals("2.20"), edge = str(R.string.edge_lettering),
         magnetism = Magnetism.CENTRE,
     ),
 )
 
 /** Frase sotto i materiali: le fonti nominano i metalli ma non danno le percentuali, e non le inventiamo. */
-internal const val MATERIALS_NOTE = "The ECB and the Bundesbank name the metals but give no percentages."
+internal val MATERIALS_NOTE: String get() = str(R.string.materials_note)
 
 /** Sotto le due foto del 2007, a comparsa: cosa è cambiato e perché, in due frasi. */
-internal const val COMMON_SIDE_TEXT = "The old map drew the 15 EU countries as separate pieces, with gaps. " +
-    "The new one is a single Europe, from Iberia to the east. The EU had grown on 1 May 2004. " +
-    "It applies to 10, 20, 50 cent, 1 and 2 euro."
+internal val COMMON_SIDE_TEXT: String get() = str(R.string.common_side_text)
 
 private const val ECB_COMMON_IMAGES = "https://www.ecb.europa.eu/euro/coins/common/shared/img"
 
@@ -221,14 +235,14 @@ internal const val COMMON_SIDE_OLD_URL = "$ECB_COMMON_IMAGES/common_50cent_800.j
 internal const val COMMON_SIDE_NEW_URL = "$ECB_COMMON_IMAGES/newcommon_50cent_800.jpg"
 
 /** Le fonti della scheda History, nello stesso formato dei crediti dei dettagli (etichetta, fonte, link). */
-internal val HISTORY_SOURCES = listOf(
-    Triple("History", "ECB", "https://www.ecb.europa.eu/ecb/history/emu/html/index.en.html"),
-    Triple("Joining", "ECB", "https://www.ecb.europa.eu/euro/changeover/html/index.en.html"),
-    Triple("Agreements", "European Commission", "https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/euro-coins/legislation-euro-coins_en"),
-    Triple("Design", "European Commission", "https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/euro-coins/common-sides-euro-coins_en"),
+internal val HISTORY_SOURCES: List<Triple<String, String, String>> get() = listOf(
+    Triple(str(R.string.tab_history), str(R.string.source_ecb), "https://www.ecb.europa.eu/ecb/history/emu/html/index.en.html"),
+    Triple(str(R.string.source_joining), str(R.string.source_ecb), "https://www.ecb.europa.eu/euro/changeover/html/index.en.html"),
+    Triple(str(R.string.source_agreements), str(R.string.source_ec), "https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/euro-coins/legislation-euro-coins_en"),
+    Triple(str(R.string.source_design), str(R.string.source_ec), "https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/euro-coins/common-sides-euro-coins_en"),
     // Le due foto della mappa e la frase sul 1° maggio 2004 vengono dalla pagina BCE dei lati comuni: ora è un link,
     // non più la riga "Photos: ECB" senza collegamento.
-    Triple("Photos", "ECB", "https://www.ecb.europa.eu/euro/coins/common/html/index.en.html"),
+    Triple(str(R.string.source_photos), str(R.string.source_ecb), "https://www.ecb.europa.eu/euro/coins/common/html/index.en.html"),
 )
 
 /**
@@ -236,8 +250,8 @@ internal val HISTORY_SOURCES = listOf(
  * pagina BCE sulla sicurezza, da cui viene la frase attribuita alla BCE sul Nordic gold ("difficile da fondere, usato
  * solo per le monete").
  */
-internal val COIN_SOURCES = listOf(
-    Triple("Coins", "ECB", "https://www.ecb.europa.eu/euro/coins/common/html/index.en.html"),
-    Triple("Security", "ECB", "https://www.ecb.europa.eu/euro/coins/security/html/index.en.html"),
-    Triple("Metals", "Bundesbank", "https://www.bundesbank.de/en/tasks/cash-management/frequently-asked-questions/frequently-asked-questions-euro-coins"),
+internal val COIN_SOURCES: List<Triple<String, String, String>> get() = listOf(
+    Triple(str(R.string.tab_coins), str(R.string.source_ecb), "https://www.ecb.europa.eu/euro/coins/common/html/index.en.html"),
+    Triple(str(R.string.source_security), str(R.string.source_ecb), "https://www.ecb.europa.eu/euro/coins/security/html/index.en.html"),
+    Triple(str(R.string.source_metals), "Bundesbank", "https://www.bundesbank.de/en/tasks/cash-management/frequently-asked-questions/frequently-asked-questions-euro-coins"),
 )

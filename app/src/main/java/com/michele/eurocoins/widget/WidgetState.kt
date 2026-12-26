@@ -6,6 +6,7 @@ import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.progress
 import com.michele.eurocoins.data.regularProgress
+import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.components.ringPercentLabel
 import com.michele.eurocoins.ui.theme.ThemeMode
 
@@ -15,6 +16,8 @@ data class WidgetState(
     val regular: Progress,
     val theme: ThemeMode,
     val style: WidgetStyle = WidgetStyle(),
+    /** Lingua dei testi: sta qui solo perché un cambio di lingua faccia ridisegnare i widget. */
+    val language: String = Texts.ENGLISH,
 ) {
     /** Falso finché il catalogo non è stato letto: il widget non deve mostrare "0 of 0". */
     val loaded: Boolean get() = commemorative.total > 0 && regular.total > 0

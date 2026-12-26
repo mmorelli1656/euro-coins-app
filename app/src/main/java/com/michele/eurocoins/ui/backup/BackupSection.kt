@@ -33,6 +33,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.DialogTitle
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,8 +53,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.data.backup.BackupStatus
-import com.michele.eurocoins.data.backup.EMPTY_COLLECTION_MESSAGE
 import com.michele.eurocoins.data.backup.GoogleAccount
+import com.michele.eurocoins.ui.components.coinsText
 import com.michele.eurocoins.ui.settings.SwitchRow
 
 /**
@@ -91,7 +94,7 @@ fun BackupSection(viewModel: BackupViewModel) {
                     state = state,
                     checking = state.busy && !state.backupChecked && state.lastBackup == null && !state.hasSnapshot,
                 )
-                state.message?.let { InlineNotice(it, isError = state.messageIsError()) }
+                state.message?.let { InlineNotice(it, isError = state.messageIsError) }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(
                         onClick = { viewModel.backup(activity) },
@@ -101,7 +104,7 @@ fun BackupSection(viewModel: BackupViewModel) {
                             disabledContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         ),
                         modifier = Modifier.weight(2f),
-                    ) { Text("Back up now") }
+                    ) { Text(str(R.string.backup_now)) }
                     OutlinedButton(
                         onClick = { viewModel.requestRestore(activity) },
                         enabled = !state.busy && hasBackup,
@@ -115,39 +118,38 @@ fun BackupSection(viewModel: BackupViewModel) {
                         ),
                         modifier = Modifier.weight(1f),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                    ) { Text("Restore", maxLines = 1, softWrap = false) }
+                    ) { Text(str(R.string.restore), maxLines = 1, softWrap = false) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                 SwitchRow(
-                    title = "Back up automatically",
-                    subtitle = if (state.hasSnapshot) "When you leave the app" else "Starts after your first backup",
+                    title = str(R.string.backup_auto),
+                    subtitle = if (state.hasSnapshot) str(R.string.backup_auto_on) else str(R.string.backup_auto_later),
                     checked = state.autoBackup,
                     onCheckedChange = viewModel::setAutoBackup,
                 )
             }
         }
         // Con l'account l'esito sta dentro la card (InlineNotice); qui solo per gli stati senza card d'account.
-        if (account == null) state.message?.let { InlineNotice(it, isError = state.messageIsError()) }
+        if (account == null) state.message?.let { InlineNotice(it, isError = state.messageIsError) }
     }
 
     state.overwritePrompt?.let { prompt ->
         AlertDialog(
             containerColor = MaterialTheme.colorScheme.surface,
             onDismissRequest = viewModel::dismissOverwrite,
-            title = { DialogTitle("Overwrite existing backup?") },
+            title = { DialogTitle(str(R.string.overwrite_question)) },
             text = {
                 Text(
-                    "A backup" + (prompt.date?.let { " from $it" } ?: "") + " already exists on Google Drive. " +
-                        "Backing up now will overwrite it with your current local collection " +
-                        "(${prompt.coins} ${if (prompt.coins == 1) "coin" else "coins"}).",
+                    prompt.date?.let { str(R.string.overwrite_text_date, it, coinsText(prompt.coins)) }
+                        ?: str(R.string.overwrite_text, coinsText(prompt.coins)),
                 )
             },
             confirmButton = {
                 TextButton(onClick = { viewModel.confirmOverwrite(activity) }) {
-                    Text("Overwrite", color = MaterialTheme.colorScheme.error)
+                    Text(str(R.string.overwrite), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = viewModel::dismissOverwrite) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = viewModel::dismissOverwrite) { Text(str(R.string.cancel)) } },
         )
     }
 
@@ -166,15 +168,14 @@ fun BackupSection(viewModel: BackupViewModel) {
 private fun SignedOutContent(busy: Boolean, onSignIn: () -> Unit) {
     CenteredCard {
         Icon(Icons.Filled.CloudUpload, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(40.dp))
-        Text("Back up your collection", style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default), textAlign = TextAlign.Center)
+        Text(str(R.string.backup_title), style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default), textAlign = TextAlign.Center)
         Text(
-            text = "Sign in with Google to save your collection and restore it on a new phone. " +
-                "It's stored in a private folder of this app on Google Drive: the app can't see your other files.",
+            text = str(R.string.backup_intro),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
     }
-    Button(onClick = onSignIn, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text("Sign in with Google") }
+    Button(onClick = onSignIn, enabled = !busy, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.sign_in_google)) }
     if (busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
 }
 
@@ -182,9 +183,9 @@ private fun SignedOutContent(busy: Boolean, onSignIn: () -> Unit) {
 private fun NotConfiguredCard() {
     CenteredCard {
         Icon(Icons.Filled.CloudOff, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(40.dp))
-        Text("Google sign-in isn't set up", style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default), textAlign = TextAlign.Center)
+        Text(str(R.string.sign_in_missing), style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default), textAlign = TextAlign.Center)
         Text(
-            text = "Set google.webClientId in local.properties and rebuild the app.",
+            text = str(R.string.sign_in_missing_text),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
@@ -224,7 +225,7 @@ private fun AccountRow(account: GoogleAccount, signOutEnabled: Boolean, onSignOu
             enabled = signOutEnabled,
             contentPadding = PaddingValues(horizontal = 8.dp),
         ) {
-            Text("Sign out", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
+            Text(str(R.string.sign_out), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
         }
     }
 }
@@ -247,38 +248,38 @@ private fun StatusBox(state: BackupUiState, checking: Boolean) {
         // Niente da salvare, qualunque sia lo stato (anche dopo un reset: "N modifiche non salvate" sarebbe
         // vero ma inutile, e "Back up now" rifiuta di caricare un backup vuoto sopra uno buono).
         if (last != null) {
-            title = "Collection is empty"
-            subtitle = "Your last backup ($last) is still on Google Drive."
+            title = str(R.string.backup_status_empty)
+            subtitle = str(R.string.backup_status_empty_text, last)
         } else {
-            title = "Nothing to back up yet"
-            subtitle = "Add coins to your collection first."
+            title = str(R.string.backup_status_nothing)
+            subtitle = str(R.string.add_coins_first)
         }
     } else when (val status = state.localStatus) {
         BackupStatus.UpToDate -> {
-            title = "Up to date"
-            subtitle = "Last backup: ${last ?: "just now"}"
+            title = str(R.string.backup_status_ok)
+            subtitle = str(R.string.backup_last, last ?: str(R.string.just_now))
         }
         is BackupStatus.Pending -> {
-            title = "${status.changes} ${if (status.changes == 1) "change" else "changes"} not backed up"
+            title = plural(R.plurals.changes_not_saved, status.changes)
             val failed = state.autoError
             if (failed != null) {
                 icon = Icons.Filled.CloudOff
                 tint = colors.error
-                subtitle = "Automatic backup failed: $failed"
+                subtitle = str(R.string.backup_auto_failed, failed)
             } else {
                 icon = Icons.Filled.CloudUpload
                 tint = colors.secondary
-                subtitle = last?.let { "Last backup: $it" } ?: "Tap Back up now to save them to Google Drive."
+                subtitle = last?.let { str(R.string.backup_last, it) } ?: str(R.string.backup_tap_changes)
             }
         }
         BackupStatus.Unknown -> if (last != null) {
-            title = "Backup found"
-            subtitle = "Last backup: $last"
+            title = str(R.string.backup_status_found)
+            subtitle = str(R.string.backup_last, last)
         } else {
             icon = Icons.Filled.CloudOff
             tint = colors.secondary
-            title = "Not backed up yet"
-            subtitle = "Tap Back up now to save your collection to Google Drive."
+            title = str(R.string.backup_status_none)
+            subtitle = str(R.string.backup_tap_collection)
         }
     }
     if (checking) {
@@ -294,8 +295,8 @@ private fun StatusBox(state: BackupUiState, checking: Boolean) {
         ) {
             CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.5.dp)
             Column {
-                Text("Checking backup status…", style = MaterialTheme.typography.titleMedium)
-                Text("Looking for a backup on Google Drive.", style = MaterialTheme.typography.bodyMedium)
+                Text(str(R.string.backup_checking), style = MaterialTheme.typography.titleMedium)
+                Text(str(R.string.backup_looking), style = MaterialTheme.typography.bodyMedium)
             }
         }
         return
@@ -318,11 +319,6 @@ private fun StatusBox(state: BackupUiState, checking: Boolean) {
         if (state.busy) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
     }
 }
-
-private fun BackupUiState.messageIsError() =
-    message?.let {
-        !(it.startsWith("Backed up") || it.startsWith("Restored") || it.startsWith("Signed out") || it == EMPTY_COLLECTION_MESSAGE)
-    } ?: false
 
 /** Avviso integrato nella card: errori in tinta d'errore con icona, esiti positivi neutri. */
 @Composable

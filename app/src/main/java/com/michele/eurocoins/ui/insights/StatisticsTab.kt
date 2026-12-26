@@ -1,5 +1,9 @@
 package com.michele.eurocoins.ui.insights
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.formatEuro
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.VerdigrisDark
 import com.michele.eurocoins.ui.theme.TileDark
 import com.michele.eurocoins.ui.theme.OnVerdigrisDark
@@ -76,12 +80,10 @@ import com.michele.eurocoins.data.SpentTarget
 import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.data.StatsLayout
 import com.michele.eurocoins.data.flagEmojiForCountry
-import com.michele.eurocoins.ui.components.formatPrice
 import com.michele.eurocoins.ui.detail.DetailCard
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.regular.DenominationCoin
 import com.michele.eurocoins.ui.regular.coinScaleFor
-import java.util.Locale
 
 /**
  * Scheda "Statistics" di Insights (Pro). Mockup approvato il 2026-10-25 (la mappa a tessere dei paesi è stata scartata
@@ -117,7 +119,7 @@ internal fun StatisticsTab(
         Box(modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 12.dp), contentAlignment = Alignment.Center) {
             androidx.compose.material3.OutlinedButton(onClick = onCustomize, shape = RoundedCornerShape(50)) {
                 Icon(Icons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text("Customize", modifier = Modifier.padding(start = 8.dp))
+                Text(str(R.string.customize), modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
@@ -166,9 +168,9 @@ private fun StatisticsCards(
 private fun NoCardsShown(onCustomize: () -> Unit) {
     DetailCard {
         Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text("No cards to show", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
-            Hint("Turn some back on whenever you like.", Modifier.padding(top = 4.dp, bottom = 12.dp))
-            androidx.compose.material3.OutlinedButton(onClick = onCustomize, shape = RoundedCornerShape(50)) { Text("Customize") }
+            Text(str(R.string.no_cards), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Medium)
+            Hint(str(R.string.no_cards_text), Modifier.padding(top = 4.dp, bottom = 12.dp))
+            androidx.compose.material3.OutlinedButton(onClick = onCustomize, shape = RoundedCornerShape(50)) { Text(str(R.string.customize)) }
         }
     }
 }
@@ -281,14 +283,14 @@ private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
     ) {
         Icon(Icons.Filled.Lock, contentDescription = null, tint = Color.White)
         Text(
-            text = "Statistics is part of Pro",
+            text = str(R.string.stats_pro),
             style = sansTitleMedium(),
             color = Color.White,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 4.dp),
         )
         Text(
-            text = "Your collection in numbers.",
+            text = str(R.string.stats_pro_text),
             style = MaterialTheme.typography.bodyMedium,
             color = Color.White.copy(alpha = 0.85f),
             textAlign = TextAlign.Center,
@@ -301,7 +303,7 @@ private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
                 containerColor = if (dark) VerdigrisDark else MintLight,
                 contentColor = if (dark) OnVerdigrisDark else OnMintLight,
             ),
-        ) { Text("Go Pro") }
+        ) { Text(str(R.string.go_pro)) }
     }
 }
 
@@ -324,7 +326,7 @@ internal fun StatBar(fraction: Float, modifier: Modifier = Modifier) {
     }
 }
 
-private fun percent(p: Progress): String = String.format(Locale.US, "%.1f%%", p.fraction * 100)
+private fun percent(p: Progress): String = String.format(Texts.locale, "%.1f%%", p.fraction * 100)
 
 @Composable
 internal fun Hint(text: String, modifier: Modifier = Modifier) {
@@ -345,15 +347,15 @@ private fun YourCollectionCard(stats: CollectionStats, onCommemorativeOwned: () 
                 style = sansTitleMedium().copy(fontSize = 34.sp, fontWeight = FontWeight.Medium),
             )
             Text(
-                text = " of ${stats.total.total} coins · ${percent(stats.total)}",
+                text = " " + str(R.string.stats_of_coins, stats.total.total, percent(stats.total)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 5.dp),
             )
         }
         StatBar(stats.total.fraction, Modifier.padding(top = 6.dp))
-        CatalogRow("Commemorative", stats.commemorative, onCommemorativeOwned)
-        CatalogRow("Regular Issues", stats.regular, onRegularOwned)
+        CatalogRow(str(R.string.commemorative), stats.commemorative, onCommemorativeOwned)
+        CatalogRow(str(R.string.regular_issues), stats.regular, onRegularOwned)
     }
 }
 
@@ -453,20 +455,20 @@ private fun ProgressCard(
     val shown = if (showAll || isValues) sorted else sorted.take(PROGRESS_SHOWN)
 
     StatCard(StatsCard.PROGRESS.title, StatsCard.PROGRESS.icon) {
-        Hint("Closest first. Tap one to see what's missing.", Modifier.padding(top = 4.dp))
+        Hint(str(R.string.progress_hint), Modifier.padding(top = 4.dp))
         // Due selettori IDENTICI (2026-11-01, il proprietario non voleva chip da una parte e segmenti dall'altra): stesso componente,
         // stessa forma, stessa larghezza. Il primo sceglie il catalogo, il secondo l'asse.
         PillSegmented(
             options = listOf(false, true),
             selected = regular,
-            label = { if (it) "Regular Issues" else "Commemorative" },
+            label = { if (it) str(R.string.regular_issues) else str(R.string.commemorative) },
             onSelect = { regular = it; showAll = false },
             modifier = Modifier.padding(top = 12.dp),
         )
         PillSegmented(
             options = listOf(false, true),
             selected = byOther,
-            label = { if (!it) "Country" else if (regular) "Value" else "Year" },
+            label = { str(if (!it) R.string.country else if (regular) R.string.all_group_value else R.string.year) },
             onSelect = { byOther = it; showAll = false },
             modifier = Modifier.padding(top = 10.dp),
         )
@@ -474,9 +476,8 @@ private fun ProgressCard(
             shown.forEach { ProgressRow(it) }
         }
         if (!isValues && sorted.size > PROGRESS_SHOWN) {
-            val unit = if (byOther) "years" else "countries"
             Text(
-                text = if (showAll) "Show fewer" else "Show all ${sorted.size} $unit",
+                text = if (showAll) str(R.string.show_fewer) else str(if (byOther) R.string.show_all_years else R.string.show_all_countries, sorted.size),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.primary,
@@ -511,7 +512,7 @@ private fun ProgressRow(item: ProgressItem) {
                     Text(item.title, style = MaterialTheme.typography.bodyMedium)
                     if (item.joint) CommonIssuePill()
                 }
-                Hint(if (item.complete) "${p.owned} / ${p.total} · complete" else "${p.owned} / ${p.total} · ${p.total - p.owned} missing")
+                Hint(if (item.complete) str(R.string.progress_complete, p.owned, p.total) else str(R.string.progress_missing, p.owned, p.total, p.total - p.owned))
             }
             StatBar(p.fraction, Modifier.padding(top = 4.dp))
         }
@@ -523,7 +524,7 @@ private fun ProgressRow(item: ProgressItem) {
 @Composable
 private fun CommonIssuePill() {
     Text(
-        text = "Joint issue",
+        text = str(R.string.joint_issue),
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier
@@ -555,13 +556,13 @@ private val VALUE_COIN_SIZE = 30.dp
 @Composable
 private fun FinishCard(f: FinishCounts, ownedCoins: Int, onFinish: (CoinQuality) -> Unit) {
     StatCard(StatsCard.SHINE.title, StatsCard.SHINE.icon) {
-        Hint("Commemorative coins by finish. Tap to see them.", Modifier.padding(top = 4.dp))
+        Hint(str(R.string.finishes_hint), Modifier.padding(top = 4.dp))
         Column(modifier = Modifier.padding(top = 6.dp)) {
             FinishRow(CoinQuality.STANDARD, f.standard, ownedCoins, onFinish)
             FinishRow(CoinQuality.BU, f.bu, ownedCoins, onFinish)
             FinishRow(CoinQuality.PROOF, f.proof, ownedCoins, onFinish)
         }
-        Hint("A coin can have more than one finish.", Modifier.fillMaxWidth().padding(top = 4.dp))
+        Hint(str(R.string.finishes_note), Modifier.fillMaxWidth().padding(top = 4.dp))
     }
 }
 
@@ -587,7 +588,7 @@ private fun FinishRow(quality: CoinQuality, count: Int, ownedCoins: Int, onFinis
         Column(modifier = Modifier.weight(1f)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(quality.label, style = MaterialTheme.typography.bodyMedium)
-                Hint(if (enabled) "${String.format(Locale.US, "%.0f", share * 100)}% of your $ownedCoins" else "None yet")
+                Hint(if (enabled) str(R.string.finish_share, String.format(Texts.locale, "%.0f", share * 100), ownedCoins) else str(R.string.none_yet))
             }
             StatBar(share, Modifier.padding(top = 4.dp))
         }
@@ -598,7 +599,7 @@ private fun FinishRow(quality: CoinQuality, count: Int, ownedCoins: Int, onFinis
     }
 }
 
-internal fun euro(cents: Long): String = "€" + formatPrice(cents.coerceIn(0L, Int.MAX_VALUE.toLong()).toInt())
+internal fun euro(cents: Long): String = formatEuro(cents.coerceAtLeast(0L))
 
 @Composable
 private fun SpendingCard(s: SpendingStats, onSpentItem: (SpentTarget) -> Unit) {
@@ -607,9 +608,9 @@ private fun SpendingCard(s: SpendingStats, onSpentItem: (SpentTarget) -> Unit) {
             Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(16.dp).padding(top = 2.dp), tint = MaterialTheme.colorScheme.primary)
             Hint(
                 if (s.itemsWithPrice < s.totalItems) {
-                    "Based on ${s.itemsWithPrice} of ${s.totalItems} items with a price."
+                    str(R.string.based_on_some, s.itemsWithPrice, s.totalItems)
                 } else {
-                    "Based on all ${s.totalItems} items."
+                    str(R.string.based_on_all, s.totalItems)
                 },
             )
         }
@@ -618,12 +619,12 @@ private fun SpendingCard(s: SpendingStats, onSpentItem: (SpentTarget) -> Unit) {
             modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SpendTile("Total spent", euro(s.totalCents), Modifier.weight(1f).fillMaxHeight())
-            SpendTile("Average per item", euro(s.averageCents), Modifier.weight(1f).fillMaxHeight())
+            SpendTile(str(R.string.total_spent), euro(s.totalCents), Modifier.weight(1f).fillMaxHeight())
+            SpendTile(str(R.string.average_item), euro(s.averageCents), Modifier.weight(1f).fillMaxHeight())
         }
         MostExpensive(s.ranking, onSpentItem)
         if (s.byYear.size >= 2) {
-            Hint("Per year, from ${s.itemsInYears} items with a price and a date.", Modifier.padding(top = 14.dp))
+            Hint(str(R.string.per_year, s.itemsInYears), Modifier.padding(top = 14.dp))
             val max = s.byYear.maxOf { it.second }.coerceAtLeast(1L)
             Row(
                 modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 10.dp),

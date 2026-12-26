@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.IntentSender
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.backup.AutoBackup
 import com.michele.eurocoins.data.backup.BackupContents
 import com.michele.eurocoins.data.backup.BackupException
@@ -14,10 +15,12 @@ import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.data.backup.DriveAuthorization
 import com.michele.eurocoins.data.backup.GoogleAccount
 import com.michele.eurocoins.data.backup.GoogleAccountManager
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -48,6 +51,8 @@ data class BackupUiState(
     val busy: Boolean = false,
     /** Ultimo esito da mostrare all'utente (successo o errore). */
     val message: String? = null,
+    /** [message] è un errore (rosso, con icona) e non un esito. Prima si capiva dalle prime parole inglesi del testo. */
+    val messageIsError: Boolean = false,
     val lastBackup: String? = null,
     /** Collezione locale rispetto all'ultimo backup di questo telefono, calcolata in locale (vedi [BackupStatus]). */
     val localStatus: BackupStatus = BackupStatus.Unknown,
@@ -119,7 +124,7 @@ class BackupViewModel(
         accounts.signOut(activity)
         // L'ultimo backup noto era di quell'account: con un altro non direbbe niente di vero.
         service.forgetSnapshot()
-        _state.update { it.copy(account = null, lastBackup = null, backupChecked = false, message = "Signed out. Your local collection is untouched.") }
+        _state.update { it.copy(account = null, lastBackup = null, backupChecked = false, message = str(R.string.signed_out), messageIsError = false) }
     }
 
     /** Silenziosa per INFO: se il consenso Drive non è ancora stato dato non lo chiede solo per mostrare una data. */
@@ -201,7 +206,7 @@ class BackupViewModel(
                 }
                 val count = service.backup(token)
                 _state.update {
-                    it.copy(message = "Backed up $count ${entries(count)} to Google Drive.", lastBackup = formatTime(service.lastBackupTime(token)), backupChecked = true)
+                    it.copy(message = plural(R.plurals.backup_done, count), lastBackup = formatTime(service.lastBackupTime(token)), backupChecked = true)
                 }
             }
             BackupAction.RESTORE_PREVIEW -> {
@@ -221,11 +226,11 @@ class BackupViewModel(
             }
             BackupAction.RESTORE -> {
                 val count = service.restore(token)
-                _state.update { it.copy(message = "Restored $count ${entries(count)} from Google Drive.") }
+                _state.update { it.copy(message = plural(R.plurals.restore_done, count)) }
             }
             BackupAction.RESTORE_PREVIOUS -> {
                 val count = service.restore(token, usePrevious = true)
-                _state.update { it.copy(message = "Restored $count ${entries(count)} from the previous backup.") }
+                _state.update { it.copy(message = plural(R.plurals.restore_previous_done, count)) }
             }
             BackupAction.INFO -> {
                 val info = service.backupInfo(token)
@@ -237,16 +242,16 @@ class BackupViewModel(
     private fun launchBusy(block: suspend () -> Unit) {
         if (_state.value.busy) return
         viewModelScope.launch {
-            _state.update { it.copy(busy = true, message = null) }
+            _state.update { it.copy(busy = true, message = null, messageIsError = false) }
             try {
                 block()
             } catch (e: BackupException) {
-                _state.update { it.copy(message = e.message) }
+                _state.update { it.copy(message = e.message, messageIsError = e.message != EMPTY_COLLECTION_MESSAGE) }
             } catch (e: Exception) {
                 // Eccezioni non previste (rete assente nel login, ecc.): mai il testo tecnico all'utente.
                 val offline = generateSequence<Throwable>(e) { it.cause }.any { it is java.io.IOException }
                 _state.update {
-                    it.copy(message = if (offline) "Network unavailable. Please check your connection." else "Something went wrong. Please try again.")
+                    it.copy(message = if (offline) str(R.string.error_network) else str(R.string.error_generic_retry), messageIsError = true)
                 }
             } finally {
                 _state.update { it.copy(busy = false) }
@@ -254,13 +259,11 @@ class BackupViewModel(
         }
     }
 
-    private fun entries(count: Int) = if (count == 1) "entry" else "entries"
-
     private fun formatEpoch(millis: Long?): String? = millis?.let { formatTime(Instant.ofEpochMilli(it).toString()) }
 
     private fun formatTime(iso: String?): String? = iso?.let {
         runCatching {
-            DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH)
+            DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Texts.locale)
                 .withZone(ZoneId.systemDefault())
                 .format(Instant.parse(it))
         }.getOrNull()

@@ -38,10 +38,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.DuplicateItem
 import com.michele.eurocoins.data.Duplicates
 import com.michele.eurocoins.data.SpentTarget
 import com.michele.eurocoins.data.StatsCard
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ListThumbnailSize
 import com.michele.eurocoins.ui.components.LocalProAccess
@@ -70,12 +73,12 @@ internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
                 style = sansTitleMedium().copy(fontSize = 34.sp, fontWeight = FontWeight.Medium),
             )
             Text(
-                text = if (duplicates.spare == 1) "spare coin" else "spare coins",
+                text = plural(R.plurals.spare_coins, duplicates.spare),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 10.dp).weight(1f),
             )
-            Text("See all", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
+            Text(str(R.string.see_all), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.primary)
             Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         }
     }
@@ -97,14 +100,14 @@ fun DuplicatesScreen(viewModel: InsightsViewModel, onOpen: (SpentTarget) -> Unit
         topBar = {
             TopAppBar(
                 colors = appBarColors(),
-                title = { Text("Duplicates") },
+                title = { Text(str(R.string.duplicates)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
                 },
                 actions = {
                     if (duplicates != null && !duplicates.isEmpty) {
                         Text(
-                            text = "${duplicates.spare} spare",
+                            text = plural(R.plurals.spare_count, duplicates.spare),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(end = 16.dp),
@@ -120,9 +123,9 @@ fun DuplicatesScreen(viewModel: InsightsViewModel, onOpen: (SpentTarget) -> Unit
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp),
         ) {
             // Capita togliendo l'ultimo doppione dal dettaglio e tornando indietro.
-            if (duplicates.isEmpty) item { Hint("No duplicates.", Modifier.padding(horizontal = 16.dp, vertical = 24.dp)) }
-            section("Commemorative", duplicates.commemorative, isRegular = false, onOpen)
-            section("Regular Issues", duplicates.regular, isRegular = true, onOpen)
+            if (duplicates.isEmpty) item { Hint(str(R.string.no_duplicates), Modifier.padding(horizontal = 16.dp, vertical = 24.dp)) }
+            section(str(R.string.commemorative), duplicates.commemorative, isRegular = false, onOpen)
+            section(str(R.string.regular_issues), duplicates.regular, isRegular = true, onOpen)
         }
     }
 }
@@ -188,7 +191,7 @@ private fun DuplicateRow(item: DuplicateItem, isRegular: Boolean, onOpen: (Spent
                 .clip(CircleShape)
                 .background(colors.secondaryContainer)
                 .padding(horizontal = 12.dp, vertical = 4.dp)
-                .semantics { contentDescription = "${item.copies} copies" },
+                .semantics { contentDescription = plural(R.plurals.copies_count, item.copies) },
         )
     }
 }

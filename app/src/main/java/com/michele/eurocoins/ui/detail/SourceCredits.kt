@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.creditIconColor
 
 /** Una fonte nei crediti: "etichetta: valore", con un link opzionale (icona dopo il valore). */
@@ -69,7 +71,7 @@ fun SourceCredits(sources: List<SourceItem>, licenseLine: String?) {
                         },
                     ) {
                         Text(
-                            text = "${source.label}: ${source.value}",
+                            text = str(R.string.label_value, source.label, source.value),
                             // 13 sp Medium (era 12 sp normale): i crediti stanno sul fondo grigio-verde, non in una
                             // card bianca, e nel tema chiaro il testo sottile scuro sul mezzo tono "affondava"
                             // anche con 9:1 di contrasto (nello scuro, su fondo quasi nero, no).
@@ -81,7 +83,7 @@ fun SourceCredits(sources: List<SourceItem>, licenseLine: String?) {
                             Spacer(Modifier.width(4.dp))
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.OpenInNew,
-                                contentDescription = "Open ${source.value}",
+                                contentDescription = str(R.string.open_named, source.value),
                                 tint = creditIconColor(),
                                 modifier = Modifier.size(16.dp),
                             )

@@ -55,12 +55,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.MAX_COPIES
 import com.michele.eurocoins.data.MAX_NOTE_LENGTH
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularCollectionNote
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.hasNote
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 
 /*
  * Doppioni e note (Pro, 2026-12-25, mockup approvato): i pezzi condivisi dai pannelli della collezione, dai dettagli e dalle
@@ -103,8 +106,8 @@ fun CopiesCircle(copies: Int, finish: String, onClick: () -> Unit) {
             .size(40.dp)
             .clip(CircleShape)
             .background(if (many) colors.secondaryContainer else colors.surface)
-            .clickable(role = Role.Button, onClickLabel = "Change copies", onClick = onClick)
-            .semantics { contentDescription = "$finish: ${copiesLabel(copies)}" },
+            .clickable(role = Role.Button, onClickLabel = str(R.string.change_copies), onClick = onClick)
+            .semantics { contentDescription = str(R.string.finish_copies_description, finish, copiesLabel(copies)) },
     ) {
         Text(
             text = "×$copies",
@@ -141,18 +144,18 @@ fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, onLockedT
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.width(208.dp).padding(horizontal = 12.dp, vertical = 4.dp),
             ) {
-                Text("$finish copies", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                Text(str(R.string.finish_copies, finish), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 ) {
                     FilledTonalIconButton(onClick = { onChange(copies - 1) }, enabled = copies > 1) {
-                        Icon(Icons.Filled.Remove, contentDescription = "One copy less")
+                        Icon(Icons.Filled.Remove, contentDescription = str(R.string.one_copy_less))
                     }
                     Text(copies.toString(), style = MaterialTheme.typography.titleLarge.copy(fontFamily = MaterialTheme.typography.bodyLarge.fontFamily))
                     FilledTonalIconButton(onClick = { onChange(copies + 1) }, enabled = copies < MAX_COPIES) {
-                        Icon(Icons.Filled.Add, contentDescription = "One copy more")
+                        Icon(Icons.Filled.Add, contentDescription = str(R.string.one_copy_more))
                     }
                 }
             }
@@ -160,7 +163,7 @@ fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, onLockedT
     }
 }
 
-private fun copiesLabel(copies: Int): String = if (copies == 1) "1 copy" else "$copies copies"
+private fun copiesLabel(copies: Int): String = plural(R.plurals.copies_count, copies)
 
 /** "×3" accanto al nome della finitura nel dettaglio; con una copia sola niente. */
 @Composable
@@ -200,7 +203,7 @@ fun DuplicateBadge(count: Int, modifier: Modifier = Modifier) {
             .background(colors.secondaryContainer)
             .border(2.dp, colors.surface, CircleShape)
             .padding(horizontal = 8.dp, vertical = 3.dp)
-            .semantics { contentDescription = "$count copies" },
+            .semantics { contentDescription = copiesLabel(count) },
     )
 }
 
@@ -216,7 +219,7 @@ fun NoteField(
     modifier: Modifier = Modifier,
     /** Dentro la card di una singola moneta: senza i margini di una card sua. */
     inCard: Boolean = false,
-    description: String = "Note",
+    description: String = str(R.string.note),
 ) {
     val colors = MaterialTheme.colorScheme
     val style = MaterialTheme.typography.bodyMedium.copy(color = colors.onSurface)
@@ -242,7 +245,7 @@ fun NoteField(
         decorationBox = { inner ->
             NoteBox(inCard) {
                 Box {
-                    if (value.isEmpty()) Text("Add a note", style = style, color = colors.onSurfaceVariant)
+                    if (value.isEmpty()) Text(str(R.string.add_a_note), style = style, color = colors.onSurfaceVariant)
                     inner()
                 }
             }
@@ -283,7 +286,7 @@ fun NoteLine(text: String, modifier: Modifier = Modifier) {
     ) {
         Icon(
             Icons.AutoMirrored.Outlined.StickyNote2,
-            contentDescription = "Note",
+            contentDescription = str(R.string.note),
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(20.dp),
         )
@@ -302,7 +305,7 @@ fun NoteSection(note: String, onNoteChange: (String) -> Unit, enabled: Boolean, 
             NoteField(note, onNoteChange, enabled = enabled)
         } else {
             if (note.isNotEmpty()) NoteReadOnly(note)
-            ProLockedRow(if (hasSavedExtras) "Edit copies and notes with Pro" else "Copies and notes with Pro", onClick = onLockedTap)
+            ProLockedRow(if (hasSavedExtras) str(R.string.edit_copies_pro) else str(R.string.copies_pro), onClick = onLockedTap)
         }
     }
 }

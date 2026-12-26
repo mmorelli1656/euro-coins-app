@@ -4,6 +4,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.TableView
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.markedText
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.WidgetBackgroundSlider
 import com.michele.eurocoins.widget.WidgetColors
 import com.michele.eurocoins.data.collectionCsvFileName
@@ -84,9 +88,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.BuildConfig
@@ -160,9 +162,9 @@ fun SettingsScreen(
         topBar = {
             TopAppBar(
                 colors = appBarColors(),
-                title = { Text("Settings") },
+                title = { Text(str(R.string.settings)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back") }
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
                 },
             )
         },
@@ -174,7 +176,7 @@ fun SettingsScreen(
                 .verticalScroll(scroll)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            TourSpotBox(headerSpotFor(accountSpot)) { SectionHeader("Account and backup", first = true) }
+            TourSpotBox(headerSpotFor(accountSpot)) { SectionHeader(str(R.string.section_account), first = true) }
             TourSpotBox(accountSpot) { BackupSection(backupViewModel) }
 
             Spacer(Modifier.height(12.dp))
@@ -183,14 +185,14 @@ fun SettingsScreen(
             TourSpotBox(
                 spot = headerSpotFor(collectionSpot),
                 modifier = Modifier.onGloballyPositioned { collectionTop = it.positionInParent().y.roundToInt() },
-            ) { SectionHeader("Collection") }
+            ) { SectionHeader(str(R.string.collection)) }
             TourSpotBox(collectionSpot) {
                 SettingsCard {
                     SwitchRow(
                         // "Simple mode" e non più "Quick add" (2026-12-19, mockup approvato): è una modalità vera, il
                         // pannello dei dettagli non si apre più. La chiave salvata resta `quick_add`.
-                        title = "Simple mode",
-                        subtitle = "Only track which coins you have",
+                        title = str(R.string.simple_mode),
+                        subtitle = str(R.string.simple_mode_text),
                         checked = quickAdd,
                         onCheckedChange = settingsViewModel::setQuickAdd,
                     )
@@ -198,13 +200,10 @@ fun SettingsScreen(
                     // Cosa cambia, dentro la card perché spiega l'interruttore; i dettagli nominati uno per uno ("details"
                     // da solo non lo dice).
                     InfoNote(
-                        text = buildAnnotatedString {
-                            append("One tap adds or removes a coin. Turn it off to add ")
-                            withStyle(SpanStyle(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface)) {
-                                append("finish, year, price and date")
-                            }
-                            append(".")
-                        },
+                        text = markedText(
+                            str(R.string.simple_mode_info),
+                            SpanStyle(fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurface),
+                        ),
                         verticalAlignment = Alignment.Top,
                     )
                 }
@@ -218,7 +217,7 @@ fun SettingsScreen(
                         when {
                             !isPro -> csvProPrompt = true
                             owned.total == 0 -> settingsViewModel.showExportMessage(
-                                ExportMessage("Add coins to your collection first.", isError = false),
+                                ExportMessage(str(R.string.add_coins_first), isError = false),
                             )
                             else -> {
                                 settingsViewModel.showExportMessage(null)
@@ -233,7 +232,7 @@ fun SettingsScreen(
                 Column {
                     // Microstati, scheda iniziale e zecche tedesche stanno in una sottopagina (controlli che si toccano una volta
                     // sola): qui una riga che dice COSA c'è dentro, e solo se qualcosa è nascosto lo dice sotto.
-                    SectionHeader("Catalogs")
+                    SectionHeader(str(R.string.catalogs))
                     CatalogsRow(
                         hiddenNote = catalogsHiddenNote(
                             hideCommemorative = hideCommemorativeMicrostates,
@@ -244,18 +243,18 @@ fun SettingsScreen(
                         onClick = onCatalogsClick,
                     )
 
-                    SectionHeader("Appearance")
+                    SectionHeader(str(R.string.appearance))
                     SettingsCard {
                         // Stesso ordine delle sezioni dei cataloghi: prima l'interruttore, poi il selettore a segmenti.
                         SwitchRow(
-                            title = "Rotate home coins",
-                            subtitle = "Shows a different set of coins on the home screen every day.",
+                            title = str(R.string.rotate_coins),
+                            subtitle = str(R.string.rotate_coins_text),
                             checked = rotateHomeCoins,
                             onCheckedChange = settingsViewModel::setRotateHomeCoins,
                         )
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Theme", style = MaterialTheme.typography.titleMedium)
+                            Text(str(R.string.theme), style = MaterialTheme.typography.titleMedium)
                             // Ordine Auto, Light, Dark = ordine dell'enum; "Auto" segue il telefono.
                             SegmentedChoice(
                                 options = ThemeMode.entries,
@@ -266,12 +265,12 @@ fun SettingsScreen(
                         }
                     }
 
-                    SectionHeader("Widgets")
+                    SectionHeader(str(R.string.widgets))
                     SettingsCard {
                         // I colori del telefono esistono da Android 12: prima c'è solo la trasparenza.
                         if (WidgetColors.phoneAvailable) {
                             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Colors", style = MaterialTheme.typography.titleMedium)
+                                Text(str(R.string.colors), style = MaterialTheme.typography.titleMedium)
                                 SegmentedChoice(
                                     options = WidgetColors.entries,
                                     selected = widgetStyle.colors,
@@ -302,7 +301,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    SectionHeader("Danger zone")
+                    SectionHeader(str(R.string.danger_zone))
                     ResetRow(owned = owned, onClick = { confirmReset = true })
                 }
             }
@@ -316,9 +315,9 @@ fun SettingsScreen(
                 step = TOUR_ACCOUNT,
                 text = TOUR_ACCOUNT_TEXT,
                 hint = null,
-                leftLabel = "Skip",
+                leftLabel = str(R.string.skip),
                 onLeft = onBack,
-                rightLabel = "Next",
+                rightLabel = str(R.string.next),
                 onRight = { tourStep = TOUR_COLLECTION },
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -326,9 +325,9 @@ fun SettingsScreen(
                 step = TOUR_COLLECTION,
                 text = quickAddTourText(quickAdd),
                 hint = TOUR_QUICK_ADD_HINT,
-                leftLabel = "Back",
+                leftLabel = str(R.string.back),
                 onLeft = { tourStep = TOUR_ACCOUNT },
-                rightLabel = "Done",
+                rightLabel = str(R.string.done),
                 onRight = onBack,
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
@@ -344,7 +343,7 @@ fun SettingsScreen(
         AlertDialog(
             containerColor = MaterialTheme.colorScheme.surface,
             onDismissRequest = { confirmReset = false },
-            title = { DialogTitle("Reset collection?") },
+            title = { DialogTitle(str(R.string.reset_question)) },
             text = {
                 // Stessa grammatica del dialog di ripristino: riquadro con cosa si toglie e il totale, poi la nota sul
                 // backup. Rossa con icona solo se qualcosa andrebbe perso davvero, normale se il backup ce l'ha.
@@ -352,8 +351,8 @@ fun SettingsScreen(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    Text("This removes your collection from this phone.")
-                    CountsBox(heading = "This removes", rows = owned.rows(), total = coinsText(owned.total))
+                    Text(str(R.string.reset_text))
+                    CountsBox(heading = str(R.string.reset_removes), rows = owned.rows(), total = coinsText(owned.total))
                     val note = resetBackupNote(backupState, owned.total)
                     if (resetBackupNoteIsWarning(backupState)) DialogWarning(note) else Text(note)
                 }
@@ -362,9 +361,9 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     confirmReset = false
                     settingsViewModel.resetCollection()
-                }) { Text("Reset", color = MaterialTheme.colorScheme.error) }
+                }) { Text(str(R.string.reset), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancel") } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(str(R.string.cancel)) } },
         )
     }
 
@@ -400,16 +399,16 @@ internal fun <T> CatalogCard(
 ) {
     SettingsCard {
         SwitchRow(
-            title = "Hide microstates",
-            subtitle = "Andorra, Monaco, San Marino, Vatican",
+            title = str(R.string.hide_microstates),
+            subtitle = str(R.string.hide_microstates_text),
             checked = hideMicrostates,
             onCheckedChange = onHideMicrostatesChange,
         )
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Default tab", style = MaterialTheme.typography.titleMedium)
+            Text(str(R.string.default_tab), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Opens first in $catalogName",
+                str(R.string.default_tab_text, catalogName),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -454,14 +453,14 @@ private fun <T> SegmentedChoice(
 private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
     var proMode by remember { mutableStateOf(billing.debugMode() ?: DebugProMode.PLAY) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        SectionHeader("Developer")
+        SectionHeader(str(R.string.developer))
         Surface(
             shape = RoundedCornerShape(50),
             color = MaterialTheme.colorScheme.secondaryContainer,
             modifier = Modifier.padding(start = 10.dp, top = 16.dp),
         ) {
             Text(
-                "Debug only",
+                str(R.string.debug_only),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
@@ -485,9 +484,9 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
             .padding(14.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Pro source", style = MaterialTheme.typography.titleMedium)
+            Text(str(R.string.pro_source), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Play uses the real purchase. Not in release.",
+                str(R.string.pro_source_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -510,9 +509,9 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Replay setup tour", style = MaterialTheme.typography.titleMedium)
+                Text(str(R.string.replay_tour), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    "Shows the welcome sheet again.",
+                    str(R.string.replay_tour_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -584,7 +583,7 @@ private fun ProCard(
                 .fillMaxWidth()
                 .then(
                     if (isPro) Modifier
-                    else Modifier.clickable(enabled = !busy, onClickLabel = "See what's included", role = Role.Button, onClick = onClick),
+                    else Modifier.clickable(enabled = !busy, onClickLabel = str(R.string.see_included), role = Role.Button, onClick = onClick),
                 )
                 .padding(14.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -605,15 +604,15 @@ private fun ProCard(
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(if (isPro) "Euro Coins Pro" else "Go Pro", style = MaterialTheme.typography.titleMedium)
+                Text(if (isPro) "Euro Coins Pro" else str(R.string.go_pro), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    if (isPro) "Thank you for your support!" else "Statistics and more",
+                    if (isPro) str(R.string.pro_thanks) else str(R.string.pro_more),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (isPro) {
-                Icon(Icons.Filled.Check, contentDescription = "Active", tint = primary)
+                Icon(Icons.Filled.Check, contentDescription = str(R.string.active), tint = primary)
             } else {
                 Box(
                     modifier = Modifier
@@ -622,7 +621,7 @@ private fun ProCard(
                         .padding(horizontal = 22.dp, vertical = 10.dp),
                 ) {
                     Text(
-                        price ?: "Unlock",
+                        price ?: str(R.string.pro_unlock),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimary,
                         maxLines = 1,
@@ -634,7 +633,7 @@ private fun ProCard(
         if (!isPro) {
             HorizontalDivider(color = hairline)
             TextButton(onClick = onRestore, enabled = !busy, shape = RectangleShape, modifier = Modifier.fillMaxWidth()) {
-                Text("Restore Pro", maxLines = 1, softWrap = false)
+                Text(str(R.string.restore_pro), maxLines = 1, softWrap = false)
             }
         }
     }
@@ -660,10 +659,10 @@ private fun ResetRow(owned: OwnedCounts, onClick: () -> Unit) {
     ) {
         Icon(Icons.Filled.Delete, contentDescription = null, tint = error)
         Column(modifier = Modifier.weight(1f)) {
-            Text("Reset collection", style = MaterialTheme.typography.titleMedium, color = error)
+            Text(str(R.string.reset_collection), style = MaterialTheme.typography.titleMedium, color = error)
             Text(
                 // Solo il totale: il dettaglio per sezione ("2 commemorative coins and 4 Regular Issues coins") sta nel dialog di conferma.
-                if (enabled) "Removes ${owned.total} ${if (owned.total == 1) "coin" else "coins"} from this device" else "Collection is currently empty",
+                if (enabled) plural(R.plurals.reset_count, owned.total) else str(R.string.collection_empty_now),
                 style = MaterialTheme.typography.bodyMedium,
                 color = error,
             )
@@ -721,17 +720,16 @@ internal fun SwitchRow(
  * [coins] serve solo al plurale ("has it" / "has them").
  */
 internal fun resetBackupNote(state: BackupUiState, coins: Int = 2): String {
-    if (state.account == null) return "You're not signed in, so there's no backup to restore from."
+    if (state.account == null) return str(R.string.reset_signed_out)
     val last = state.lastBackup ?: state.lastBackupLocal
     // Spazi non separabili dentro la data (U+00A0): a capo non deve restare "07:44" da solo. Senza parentesi e con
     // "from"/"on" davanti: la data tra parentesi, tenuta intera, saltava a capo lasciando una prima riga corta.
     val stamp = last?.replace(' ', ' ')
-    val pronoun = if (coins == 1) "it" else "them"
     return when {
         state.localStatus == BackupStatus.UpToDate ->
-            "Your Google Drive backup${stamp?.let { " from $it" } ?: ""} has $pronoun, so you can restore $pronoun."
-        last != null -> "Anything added since your last backup on $stamp can't be restored."
-        else -> "There's no backup on Google Drive, so this can't be undone."
+            stamp?.let { plural(R.plurals.reset_backup_ok_date, coins, it) } ?: plural(R.plurals.reset_backup_ok, coins)
+        last != null -> str(R.string.reset_backup_old, stamp.orEmpty())
+        else -> str(R.string.reset_no_backup)
     }
 }
 
@@ -797,9 +795,9 @@ private fun ExportCsvRow(isPro: Boolean, message: ExportMessage?, onClick: () ->
                 tint = if (isPro) colors.primary else colors.onSurfaceVariant,
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text("Export to CSV", style = MaterialTheme.typography.titleMedium)
+                Text(str(R.string.pro_csv_title), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    text = "Your collection as a spreadsheet",
+                    text = str(R.string.csv_row_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -835,5 +833,5 @@ private val DebugProMode.label: String
     get() = when (this) {
         DebugProMode.PLAY -> "Play"
         DebugProMode.PRO -> "Pro"
-        DebugProMode.FREE -> "Free"
+        DebugProMode.FREE -> str(R.string.debug_free)
     }

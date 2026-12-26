@@ -1,7 +1,9 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.YearOption
@@ -87,7 +89,7 @@ fun RegularDenominationListScreen(
                 title = { Text(taglio) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
             )
@@ -146,12 +148,12 @@ fun RegularDenominationListScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        if (state.query.isBlank()) "No coins match this filter" else "No coins match “${state.query.trim()}”",
+                        if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
                         style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center,
                     )
                     Text(
-                        "Search by country, series number or year.",
+                        str(R.string.regular_list_hint),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
@@ -161,7 +163,7 @@ fun RegularDenominationListScreen(
             FloatingSearchBar(
                 query = viewModel.queryNow,
                 onQueryChange = viewModel::onQueryChange,
-                placeholder = "Country, series, year…",
+                placeholder = str(R.string.search_country_series_year),
                 filterActive = state.filterActive,
                 onFilterClick = { showFilters = true },
                 hazeState = hazeState,
@@ -174,7 +176,7 @@ fun RegularDenominationListScreen(
     if (showFilters) {
         FilterSheet(onReset = viewModel::resetFilters, onDismiss = { showFilters = false }) {
             ChoiceSection(
-                title = "Collection",
+                title = str(R.string.collection),
                 options = OwnershipFilter.entries,
                 selected = state.ownership,
                 label = { it.label },

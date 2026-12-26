@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.browse
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -29,6 +30,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Density
@@ -107,10 +111,10 @@ fun BrowseScreen(
         topBar = {
             TopAppBar(
                 colors = appBarColors(),
-                title = { Text("Commemorative") },
+                title = { Text(str(R.string.commemorative)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
             )
@@ -130,9 +134,9 @@ fun BrowseScreen(
                     selected = mode,
                     label = { mode ->
                         when (mode) {
-                            BrowseMode.YEARS -> "Years"
-                            BrowseMode.COUNTRIES -> "Countries"
-                            BrowseMode.ALL -> "All"
+                            BrowseMode.YEARS -> str(R.string.years)
+                            BrowseMode.COUNTRIES -> str(R.string.countries)
+                            BrowseMode.ALL -> str(R.string.tab_all)
                         }
                     },
                     onSelected = { tabs.select(it.ordinal) },
@@ -166,8 +170,8 @@ fun BrowseScreen(
                             }
                             if (state.loaded && state.years.isEmpty() && state.prefs.yearsQuery.isNotBlank()) {
                                 NoMatchState(
-                                    what = "years",
-                                    hint = "Years can be filtered by number only.",
+                                    noMatch = R.string.no_years_match,
+                                    hint = str(R.string.years_hint),
                                     query = state.prefs.yearsQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
                                 )
@@ -193,8 +197,8 @@ fun BrowseScreen(
                             }
                             if (state.loaded && state.countries.isEmpty() && state.prefs.countriesQuery.isNotBlank()) {
                                 NoMatchState(
-                                    what = "countries",
-                                    hint = "Countries can be filtered by name only.",
+                                    noMatch = R.string.no_countries_match,
+                                    hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
                                 )
@@ -215,7 +219,7 @@ fun BrowseScreen(
                 BrowseMode.YEARS -> FloatingSearchBar(
                     query = viewModel.yearsQueryNow,
                     onQueryChange = viewModel::setYearsQuery,
-                    placeholder = "Filter by year…",
+                    placeholder = str(R.string.filter_by_year),
                     filterActive = state.prefs.yearsFilterActive,
                     onFilterClick = { showFilters = true },
                     hazeState = hazeState,
@@ -225,7 +229,7 @@ fun BrowseScreen(
                 BrowseMode.COUNTRIES -> FloatingSearchBar(
                     query = viewModel.countriesQueryNow,
                     onQueryChange = viewModel::setCountriesQuery,
-                    placeholder = "Filter by country…",
+                    placeholder = str(R.string.filter_by_country),
                     filterActive = state.prefs.countriesFilterActive,
                     onFilterClick = { showFilters = true },
                     hazeState = hazeState,
@@ -234,7 +238,7 @@ fun BrowseScreen(
                 )
                 BrowseMode.ALL -> CoinListSearchBar(
                     viewModel = allCoinsViewModel,
-                    placeholder = "Theme, country, year…",
+                    placeholder = str(R.string.search_theme_country_year),
                     hazeState = hazeState,
                     barState = barState,
                 )
@@ -249,14 +253,14 @@ fun BrowseScreen(
                 onDismiss = { showFilters = false },
             ) {
                 ChoiceSection(
-                    title = "Sort by year",
+                    title = str(R.string.sort_by_year),
                     options = listOf(false, true),
                     selected = state.prefs.yearsAscending,
-                    label = { if (it) "Oldest first" else "Newest first" },
+                    label = { if (it) str(R.string.oldest_first) else str(R.string.newest_first) },
                     onSelect = viewModel::setYearsAscending,
                 )
                 ChoiceSection(
-                    title = "Collection",
+                    title = str(R.string.collection),
                     options = CompletionFilter.entries,
                     selected = state.prefs.yearsCompletion,
                     label = { it.label },
@@ -268,14 +272,14 @@ fun BrowseScreen(
                 onDismiss = { showFilters = false },
             ) {
                 ChoiceSection(
-                    title = "Sort by name",
+                    title = str(R.string.sort_by_name),
                     options = listOf(true, false),
                     selected = state.prefs.countriesAscending,
-                    label = { if (it) "A → Z" else "Z → A" },
+                    label = { if (it) str(R.string.a_z) else str(R.string.z_a) },
                     onSelect = viewModel::setCountriesAscending,
                 )
                 ChoiceSection(
-                    title = "Collection",
+                    title = str(R.string.collection),
                     options = CompletionFilter.entries,
                     selected = state.prefs.countriesCompletion,
                     label = { it.label },
@@ -345,7 +349,7 @@ private fun CommonIssueBadge() {
     val density = LocalDensity.current
     CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1f)) {
     Text(
-        text = "Joint",
+        text = str(R.string.joint),
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp, letterSpacing = 0.sp, fontWeight = FontWeight.Medium),
         color = MaterialTheme.colorScheme.onSecondaryContainer,
         modifier = Modifier
@@ -358,7 +362,7 @@ private fun CommonIssueBadge() {
 @Composable
 internal fun CardFooter(progress: Progress) {
     Text(
-        text = "${progress.total} coins",
+        text = plural(R.plurals.coins_total, progress.total),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -370,16 +374,16 @@ internal fun CardFooter(progress: Progress) {
  * alla scheda All (dove si cerca per tema, paese e anno) con il testo già scritto.
  */
 @Composable
-private fun NoMatchState(what: String, hint: String, query: String, onSearchAll: () -> Unit) {
+private fun NoMatchState(@StringRes noMatch: Int, hint: String, query: String, onSearchAll: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("No $what match “$query”", style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(str(noMatch, query), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
         Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
         Button(onClick = onSearchAll, modifier = Modifier.padding(top = 8.dp)) {
-            Text("Search all coins for “$query”", maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(str(R.string.search_all_for, query), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

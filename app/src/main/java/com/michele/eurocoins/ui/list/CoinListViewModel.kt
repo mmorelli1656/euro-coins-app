@@ -2,6 +2,7 @@ package com.michele.eurocoins.ui.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.CoinRepository
@@ -9,7 +10,9 @@ import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.displayCountry
+import com.michele.eurocoins.data.matchesQuery
 import com.michele.eurocoins.data.stableKey
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -95,12 +98,7 @@ class CoinListViewModel(
         val searched = if (q.isBlank()) {
             scoped
         } else {
-            scoped.filter {
-                it.zeccaRaw.contains(q, ignoreCase = true) ||
-                    it.paese.contains(q, ignoreCase = true) ||
-                    it.tema.contains(q, ignoreCase = true) ||
-                    it.anno.toString().contains(q)
-            }
+            scoped.filter { it.matchesQuery(q) }
         }
         val filtered = searched
             .filter { coin ->
@@ -126,8 +124,8 @@ class CoinListViewModel(
             }
         return CoinListUiState(
             title = when (filter) {
-                CoinFilter.All -> "All coins"
-                is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · Joint issue" else filter.year.toString()
+                CoinFilter.All -> str(R.string.all_coins)
+                is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · ${str(R.string.joint_issue)}" else filter.year.toString()
                 is CoinFilter.Country -> scoped.firstOrNull()?.displayCountry().orEmpty()
             },
             query = q,

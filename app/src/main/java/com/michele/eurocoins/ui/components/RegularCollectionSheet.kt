@@ -7,6 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.layout
@@ -258,7 +260,7 @@ fun RegularCollectionSheet(
             }
         } else {
             Text(
-                text = "My collection",
+                text = str(R.string.my_collection),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -361,7 +363,7 @@ fun RegularCollectionSheet(
                     RemoveButton(onClick = { confirmRemove = true })
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) { Text("Cancel") }
+                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
                 Button(
                     // Spento finché non c'è nulla da salvare: taglio non ancora in collezione e nessuna spunta in
                     // nessun anno. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.
@@ -371,7 +373,7 @@ fun RegularCollectionSheet(
                     onClick = {
                         if (lostYears.isEmpty() && lostItems.isEmpty()) save() else confirmLost = true
                     },
-                ) { Text("Save") }
+                ) { Text(str(R.string.save)) }
             }
         }
     }
@@ -408,7 +410,7 @@ private fun YearStrip(
             ?: with(density) { 72.dp.roundToPx() }
         listState.animateScrollToItem(selectedIndex, scrollOffset = -(viewport / 2 - itemWidth / 2))
     }
-    Text(text = "Year", style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+    Text(text = str(R.string.year), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
     LazyRow(
         state = listState,
         contentPadding = PaddingValues(horizontal = StripEdge),
@@ -439,8 +441,8 @@ private fun YearStrip(
                     contentDescription = buildString {
                         append(option.label)
                         description?.let { append(", $it") }
-                        if (hasData) append(", marked as owned")
-                        if (isSelected) append(", selected")
+                        if (hasData) append(", " + str(R.string.state_owned))
+                        if (isSelected) append(", " + str(R.string.state_selected))
                     }
                 },
             )

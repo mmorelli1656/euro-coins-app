@@ -14,9 +14,11 @@ import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.ColorRes
+import androidx.annotation.StringRes
 import com.michele.eurocoins.MainActivity
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.ThemeMode
 
 /** Nel link di modifica di Xiaomi, quale widget. */
@@ -24,11 +26,14 @@ internal const val XIAOMI_ID_PARAMETER = "miuiWidgetId"
 
 /** Uno dei due cataloghi di un widget: testi e cosa fa il tocco. */
 private enum class Catalog(
-    val title: String,
+    @param:StringRes private val titleRes: Int,
     val open: WidgetRequest,
 ) {
-    COMMEMORATIVE("Commemorative", WidgetRequest.OPEN_COMMEMORATIVE),
-    REGULAR("Regular Issues", WidgetRequest.OPEN_REGULAR),
+    COMMEMORATIVE(R.string.commemorative, WidgetRequest.OPEN_COMMEMORATIVE),
+    REGULAR(R.string.regular_issues, WidgetRequest.OPEN_REGULAR),
+    ;
+
+    val title: String get() = str(titleRes)
 }
 
 /** I colori di un widget, come risorse: così il launcher le risolve con il suo tema (e il suo sfondo). */
@@ -202,9 +207,9 @@ object CollectionWidgets {
         views.setContentDescription(
             R.id.widget_half,
             if (progress == null) {
-                "${catalog.title}. Open"
+                str(R.string.widget_open, catalog.title)
             } else {
-                "${catalog.title}: ${progress.owned} of ${progress.total} collected, ${progress.widgetPercent()}. Open"
+                str(R.string.widget_open_progress, catalog.title, progress.owned, progress.total, progress.widgetPercent())
             },
         )
 
@@ -227,12 +232,13 @@ object CollectionWidgets {
         }
     }
 
-    /** "94 of 616", con il primo numero più grande e in grassetto. */
+    /** "94 of 616", con la parte tra `**` (il primo numero) più grande e in grassetto. */
     private fun countText(progress: Progress): CharSequence {
-        val owned = progress.owned.toString()
-        return SpannableStringBuilder("$owned of ${progress.total}").apply {
-            setSpan(StyleSpan(Typeface.BOLD), 0, owned.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(RelativeSizeSpan(1.3f), 0, owned.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        val (before, owned, after) = str(R.string.ring_owned_of, progress.owned, progress.total).split("**")
+        val end = before.length + owned.length
+        return SpannableStringBuilder(before + owned + after).apply {
+            setSpan(StyleSpan(Typeface.BOLD), before.length, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(RelativeSizeSpan(1.3f), before.length, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
         }
     }
 

@@ -1,8 +1,10 @@
 package com.michele.eurocoins
 
 import android.app.Application
+import android.content.res.Configuration
 import com.michele.eurocoins.data.CoinDatabase
 import com.michele.eurocoins.data.CoinRepository
+import com.michele.eurocoins.data.CoinTexts
 import com.michele.eurocoins.data.GoalStore
 import com.michele.eurocoins.data.MintLetters
 import com.michele.eurocoins.data.RegularIssueRepository
@@ -12,6 +14,8 @@ import com.michele.eurocoins.data.backup.BackupSnapshotStore
 import com.michele.eurocoins.data.backup.DriveBackupClient
 import com.michele.eurocoins.data.backup.GoogleAccountManager
 import com.michele.eurocoins.data.pro.ProBilling
+import com.michele.eurocoins.text.AndroidTextSource
+import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.detail.SwipeHint
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.theme.ThemePreference
@@ -38,9 +42,18 @@ class EuroCoinsApplication : Application() {
     // CollectionWidgetProvider).
     override fun onCreate() {
         super.onCreate()
+        // Prima di tutto: ogni testo dell'app passa di qui.
+        Texts.install(AndroidTextSource(this))
+        scope.launch(Dispatchers.IO) { CoinTexts.load(assets) }
         scope.launch {
             widgetStates().filter { it.loaded }.distinctUntilChanged().collect { CollectionWidgets.update(this@EuroCoinsApplication, it) }
         }
+    }
+
+    /** Il telefono ha cambiato lingua con l'app viva. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        Texts.install(AndroidTextSource(this))
     }
 
     private fun widgetStates(): Flow<WidgetState> = combine(
@@ -53,7 +66,8 @@ class EuroCoinsApplication : Application() {
             ::widgetState,
         ),
         userSettings.widgetStyle,
-    ) { state, style -> state.copy(style = style) }
+        Texts.language,
+    ) { state, style, language -> state.copy(style = style, language = language) }
 
     /** Lo stato dei widget con il catalogo letto, popolandolo se l'app non è mai stata aperta (o è stata aggiornata). */
     suspend fun loadedWidgetState(): WidgetState {

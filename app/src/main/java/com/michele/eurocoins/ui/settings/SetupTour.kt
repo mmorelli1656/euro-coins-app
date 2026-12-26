@@ -33,6 +33,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 
 /**
  * Primo avvio: la scheda di benvenuto sulla Home e il breve percorso nelle Impostazioni che evidenzia prima
@@ -137,7 +139,7 @@ internal fun SetupTourCard(
     ) {
         Column(modifier = Modifier.padding(start = 18.dp, end = 12.dp, top = 14.dp, bottom = 8.dp)) {
             Text(
-                "${step + 1} of $TOUR_STEPS",
+                str(R.string.tour_step, step + 1, TOUR_STEPS),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -172,10 +174,10 @@ fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
-            Text("Welcome to Euro Coins", style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Default))
+            Text(str(R.string.welcome), style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Default))
             Spacer(Modifier.height(6.dp))
             Text(
-                "Two quick settings and you're ready to start your collection.",
+                str(R.string.welcome_text),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -185,8 +187,8 @@ fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onLater) { Text("Later") }
-                Button(onClick = onSetUp) { Text("Set up") }
+                TextButton(onClick = onLater) { Text(str(R.string.later)) }
+                Button(onClick = onSetUp) { Text(str(R.string.set_up)) }
             }
         }
     }
@@ -194,11 +196,11 @@ fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
 
 /** Testi del passo Simple mode (era "Quick add"): dicono cosa succede nello stato in cui l'interruttore è adesso. */
 internal fun quickAddTourText(quickAdd: Boolean): String =
-    if (quickAdd) "Simple mode is on: one tap marks a coin as owned."
-    else "Simple mode is off: tapping a coin opens finish, year, price and date."
+    if (quickAdd) str(R.string.tour_simple_on)
+    else str(R.string.tour_simple_off)
 
-internal const val TOUR_ACCOUNT_TEXT = "Sign in to back up your collection and restore it on a new phone."
-internal const val TOUR_QUICK_ADD_HINT = "You can change this any time in Settings."
+internal val TOUR_ACCOUNT_TEXT: String get() = str(R.string.tour_account)
+internal val TOUR_QUICK_ADD_HINT: String get() = str(R.string.tour_hint)
 
 /** Altezza lasciata in fondo alle Impostazioni durante il percorso: più della scheda del passo (circa 190 dp con il testo di Simple mode). */
 internal val TourCardClearance = 220.dp

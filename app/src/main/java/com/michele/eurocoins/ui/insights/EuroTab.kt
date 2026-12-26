@@ -51,16 +51,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.flagEmojiForIsoCode
+import com.michele.eurocoins.text.markedText
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.detail.DetailCard
 import com.michele.eurocoins.ui.detail.SourceCredits
 import com.michele.eurocoins.ui.detail.SourceItem
@@ -113,14 +114,14 @@ private fun JoiningCard() {
     val toggle: (String) -> Unit = { iso -> selected = if (selected == iso) null else iso }
 
     DetailCard {
-        InsightsTitle("The story of the Euro")
+        InsightsTitle(str(R.string.story_title))
         Text(
-            text = "From the Treaty of Rome to 21 countries.",
+            text = str(R.string.story_text),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
         )
-        TapHint("a country for its dates and rate.", Modifier.padding(top = 2.dp, bottom = 14.dp))
+        TapHint(str(R.string.tap_country), Modifier.padding(top = 2.dp, bottom = 14.dp))
 
         TimelineRow(isLast = false) {
             Row(
@@ -137,7 +138,7 @@ private fun JoiningCard() {
                 }
                 Icon(
                     imageVector = Icons.Filled.ExpandMore,
-                    contentDescription = if (roadOpen) "Hide the steps" else "Show the steps",
+                    contentDescription = if (roadOpen) str(R.string.hide_steps) else str(R.string.show_steps),
                     modifier = Modifier.rotate(chevronAngle(roadOpen)),
                 )
             }
@@ -163,10 +164,11 @@ private fun JoiningCard() {
             }
         }
 
-        EURO_ENTRIES.forEachIndexed { index, entry ->
+        val entries = EURO_ENTRIES
+        entries.forEachIndexed { index, entry ->
             val items = entry.members.map { it.iso to it.name }
             // Tutte le voci hanno la stessa forma: anno, sottotesto, paesi (se ce ne sono). L'ultima chiude la linea.
-            TimelineRow(isLast = index == EURO_ENTRIES.lastIndex) {
+            TimelineRow(isLast = index == entries.lastIndex) {
                 Text(entry.year, style = sansTitleMedium())
                 Body(entry.text)
                 if (items.isNotEmpty()) CountryGrid(items = items, selected = selected, onClick = toggle)
@@ -186,10 +188,9 @@ private fun JoiningCard() {
 private fun AgreementCard() {
     var selected by rememberSaveable { mutableStateOf<String?>(null) }
     DetailCard {
-        InsightsTitle("Also using the euro")
+        InsightsTitle(str(R.string.also_using))
         Text(
-            text = "4 countries use the euro and mint their own coins under agreements with the EU. " +
-                "They are not euro area members. Tap one for its details.",
+            text = str(R.string.also_using_text),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 4.dp),
@@ -306,10 +307,10 @@ private fun CommonSideCompare() {
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Compare the old and the new map", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(str(R.string.compare_maps), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Icon(
             imageVector = Icons.Filled.ExpandMore,
-            contentDescription = if (open) "Hide the maps" else "Show the maps",
+            contentDescription = if (open) str(R.string.hide_maps) else str(R.string.show_maps),
             modifier = Modifier.rotate(chevronAngle(open)),
         )
     }
@@ -318,8 +319,8 @@ private fun CommonSideCompare() {
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            MapPhoto(COMMON_SIDE_OLD_URL, "Until 2006", Modifier.weight(1f))
-            MapPhoto(COMMON_SIDE_NEW_URL, "From 2007", Modifier.weight(1f))
+            MapPhoto(COMMON_SIDE_OLD_URL, str(R.string.map_old), Modifier.weight(1f))
+            MapPhoto(COMMON_SIDE_NEW_URL, str(R.string.map_new), Modifier.weight(1f))
         }
         // Giustificato (vedi `justifiedStyle`): a bandiera, il bordo destro era irregolare accanto alle due foto,
         // che hanno i bordi dritti.
@@ -337,7 +338,7 @@ private fun CommonSideCompare() {
  * primario, il resto in grigio come il sottotesto. Le bandiere e le monete restano senza riquadro (21 bordi sarebbero troppo).
  */
 @Composable
-private fun TapHint(rest: String, modifier: Modifier = Modifier) {
+private fun TapHint(text: String, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(
             imageVector = Icons.Outlined.TouchApp,
@@ -346,11 +347,7 @@ private fun TapHint(rest: String, modifier: Modifier = Modifier) {
             modifier = Modifier.size(18.dp),
         )
         Text(
-            text = buildAnnotatedString {
-                withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)) { append("Tap") }
-                append(" ")
-                append(rest)
-            },
+            text = markedText(text, SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -390,10 +387,10 @@ private fun chevronAngle(open: Boolean): Float {
 @Composable
 private fun CountryPanel(member: EuroMember) {
     Panel(member.name) {
-        PanelRow("Joined the euro", member.joined, first = true)
-        PanelRow("Coins and notes", member.coins)
-        PanelRow("Replaced", "${member.former} (${member.code})")
-        PanelRow("Rate", "€1 = ${member.rate} ${member.code}")
+        PanelRow(str(R.string.row_joined), member.joined, first = true)
+        PanelRow(str(R.string.row_coins), member.coins)
+        PanelRow(str(R.string.row_replaced), "${member.former} (${member.code})")
+        PanelRow(str(R.string.row_rate), euroRate(member.rate, member.code))
     }
 }
 
@@ -401,12 +398,12 @@ private fun CountryPanel(member: EuroMember) {
 private fun AgreementPanel(state: AgreementState) {
     // Le stesse righe di un paese dell'area euro, più le due che solo gli stati per accordo hanno.
     Panel(state.name) {
-        PanelRow("Uses the euro since", state.since, first = true)
-        PanelRow("Coins and notes", state.coins)
-        PanelRow("Replaced", state.replaced)
-        PanelRow("Rate", state.rate)
-        PanelRow("Own euro coins from", state.ownCoinsFrom)
-        PanelRow("Agreement", state.agreement)
+        PanelRow(str(R.string.row_since), state.since, first = true)
+        PanelRow(str(R.string.row_coins), state.coins)
+        PanelRow(str(R.string.row_replaced), state.replaced)
+        PanelRow(str(R.string.row_rate), state.rate)
+        PanelRow(str(R.string.row_own_coins), state.ownCoinsFrom)
+        PanelRow(str(R.string.row_agreement), state.agreement)
     }
 }
 
@@ -448,12 +445,13 @@ private fun PanelRow(label: String, value: String, first: Boolean = false) {
 @Composable
 private fun MaterialsCard() {
     var selected by rememberSaveable { mutableStateOf("2 euro") }
-    val material = COIN_MATERIALS.first { it.taglio == selected }
+    val materials = COIN_MATERIALS
+    val material = materials.first { it.taglio == selected }
 
     DetailCard {
-        InsightsTitle("What's in a coin?")
-        TapHint("a coin.", Modifier.padding(top = 4.dp))
-        COIN_MATERIALS.chunked(4).forEach { coins ->
+        InsightsTitle(str(R.string.materials_title))
+        TapHint(str(R.string.tap_coin), Modifier.padding(top = 4.dp))
+        materials.chunked(4).forEach { coins ->
             Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 coins.forEach { coin ->
                     CoinChoice(
@@ -471,10 +469,10 @@ private fun MaterialsCard() {
                 style = justifiedStyle(),
                 modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 6.dp),
             )
-            PanelRow("Diameter", "${material.diameter} mm", first = true)
-            PanelRow("Weight", "${material.weight} g")
-            PanelRow("Thickness", "${material.thickness} mm")
-            PanelRow("Edge", material.edge)
+            PanelRow(str(R.string.row_diameter), "${material.diameter} mm", first = true)
+            PanelRow(str(R.string.row_weight), "${material.weight} g")
+            PanelRow(str(R.string.row_thickness), "${material.thickness} mm")
+            PanelRow(str(R.string.row_edge), material.edge)
         }
         Text(
             text = MATERIALS_NOTE,
@@ -527,7 +525,7 @@ private fun MapPhoto(url: String, label: String, modifier: Modifier = Modifier) 
             val imageHeight = maxHeight * (SOURCE_SIZE / CROP_HEIGHT)
             AsyncImage(
                 model = url,
-                contentDescription = "$label: the map on the common side of the 50 cent coin",
+                contentDescription = str(R.string.map_description, label),
                 contentScale = ContentScale.FillBounds,
                 modifier = Modifier
                     .requiredSize(imageWidth, imageHeight)

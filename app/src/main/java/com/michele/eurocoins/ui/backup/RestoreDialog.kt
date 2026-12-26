@@ -20,8 +20,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.backup.BackupContents
 import com.michele.eurocoins.data.backup.BackupStatus
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.CountsBox
 import com.michele.eurocoins.ui.components.DialogTitle
 import com.michele.eurocoins.ui.components.DialogWarning
@@ -49,7 +52,7 @@ fun RestoreDialog(
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         onDismissRequest = onDismiss,
-        title = { DialogTitle("Replace your collection?") },
+        title = { DialogTitle(str(R.string.restore_question)) },
         text = {
             // Con il font ingrandito il dialog può non stare nello schermo: il testo scorre.
             Column(
@@ -57,18 +60,17 @@ fun RestoreDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    "Your collection on this phone will be replaced by the backup saved on Google Drive" +
-                        (prompt.latestDate?.let { " ($it)" } ?: "") + ".",
+                    prompt.latestDate?.let { str(R.string.restore_text_date, it) } ?: str(R.string.restore_text),
                 )
                 CountsBox(
-                    heading = "The backup contains",
+                    heading = str(R.string.backup_contains),
                     rows = listOfNotNull(
-                        "Commemorative" to prompt.latest.commemorative.toString(),
-                        prompt.latest.regular?.let { "Regular Issues" to it.toString() },
+                        str(R.string.commemorative) to prompt.latest.commemorative.toString(),
+                        prompt.latest.regular?.let { str(R.string.regular_issues) to it.toString() },
                     ),
                     total = coinsText(prompt.latest.total),
                     // Un backup precedente a Regular Issues non le porta: il ripristino non le tocca, e "0" farebbe credere il contrario.
-                    footnote = if (prompt.latest.regular == null) "Regular Issues aren't in this backup: yours stay as they are." else null,
+                    footnote = if (prompt.latest.regular == null) str(R.string.restore_no_regular) else null,
                 )
                 restoreNote(localStatus).let { note -> if (note.isWarning) DialogWarning(note.text) else Text(note.text) }
                 prompt.previous?.let { previous ->
@@ -77,8 +79,8 @@ fun RestoreDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onReplace) { Text("Replace", color = error) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = onReplace) { Text(str(R.string.replace), color = error) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) } },
     )
 }
 
@@ -90,18 +92,18 @@ fun RestoreDialog(
 private fun OlderCopy(date: String?, contents: BackupContents, onUse: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-            text = "Older copy on Drive",
+            text = str(R.string.older_copy),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(date ?: "Date unknown", style = MaterialTheme.typography.bodyMedium)
+        Text(date ?: str(R.string.date_unknown), style = MaterialTheme.typography.bodyMedium)
         Text(
             text = contents.summaryLine(),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
-            text = "Restore this one instead",
+            text = str(R.string.restore_older),
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
@@ -123,8 +125,8 @@ internal data class RestoreNote(val text: String, val isWarning: Boolean)
  * dopo il ripristino della versione precedente): l'avviso generico, perché non si sa cosa c'è oltre il backup.
  */
 internal fun restoreNote(status: BackupStatus): RestoreNote = when (status) {
-    BackupStatus.UpToDate -> RestoreNote("Your collection is already up to date with this backup.", isWarning = false)
+    BackupStatus.UpToDate -> RestoreNote(str(R.string.restore_up_to_date), isWarning = false)
     is BackupStatus.Pending ->
-        RestoreNote("${status.changes} ${if (status.changes == 1) "change" else "changes"} not backed up will be lost.", isWarning = true)
-    BackupStatus.Unknown -> RestoreNote("Anything added since will be lost.", isWarning = true)
+        RestoreNote(plural(R.plurals.restore_changes_lost, status.changes), isWarning = true)
+    BackupStatus.Unknown -> RestoreNote(str(R.string.restore_added_lost), isWarning = true)
 }

@@ -59,11 +59,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Badge
 import com.michele.eurocoins.data.BadgeId
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.data.StatsCard
+import com.michele.eurocoins.text.str
 
 /** Quante medaglie per riga della griglia. */
 private const val BADGES_PER_ROW = 4
@@ -78,29 +80,29 @@ private class BadgeCopy(val name: String, val how: String, val icon: ImageVector
 
 private fun BadgeId.copy(): BadgeCopy = when (this) {
     // Le monete si impilano: una moneta, una colonna, due, tre (2026-11-01, "poca differenza tra 250 e 500"). Niente numeri nei simboli.
-    BadgeId.FIRST_COIN -> BadgeCopy("First coin", "Add your first coin to the collection.", art = BadgeArt.COIN)
-    BadgeId.COINS_100 -> BadgeCopy("100 coins", "Own 100 commemorative coins.", art = BadgeArt.STACK_100)
-    BadgeId.COINS_250 -> BadgeCopy("250 coins", "Own 250 commemorative coins.", art = BadgeArt.STACK_250)
-    BadgeId.COINS_500 -> BadgeCopy("500 coins", "Own 500 commemorative coins.", art = BadgeArt.STACK_500)
-    BadgeId.FIRST_BU -> BadgeCopy("First BU", "Own a coin in BU finish.", Icons.Outlined.Diamond)
-    BadgeId.FIRST_PROOF -> BadgeCopy("First Proof", "Own a coin in Proof finish.", Icons.Outlined.AutoAwesome)
-    BadgeId.JOINT_ISSUE -> BadgeCopy("Joint issue", "Complete one of the five joint issues, with the coin of every country.", art = BadgeArt.EU_STARS)
-    BadgeId.FIRST_COUNTRY -> BadgeCopy("First country", "Complete every commemorative of one country.", Icons.Outlined.Flag)
-    BadgeId.FIVE_COUNTRIES -> BadgeCopy("5 countries", "Complete five countries in Commemorative.", Icons.Outlined.Map)
-    BadgeId.FIRST_SERIES -> BadgeCopy("First series", "Complete all eight values of one Regular series.", Icons.Outlined.Extension)
-    BadgeId.TEN_SERIES -> BadgeCopy("10 series", "Complete ten Regular series.", Icons.Outlined.EmojiEvents)
-    BadgeId.FIVE_MINTS -> BadgeCopy("Five mints", "Own one coin from all five German mints: A, D, F, G and J.", Icons.Outlined.Factory)
-    BadgeId.BIG_SPENDER -> BadgeCopy("Big spender", "Spend at least €100 on your collection. Your wallet noticed.", Icons.Outlined.Payments)
-    BadgeId.TRIPLE_THREAT -> BadgeCopy("Triple threat", "Own the same coin in Standard, BU and Proof. Why choose?", Icons.Outlined.Layers)
+    BadgeId.FIRST_COIN -> BadgeCopy(str(R.string.badge_first_coin), str(R.string.badge_first_coin_text), art = BadgeArt.COIN)
+    BadgeId.COINS_100 -> BadgeCopy(str(R.string.goal_coins, 100), str(R.string.badge_own_text, 100), art = BadgeArt.STACK_100)
+    BadgeId.COINS_250 -> BadgeCopy(str(R.string.goal_coins, 250), str(R.string.badge_own_text, 250), art = BadgeArt.STACK_250)
+    BadgeId.COINS_500 -> BadgeCopy(str(R.string.goal_coins, 500), str(R.string.badge_own_text, 500), art = BadgeArt.STACK_500)
+    BadgeId.FIRST_BU -> BadgeCopy(str(R.string.badge_first_bu), str(R.string.badge_first_bu_text), Icons.Outlined.Diamond)
+    BadgeId.FIRST_PROOF -> BadgeCopy(str(R.string.badge_first_proof), str(R.string.badge_first_proof_text), Icons.Outlined.AutoAwesome)
+    BadgeId.JOINT_ISSUE -> BadgeCopy(str(R.string.joint_issue), str(R.string.badge_joint_text), art = BadgeArt.EU_STARS)
+    BadgeId.FIRST_COUNTRY -> BadgeCopy(str(R.string.badge_first_country), str(R.string.badge_first_country_text), Icons.Outlined.Flag)
+    BadgeId.FIVE_COUNTRIES -> BadgeCopy(str(R.string.badge_five_countries), str(R.string.badge_five_countries_text), Icons.Outlined.Map)
+    BadgeId.FIRST_SERIES -> BadgeCopy(str(R.string.badge_first_series), str(R.string.badge_first_series_text), Icons.Outlined.Extension)
+    BadgeId.TEN_SERIES -> BadgeCopy(str(R.string.badge_ten_series), str(R.string.badge_ten_series_text), Icons.Outlined.EmojiEvents)
+    BadgeId.FIVE_MINTS -> BadgeCopy(str(R.string.badge_five_mints), str(R.string.badge_five_mints_text), Icons.Outlined.Factory)
+    BadgeId.BIG_SPENDER -> BadgeCopy(str(R.string.badge_big_spender), str(R.string.badge_big_spender_text), Icons.Outlined.Payments)
+    BadgeId.TRIPLE_THREAT -> BadgeCopy(str(R.string.badge_triple), str(R.string.badge_triple_text), Icons.Outlined.Layers)
     BadgeId.POCKET_CHANGE -> BadgeCopy(
-        "Pocket change",
-        "Add a coin you got for its face value or less, like a 2 euro from your change. Price it at €2.00 or less.",
+        str(R.string.badge_pocket),
+        str(R.string.badge_pocket_text),
         Icons.Outlined.AccountBalanceWallet,
     )
     // ΕΥΡΩ = "euro" in greco (lettere greche maiuscole), e il tempio è la Grecia: la serie EFS è greca.
     BadgeId.LETTER_HUNTER -> BadgeCopy(
-        "ΕΥΡΩ hunter",
-        "Find all eight Greek 2002 coins with a letter in the star (E, F or S): the whole EFS series.",
+        str(R.string.badge_hunter),
+        str(R.string.badge_hunter_text),
         Icons.Outlined.AccountBalance,
     )
 }
@@ -120,7 +122,7 @@ internal fun BadgesCard(badges: List<Badge>, onGo: (BadgeTarget) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
     val selected = badges.firstOrNull { it.id.name == selectedName }
     StatCard(StatsCard.BADGES.title, StatsCard.BADGES.icon) {
-        Hint("${badges.count { it.earned }} of ${badges.size} earned. Tap one for details.", Modifier.padding(top = 2.dp))
+        Hint(str(R.string.badges_earned, badges.count { it.earned }, badges.size), Modifier.padding(top = 2.dp))
         BadgeGrid(
             badges = badges,
             selected = selected,
@@ -184,7 +186,7 @@ private fun BadgeCell(badge: Badge, selected: Boolean, reserveProgress: Boolean,
             .clickable { onTap(badge) }
             .semantics {
                 role = Role.Button
-                contentDescription = "${copy.name}, ${if (badge.earned) "earned" else "not yet, ${cellProgress(badge)}"}"
+                contentDescription = copy.name + ", " + if (badge.earned) str(R.string.badge_cell_earned) else str(R.string.badge_cell_not_yet, cellProgress(badge))
             }
             .padding(horizontal = 2.dp, vertical = 4.dp),
     ) {
@@ -267,7 +269,7 @@ private fun BadgeDetail(badge: Badge, onGo: (BadgeTarget) -> Unit) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
         Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(copy.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Hint(if (badge.earned) "Earned" else "Not yet")
+            Hint(if (badge.earned) str(R.string.badge_earned) else str(R.string.badge_not_yet))
         }
         Hint(copy.how, Modifier.padding(top = 4.dp))
         if (badge.earned) {

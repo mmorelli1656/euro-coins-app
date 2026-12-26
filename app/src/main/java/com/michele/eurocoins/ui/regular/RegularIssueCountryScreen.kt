@@ -1,7 +1,10 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.regularRemovalMessage
@@ -88,7 +91,7 @@ fun RegularIssueCountryScreen(
                 title = { Text("${state.flag} ${state.countryName}".trim()) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
             )
@@ -243,7 +246,7 @@ private fun SeriesAbout(
         // Fonte del testo sopra: EC per quasi tutte le serie, altrove la fonte che lo ha fornito
         // (BCL, CFN, Monaco Tribune). Qui e non nel dettaglio del taglio, dove questo testo non c'è.
         Text(
-            text = "Series text: ${series.displayTextSource()}",
+            text = str(R.string.series_text, series.displayTextSource()),
             // Stesso stile dei crediti dei dettagli (13 sp Medium): sta sul fondo grigio-verde.
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
             fontWeight = FontWeight.Medium,
@@ -260,9 +263,9 @@ private fun DenominationRow(denom: DenominationUiState, onClick: () -> Unit, onE
         image = denom.image,
         // Solo la voce senza anno (Quick add): "Owned", non "0 years owned".
         status = when {
-            denom.items.isEmpty() -> "Not owned"
-            denom.ownedYears == 0 -> "Owned"
-            else -> "${denom.ownedYears} ${if (denom.ownedYears == 1) "year" else "years"} owned"
+            denom.items.isEmpty() -> str(R.string.not_owned)
+            denom.ownedYears == 0 -> str(R.string.owned)
+            else -> plural(R.plurals.years_owned, denom.ownedYears)
         },
         statusHighlight = denom.items.isNotEmpty(),
         title = denom.image.taglio,

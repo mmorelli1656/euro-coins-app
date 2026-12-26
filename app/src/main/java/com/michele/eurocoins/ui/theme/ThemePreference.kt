@@ -1,15 +1,21 @@
 package com.michele.eurocoins.ui.theme
 
 import android.content.Context
+import androidx.annotation.StringRes
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** Tema scelto dall'utente: [SYSTEM] segue il telefono, gli altri due lo forzano. */
-enum class ThemeMode(val label: String) {
-    SYSTEM("System"),
-    LIGHT("Light"),
-    DARK("Dark"),
+enum class ThemeMode(@param:StringRes private val labelRes: Int) {
+    SYSTEM(R.string.theme_system),
+    LIGHT(R.string.theme_light),
+    DARK(R.string.theme_dark),
+    ;
+
+    val label: String get() = str(labelRes)
 }
 
 /**

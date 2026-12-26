@@ -20,6 +20,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 
 /**
  * Il controllo a destra di ogni moneta degli elenchi (commemorative e Regular Issues). **Cambia forma con la
@@ -62,7 +64,7 @@ fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
                 if (owned) {
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = "In your collection, tap to remove",
+                        contentDescription = str(R.string.owned_tap_remove),
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp),
                     )
@@ -79,7 +81,7 @@ fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
             ) {
                 Icon(
                     imageVector = if (owned) Icons.Filled.Edit else Icons.Filled.Add,
-                    contentDescription = if (owned) "In your collection, tap to edit" else "Add to your collection",
+                    contentDescription = if (owned) str(R.string.owned_tap_edit) else str(R.string.add_to_your_collection),
                     tint = if (owned) MaterialTheme.colorScheme.onPrimary else primary,
                     modifier = Modifier.size(if (owned) 16.dp else 20.dp),
                 )

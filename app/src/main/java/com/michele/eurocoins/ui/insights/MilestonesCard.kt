@@ -53,6 +53,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.ui.components.PillSegmented
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.PillSegmentedRow
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.CollectionStats
@@ -93,7 +96,7 @@ internal fun MilestonesCard(stats: CollectionStats, ui: GoalsUi, onGo: (BadgeTar
     StatCard(StatsCard.MILESTONES.title, StatsCard.MILESTONES.icon) {
         Column(modifier = Modifier.padding(top = 6.dp)) {
             if (ui.rows.isEmpty()) {
-                Hint("Set a goal for yourself, like completing a country.", Modifier.padding(vertical = 8.dp))
+                Hint(str(R.string.goals_empty), Modifier.padding(vertical = 8.dp))
                 if (suggestion != null) {
                     SuggestionRow(suggestion) { ui.onAdd(Goal(GoalKind.COUNTRY, suggestion.key)) }
                 }
@@ -103,10 +106,10 @@ internal fun MilestonesCard(stats: CollectionStats, ui: GoalsUi, onGo: (BadgeTar
         val full = ui.goals.size >= MAX_GOALS
         Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) {
             OutlinedButton(onClick = { creating = true }, enabled = !full && !LocalLockedStats.current, shape = RoundedCornerShape(50)) {
-                Text("New milestone")
+                Text(str(R.string.new_milestone))
             }
         }
-        if (full) Hint("Up to $MAX_GOALS at a time. Remove one to add another.", Modifier.fillMaxWidth().padding(top = 6.dp))
+        if (full) Hint(str(R.string.goals_max, MAX_GOALS), Modifier.fillMaxWidth().padding(top = 6.dp))
     }
     if (creating) NewMilestoneSheet(stats, ui, onDismiss = { creating = false })
 }
@@ -125,8 +128,8 @@ private fun SuggestionRow(option: GoalOption, onTap: () -> Unit) {
     ) {
         ProgressRing(option.progress)
         Column(modifier = Modifier.weight(1f)) {
-            Text("Suggested: Complete ${option.label}", style = MaterialTheme.typography.bodyLarge)
-            Hint("${option.progress.total - option.progress.owned} to go. Tap to add it.")
+            Text(str(R.string.goal_suggested, option.label), style = MaterialTheme.typography.bodyLarge)
+            Hint(plural(R.plurals.goal_to_go_tap, option.progress.total - option.progress.owned))
         }
     }
 }
@@ -147,9 +150,9 @@ private fun GoalRowView(row: GoalRow, onGo: (BadgeTarget) -> Unit, onRemove: () 
         Column(modifier = Modifier.weight(1f)) {
             Text(row.label, style = MaterialTheme.typography.bodyLarge)
             if (row.done) {
-                Text("Done · well played", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                Text(str(R.string.goal_done), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             } else {
-                Hint("${row.progress.owned} / ${row.progress.total} · ${row.progress.total - row.progress.owned} to go")
+                Hint((row.progress.total - row.progress.owned).let { plural(R.plurals.goal_to_go, it, it, row.progress.owned, row.progress.total) })
             }
         }
         // La freccia c'è solo dove il tocco apre qualcosa; lo spazio resta, così le X restano allineate.
@@ -159,7 +162,7 @@ private fun GoalRowView(row: GoalRow, onGo: (BadgeTarget) -> Unit, onRemove: () 
         IconButton(onClick = onRemove, modifier = Modifier.size(40.dp), enabled = !LocalLockedStats.current) {
             Icon(
                 Icons.Filled.Close,
-                contentDescription = "Remove ${row.label}",
+                contentDescription = str(R.string.remove_named, row.label),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
                 modifier = Modifier.size(18.dp),
             )
@@ -192,10 +195,10 @@ internal fun ProgressRing(progress: Progress, done: Boolean = false) {
 }
 
 private fun GoalKind.title(): String = when (this) {
-    GoalKind.COUNTRY -> "Country"
-    GoalKind.YEAR -> "Year"
-    GoalKind.SERIES -> "Series"
-    GoalKind.COINS -> "Coins"
+    GoalKind.COUNTRY -> str(R.string.country)
+    GoalKind.YEAR -> str(R.string.year)
+    GoalKind.SERIES -> str(R.string.goal_series)
+    GoalKind.COINS -> str(R.string.tab_coins)
 }
 
 /**
@@ -216,7 +219,7 @@ private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: ()
     ) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(
-                text = "New milestone",
+                text = str(R.string.new_milestone),
                 style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default),
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
@@ -231,11 +234,11 @@ private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: ()
                 val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(1.15f)) }
                 CompositionLocalProvider(LocalDensity provides capped) { Text(GoalKind.entries[index].title(), maxLines = 1) }
             }
-            Hint("Only what you can still complete.", Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
+            Hint(str(R.string.goal_only_possible), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
             // Altezza FISSA: cambiando tipo il pannello non deve ridimensionarsi (gli elenchi hanno lunghezze diverse; con solo un minimo il tipo Coins, di sei righe, restava più basso).
             Column(modifier = Modifier.height(440.dp).verticalScroll(rememberScrollState())) {
                 val options = goalOptions(kind, stats, ui.goals)
-                if (options.isEmpty()) Hint("Nothing left here to complete.", Modifier.padding(vertical = 16.dp))
+                if (options.isEmpty()) Hint(str(R.string.goal_nothing_left), Modifier.padding(vertical = 16.dp))
                 options.forEachIndexed { index, option ->
                     OptionRow(kind, option, pile = pileSize(index)) {
                         ui.onAdd(Goal(kind, option.key))
@@ -278,7 +281,7 @@ private fun OptionRow(kind: GoalKind, option: GoalOption, pile: Int, onTap: () -
             modifier = Modifier.weight(1f),
         )
         Text(
-            if (option.taken) "Already added" else "${option.progress.owned} / ${option.progress.total}",
+            if (option.taken) str(R.string.goal_taken) else "${option.progress.owned} / ${option.progress.total}",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
         )

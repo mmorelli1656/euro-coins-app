@@ -38,10 +38,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.pro.ProState
 import com.michele.eurocoins.data.pro.canUnlock
 import com.michele.eurocoins.data.pro.note
 import com.michele.eurocoins.data.pro.unlockLabel
+import com.michele.eurocoins.text.str
 
 /**
  * Il pannello che dice cosa include il Pro, e l'UNICO posto da cui si compra (2026-12-26, approvato dopo tre mockup).
@@ -83,11 +85,11 @@ fun ProSheet(state: ProState, onUnlock: () -> Unit, onDismiss: () -> Unit) {
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(bottom = 6.dp).semantics { heading() },
                 )
-                ProFeatureRow(Icons.Outlined.BarChart, "Statistics", "Your collection in numbers")
-                ProFeatureRow(Icons.Outlined.ContentCopy, "Duplicates and notes", "Price, date and note for each coin")
-                ProFeatureRow(Icons.Outlined.Factory, "German mints", "Mintages and coins for A, D, F, G, J")
-                ProFeatureRow(Icons.Outlined.TableView, "Export to CSV", "Open your collection in Excel")
-                ProFeatureRow(Icons.Outlined.VolunteerActivism, "Support the developer", "Help the app grow")
+                ProFeatureRow(Icons.Outlined.BarChart, str(R.string.pro_statistics), str(R.string.pro_statistics_text))
+                ProFeatureRow(Icons.Outlined.ContentCopy, str(R.string.pro_duplicates), str(R.string.pro_duplicates_text))
+                ProFeatureRow(Icons.Outlined.Factory, str(R.string.pro_mints), str(R.string.pro_mints_text))
+                ProFeatureRow(Icons.Outlined.TableView, str(R.string.pro_csv_title), str(R.string.pro_csv_row_text))
+                ProFeatureRow(Icons.Outlined.VolunteerActivism, str(R.string.pro_support), str(R.string.pro_support_text))
             }
             Button(
                 onClick = onUnlock,
@@ -100,7 +102,7 @@ fun ProSheet(state: ProState, onUnlock: () -> Unit, onDismiss: () -> Unit) {
             }
             val note = state.note
             Text(
-                text = note ?: "Pay once, keep it forever",
+                text = note ?: str(R.string.pro_pay_once),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                 color = if (note != null) colors.onSurface else colors.onSurfaceVariant,
                 textAlign = TextAlign.Center,

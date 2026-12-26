@@ -1,5 +1,9 @@
 package com.michele.eurocoins.ui.detail
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.data.displayNotes
+import com.michele.eurocoins.text.Texts
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.NoteLine
 import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
@@ -122,7 +126,6 @@ import com.michele.eurocoins.ui.theme.InkLight
 import com.michele.eurocoins.ui.theme.OwnedBadgeLight
 import com.michele.eurocoins.ui.theme.VerdigrisDark
 import java.text.NumberFormat
-import java.util.Locale
 import kotlinx.coroutines.launch
 
 /**
@@ -160,7 +163,7 @@ fun CoinDetailScreen(
                 title = { Text(currentCoin?.let { "${it.displayCountry()} · ${it.anno}" } ?: "") },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
                     }
                 },
                 actions = {
@@ -226,7 +229,7 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
                 onEdit = { showSheet = true },
                 onQuickToggle = viewModel::onQuickToggle,
             )
-            currentCoin.noteStoriche?.let { NotesCard(it, scrollState, viewport = { viewport }) }
+            currentCoin.displayNotes()?.let { NotesCard(it, scrollState, viewport = { viewport }) }
             ImageCreditFooter(currentCoin)
         }
     }
@@ -266,7 +269,7 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
                 }
                 SubcomposeAsyncImage(
                     model = request,
-                    contentDescription = coin.tema,
+                    contentDescription = coin.displayTema(),
                     contentScale = ContentScale.Fit,
                     modifier = Modifier.fillMaxSize(),
                 ) {
@@ -275,12 +278,12 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
                     // nella pipeline dati). Mentre la foto arriva resta la sola card bianca.
                     when (painter.state.collectAsState().value) {
                         is AsyncImagePainter.State.Success -> SubcomposeAsyncImageContent()
-                        is AsyncImagePainter.State.Error -> HeroPlaceholder("Couldn't load this image")
+                        is AsyncImagePainter.State.Error -> HeroPlaceholder(str(R.string.image_not_loaded))
                         else -> Unit
                     }
                 }
             } else {
-                HeroPlaceholder("Image not yet published by the source")
+                HeroPlaceholder(str(R.string.image_not_published))
             }
             if (owned) HeroOwnedBadge(modifier = Modifier.align(Alignment.TopEnd))
         }
@@ -363,7 +366,7 @@ fun NotesCard(
     note: String,
     scrollState: ScrollState,
     viewport: () -> Rect?,
-    label: String = "About this coin",
+    label: String = str(R.string.about_this_coin),
 ) {
     var expanded by rememberSaveable(note) { mutableStateOf(false) }
     var showFull by remember(note) { mutableStateOf(expanded) }
@@ -443,7 +446,7 @@ fun NotesCard(
                 onClick = { toggle() },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text(if (expanded) "Show less" else "Show more")
+                Text(if (expanded) str(R.string.show_less) else str(R.string.show_more))
                 Spacer(Modifier.width(4.dp))
                 Icon(
                     imageVector = if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
@@ -463,7 +466,7 @@ fun NotesCard(
 @Composable
 private fun MintageCard(coin: Coin) {
     DetailCard {
-        SectionLabel("Mintages")
+        SectionLabel(str(R.string.mintages))
         Spacer(Modifier.height(10.dp))
         MintageSection(coin)
         // "View by mint" (Pro): solo per le monete di cui c'è il dato per lettera di zecca (oggi la Germania).
@@ -472,7 +475,7 @@ private fun MintageCard(coin: Coin) {
             modifier = Modifier.padding(vertical = 14.dp),
             color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         )
-        SectionLabel("Details")
+        SectionLabel(str(R.string.details))
         Spacer(Modifier.height(10.dp))
         val designer = coin.designerCredit()
         DetailsSection(coin.displayMint() ?: NO_VALUE, designer?.name ?: NO_VALUE, designerProbable = designer?.probable == true)
@@ -498,14 +501,14 @@ fun DetailsSection(mint: String, designer: String, designerProbable: Boolean = f
         value = mint,
         // "Mints" con più paesi ("Finland, Netherlands"): sono le zecche usate nel tempo, non
         // quelle di ogni singola moneta — nessun nome di paese contiene una virgola
-        label = if (mint.contains(", ")) "Mints" else "Mint",
+        label = if (mint.contains(", ")) str(R.string.mints) else str(R.string.mint),
         modifier = Modifier.fillMaxWidth(),
     )
     Spacer(Modifier.height(14.dp))
     DesignerValue(
         name = designer,
         probable = designerProbable && designer != NO_VALUE,
-        label = if (designer.contains("; ")) "Designers" else "Designer",
+        label = if (designer.contains("; ")) str(R.string.designers) else str(R.string.designer),
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -573,7 +576,7 @@ fun ValueLabel(value: String, label: String, modifier: Modifier = Modifier, shri
  */
 @Composable
 private fun MintageSection(coin: Coin) {
-    val numberFormat = NumberFormat.getIntegerInstance(Locale.ENGLISH)
+    val numberFormat = NumberFormat.getIntegerInstance(Texts.locale)
     // Il ripiego sul numero BCE ha senso solo se Numista non sa nulla di questa moneta (né
     // standard, né BU, né proof): se invece Numista distingue BU/proof ma non ha una riga
     // "standard" a parte, di solito è perché quella moneta non ne ha una — l'intera tiratura è
@@ -622,9 +625,7 @@ private fun MintageSection(coin: Coin) {
     // ha un proprio valore indipendente per la finitura standard.
     if (standardFromBce && coin.paese in PAESI_TIRATURA_SOSPETTA) {
         Text(
-            text = "For ${coin.displayCountry()}, this figure is most likely the country's " +
-                "authorized quota for the period, not the actual mintage of " +
-                "this specific coin.",
+            text = str(R.string.quota_note, coin.displayCountry()),
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default),
             color = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.padding(top = 8.dp),
@@ -644,13 +645,13 @@ const val NO_VALUE = "—"
 @Composable
 private fun ImageCreditFooter(coin: Coin) {
     val sources = buildList {
-        add(SourceItem("Source", displaySourceName(coin.fonteDati), coin.urlImmagineFonte))
-        coin.numistaId?.let { add(SourceItem("Data", "Numista N#$it", numistaUrl(it))) }
+        add(SourceItem(str(R.string.source), displaySourceName(coin.fonteDati), coin.urlImmagineFonte))
+        coin.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
     }
     // Senza foto (segnaposto €) non c'è una licenza da dichiarare: prima diceva "Unknown, to be verified".
     val license = if (coin.urlImmagineFonte.isNullOrBlank()) null else listOfNotNull(
-        "License: ${coin.displayImageLicense()}",
-        coin.attribuzioneImmagineRaw?.let { "Credit: $it" },
+        str(R.string.license, coin.displayImageLicense()),
+        coin.attribuzioneImmagineRaw?.let { str(R.string.credit, it) },
     ).joinToString(" · ")
     SourceCredits(sources = sources, licenseLine = license)
 }
@@ -683,9 +684,9 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
     val simpleMode = LocalQuickAdd.current
     if (items.isEmpty()) {
         DetailCard {
-            SectionLabel("Collection")
+            SectionLabel(str(R.string.collection))
             Text(
-                text = "Not in your collection yet",
+                text = str(R.string.not_in_collection),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
@@ -697,7 +698,7 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Add to collection")
+                Text(str(R.string.add_to_collection))
             }
         }
         return
@@ -758,7 +759,7 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
             ) {
                 Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Edit collection")
+                Text(str(R.string.edit_collection))
             }
         }
     }
@@ -781,7 +782,7 @@ internal fun OwnedCollectionFrame(dark: Boolean, content: @Composable ColumnScop
             .padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel("Collection", modifier = Modifier.weight(1f))
+            SectionLabel(str(R.string.collection), modifier = Modifier.weight(1f))
             OwnedBadge(dark)
         }
         content()
@@ -802,7 +803,7 @@ fun OwnedBadge(dark: Boolean) {
     ) {
         Icon(Icons.Filled.Check, contentDescription = null, tint = fg, modifier = Modifier.size(14.dp))
         Spacer(Modifier.width(4.dp))
-        Text(text = "Owned", style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default), fontWeight = FontWeight.Medium, color = fg)
+        Text(text = str(R.string.owned), style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default), fontWeight = FontWeight.Medium, color = fg)
     }
 }
 

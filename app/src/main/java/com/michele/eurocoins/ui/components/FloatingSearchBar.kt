@@ -62,6 +62,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
@@ -274,7 +276,7 @@ fun FloatingSearchBar(
                     ) {
                         Icon(
                             Icons.Filled.Close,
-                            contentDescription = "Clear search",
+                            contentDescription = str(R.string.clear_search),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(18.dp),
                         )
@@ -305,7 +307,7 @@ fun FloatingSearchBar(
                     tint = MaterialTheme.colorScheme.onPrimary,
                 )
                 Text(
-                    "Filter",
+                    str(R.string.filter),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.padding(start = 8.dp),

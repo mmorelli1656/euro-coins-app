@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinCopy
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.MAX_COPIES
@@ -63,6 +64,9 @@ import com.michele.eurocoins.data.OwnedCoins
 import com.michele.eurocoins.data.coins
 import com.michele.eurocoins.data.formatPurchaseDate
 import com.michele.eurocoins.data.totalCents
+import com.michele.eurocoins.text.formatEuro
+import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.detail.NO_VALUE
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.theme.PriceFieldDark
@@ -78,11 +82,11 @@ import kotlinx.coroutines.launch
  */
 
 /** "3 coins". */
-internal fun coinsLabel(count: Int): String = if (count == 1) "1 coin" else "$count coins"
+internal fun coinsLabel(count: Int): String = plural(R.plurals.coins_count, count)
 
 /** "€8.00", o il trattino se nessuna moneta ha un prezzo: "€0.00" direbbe che è stata pagata zero. */
 internal fun totalLabel(coins: List<CoinCopy>): String =
-    coins.totalCents()?.let { "€${formatPrice(it.toInt())}" } ?: NO_VALUE
+    coins.totalCents()?.let { formatEuro(it) } ?: NO_VALUE
 
 private fun coinsSummary(coins: List<CoinCopy>): String =
     listOfNotNull(coinsLabel(coins.size), coins.totalCents()?.let { totalLabel(coins) }).joinToString(" · ")
@@ -146,7 +150,7 @@ internal fun ColumnScope.CoinsPage(title: String, coins: List<CoinDraft>, onChan
     ) {
         itemsIndexed(coins, key = { _, coin -> coin.id }) { index, coin ->
             CoinCard(
-                name = "Coin ${index + 1}",
+                name = str(R.string.coin_number, index + 1),
                 coin = coin,
                 onChange = { onChange(coins.replacing(it)) },
                 // L'ultima moneta non si toglie da qui: non averne nessuna è la finitura senza spunta.
@@ -157,12 +161,12 @@ internal fun ColumnScope.CoinsPage(title: String, coins: List<CoinDraft>, onChan
             if (coins.size < MAX_COPIES) {
                 TextButton(onClick = { added = true; onChange(coins.withNewCoin()) }, modifier = Modifier.fillMaxWidth()) {
                     Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Text("Add a coin", modifier = Modifier.padding(start = 6.dp))
+                    Text(str(R.string.add_a_coin), modifier = Modifier.padding(start = 6.dp))
                 }
             }
         }
     }
-    Button(onClick = onDone, modifier = Modifier.padding(top = 8.dp).align(Alignment.End)) { Text("Done") }
+    Button(onClick = onDone, modifier = Modifier.padding(top = 8.dp).align(Alignment.End)) { Text(str(R.string.done)) }
 }
 
 /** Senza (più) il Pro: le stesse monete, da leggere, e l'invito in fondo. */
@@ -170,7 +174,7 @@ internal fun ColumnScope.CoinsPage(title: String, coins: List<CoinDraft>, onChan
 internal fun ColumnScope.CoinsReadPage(title: String, coins: List<CoinCopy>, onBack: () -> Unit, onLockedTap: () -> Unit) {
     PageHeader(title, coins, onBack)
     CoinsList(coins, modifier = Modifier.weight(1f, fill = false))
-    ProLockedRow("Edit copies and notes with Pro", onClick = onLockedTap, modifier = Modifier.padding(top = 8.dp))
+    ProLockedRow(str(R.string.edit_copies_pro), onClick = onLockedTap, modifier = Modifier.padding(top = 8.dp))
 }
 
 @Composable
@@ -178,7 +182,7 @@ private fun PageHeader(title: String, coins: List<CoinCopy>, onBack: () -> Unit)
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 8.dp)) {
         // Il disegno della freccia sta sul margine delle card, non i 48 dp dell'area di tocco.
         IconButton(onClick = onBack, modifier = Modifier.offset(x = (-12).dp)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
         }
         PageTitle(title, coins, modifier = Modifier.offset(x = (-8).dp))
     }
@@ -207,7 +211,7 @@ private fun CoinCard(name: String, coin: CoinDraft, onChange: (CoinDraft) -> Uni
             Column(modifier = Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
                 Text(
-                    text = coin.date?.let { shortDate(it, tight) } ?: "No date",
+                    text = coin.date?.let { shortDate(it, tight) } ?: str(R.string.no_date),
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = if (coin.date != null) FontWeight.Medium else null,
                     color = if (coin.date != null) colors.onSurface else colors.onSurfaceVariant,
@@ -220,16 +224,16 @@ private fun CoinCard(name: String, coin: CoinDraft, onChange: (CoinDraft) -> Uni
                 value = coin.price,
                 onValueChange = { onChange(coin.copy(price = sanitizePrice(it))) },
                 enabled = true,
-                description = "Price paid for $name (€)",
+                description = str(R.string.price_paid_for, name),
                 compact = tight,
             )
             if (onRemove != null) {
                 IconButton(onClick = onRemove, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = "Remove $name", tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Filled.Close, contentDescription = str(R.string.remove_named, name), tint = colors.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 }
             }
         }
-        NoteField(coin.note, { onChange(coin.copy(note = it)) }, enabled = true, inCard = true, description = "Note for $name")
+        NoteField(coin.note, { onChange(coin.copy(note = it)) }, enabled = true, inCard = true, description = str(R.string.note_for, name))
     }
 }
 
@@ -258,7 +262,7 @@ private fun CoinsList(coins: List<CoinCopy>, modifier: Modifier = Modifier) {
             Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 11.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = coin.purchasedOn?.let { formatPurchaseDate(it) } ?: "No date",
+                        text = coin.purchasedOn?.let { formatPurchaseDate(it) } ?: str(R.string.no_date),
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (coin.purchasedOn != null) colors.onSurface else colors.onSurfaceVariant,
                         modifier = Modifier.weight(1f),
@@ -313,7 +317,7 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
             .clip(shape)
             .background(colors.surface)
             .border(2.dp, if (dark) PriceFieldDark else PriceFieldLight, shape)
-            .clickable(enabled = hasList, role = Role.Button, onClickLabel = "See the coins") { open = true }
+            .clickable(enabled = hasList, role = Role.Button, onClickLabel = str(R.string.see_the_coins)) { open = true }
             .padding(start = 18.dp, end = if (hasList) 10.dp else 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),

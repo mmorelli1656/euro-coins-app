@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.DialogTitle
 
 /**
@@ -62,12 +64,12 @@ fun DesignerValue(name: String, probable: Boolean, label: String, modifier: Modi
             textAlign = TextAlign.Center,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$name, role may be approximate" },
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = str(R.string.designer_approximate, name) },
         )
         Row(
             modifier = Modifier
                 .heightIn(min = 40.dp)
-                .clickable(role = Role.Button, onClickLabel = "About this credit") { showInfo = true },
+                .clickable(role = Role.Button, onClickLabel = str(R.string.about_credit)) { showInfo = true },
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp),
         ) {
@@ -104,16 +106,16 @@ fun DesignerCreditInfoDialog(onDismiss: () -> Unit) {
                     tint = MaterialTheme.colorScheme.secondary,
                     modifier = Modifier.size(24.dp),
                 )
-                DialogTitle("About this credit")
+                DialogTitle(str(R.string.about_credit))
             }
         },
         text = {
             Text(
                 // spazi non separabili (U+00A0): "may be approximate." resta unito e non lascia una parola sola a capo
-                "The sources credit this artist, but the role may be approximate.",
+                str(R.string.credit_text),
                 style = MaterialTheme.typography.bodyMedium,
             )
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Got it") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.got_it)) } },
     )
 }

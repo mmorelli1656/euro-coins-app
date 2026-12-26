@@ -29,8 +29,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.greekEfsLetterFor
 import com.michele.eurocoins.data.greekEfsLetterGroups
+import com.michele.eurocoins.text.markedText
+import com.michele.eurocoins.text.str
 
 /**
  * La riga di aiuto che compare SOLO con la varietà EFS scelta (Grecia 2002), sotto i chip dell'anno: dice già la
@@ -48,7 +51,7 @@ fun EfsHint(taglio: String?, onClick: () -> Unit, modifier: Modifier = Modifier)
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
-            .clickable(role = Role.Button, onClickLabel = "What is the EFS variety?", onClick = onClick),
+            .clickable(role = Role.Button, onClickLabel = str(R.string.what_is_efs_label), onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -61,17 +64,15 @@ fun EfsHint(taglio: String?, onClick: () -> Unit, modifier: Modifier = Modifier)
         Text(
             text = buildAnnotatedString {
                 if (letter != null) {
-                    append("Look for the letter ")
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { append(letter) }
-                    append(" in a star")
+                    append(markedText(str(R.string.efs_look_letter, letter)))
                 } else {
-                    append("Look for a letter in a star")
+                    append(str(R.string.efs_look))
                 }
                 // Il segnale che si tocca: la domanda nel colore dei link dell'app (verdigris), come "Edit collection" e
                 // "Show more". Dice da sola che c'è una risposta, e "Minted abroad" sta nel dialog.
                 append(" · ")
                 withStyle(SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Medium)) {
-                    append("What's EFS?")
+                    append(str(R.string.whats_efs))
                 }
             },
             style = MaterialTheme.typography.bodyMedium,
@@ -94,22 +95,14 @@ fun EfsInfoDialog(taglio: String?, onDismiss: () -> Unit) {
     AlertDialog(
         containerColor = MaterialTheme.colorScheme.surface,
         onDismissRequest = onDismiss,
-        title = { DialogTitle("EFS variety") },
+        title = { DialogTitle(str(R.string.efs_variety)) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Text(
-                    buildAnnotatedString {
-                        append("Greek 2002 coins minted abroad carry a letter in a star: ")
-                        withStyle(bold) { append("E") }
-                        append(" Spain, ")
-                        withStyle(bold) { append("F") }
-                        append(" France, ")
-                        withStyle(bold) { append("S") }
-                        append(" Suomi (Finland). Athens coins have none.")
-                    },
+                    markedText(str(R.string.efs_text)),
                 )
                 val shape = RoundedCornerShape(12.dp)
                 Column(
@@ -144,6 +137,6 @@ fun EfsInfoDialog(taglio: String?, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Got it") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(str(R.string.got_it)) } },
     )
 }

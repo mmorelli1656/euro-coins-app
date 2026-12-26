@@ -24,7 +24,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
+import com.michele.eurocoins.text.str
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -157,7 +159,7 @@ fun CollectionProgressBar(
             trackColor = trackColor,
         )
         Text(
-            text = "${progress.owned} / ${progress.total} collected",
+            text = str(R.string.progress_collected, progress.owned, progress.total),
             style = labelStyle,
             color = labelColor,
             modifier = Modifier.padding(top = 4.dp),
