@@ -15,7 +15,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.displaySourceName
@@ -124,8 +123,10 @@ private fun FinishFacts(finish: CoinQuality, fullName: String, made: String, loo
 
 @Composable
 private fun FactRow(label: String, text: String) {
-    // In sp: con i caratteri grandi la colonna si allarga con l'etichetta, che resta su una riga.
-    val labelWidth = with(LocalDensity.current) { 84.sp.toDp() }
+    // Sei volte l'altezza del testo: con i caratteri grandi la colonna si allarga con l'etichetta, che resta su una riga. Non
+    // `84.sp`: da Android 14 le misure grandi in sp non crescono, crescono solo quelle piccole come il testo.
+    val textSize = MaterialTheme.typography.bodyMedium.fontSize
+    val labelWidth = with(LocalDensity.current) { textSize.toDp() } * 6
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
             text = label,

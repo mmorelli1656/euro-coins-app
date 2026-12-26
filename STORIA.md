@@ -525,8 +525,10 @@ nell'app non c'era scritto che cosa fossero né dove guardare.
 - **Provato sul telefono (2026-12-26, build debug, con le foto leggere di `main`)**: Finiture in italiano scuro e in inglese chiaro con
   font 1.3 (i tre nomi delle schede ci stanno); swipe tra le schede; Belgio serie 1 (senza frase) e 2; pannello e riquadro della Germania
   con il Pro e da Free; riquadro EFS della Grecia. I primi cerchi del CFN lasciavano un filo bianco del foglio: rifatti misurando il
-  bordo della moneta. **Non ancora visti**: il testo
-  nuovo delle finiture e la frase del Belgio dentro la descrizione. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
+  bordo della moneta. Poi, a parte: il testo
+  nuovo delle finiture (italiano, e inglese con font 1.3) e la frase del Belgio dentro la descrizione. La colonna delle etichette era in
+  `sp` e da Android 14 le misure grandi in `sp` non crescono: ora è sei volte il testo. **Da rivedere**: quella colonna in
+  italiano con font 1.3, corretta dopo la prova. **Non provati**: il pannello di una commemorativa tedesca (stesso componente), i link delle fonti, l'app
   senza rete, TalkBack e una release R8.
 
 ## Collezione utente
