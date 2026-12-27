@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinQuality
@@ -22,7 +23,6 @@ import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.CoinCrop
 import com.michele.eurocoins.ui.components.CoinCropPhoto
 import com.michele.eurocoins.ui.detail.DetailCard
-import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.SourceCredits
 import com.michele.eurocoins.ui.detail.SourceItem
 
@@ -66,24 +66,13 @@ internal fun FinishesTab() {
                 made = str(R.string.finishes_proof_made), looks = str(R.string.finishes_proof_looks), found = str(R.string.finishes_proof_found),
             )
         }
-        DetailCard {
-            SectionLabel(str(R.string.finishes_care))
-            Text(
-                text = str(R.string.finishes_care_text),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-        val source = displaySourceName("vaticanstate_cfn")
         SourceCredits(
             sources = listOf(
                 SourceItem(str(R.string.tab_finishes), "Monnaie de Paris", FINISHES_SOURCE),
-                SourceItem(str(R.string.finishes_care), "Royal Canadian Mint", CARE_SOURCE),
-                SourceItem(str(R.string.finishes_photo_of, CoinQuality.BU.label), source, BU_PHOTO.page),
-                SourceItem(str(R.string.finishes_photo_of, CoinQuality.PROOF.label), source, PROOF_PHOTO.page),
+                // Un credito solo per le due foto: stessa moneta e stessa fonte. Porta alla pagina della moneta, non al file.
+                SourceItem(str(R.string.source_photos), displaySourceName("vaticanstate_cfn"), PHOTOS_SOURCE),
             ),
-            licenseLine = str(R.string.finishes_coin),
+            licenseLine = null,
         )
     }
 }
@@ -106,13 +95,20 @@ private fun FinishPhoto(finish: CoinQuality, photo: CoinCropPhoto, modifier: Mod
 private fun FinishFacts(finish: CoinQuality, fullName: String, made: String, looks: String, found: String) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
     Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(finish.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.alignByBaseline())
+        // Il nome esteso parte dove partono le risposte sotto: subito dopo la sigla cadeva ogni volta in un punto diverso.
+        Row(horizontalArrangement = Arrangement.spacedBy(LABEL_GAP)) {
+            Text(
+                text = finish.label,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                modifier = Modifier.width(labelWidth()).alignByBaseline(),
+            )
             Text(
                 text = fullName,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.alignByBaseline(),
+                modifier = Modifier.weight(1f).alignByBaseline(),
             )
         }
         FactRow(str(R.string.finishes_made), made)
@@ -121,28 +117,38 @@ private fun FinishFacts(finish: CoinQuality, fullName: String, made: String, loo
     }
 }
 
+/**
+ * La colonna di sinistra, sigla ed etichette. Sei volte l'altezza del testo: con i caratteri grandi si allarga con l'etichetta,
+ * che resta su una riga. Non `84.sp`: da Android 14 le misure grandi in sp non crescono, crescono solo quelle piccole come il testo.
+ */
+@Composable
+private fun labelWidth(): Dp {
+    val textSize = MaterialTheme.typography.bodyMedium.fontSize
+    return with(LocalDensity.current) { textSize.toDp() } * 6
+}
+
+private val LABEL_GAP = 8.dp
+
 @Composable
 private fun FactRow(label: String, text: String) {
-    // Sei volte l'altezza del testo: con i caratteri grandi la colonna si allarga con l'etichetta, che resta su una riga. Non
-    // `84.sp`: da Android 14 le misure grandi in sp non crescono, crescono solo quelle piccole come il testo.
-    val textSize = MaterialTheme.typography.bodyMedium.fontSize
-    val labelWidth = with(LocalDensity.current) { textSize.toDp() } * 6
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(LABEL_GAP)) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
-            modifier = Modifier.width(labelWidth).alignByBaseline(),
+            modifier = Modifier.width(labelWidth()).alignByBaseline(),
         )
         Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f).alignByBaseline())
     }
 }
 
-// Lette il 2026-12-26: stampi nuovi per le BU, tondelli scelti e coniatura una alla volta per le Proof; bordo e niente pulizia.
+// Lette il 2026-12-26: stampi nuovi per le BU, tondelli scelti e coniatura una alla volta per le Proof.
 // Colpi di pressa e monete al minuto non sono nel testo: le pagine che li davano non si aprivano.
 private const val FINISHES_SOURCE = "https://www.monnaiedeparis.fr/fr/institution-nos-savoir-faire-monnaies-en-or-et-en-argent"
-private const val CARE_SOURCE = "https://mint.ca/store/mint/learn/caring-for-your-collection-1200006"
+
+// La pagina della moneta nella versione BU, che ha la foto BU usata qui; la Proof ha una pagina gemella sullo stesso sito.
+private const val PHOTOS_SOURCE = "https://www.cfn.va/it/numismatica/1197-2-euro-fdc-2026-400-consacrazione-basilica-s-pietro.html"
 
 // Le foto grandi del CFN (2000×2485): quelle piccole (450 px, moneta di 340) sarebbero sfocate in un cerchio di 150 dp.
 // I cerchi stanno qualche pixel dentro il bordo misurato della moneta: sul bordo giusto resterebbe un filo bianco del foglio.

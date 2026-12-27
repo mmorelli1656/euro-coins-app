@@ -27,6 +27,7 @@ pacchetti in STORIA.md § Struttura del progetto.
 - **Testi dell'app**: corti, una riga, niente a capo; parole semplici (niente slang né giochi di parole, chi legge può sapere
   poco inglese); in minuscolo con l'iniziale maiuscola (niente MAIUSCOLO); mai "Bought" (una moneta si trova, si riceve, si
   eredita); in italiano mai "comprata".
+- **"Monaco di Baviera" sempre intero**, anche su due righe: "Monaco" da solo è il Principato, che ha i suoi euro.
 - **Testo che non ci sta** in uno spazio fisso: `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Mai aggiungergli
   `TextOverflow.Ellipsis`: rimpicciolisce tutto. In italiano il chip "No mint" è "Nessuna".
 - **Rami**: dal 2026-10-07 l'app è su Google Play. **Mai merge o push su `main` senza una richiesta esplicita del
@@ -166,7 +167,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   "non si deve leggere nulla". Ogni card deve avere qualcosa di cliccabile (tranne Duplicates vuota, che resta con una frase).
 - **Insights** ("Scopri"): History, Coins e Finishes, libere: parlano dell'euro, non della collezione. Una scheda in più = una voce di `InsightsTab`.
 - **Finishes** ("Finiture", 2026-12-26): solo Standard / BU / Proof, con due foto della STESSA moneta (2 € Vaticano 2026, CFN), un accenno ai tondelli e le stesse tre
-  domande per ogni finitura (com'è fatta, come si riconosce, dove si trova). Solo fatti letti nelle fonti citate.
+  domande per ogni finitura (com'è fatta, come si riconosce, dove si trova). Solo fatti letti nelle fonti citate; un credito solo per le due foto.
 - **Lettere sulle monete** (2026-12-26): la foto sta dove si sceglie la lettera, nel riquadro di "What's EFS?" (Grecia 2002) e in quello di
   "Where?" sotto le zecche tedesche (aperto anche senza Pro). La stella greca è di Robin Boitard, CC BY-SA 4.0: **autore, licenza e "ritagliata"
   restano sempre scritti sotto**. Wikimedia rifiuta il nome di rete predefinito: si passa da `CoinCrop`.
@@ -228,7 +229,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 ## Da non riproporre (il perché in STORIA.md)
 
-Mosaico 2×2 o schede basse nella Home; in Insights una scheda "Guida" con casi particolari (Belgio, microstati, emissioni comuni) o le lettere di zecca dentro Finishes (2026-12-26); una scheda bassa di Statistics nella Home (2026-12-26); "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
+Mosaico 2×2 o schede basse nella Home; in Insights una scheda "Guida" con casi particolari (Belgio, microstati, emissioni comuni) o le lettere di zecca dentro Finishes (2026-12-26); in Finishes la card "Come tenerle" (tolta il 2026-12-27); una scheda bassa di Statistics nella Home (2026-12-26); "superficie unica" della Home; vetrina + due righe, due colonne o carosello al
 posto delle due schede (2026-12-20); barra "liquido" piena; ritaglio a cerchio della foto del dettaglio; filtro
 per zecca nella card Collection e tocco sui cerchi A D F G J; evidenziare le monete della stessa famiglia in Coins; card
 "Added over time", mappa a tessere, valore di mercato e rarità dalle tirature in Statistics; medaglia "Shopping spree";
