@@ -278,7 +278,9 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); i commit successivi sono solo note e si pushano con la
   prossima versione. Nessun ramo di lavoro aperto.
 - **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
-  italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati.
+  italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
+  proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
+  degli altri vanno su un altro telefono, mai su quello con la collezione vera.
 - **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
   (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
   (consigliata) o un pulsante nell'angolo.
