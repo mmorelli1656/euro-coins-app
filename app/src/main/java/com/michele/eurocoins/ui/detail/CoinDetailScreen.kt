@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.detail
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import com.michele.eurocoins.ui.components.ExpandArrow
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.displayNotes
@@ -26,7 +29,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -550,6 +552,9 @@ fun ValueLabel(value: String, label: String, modifier: Modifier = Modifier, shri
     }
 }
 
+/** Il vuoto minimo tra due tirature affiancate. */
+private val MINTAGE_GAP = 8.dp
+
 /**
  * Tiratura in una griglia a 3 colonne Standard / BU / Proof (senza filetti): la cifra
  * in evidenza sopra, l'etichetta della finitura centrata sotto.
@@ -586,27 +591,30 @@ private fun MintageSection(coin: Coin) {
     // Tre colonne di larghezza UGUALE (un terzo della card ciascuna), con cifra ed etichetta
     // centrate sull'asse della propria colonna: con colonne larghe quanto il contenuto
     // (SpaceEvenly) quella con la cifra più larga spostava il baricentro e il gruppo sembrava
-    // decentrato. Le cifre hanno SEMPRE lo stesso stile, anche "12,600,000" ("tnum": larghezza
-    // fissa); se una cifra eccedesse il terzo esce simmetrica da entrambi i lati.
-    Row(modifier = Modifier.fillMaxWidth()) {
-        rows.forEach { (label, value) ->
-            Column(
-                modifier = Modifier.weight(1f),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    text = value,
-                    style = sansTitleMedium().copy(fontFeatureSettings = "tnum"),
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    softWrap = false,
-                    modifier = Modifier.wrapContentWidth(Alignment.CenterHorizontally, unbounded = true),
-                )
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    // decentrato. Le tre cifre hanno SEMPRE lo stesso corpo ("tnum": larghezza fissa): se la più larga non sta nel suo
+    // terzo (schermo da 320 dp o caratteri grandi) si rimpiccioliscono tutte insieme, o "30.000.000" finiva sopra "715.000".
+    val measurer = rememberTextMeasurer()
+    val baseStyle = sansTitleMedium().copy(fontFeatureSettings = "tnum", fontWeight = FontWeight.SemiBold)
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val widest = with(LocalDensity.current) {
+            rows.maxOf { (_, value) -> measurer.measure(value, baseStyle, softWrap = false, maxLines = 1).size.width }.toDp()
+        }
+        val scale = minOf(1f, (maxWidth / rows.size - MINTAGE_GAP) / widest)
+        // Il conto si fa in dp: da Android 14 gli sp non crescono in proporzione, e ridotti in sp i numeri uscivano ancora tagliati.
+        val valueStyle = baseStyle.copy(fontSize = with(LocalDensity.current) { (baseStyle.fontSize.toDp() * scale).toSp() })
+        Row(modifier = Modifier.fillMaxWidth()) {
+            rows.forEach { (label, value) ->
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(text = value, style = valueStyle, maxLines = 1, softWrap = false)
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }
