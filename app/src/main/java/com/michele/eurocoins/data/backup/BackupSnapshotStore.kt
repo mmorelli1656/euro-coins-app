@@ -33,10 +33,28 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
     /** Il file di un caricamento partito e mai confermato (risposta persa, app chiusa a metà); null = nessun dubbio. */
     val unconfirmed: StateFlow<BackupFile?> = _unconfirmed.asStateFlow()
 
+    private val everSavedFile = File(directory, EVER_SAVED_FILE_NAME)
+
+    // Chi aggiorna l'app con un'istantanea già sul telefono un backup l'ha fatto: il segno per lui non c'è ancora.
+    private val _everSaved = MutableStateFlow(everSavedFile.exists() || _snapshot.value != null)
+
+    /**
+     * Vero se la collezione di questo telefono è già stata su Drive (salvata o ripristinata). A differenza di [snapshot] resta
+     * vero uscendo dall'account e dopo il ripristino della versione precedente: serve solo al promemoria della Home, che a chi
+     * ha un backup non si mostra ([needsBackupReminder]). Lo toglie solo "Azzera", che fa cominciare una collezione nuova.
+     */
+    val everSaved: StateFlow<Boolean> = _everSaved.asStateFlow()
+
+    fun markEverSaved() {
+        everSavedFile.writeText("")
+        _everSaved.value = true
+    }
+
     /** [backup] è ciò che c'è su Drive, con certezza: un dubbio precedente non conta più. */
     fun save(backup: BackupFile) {
         write(file, backup)
         _snapshot.value = backup
+        markEverSaved()
         // Solo dopo l'istantanea: un'interruzione tra le due lascia un dubbio di troppo, mai un "Up to date" falso.
         unconfirmedFile.delete()
         sentFile.delete()
@@ -69,8 +87,18 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
         _unconfirmed.value = backup
     }
 
-    /** Si dimentica tutto (disconnessione dall'account, collezione azzerata, ripristino della versione precedente): lo stato torna "non verificabile". */
-    fun clear() {
+    /**
+     * Si dimentica l'ultimo backup (disconnessione dall'account, collezione azzerata, ripristino della versione precedente): lo
+     * stato torna "non verificabile". Con [newCollection] (solo "Azzera") si dimentica anche [everSaved].
+     */
+    fun clear(newCollection: Boolean = false) {
+        if (newCollection) {
+            everSavedFile.delete()
+            _everSaved.value = false
+        } else if (_everSaved.value) {
+            // Chi ha aggiornato l'app ha il segno solo in memoria: va scritto prima di togliere l'istantanea da cui viene.
+            markEverSaved()
+        }
         file.delete()
         unconfirmedFile.delete()
         sentFile.delete()
@@ -95,5 +123,6 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
         const val FILE_NAME = "backup_snapshot.json"
         const val UNCONFIRMED_FILE_NAME = "backup_unconfirmed.json"
         const val SENT_FILE_NAME = "backup_sent.txt"
+        const val EVER_SAVED_FILE_NAME = "backup_ever_saved"
     }
 }

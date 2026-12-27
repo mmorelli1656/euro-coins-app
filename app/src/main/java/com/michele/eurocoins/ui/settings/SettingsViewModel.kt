@@ -78,7 +78,7 @@ class SettingsViewModel(
      */
     fun resetCollection() {
         // A parte: aspetta un backup in corso, e l'azzeramento non deve aspettare la rete.
-        viewModelScope.launch { backupService.forgetSnapshot() }
+        viewModelScope.launch { backupService.forgetSnapshot(newCollection = true) }
         viewModelScope.launch {
             repository.resetCollection()
             regularIssueRepository.resetCollection()

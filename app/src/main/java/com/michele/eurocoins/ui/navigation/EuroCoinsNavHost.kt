@@ -170,7 +170,9 @@ fun EuroCoinsNavHost(
     ) {
         composable(ROUTE_HOME) {
             val viewModel: HomeViewModel = viewModel(
-                factory = viewModelFactory { initializer { HomeViewModel(repository, regularIssueRepository, userSettings) } },
+                factory = viewModelFactory {
+                    initializer { HomeViewModel(repository, regularIssueRepository, userSettings, backupService, accountManager.isConfigured) }
+                },
             )
             val tour by userSettings.setupTour.collectAsState()
             HomeScreen(

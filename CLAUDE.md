@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (523 al 2026-12-27). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (529 al 2026-12-27). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -168,6 +168,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   "Where?" sotto le zecche tedesche (aperto anche senza Pro). La stella greca è di Robin Boitard, CC BY-SA 4.0: **autore, licenza e "ritagliata"
   restano sempre scritti sotto**. Wikimedia rifiuta il nome di rete predefinito: si passa da `CoinCrop`.
 - **Belgio**: le serie restano 3; nella descrizione comune una frase NOSTRA sul 2008 (`belgium_series_note`), e il credito sotto lo dice ("with our note on 2008").
+- **Promemoria di backup** (2026-12-27, `BackupReminder`): riga bassa sopra le schede della Home da 20 monete diverse, se la collezione non è mai
+  stata su Drive (`everSaved`: resta vero uscendo dall'account, lo toglie solo Azzera). La X lo chiude per sempre, "Salva" no.
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
@@ -238,7 +240,7 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 ## Rilascio
 
-- `versionCode` **4** (`app/build.gradle.kts`) è nel test interno di Play: il prossimo .aab deve avere **5 o più**.
+- `versionCode` **5** in `app/build.gradle.kts` (2026-12-27); nel test interno di Play c'è ancora il **4**. Dopo aver caricato il 5, il prossimo .aab deve avere 6 o più.
 - .aab firmato con la chiave di upload (`C:\Users\mik16\EuroCoinsKeys\`, fuori dal repo):
   `./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`.
 - R8 attivo: dopo ogni cambio di regole o dipendenze, provare una release sul telefono (il rischio è il parsing JSON o
@@ -287,6 +289,8 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): crash alla riapertura, backup tra due
   telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne account e backup su Drive, tastiera
   su Android 8-10 e TalkBack dal vivo. Racconto in STORIA.md § Correzioni dalla revisione.
+- **Promemoria di backup e versione 5** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): installata sul suo telefono; provato con una copia a parte (R8, tema chiaro e scuro,
+  italiano e inglese, 320 dp, font 1.3). Non provato con un backup vero su Drive. STORIA.md § Promemoria di backup.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.

@@ -8,6 +8,7 @@ import com.michele.eurocoins.data.backup.BackupSnapshotStore
 import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.data.backup.DriveBackupClient
 import com.michele.eurocoins.data.backup.DriveTransport
+import com.michele.eurocoins.data.backup.needsBackupReminder
 import com.michele.eurocoins.data.backup.shouldAutoBackup
 import com.michele.eurocoins.text.WithTexts
 import java.io.IOException
@@ -254,7 +255,9 @@ class BackupLostResponseTest : WithTexts() {
         app.forgetSnapshot()
         assertEquals(BackupStatus.Unknown, app.currentStatus())
         assertEquals(BackupStatus.Unknown, openApp().currentStatus())
-        assertEquals(emptyList<String>(), folder.root.list().orEmpty().toList())
+        // Resta solo il segno "un backup c'è stato", vuoto: non dice niente della collezione.
+        assertEquals(listOf("backup_ever_saved"), folder.root.list().orEmpty().toList())
+        assertEquals(0L, folder.root.resolve("backup_ever_saved").length())
     }
 
     @Test
@@ -363,6 +366,78 @@ class BackupLostResponseTest : WithTexts() {
         drive.replace(DriveBackupClient.FILE_NAME, """{"version":99}""")
         app.automaticBackupRefuses()
         assertEquals("""{"version":99}""", drive.content(DriveBackupClient.FILE_NAME))
+    }
+
+    // ---- Promemoria di backup nella Home (2026-12-27): a chi ha già un backup non si mostra
+
+    private suspend fun BackupService.reminds() =
+        needsBackupReminder(observeCoinCount().first(), snapshots.everSaved.value, dismissed = false, available = true)
+
+    @Test
+    fun theReminderStopsOnlyWhenTheBackupReallyWorks() = runBlocking {
+        val app = openApp()
+        coins.items.value = (1..15).map { coin("c$it") }
+        regulars.items.value = listOf("1 cent", "2 cent", "5 cent", "10 cent").map(::regular)
+        assertFalse(app.reminds())
+        // La stessa moneta in un'altra finitura, o in un altro anno, non è una moneta in più.
+        coins.items.value += coin("c1").copy(quality = CoinQuality.PROOF)
+        regulars.items.value += regular("1 cent").copy(anno = 2011)
+        assertFalse(app.reminds())
+        regulars.items.value += regular("20 cent")
+        assertTrue(app.reminds())
+        // "Salva" e poi rete assente: le monete sono ancora solo qui.
+        drive.failure = Failure.BEFORE_WRITE
+        app.backupFails()
+        assertTrue(app.reminds())
+        assertTrue(openApp().reminds())
+        drive.failure = null
+        app.backup(TOKEN)
+        assertFalse(app.reminds())
+        assertFalse(openApp().reminds())
+    }
+
+    @Test
+    fun signingOutDoesNotBringTheReminderBackButAResetDoes() = runBlocking {
+        val app = openApp()
+        coins.items.value = (1..20).map { coin("c$it") }
+        app.backup(TOKEN)
+        app.forgetSnapshot()
+        assertFalse(app.reminds())
+        assertFalse(openApp().reminds())
+        app.forgetSnapshot(newCollection = true)
+        coins.items.value = emptyList()
+        assertFalse(app.reminds())
+        coins.items.value = (1..20).map { coin("n$it") }
+        assertTrue(app.reminds())
+        assertTrue(openApp().reminds())
+    }
+
+    @Test
+    fun noReminderAfterARestoreNotEvenOfThePreviousVersion() = runBlocking {
+        coins.items.value = (1..20).map { coin("c$it") }
+        val old = openApp()
+        old.backup(TOKEN)
+        drive.age(DriveBackupClient.FILE_NAME, Duration.ofDays(2))
+        coins.items.value += coin("c21")
+        old.backup(TOKEN)
+        for (previous in listOf(false, true)) {
+            val new = otherPhone(FakeCollectionDao())
+            new.restore(TOKEN, usePrevious = previous)
+            assertTrue(new.observeCoinCount().first() >= 20)
+            assertFalse(new.reminds())
+        }
+    }
+
+    /** Chi aveva già un backup prima che esistesse il promemoria: c'è l'istantanea, non il segno. */
+    @Test
+    fun whoAlreadyHadABackupBeforeTheUpdateNeverSeesTheReminder() = runBlocking {
+        coins.items.value = (1..20).map { coin("c$it") }
+        openApp().backup(TOKEN)
+        assertTrue(folder.root.resolve("backup_ever_saved").delete())
+        val updated = openApp()
+        assertFalse(updated.reminds())
+        updated.forgetSnapshot()
+        assertFalse("nemmeno uscendo dall'account", openApp().reminds())
     }
 
     private companion object {

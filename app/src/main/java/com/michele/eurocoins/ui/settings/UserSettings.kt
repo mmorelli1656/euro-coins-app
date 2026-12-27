@@ -35,6 +35,7 @@ class UserSettings(context: Context) {
     private val _showMints = MutableStateFlow(prefs.getBoolean(KEY_SHOW_MINTS, true))
     private val _statsLayout = MutableStateFlow(StatsLayout.decode(prefs.getString(KEY_STATS_LAYOUT, null)))
     private val _setupTour = MutableStateFlow(loadSetupTour(context))
+    private val _backupReminderDismissed = MutableStateFlow(prefs.getBoolean(KEY_BACKUP_REMINDER_DISMISSED, false))
 
     /** true = nasconde monete e card di Andorra, Monaco, San Marino e Città del Vaticano nelle commemorative. */
     val hideCommemorativeMicrostates: StateFlow<Boolean> = _hideCommemorativeMicrostates.asStateFlow()
@@ -182,6 +183,21 @@ class UserSettings(context: Context) {
         _setupTour.value = SetupTour.PENDING
     }
 
+    /** true = il promemoria di backup della Home è stato chiuso con la X: non torna più. */
+    val backupReminderDismissed: StateFlow<Boolean> = _backupReminderDismissed.asStateFlow()
+
+    fun dismissBackupReminder() {
+        prefs.edit().putBoolean(KEY_BACKUP_REMINDER_DISMISSED, true).apply()
+        _backupReminderDismissed.value = true
+    }
+
+    /** Se l'ultima volta il promemoria c'era: la Home lo disegna dal primo fotogramma, senza spostare le schede quando il database risponde. */
+    var backupReminderShown: Boolean
+        get() = prefs.getBoolean(KEY_BACKUP_REMINDER_SHOWN, false)
+        set(value) {
+            if (value != backupReminderShown) prefs.edit().putBoolean(KEY_BACKUP_REMINDER_SHOWN, value).apply()
+        }
+
     // Si decide qui, alla prima lettura delle preferenze, perché il seeding del catalogo (che lascia l'hash) parte dopo;
     // il risultato si salva subito, vedi resolveSetupTour.
     private fun loadSetupTour(context: Context): SetupTour {
@@ -208,6 +224,8 @@ class UserSettings(context: Context) {
         const val KEY_SHOW_MINTS = "show_mints"
         const val KEY_STATS_LAYOUT = "stats_layout"
         const val KEY_SETUP_TOUR = "setup_tour"
+        const val KEY_BACKUP_REMINDER_DISMISSED = "backup_reminder_dismissed"
+        const val KEY_BACKUP_REMINDER_SHOWN = "backup_reminder_shown"
         const val KEY_LAST_SHOWCASE = "last_showcase"
         const val KEY_SHOWCASE_DAY_PREFIX = "showcase_day_"
         const val KEY_LAST_SHOWCASE_REGULAR = "last_showcase_regular"
