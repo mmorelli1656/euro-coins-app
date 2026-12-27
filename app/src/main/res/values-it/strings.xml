@@ -64,7 +64,7 @@
     <string name="quality_no_finish">Senza finitura</string>
     <string name="quality_standard">Standard</string>
     <string name="quality_bu">FDC</string>
-    <string name="quality_proof">Proof</string>
+    <string name="quality_proof">FS</string>
 
     <!-- CollectionStats -->
     <string name="stats_country_series">%1$s, %2$s</string>
@@ -566,7 +566,7 @@
     <string name="tab_finishes">Finiture</string>
 
     <!-- FinishesTab -->
-    <string name="finishes_same_coin">La stessa moneta in FDC e in Proof.</string>
+    <string name="finishes_same_coin">La stessa moneta in FDC e in FS.</string>
     <string name="finishes_blank">Ogni moneta nasce da un tondello, un disco di metallo liscio. Una pressa lo colpisce tra due stampi. La finitura dipende da come si preparano.</string>
     <string name="finishes_made">Com’è fatta</string>
     <string name="finishes_looks">Si riconosce</string>
@@ -591,8 +591,8 @@
     <string name="badge_own_text">Arriva a %1$s monete commemorative.</string>
     <string name="badge_first_bu">Prima FDC</string>
     <string name="badge_first_bu_text">Una moneta in finitura FDC.</string>
-    <string name="badge_first_proof">Prima Proof</string>
-    <string name="badge_first_proof_text">Una moneta in finitura Proof.</string>
+    <string name="badge_first_proof">Prima FS</string>
+    <string name="badge_first_proof_text">Una moneta in finitura FS.</string>
     <string name="badge_joint_text">Completa una delle cinque emissioni comuni, con la moneta di ogni paese.</string>
     <string name="badge_first_country">Primo paese</string>
     <string name="badge_first_country_text">Completa tutte le commemorative di un paese.</string>
@@ -607,7 +607,7 @@
     <string name="badge_big_spender">Spesa grande</string>
     <string name="badge_big_spender_text">Spendi almeno 100 € per la collezione. Il portafoglio lo sa.</string>
     <string name="badge_triple">Tre su tre</string>
-    <string name="badge_triple_text">La stessa moneta in Standard, FDC e Proof. Perché scegliere?</string>
+    <string name="badge_triple_text">La stessa moneta in Standard, FDC e FS. Perché scegliere?</string>
     <string name="badge_pocket">Spiccioli</string>
     <string name="badge_pocket_text">Aggiungi una moneta avuta al valore facciale o meno, come un 2 euro dal resto. Segna 2,00 € o meno.</string>
     <string name="badge_hunter">Caccia a ΕΥΡΩ</string>
