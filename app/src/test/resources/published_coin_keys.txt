@@ -611,3 +611,6 @@ emittente_nazionale|2026|San Marino|450th-anniversary-of-the-death-of-titian
 emittente_nazionale|2026|San Marino|800th-anniversary-of-the-death-of-francis-of-assisi
 emittente_nazionale|2026|Città del Vaticano|magisterium-of-pope-leo-xiv
 emittente_nazionale|2026|Città del Vaticano|400th-anniversary-of-st-peter-s-basilica
+ecb|2026|Monaco|the-duchy-peerage-of-valentinois-a-prestigious-fiefdom-granted-in-1642-by-king-louis-xiii-to-prince-honor-ii-of-monaco
+ecb|2026|Belgio|the-100th-anniversary-of-the-national-railway-company-of-belgium-nmbs-sncb
+ecb|2026|Lituania|lithuania-s-energy-independence

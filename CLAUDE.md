@@ -168,6 +168,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   "Where?" sotto le zecche tedesche (aperto anche senza Pro). La stella greca è di Robin Boitard, CC BY-SA 4.0: **autore, licenza e "ritagliata"
   restano sempre scritti sotto**. Wikimedia rifiuta il nome di rete predefinito: si passa da `CoinCrop`.
 - **Belgio**: le serie restano 3; nella descrizione comune una frase NOSTRA sul 2008 (`belgium_series_note`), e il credito sotto lo dice ("with our note on 2008").
+- **Promemoria di backup** (2026-12-27, `BackupReminder`): riga bassa sopra le schede della Home da 20 monete diverse, se la collezione non è mai
+  stata su Drive (`everSaved`: resta vero uscendo dall'account, lo toglie solo Azzera). La X lo chiude per sempre, "Salva" no.
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
@@ -238,7 +240,7 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 ## Rilascio
 
-- `versionCode` **4** (`app/build.gradle.kts`) è nel test interno di Play: il prossimo .aab deve avere **5 o più**.
+- `versionCode` **5** in `app/build.gradle.kts` (2026-12-27); nel test interno di Play c'è ancora il **4**. Dopo aver caricato il 5, il prossimo .aab deve avere 6 o più.
 - .aab firmato con la chiave di upload (`C:\Users\mik16\EuroCoinsKeys\`, fuori dal repo):
   `./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`.
 - R8 attivo: dopo ogni cambio di regole o dipendenze, provare una release sul telefono (il rischio è il parsing JSON o

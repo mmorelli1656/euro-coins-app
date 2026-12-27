@@ -387,6 +387,9 @@
     <string name="city_hamburg">Amburgo</string>
 
     <!-- BackupSection -->
+    <string name="backup_reminder_title">Collezione senza backup</string>
+    <string name="backup_reminder_text">È solo su questo telefono</string>
+    <string name="backup_reminder_action">Salva</string>
     <string name="backup_now">Salva ora</string>
     <string name="restore">Ripristina</string>
     <string name="backup_auto">Backup automatico</string>

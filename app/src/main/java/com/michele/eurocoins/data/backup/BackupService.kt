@@ -2,8 +2,10 @@ package com.michele.eurocoins.data.backup
 
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CollectionDao
+import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.GoalStore
 import com.michele.eurocoins.data.RegularCollectionDao
+import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.text.str
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -93,6 +95,8 @@ class BackupService(
             // Prima si dimentica il riferimento: se l'app viene chiusa a metà lo stato è "non verificabile", quindi né un "Up to
             // date" falso né un salvataggio automatico di una collezione ripristinata a pezzi.
             snapshots.clear()
+            // Il backup esiste, anche quando si ripristina la versione precedente: niente promemoria nella Home.
+            snapshots.markEverSaved()
             // Un file precedente alla versione 8 non sa niente di note: quelle delle monete che restano non si toccano.
             collectionDao.replaceAll(items, notes = if (file.includesNotes) file.notes.map { it.toCollectionNote() } else null)
             var restored = items.size
@@ -112,9 +116,13 @@ class BackupService(
      * Monete distinte nella collezione locale (quelle che un backup salverebbe): commemorative più
      * tagli di Regular Issues, dove un taglio con più annate conta una volta sola.
      */
-    suspend fun localCoinCount(): Int =
-        collectionDao.getAll().map { it.coinKey }.distinct().size +
-            regularCollectionDao.getAll().map { it.seriesKey to it.taglio }.distinct().size
+    suspend fun localCoinCount(): Int = distinctCoins(collectionDao.getAll(), regularCollectionDao.getAll())
+
+    /** Come [localCoinCount] ma aggiornato a ogni modifica della collezione. */
+    fun observeCoinCount(): Flow<Int> = combine(collectionDao.observeAll(), regularCollectionDao.observeAll(), ::distinctCoins)
+
+    private fun distinctCoins(items: List<CollectionItem>, regularItems: List<RegularCollectionItem>): Int =
+        items.map { it.coinKey }.distinct().size + regularItems.map { it.seriesKey to it.taglio }.distinct().size
 
     /** True se non c'è niente da salvare: il salvataggio automatico non carica mai una collezione vuota. */
     suspend fun isLocalEmpty(): Boolean = collectionDao.getAll().isEmpty() && regularCollectionDao.getAll().isEmpty()
@@ -147,9 +155,10 @@ class BackupService(
     /**
      * Si dimentica l'ultimo backup noto (cambio di account, collezione azzerata): lo stato torna "non verificabile" e il
      * salvataggio automatico si ferma fino al prossimo backup a mano o ripristino. Aspetta un backup in corso, che altrimenti
-     * riscriverebbe l'istantanea subito dopo.
+     * riscriverebbe l'istantanea subito dopo. [newCollection] = "Azzera": vedi [BackupSnapshotStore.clear].
      */
-    suspend fun forgetSnapshot() = withContext(NonCancellable) { mutex.withLock { snapshots.clear() } }
+    suspend fun forgetSnapshot(newCollection: Boolean = false) =
+        withContext(NonCancellable) { mutex.withLock { snapshots.clear(newCollection) } }
 
     /** Data del backup attuale su Drive. */
     suspend fun backupInfo(token: String): BackupInfo = BackupInfo(latest = drive.find(token)?.modifiedTime)

@@ -6,6 +6,8 @@ import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.data.RegularIssueRepository
+import com.michele.eurocoins.data.backup.BackupService
+import com.michele.eurocoins.data.backup.needsBackupReminder
 import com.michele.eurocoins.data.progress
 import com.michele.eurocoins.data.regularProgress
 import com.michele.eurocoins.ui.settings.UserSettings
@@ -45,7 +47,23 @@ class HomeViewModel(
     private val repository: CoinRepository,
     private val regularIssueRepository: RegularIssueRepository,
     private val settings: UserSettings,
+    backupService: BackupService,
+    backupAvailable: Boolean,
 ) : ViewModel() {
+
+    /**
+     * Il promemoria di backup sopra le schede (vedi [needsBackupReminder]). Sempre in ascolto, e non solo a Home visibile:
+     * tornando dalle Impostazioni dopo il primo backup si rivedrebbe per un attimo.
+     */
+    val showBackupReminder: StateFlow<Boolean> = combine(
+        backupService.observeCoinCount(),
+        backupService.snapshots.everSaved,
+        settings.backupReminderDismissed,
+    ) { coins, everSaved, dismissed ->
+        needsBackupReminder(coins, everSaved, dismissed, backupAvailable).also { settings.backupReminderShown = it }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, settings.backupReminderShown)
+
+    fun dismissBackupReminder() = settings.dismissBackupReminder()
 
     /**
      * Ultimo valore mostrato dalla barra "x / y collected" (null = mai mostrata: prossimo avvio

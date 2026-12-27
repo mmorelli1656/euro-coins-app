@@ -313,6 +313,25 @@ seeding di ENTRAMBI i database (`HomeViewModel` chiama `repository.ensureSeeded(
 inserimento se più ViewModel lo chiamano). In alto
 a destra un'icona ingranaggio apre le Impostazioni (unico accesso: la pillola del tema e l'icona profilo non ci sono più).
 
+### Promemoria di backup (2026-12-27)
+
+Chi non apre mai le Impostazioni può avere centinaia di monete solo sul telefono, senza saperlo. Idea della revisione completa,
+approvata dal proprietario; mockup in due versioni, chiaro e scuro.
+
+- **Scelta la riga bassa** ("Collezione senza backup / È solo su questo telefono", pulsante "Salva" e X). Scartata la scheda con
+  titolo, frase e due pulsanti sotto ("Non ora", "Salva"): alta circa il doppio, faceva uscire dallo schermo la seconda scheda. Mai
+  una finestra: interrompe.
+- **Quando** (`needsBackupReminder`): 20 monete diverse, commemorative e ordinarie insieme, senza contare copie, finiture e anni (è il
+  conto di `localCoinCount`, lo stesso del dialogo di sovrascrittura; comprende i microstati nascosti, che nel backup ci vanno).
+- **Chi ha già un backup non lo vede mai.** L'istantanea non bastava: si dimentica anche uscendo dall'account e ripristinando la versione
+  precedente. C'è un segno a parte, `BackupSnapshotStore.everSaved` (file vuoto `backup_ever_saved`), messo da un backup riuscito o da
+  un ripristino. Chi aggiorna l'app con un'istantanea già presente ce l'ha da subito.
+- **Dopo "Azzera" può tornare**, a 20 monete nuove: il backup automatico è fermo, quindi le monete nuove non sono salvate davvero.
+- **"Salva" senza completare** (accesso annullato, rete assente): il promemoria resta. Solo la X lo toglie, per sempre.
+- **Misure**: `HomeStack` misura prima il promemoria e divide il resto tra le due schede. Con schermo stretto o caratteri grandi sparisce
+  la nuvola, i testi vanno a capo e la Home scorre. L'ultimo stato si ricorda (`backup_reminder_shown`): all'apertura le schede non
+  si spostano quando il database risponde.
+
 ### Pillola "Joint" e luce nella Home (2026-12-25)
 
 La pillola "Common issue" sulla card dell'anno era a 9 sp, illeggibile, e scritta più grande copriva l'anno: ora è
@@ -2484,7 +2503,7 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
 Costruire e pubblicare su Google Play. Stato al 2026-10-06. **Il lint NON è stato eseguito**
 (`lint-gradle` non è in cache offline): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 
-- **Versione**: `versionCode = 4`, `versionName = "1.0"` in `app/build.gradle.kts` (4 dal 2026-11-29, pulizia del codice; 3 dal 2026-11-02; il 2 dal 2026-10-08: il telefono di prova ha
+- **Versione**: `versionCode = 5`, `versionName = "1.0"` in `app/build.gradle.kts` (5 dal 2026-12-27; 4 dal 2026-11-29, pulizia del codice; 3 dal 2026-11-02; il 2 dal 2026-10-08: il telefono di prova ha
   l'app con `versionCode` 2, e Android RIFIUTA di installare sopra una versione più bassa — `INSTALL_FAILED_VERSION_DOWNGRADE` — mentre
   disinstallare cancellerebbe la collezione; quindi `main` non deve scendere sotto il numero installato sul telefono). Ogni pacchetto
   caricato su Play deve avere un `versionCode` PIÙ ALTO del precedente (il test interno ha il 1; il pacchetto del test chiuso è il 2, conservato nel tag locale `archive/closed-test-vc2`; la prova da Play è il 3; il 4 (`euro-coins-1.0-vc4.aab`, pulizia del codice) è nel test interno dal 2026-11-29 ed è sul telefono del proprietario, installato da Play). **Il telefono ora ha l'app da Play, firmata da Google: una build locale (debug o release firmata a mano) NON si installa sopra** (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`, e disinstallare cancella la collezione) e `run-as` non funziona (app non debuggable, niente copia del database): le prove sul telefono passano da un nuovo .aab caricato nel test interno.

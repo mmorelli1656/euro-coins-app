@@ -16,7 +16,7 @@ import org.junit.Test
 
 /**
  * Una chiave già arrivata agli utenti non deve sparire mai: la moneta segnata resterebbe orfana, nel database e nei
- * backup su Drive. `published_coin_keys.txt` sono le chiavi del catalogo di `versionCode` 4 (613, di cui 29 del 2026).
+ * backup su Drive. `published_coin_keys.txt` sono le chiavi del catalogo di `versionCode` 5 (616: le 613 del 4, di cui 29 del 2026 con la chiave dell'emittente nazionale, e 3 nuove del 2026).
  * Quando esce un .aab con monete nuove si AGGIUNGONO le loro chiavi, non se ne toglie nessuna. Se questo test fallisce
  * manca una riga in [FROZEN_COIN_KEYS].
  */
@@ -30,7 +30,7 @@ class PublishedCoinKeysTest {
 
     @Test
     fun everyPublishedKeyStillLeadsToExactlyOneCoin() {
-        assertEquals(613, published.toSet().size)
+        assertEquals(616, published.toSet().size)
         val byKey = coins.groupBy { it.stableKey }
         val lost = published.filter { byKey[it]?.size != 1 }
         assertTrue("Chiavi pubblicate senza (o con più di) una moneta:\n" + lost.joinToString("\n"), lost.isEmpty())
