@@ -401,9 +401,10 @@ private fun SizedFinishCard(
     val tight = (isPro && LocalDensity.current.fontScale > 1.1f) || nameRoom(width, isPro, translated, widePrice) < nameWidth
     // Fuori dall'inglese i sottotitoli sono più lunghi ("Fondo specchio"): si stringono solo gli spazi, il prezzo resta largo.
     val snug = tight || translated
-    // Schermo piccolo (320 dp) o piccolo e con caratteri grandi: nemmeno così il nome si leggerebbe ("St"). Data e prezzo vanno
-    // allora in una seconda riga, solo per la finitura spuntata.
-    val stacked = !noFinish && !many && nameRoom(width, isPro, snug = true, compactPrice) < nameWidth * MIN_NAME_SCALE
+    // Schermo piccolo (320 dp) o piccolo e con caratteri grandi: nemmeno così si leggerebbero il nome ("St") o il sottotitolo
+    // ("Fondo specch"). Data e prezzo vanno allora in una seconda riga, solo per la finitura spuntata.
+    val needed = maxOf(nameWidth * MIN_NAME_SCALE, rememberDescriptorWidth() * MIN_DESCRIPTOR_SCALE)
+    val stacked = !noFinish && !many && nameRoom(width, isPro, snug = true, compactPrice) < needed
     // Solo bordo, mai fondo pieno: con la spunta verde già presente, il lilla a tutta card era
     // ridondante ("pesante" secondo l'utente) e competeva con il verde come segnale di stato.
     // Bordo pieno (non più al 40% di opacità) e più spesso (2.5 dp, era 1.5): su fondo bianco un
@@ -533,6 +534,9 @@ private val FinishControlSize = 40.dp
 /** Sotto questa parte della misura piena il nome della finitura non si rimpicciolisce più: la card passa a due righe. */
 private const val MIN_NAME_SCALE = 0.85f
 
+/** Lo stesso per il sottotitolo: è quanto lo riduce al massimo [ShrinkingText] (da 12 a 9 sp), oltre lo taglierebbe. */
+private const val MIN_DESCRIPTOR_SCALE = 0.78f
+
 /** Quanto resta al nome in una card larga [card] con tutto in una riga: tolti margini, casella, tondi, prezzo e spazi. */
 private fun nameRoom(card: Dp, isPro: Boolean, snug: Boolean, price: Dp): Dp {
     val circles = if (isPro) 2 else 1
@@ -547,6 +551,13 @@ private fun rememberFinishNameWidth(): Dp {
     val measurer = rememberTextMeasurer()
     val style = MaterialTheme.typography.bodyLarge
     return with(LocalDensity.current) { CoinQuality.FINISHES.maxOf { measurer.measure(it.label, style, maxLines = 1).size.width }.toDp() }
+}
+
+@Composable
+private fun rememberDescriptorWidth(): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodySmall.copy(letterSpacing = 0.sp)
+    return with(LocalDensity.current) { CoinQuality.FINISHES.maxOf { measurer.measure(it.descriptor, style, maxLines = 1).size.width }.toDp() }
 }
 
 @Composable
@@ -595,7 +606,7 @@ fun PriceField(
     onValueChange: (String) -> Unit,
     enabled: Boolean,
     description: String,
-    /** Più stretto di una cifra (999.99): un prezzo più lungo scorre dentro la pillola. */
+    /** Più stretto di una cifra (999.99): un prezzo più lungo si scrive un po' più piccolo. */
     compact: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -636,7 +647,8 @@ fun PriceField(
         enabled = enabled,
         singleLine = true,
         interactionSource = interactionSource,
-        textStyle = textStyle,
+        // A misura piena "1234,50" non entrava nella pillola stretta e spariva del tutto (2026-12-27).
+        textStyle = if (compact && value.length >= PriceSample.length) textStyle.copy(fontSize = textStyle.fontSize * 0.8f) else textStyle,
         cursorBrush = SolidColor(focusColor),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = Modifier

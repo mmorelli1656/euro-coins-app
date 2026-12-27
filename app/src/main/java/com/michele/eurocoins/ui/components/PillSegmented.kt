@@ -13,9 +13,9 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -183,5 +183,8 @@ fun <T> PillSegmented(
         modifier = modifier,
         weights = weights,
         position = position,
-    ) { index, _ -> Text(label(options[index]), maxLines = 1) }
+    ) { index, _ ->
+        // Su uno schermo piccolo con i caratteri grandi "Commemorative" usciva tagliata: si rimpicciolisce.
+        ShrinkingText(label(options[index]), style = LocalTextStyle.current.copy(color = LocalContentColor.current))
+    }
 }

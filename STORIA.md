@@ -3623,6 +3623,12 @@ Una chat ha riletto tutta l'app prima del .aab e il proprietario ha chiesto di c
 - **Spesa per anno**: la cifra intera sopra ogni colonna; con molti anni scorre di lato, partendo dai più recenti.
 - **Privacy**: l'informativa diceva che le foto si caricano "quando servono", ma dal 2026-12-26 si scaricano tutte in anticipo. Si
   pubblica da sola con il push di `main`.
+- **Provato sul telefono** con una copia a parte: riapertura dopo la chiusura di Android (commemorative e ordinarie, anche R8), doppio
+  "indietro", ricerca, pannello a 320, 360 e 375 dp con caratteri 1.0 e 1.3, bozza salva al cambio di tema e caratteri, Statistics,
+  Storia, Home. Le prove hanno trovato altri cinque difetti, corretti: lettere delle zecche a metà a 320 dp, prezzo di quattro cifre
+  invisibile con i caratteri grandi, "Fondo specch", titoli degli elenchi ancora su una riga (Android ingrandisce meno le misure
+  grandi: l'altezza si calcola con `fontScale`, non convertendo gli sp) e "Commemorative" tagliato nei selettori.
+- **Noto**: se Android chiude l'app mentre si guarda una moneta, tornando indietro l'elenco riparte dall'inizio.
 - **Da provare dal vero**: l'account scelto per Drive e il blocco del backup (servono login veri), la tastiera su Android 8-10, TalkBack.
 
 ## Backlog e decisioni aperte
