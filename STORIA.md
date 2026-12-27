@@ -2619,6 +2619,26 @@ quella di upload né con quella di debug:
 - **Passo 4 (da fare)**: provare login e backup da un'app installata da Play, dopo qualche ora dall'attivazione del client. Non verificato finora.
 - Nota: `keytool` su questa macchina (lingua italiana) fallisce con `MissingFormatArgumentException`: aggiungere `-J-Duser.language=en`.
 
+### Versione 5 nel test interno (2026-12-27)
+
+- **Push e informativa**: `main` pushato (da46301) prima del caricamento, così l'informativa online non parlava più di pubblicità quando il
+  .aab senza annunci è arrivato su Play.
+- **Errori di Play Console al caricamento**: (1) la dichiarazione "ID pubblicità" era rimasta a "Sì" e bloccava la release: messa a "No",
+  con "la mia app non contiene annunci"; (2) "25 dispositivi non più supportati" (18 auto, 6 tablet, 1 TV): `screenOrientation="portrait"`
+  rende obbligatoria `android.hardware.screen.portrait`. Ignorato per il test interno, si corregge nel manifest della prossima versione;
+  (3) i soliti simboli di debug del codice nativo, innocuo.
+- **Sicurezza dei dati**: diceva "nessun dato raccolto". Per Google raccogliere vuol dire far uscire dati dal telefono, e la guida non
+  chiarisce se il Drive dell'utente sia escluso: scelta la strada prudente. Dichiarati indirizzo email (funzioni dell'app, gestione
+  dell'account) e altri contenuti generati dagli utenti (funzioni dell'app), facoltativi, non temporanei, non condivisi, cifrati in transito,
+  eliminabili con le istruzioni dell'informativa. Nessun account creato nell'app; si entra con un account Google esistente.
+- **Stato di commerciante**: Google lo chiede a tutti entro il 1 febbraio 2027 (answer/17594752). Lo dichiara il proprietario e si può cambiare;
+  un commerciante con account personale ha indirizzo e telefono pubblici. Da rivedere prima di vendere il Pro al pubblico.
+- **Passaggio dall'app locale a quella di Play**: backup su Drive riletto dalla finestra "Ripristina" ("La collezione è già uguale a questo
+  backup"), CSV e apk di riserva in `EuroCoins-release\csv-backup-2026-12-27`, poi disinstallata con il sì del proprietario. Play ha dato prima la
+  versione 4 e un minuto dopo l'aggiornamento alla 5: **controllare `versionCode` prima di ripristinare**, la 4 non legge un backup della 5.
+- **Provato con la firma di Play**: percorso di benvenuto, accesso Google, ripristino (300 voci, stessi numeri in Home e Statistics), nuovo
+  backup, Pro riconosciuto senza ricomprarlo, italiano e inglese; nessun crash. Non provati un acquisto nuovo e il backup automatico.
+
 ### Stato della pubblicazione (aggiornato il 2026-10-07)
 
 **Fatto**

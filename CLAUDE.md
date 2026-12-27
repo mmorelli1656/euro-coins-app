@@ -62,13 +62,14 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   grep mCurrentFocus` deve contenere `com.michele.eurocoins`, altrimenti fermarsi. Uno screenshot di un'altra app si
   cancella e non si descrive.
 - **Timeout dello schermo**: a inizio sessione portarlo a 30 minuti (`settings put system screen_off_timeout 1800000`); se
-  torna corto a metà sessione, riallungarlo subito. **Valore di partenza: `60000`** (letto il 2026-12-23; il
-  2026-12-20 era `30000`): si rimette SOLO quando il proprietario dice che la sessione è finita. Uno schermo bloccato lo sblocca lui.
+  torna corto a metà sessione, riallungarlo subito. **Valore di partenza: `30000`** (letto il
+  2026-12-27): si rimette SOLO quando il proprietario dice che la sessione è finita. Uno schermo bloccato lo sblocca lui.
+- **Sul telefono c'è l'app di Google Play** (dal 2026-12-27, versione 5): una build locale NON si installa più sopra (firma diversa,
+  `INSTALL_FAILED_UPDATE_INCOMPATIBLE`) e `run-as` non funziona. Le prove si fanno con una **copia a parte** (altro `applicationId`, nome
+  "Euro Coins TEST"), da togliere alla fine; l'app vera si aggiorna solo da Play con un nuovo .aab. Nella copia non funziona l'accesso Google.
 - **Mai disinstallare l'app** (cancella la collezione vera) senza un backup Drive appena fatto e il sì del proprietario.
-  Una build con firma diversa da quella installata non si installa sopra (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`): un'app
-  arrivata da Play non si aggiorna con una build locale.
 - Screenshot: `screencap -p /sdcard/s.png` + `adb pull` (non `exec-out`: corrompe il PNG), poi cancellarlo dal telefono.
-- Tema dell'app per le prove: `run-as com.michele.eurocoins` e `shared_prefs/theme.xml` (`<string name="mode">LIGHT</string>`;
+- Tema per le prove, nella copia (se è una build di debug): `run-as <applicationId della copia>` e `shared_prefs/theme.xml` (`<string name="mode">LIGHT</string>`;
   cancellarlo = System). Font: `settings put system font_scale 1.3`, poi rimettere `1.0`.
 - Prima di aggiungere monete di prova spegnere "Back up automatically" nelle Impostazioni: uscendo dall'app finirebbero nel
   backup vero su Drive. Riaccenderlo dopo averle tolte.
@@ -240,16 +241,19 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 ## Rilascio
 
-- `versionCode` **5** in `app/build.gradle.kts` (2026-12-27); nel test interno di Play c'è ancora il **4**. Dopo aver caricato il 5, il prossimo .aab deve avere 6 o più.
+- `versionCode` **5** nel test interno di Play dal 2026-12-27: il prossimo .aab deve avere **6 o più**. I .aab stanno in
+  `C:\Users\mik16\EuroCoins-release\`.
 - .aab firmato con la chiave di upload (`C:\Users\mik16\EuroCoinsKeys\`, fuori dal repo):
   `./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`.
 - R8 attivo: dopo ogni cambio di regole o dipendenze, provare una release sul telefono (il rischio è il parsing JSON o
   Room rotto in silenzio). `allowBackup="false"`: l'unico ripristino è il backup su Drive.
-- **Fuori dal repo, da fare**: in Play Console dichiarare "nessun annuncio" e aggiornare la sicurezza dei dati (nessun ID
-  pubblicità) prima del prossimo .aab; l'app AdMob si può eliminare. La privacy policy aggiornata (`docs/privacy/`, GitHub
-  Pages) va pubblicata insieme a un .aab senza annunci.
-- Login Google e backup da un'app installata da Play: client OAuth e schermata di consenso pronti, prova vera non ancora
-  fatta (STORIA.md § Checklist OAuth).
+- **Play Console** (2026-12-27): dichiarati niente annunci, niente ID pubblicità, sicurezza dei dati (email e contenuti dell'utente per il
+  backup, facoltativi, non condivisi) e stato di commerciante (lo sceglie il proprietario). Se l'app manda fuori dati nuovi si aggiornano
+  quella scheda E `docs/privacy/`. L'app AdMob si può eliminare. Le modifiche NON sono inviate alla revisione: si fa con il test chiuso, solo se lo chiede.
+- L'informativa (`docs/privacy/`, GitHub Pages) si pubblica da sola a ogni push di `main`: pushare insieme al .aab che descrive.
+- **Provati dall'app di Play** (2026-12-27): aggiornamento da 4 a 5, accesso Google, ripristino, backup, Pro già acquistato, cambio di lingua.
+- **Nel prossimo .aab**: `<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />` nel manifest; il blocco
+  in verticale ha tolto dai supportati 25 dispositivi (18 auto, 6 tablet, 1 TV; nessun telefono).
 - Produzione bloccata dal test chiuso (12 tester per 14 giorni): sospeso dal proprietario, riprendere solo se lo chiede.
 
 ## Chat di coordinamento ("master", dal 2026-12-23)
@@ -264,10 +268,10 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **La memoria è nei file, non nelle chat**: una decisione che conta va in CLAUDE.md, STORIA.md o in un commit prima di
   chiudere la chat. Se la master diventa pesante se ne apre un'altra, che riparte da qui.
 
-## Stato dei lavori (al 2026-12-26)
+## Stato dei lavori (al 2026-12-27)
 
 - **Rami**: il 2026-12-26 `ad-free`, `csv-export`, `simple-mode` e `palette` sono stati uniti a `main` e cancellati.
-  **`main` non è pushato**: il push pubblica anche la privacy policy (GitHub Pages), va fatto insieme al .aab senza annunci.
+  **`main` è stato pushato il 2026-12-27** (da46301), con la nuova informativa sulla privacy. Nessun ramo di lavoro aperto.
 - **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
   (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
   (consigliata) o un pulsante nell'angolo.
@@ -287,27 +291,27 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Testo che non ci sta** (2026-12-26): in uno spazio fisso si usa `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Nel pannello della
   collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto e visto sul telefono (1.0 e 1.3). Mai aggiungergli `TextOverflow.Ellipsis`: rimpicciolisce tutto.
 - **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): crash alla riapertura, backup tra due
-  telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne account e backup su Drive, tastiera
+  telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne il blocco tra due telefoni, la tastiera
   su Android 8-10 e TalkBack dal vivo. Racconto in STORIA.md § Correzioni dalla revisione.
 - **Promemoria di backup e versione 5** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): installata sul suo telefono; provato con una copia a parte (R8, tema chiaro e scuro,
-  italiano e inglese, 320 dp, font 1.3). Non provato con un backup vero su Drive. STORIA.md § Promemoria di backup.
+  italiano e inglese, 320 dp, font 1.3). STORIA.md § Promemoria di backup.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
 - **App in italiano** (2026-12-26, unita a `main`): interfaccia, widget, testi BCE, ricerca nelle due lingue, voce "Lingua"
   (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
-  widget nelle due lingue, il file CSV salvato, TalkBack e la scelta della lingua nell'app installata da Play. Fuori dal
-  repo restano in inglese la scheda di Google Play e la privacy policy: da tradurre a parte.
+  widget nelle due lingue e TalkBack. La privacy policy è già nelle due lingue; resta in inglese la scheda di Google Play.
 - **Foto del Vaticano dal CFN e titolo di Lussemburgo 2023** (2026-12-26, unito a `main`, provato sul
   telefono). Le Regular restano 328: le 8 righe c'erano già senza foto.
 - **Dati da correggere** (visti traducendo): sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
 - **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
   prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
   con i colori del telefono; widget a posto dopo il riavvio. Collezione identica prima e dopo.
-- **Non provato**: backup e ripristino su Drive (il proprietario non ha voluto toccare il backup vero: farlo dall'app
-  installata da Play), TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non
-  compare: in quel caso si toglie il link `miuiEditUri`).
-- **Noto, non toccato**: la finestra di Reset conta le Regular per serie e taglio, la Home per riga: i numeri differiscono.
+- **Non provato**: un acquisto nuovo del Pro (l'account del proprietario l'ha già), il backup automatico dall'app di Play, due telefoni con lo
+  stesso account, TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non compare: in quel caso si
+  toglie il link `miuiEditUri`).
+- **Noto, non toccato**: le finestre di Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga: i numeri
+  differiscono (286 e 290 per la stessa collezione) e non manca niente.
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026 e i testi italiani (`italian-texts`,
   unito lì il 2026-12-26), non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
@@ -318,5 +322,5 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
   (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
-- **Poi, in ordine**: .aab con `versionCode` 5 nel test interno e push di `main`, dichiarazioni in Play Console, prova di
-  login, backup, ripristino e Pro dall'app installata da Play.
+- **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
+  italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati.
