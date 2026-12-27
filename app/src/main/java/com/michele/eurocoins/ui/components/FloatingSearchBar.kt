@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -319,7 +321,8 @@ fun FloatingSearchBar(
                             .padding(start = 8.dp)
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onPrimary),
+                            .background(MaterialTheme.colorScheme.onPrimary)
+                            .semantics { contentDescription = str(R.string.filter_on) },
                     )
                 }
             }

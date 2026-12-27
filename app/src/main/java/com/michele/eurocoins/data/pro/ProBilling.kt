@@ -114,7 +114,11 @@ class ProBilling(context: Context) {
             when (result.responseCode) {
                 BillingClient.BillingResponseCode.OK -> _state.update { it.copy(busy = false) }
                 BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED -> sync(userInitiated = true)
-                else -> fail(UNAVAILABLE)
+                else -> {
+                    // I dettagli del prodotto scadono: al prossimo tentativo si richiedono a Play, o fallirebbe sempre.
+                    productDetails = null
+                    fail(UNAVAILABLE)
+                }
             }
         }
     }

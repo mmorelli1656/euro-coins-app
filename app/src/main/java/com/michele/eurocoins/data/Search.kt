@@ -14,11 +14,15 @@ internal fun String.forSearch(): String =
 /**
  * Le commemorative trovate da [query]: paese, titolo e anno, in inglese e in italiano qualunque sia la lingua dell'app
  * (chi legge in italiano può cercare "Germany" o il titolo inglese visto altrove, e viceversa).
+ *
+ * Parola per parola, come nelle Regular: "Germania 2024" trova le tedesche del 2024, e lo spazio che la tastiera aggiunge
+ * dopo un suggerimento non conta.
  */
 internal fun Coin.matchesQuery(query: String): Boolean {
-    val q = query.forSearch()
-    return (countrySearchNames(paese) + zeccaRaw + tema + CoinTexts.titlesOf(this)).any { it.forSearch().contains(q) } ||
-        anno.toString().contains(query)
+    val words = query.forSearch().split(' ', '\u00A0').filter { it.isNotEmpty() }
+    if (words.isEmpty()) return true
+    val texts = (countrySearchNames(paese) + zeccaRaw + tema + CoinTexts.titlesOf(this)).map { it.forSearch() } + anno.toString()
+    return words.all { word -> texts.any { it.contains(word) } }
 }
 
 /** La serie della riga come la si cerca: "Series 2" e "Serie 2", e il periodo. */

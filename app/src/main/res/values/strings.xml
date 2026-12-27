@@ -20,7 +20,7 @@
         <item quantity="other">%1$s to go.</item>
     </plurals>
     <plurals name="badge_own_coins">
-        <item quantity="one">You own %1$s coins.</item>
+        <item quantity="one">You own %1$s coin.</item>
         <item quantity="other">You own %1$s coins.</item>
     </plurals>
     <plurals name="badge_own_commemorative">
@@ -151,6 +151,12 @@
     <string name="error_drive_consent">Google Drive authorization needs consent but gave no way to ask.</string>
     <string name="error_drive_token">Google Drive did not return an access token.</string>
     <string name="error_drive_denied">Google Drive access was not granted.</string>
+
+    <!-- DriveBackupClient -->
+    <string name="error_drive_expired">Google Drive asks you to sign in again. Try again.</string>
+    <string name="error_drive_refused">Google Drive refused access. Check the permissions of this app.</string>
+    <string name="error_drive_unavailable">Google Drive is unavailable right now. Try again later.</string>
+    <string name="error_backup_other_phone">Google Drive has a backup from another phone. Restore it, or tap Back up now to replace it.</string>
 
     <!-- ProBilling -->
     <string name="pro_restored">Purchase restored. Thank you!</string>
@@ -682,7 +688,7 @@
     <string name="finish_share">%1$s%% of your %2$s</string>
     <string name="none_yet">None yet</string>
     <string name="based_on_some">Based on %1$s of %2$s items with a price.</string>
-    <string name="based_on_all">Based on all %1$s items.</string>
+    <string name="based_on_all">All items have a price (%1$s).</string>
     <string name="total_spent">Total spent</string>
     <string name="average_item">Average per item</string>
     <string name="per_year">Per year, from %1$s items with a price and a date.</string>
@@ -728,6 +734,13 @@
     <string name="pro_more">Statistics and more</string>
     <string name="active">Active</string>
     <string name="restore_pro">Restore Pro</string>
+    <string name="about">About</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_anchor">#en</string>
+    <string name="licenses">Open source licenses</string>
+    <string name="app_version">Version %1$s (%2$s)</string>
+    <string name="opens_website">Opens a website</string>
+    <string name="filter_on">Filters on</string>
     <string name="reset_collection">Reset collection</string>
     <plurals name="reset_count">
         <item quantity="one">Removes %1$s coin from this device</item>

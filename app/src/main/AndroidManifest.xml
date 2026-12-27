@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Le foto si scaricano in anticipo solo con una rete non a consumo (PhotoDownloader). Prima arrivava da una libreria. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
         android:name=".EuroCoinsApplication"
@@ -11,9 +13,14 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.EuroCoins">
+        <!-- Solo in verticale (2026-12-27): in orizzontale si vedevano due righe. I tablet ignorano il blocco.
+             configChanges: girando un tablet, o cambiando tema e caratteri del telefono, la schermata non riparte da capo e il
+             pannello della collezione aperto non perde ciò che si sta scrivendo. Compose si ridisegna da solo. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode"
             android:exported="true"
+            android:screenOrientation="portrait"
             android:windowSoftInputMode="adjustNothing"
             android:launchMode="singleTop"
             android:theme="@style/Theme.EuroCoins">

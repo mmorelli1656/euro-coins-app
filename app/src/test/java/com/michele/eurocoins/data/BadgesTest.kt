@@ -77,6 +77,16 @@ class BadgesTest : WithTexts() {
     }
 
     @Test
+    fun noFinishIsNotAThirdFinish() {
+        val coin = coins.first { it.paese == "Germania" }
+        val two = listOf(item(coin, CoinQuality.NO_FINISH), item(coin, CoinQuality.BU), item(coin, CoinQuality.PROOF))
+        val b = badges(two).getValue(BadgeId.TRIPLE_THREAT)
+        assertFalse(b.earned)
+        assertEquals(2, b.progress)
+        assertTrue(badges(two + item(coin, CoinQuality.STANDARD)).getValue(BadgeId.TRIPLE_THREAT).earned)
+    }
+
+    @Test
     fun theClosestCountryDrivesTheFirstCountryBadgeBeforeAnyIsComplete() {
         val country = coins.groupBy { it.paese }.minByOrNull { it.value.size }!!
         val b = badges(country.value.dropLast(1).map { item(it) }).getValue(BadgeId.FIRST_COUNTRY)

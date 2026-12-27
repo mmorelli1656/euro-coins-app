@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.navigation
 
+import com.michele.eurocoins.ui.settings.LicensesScreen
 import com.michele.eurocoins.ui.insights.DuplicatesScreen
 import android.net.Uri
 import androidx.compose.animation.core.CubicBezierEasing
@@ -11,9 +12,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -70,6 +73,7 @@ private const val ROUTE_INSIGHTS = "insights"
 private const val ROUTE_STATISTICS = "statistics"
 private const val ROUTE_DUPLICATES = "statistics/duplicates"
 private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
+private const val ROUTE_LICENSES = "licenses"
 // `missing` (facoltativo, falso se manca): la lista si apre già filtrata su "Missing".
 // `quality` (facoltativo): la lista parte su "Owned" in quella finitura (nome di `CoinQuality`).
 // `owned` (facoltativo): la lista parte su "Owned", in qualunque finitura.
@@ -122,9 +126,15 @@ fun EuroCoinsNavHost(
     onWidgetRequestHandled: () -> Unit = {},
 ) {
     // Elenco ordinato della lista da cui si apre un dettaglio (per scorrere tra le monete): vedi CoinPagerSession.
-    val pagerSession: CoinPagerSession = viewModel()
+    val pagerSession: CoinPagerSession = viewModel(factory = viewModelFactory { initializer { CoinPagerSession(createSavedStateHandle()) } })
     // Lo stesso per Regular Issues: le righe (taglio di una serie) della lista da cui si apre il dettaglio.
-    val regularPagerSession: RegularPagerSession = viewModel()
+    val regularPagerSession: RegularPagerSession = viewModel(factory = viewModelFactory { initializer { RegularPagerSession(createSavedStateHandle()) } })
+
+    // "Indietro" della schermata [from], che torna indietro solo se è ancora quella mostrata: con due tocchi rapidi il secondo
+    // arriva alla schermata che sta sfumando, e senza il controllo chiudeva anche quella sotto (dalla Home: schermo vuoto).
+    fun back(from: NavBackStackEntry): () -> Unit = {
+        if (navController.currentBackStackEntry?.id == from.id) navController.popBackStack()
+    }
 
     fun openDetail(id: Long) = navController.navigate("detail/$id")
 
@@ -187,7 +197,7 @@ fun EuroCoinsNavHost(
                 factory = viewModelFactory { initializer { BackupViewModel(backupService, accountManager, autoBackup) } },
             )
             val settingsViewModel: SettingsViewModel = viewModel(
-                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference) } },
+                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference, backupService) } },
             )
             SettingsScreen(
                 settingsViewModel = settingsViewModel,
@@ -195,13 +205,14 @@ fun EuroCoinsNavHost(
                 billing = billing,
                 tour = tour,
                 onCatalogsClick = { navController.navigate(ROUTE_SETTINGS_CATALOGS) },
-                onBack = { navController.popBackStack() },
+                onLicensesClick = { navController.navigate(ROUTE_LICENSES) },
+                onBack = back(backStackEntry),
             )
         }
-        composable(ROUTE_INSIGHTS) {
-            InsightsScreen(onBack = { navController.popBackStack() })
+        composable(ROUTE_INSIGHTS) { backStackEntry ->
+            InsightsScreen(onBack = back(backStackEntry))
         }
-        composable(ROUTE_STATISTICS) {
+        composable(ROUTE_STATISTICS) { backStackEntry ->
             val viewModel: StatisticsViewModel = viewModel(
                 factory = viewModelFactory { initializer { StatisticsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
             )
@@ -243,28 +254,29 @@ fun EuroCoinsNavHost(
                         }
                     }
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
-        composable(ROUTE_DUPLICATES) {
+        composable(ROUTE_DUPLICATES) { backStackEntry ->
             val viewModel: StatisticsViewModel = viewModel(
                 factory = viewModelFactory { initializer { StatisticsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
             )
-            DuplicatesScreen(viewModel = viewModel, onOpen = openSpent, onBack = { navController.popBackStack() })
+            DuplicatesScreen(viewModel = viewModel, onOpen = openSpent, onBack = back(backStackEntry))
         }
-        composable(ROUTE_SETTINGS_CATALOGS) {
+        composable(ROUTE_SETTINGS_CATALOGS) { backStackEntry ->
             val settingsViewModel: SettingsViewModel = viewModel(
                 key = "settings-catalogs",
-                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference) } },
+                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference, backupService) } },
             )
             val proState by billing.state.collectAsState()
             CatalogSettingsScreen(
                 settingsViewModel = settingsViewModel,
                 isPro = proState.isPro,
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
-        composable(ROUTE_BROWSE) {
+        composable(ROUTE_LICENSES) { backStackEntry -> LicensesScreen(onBack = back(backStackEntry)) }
+        composable(ROUTE_BROWSE) { backStackEntry ->
             val browseViewModel: BrowseViewModel = viewModel(
                 factory = viewModelFactory { initializer { BrowseViewModel(repository, userSettings.defaultTab.value) } },
             )
@@ -285,7 +297,7 @@ fun EuroCoinsNavHost(
                     pagerSession.open(allCoinsViewModel)
                     openDetail(id)
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
         composable(
@@ -322,7 +334,7 @@ fun EuroCoinsNavHost(
                     pagerSession.open(viewModel)
                     openDetail(id)
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
         composable(
@@ -343,7 +355,7 @@ fun EuroCoinsNavHost(
                 onPageShown = { id ->
                     pagerSession.onPageShown(id)
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
         composable(
@@ -372,7 +384,7 @@ fun EuroCoinsNavHost(
                         "regular-issues/${Uri.encode(series.paese)}/${series.ordineCronologico}/${Uri.encode(taglio)}",
                     )
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
         composable(
@@ -404,7 +416,7 @@ fun EuroCoinsNavHost(
                         "regular-issues/${Uri.encode(series.paese)}/${series.ordineCronologico}/${Uri.encode(taglio)}",
                     )
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
         composable(
@@ -437,7 +449,7 @@ fun EuroCoinsNavHost(
                         "regular-issues/${Uri.encode(paese)}/${series.ordineCronologico}/${Uri.encode(taglio)}",
                     )
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
         composable(
@@ -467,7 +479,7 @@ fun EuroCoinsNavHost(
                 onPageShown = { page ->
                     regularPagerSession.onPageShown(page)
                 },
-                onBack = { navController.popBackStack() },
+                onBack = back(backStackEntry),
             )
         }
     }

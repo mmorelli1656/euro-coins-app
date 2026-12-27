@@ -1,5 +1,12 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.contentDescription
+import com.michele.eurocoins.text.formatWholeEuro
+import com.michele.eurocoins.ui.components.ShrinkingText
 import androidx.compose.ui.semantics.Role
 import com.michele.eurocoins.ui.components.TapSignSize
 import com.michele.eurocoins.ui.components.ExpandArrow
@@ -323,6 +330,13 @@ internal fun StatBar(fraction: Float, modifier: Modifier = Modifier) {
     }
 }
 
+/** Un nome a sinistra e il suo numero a destra; se non ci stanno (caratteri grandi) il numero va sotto, intero. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NameAndValue(modifier: Modifier, content: @Composable () -> Unit) {
+    FlowRow(modifier = modifier, horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) { content() }
+}
+
 private fun percent(p: Progress): String = String.format(Texts.locale, "%.1f%%", p.fraction * 100)
 
 @Composable
@@ -373,13 +387,15 @@ private fun CatalogRow(name: String, progress: Progress, onOpen: () -> Unit) {
             .padding(top = 8.dp, bottom = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            // Conteggio e percentuale pesano uguale, separati dal puntino come nel totale qui sopra (scelta del proprietario).
-            Text(
-                text = "${progress.owned} / ${progress.total} · ${percent(progress)}",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NameAndValue(modifier = Modifier.weight(1f)) {
+                Text(name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, modifier = Modifier.padding(end = 8.dp))
+                // Conteggio e percentuale pesano uguale, separati dal puntino come nel totale qui sopra (scelta del proprietario).
+                Text(
+                    text = "${progress.owned} / ${progress.total} · ${percent(progress)}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Box(modifier = Modifier.size(TapSignSize)) {
                 if (enabled) OpensArrow()
             }
@@ -510,8 +526,12 @@ private fun ProgressRow(item: ProgressItem) {
     ) {
         item.lead?.invoke()
         Column(modifier = Modifier.weight(1f)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            NameAndValue(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(end = 8.dp),
+                ) {
                     Text(item.title, style = MaterialTheme.typography.bodyMedium)
                     if (item.joint) CommonIssuePill()
                 }
@@ -589,8 +609,8 @@ private fun FinishRow(quality: CoinQuality, count: Int, ownedCoins: Int, onFinis
             modifier = Modifier.width(48.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(quality.label, style = MaterialTheme.typography.bodyMedium)
+            NameAndValue(modifier = Modifier.fillMaxWidth()) {
+                Text(quality.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 8.dp))
                 Hint(if (enabled) str(R.string.finish_share, String.format(Texts.locale, "%.0f", share * 100), ownedCoins) else str(R.string.none_yet))
             }
             StatBar(share, Modifier.padding(top = 4.dp))
@@ -626,25 +646,47 @@ private fun SpendingCard(s: SpendingStats, onSpentItem: (SpentTarget) -> Unit) {
         MostExpensive(s.ranking, onSpentItem)
         if (s.byYear.size >= 2) {
             Hint(str(R.string.per_year, s.itemsInYears), Modifier.padding(top = 14.dp))
-            val max = s.byYear.maxOf { it.second }.coerceAtLeast(1L)
-            Row(
-                modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                s.byYear.forEach { (year, cents) ->
-                    Column(modifier = Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(modifier = Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .fillMaxHeight((cents.toFloat() / max).coerceIn(0.02f, 1f))
-                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                    .background(MaterialTheme.colorScheme.primary),
-                            )
-                        }
-                        // L'anno sotto la sua colonna: con molti anni un elenco a parte non starebbe allineato.
-                        Hint(year.toString(), Modifier.padding(top = 4.dp))
-                    }
+            SpendingByYear(s.byYear)
+        }
+    }
+}
+
+/** Quanto è larga almeno una colonna di [SpendingByYear]: ci stanno "€1235" e l'anno. */
+private val YEAR_BAR_MIN = 44.dp
+private val YEAR_BAR_GAP = 6.dp
+private val YEAR_BAR_MAX = 90.dp
+
+/**
+ * Una colonna per anno, con sopra quanto si è speso (euro interi, che ci stanno sempre; TalkBack legge anche i centesimi) e
+ * sotto l'anno. Con pochi anni riempiono la card; con molti scorrono di lato, partendo dai più recenti.
+ */
+@Composable
+private fun SpendingByYear(byYear: List<Pair<Int, Long>>) {
+    val max = byYear.maxOf { it.second }.coerceAtLeast(1L)
+    val small = MaterialTheme.typography.bodySmall
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(top = 10.dp)) {
+        val fair = (maxWidth - YEAR_BAR_GAP * (byYear.size - 1)) / byYear.size
+        val barWidth = maxOf(fair, YEAR_BAR_MIN)
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState(initial = Int.MAX_VALUE)),
+            horizontalArrangement = Arrangement.spacedBy(YEAR_BAR_GAP),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            byYear.forEach { (year, cents) ->
+                Column(
+                    modifier = Modifier.width(barWidth).clearAndSetSemantics { contentDescription = "$year, ${euro(cents)}" },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    ShrinkingText(formatWholeEuro(cents), style = small.copy(color = MaterialTheme.colorScheme.onSurface))
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .fillMaxWidth()
+                            .height(YEAR_BAR_MAX * (cents.toFloat() / max).coerceIn(0.02f, 1f))
+                            .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
+                            .background(MaterialTheme.colorScheme.primary),
+                    )
+                    Hint(year.toString(), Modifier.padding(top = 4.dp))
                 }
             }
         }

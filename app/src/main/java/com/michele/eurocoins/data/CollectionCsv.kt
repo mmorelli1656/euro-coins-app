@@ -87,8 +87,8 @@ internal fun collectionCsvRows(
                     csvPrice(copy.priceCents, format),
                     csvDay(copy.purchasedOn),
                     csvAdded(item.addedAt, zone),
-                    copy.note,
-                    notes[item.coinKey].orEmpty(),
+                    csvNote(copy.note),
+                    csvNote(notes[item.coinKey].orEmpty()),
                 ))
             }
         }
@@ -121,8 +121,8 @@ internal fun collectionCsvRows(
                 csvPrice(copy.priceCents, format),
                 csvDay(copy.purchasedOn),
                 csvAdded(item.addedAt, zone),
-                copy.note,
-                regularNotes.firstOrNull { item.hasNote(it) }?.note.orEmpty(),
+                csvNote(copy.note),
+                csvNote(regularNotes.firstOrNull { item.hasNote(it) }?.note.orEmpty()),
             ))
         }
     }.sortedWith(
@@ -158,6 +158,12 @@ internal fun collectionCsvFileName(today: LocalDate): String = str(R.string.csv_
 /** Virgolette solo dove servono (separatore, virgolette, a capo), raddoppiando quelle interne. */
 internal fun csvCell(value: String, separator: Char = ','): String =
     if (value.any { it == separator || it == '"' || it == '\n' || it == '\r' }) "\"" + value.replace("\"", "\"\"") + "\"" else value
+
+/**
+ * Una nota scritta a mano: se comincia come una formula ("=", "+", "-", "@") Excel la calcolerebbe, e mostrerebbe un errore al
+ * posto del testo. L'apostrofo davanti è il modo di Excel per dire "è testo".
+ */
+internal fun csvNote(note: String): String = if (note.firstOrNull() in setOf('=', '+', '-', '@')) "'$note" else note
 
 private fun csvPrice(cents: Int?, format: CsvFormat): String =
     if (cents == null || cents <= 0) "" else String.format(Locale.ROOT, "%d%c%02d", cents / 100, format.decimal, cents % 100)

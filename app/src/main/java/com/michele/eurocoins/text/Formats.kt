@@ -11,6 +11,12 @@ fun formatEuro(cents: Long): String {
     return if (Texts.isItalian) "$amount\u00A0€" else "€$amount"
 }
 
+/** Una somma arrotondata all'euro, dove i centesimi non ci stanno: "€13" in inglese, "13 €" in italiano. */
+fun formatWholeEuro(cents: Long): String {
+    val amount = (cents + 50) / 100
+    return if (Texts.isItalian) "$amount\u00A0€" else "€$amount"
+}
+
 /** Un numero d'ordine: "12th" e "21st" in inglese, "12°" in italiano. */
 fun ordinal(number: Int): String {
     if (Texts.isItalian) return "$number°"

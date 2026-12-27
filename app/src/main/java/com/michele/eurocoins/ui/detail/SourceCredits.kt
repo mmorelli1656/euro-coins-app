@@ -1,7 +1,6 @@
 package com.michele.eurocoins.ui.detail
 
-import android.content.Intent
-import android.net.Uri
+import com.michele.eurocoins.ui.components.openWebPage
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,7 +64,7 @@ fun SourceCredits(sources: List<SourceItem>, licenseLine: String?) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = if (url != null) {
-                            Modifier.clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
+                            Modifier.clickable { context.openWebPage(url) }
                         } else {
                             Modifier
                         },

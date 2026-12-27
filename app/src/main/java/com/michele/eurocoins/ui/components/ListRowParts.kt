@@ -12,7 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 /*
  * Parti comuni alle righe degli elenchi: `CoinRow` (commemorative) e `RegularCoinRow` (Regular Issues) hanno
@@ -20,8 +23,13 @@ import androidx.compose.ui.unit.dp
  * composable: stanno qui perché non possano divergere.
  */
 
-/** Altezza FISSA della card di una riga: miniatura ([ListThumbnailSize]) + 2 dp di margine sopra e sotto + 6 dp di respiro. */
-val ListRowHeight = 80.dp
+/**
+ * Altezza FISSA della card di una riga: miniatura ([ListThumbnailSize]) + 2 dp di margine sopra e sotto + 6 dp di respiro. Con i
+ * caratteri grandi cresce quanto basta a una riga piccola (16 sp) e due di titolo (20 sp): a 80 dp il titolo scendeva a una
+ * riga, e due "175º anniversario dell…" non si distinguevano.
+ */
+val ListRowHeight: Dp
+    @Composable get() = maxOf(80.dp, with(LocalDensity.current) { 56.sp.toDp() } + 12.dp)
 
 /**
  * Cerchio lilla un po' più piccolo della foto (62 dp contro 64): a pari riquadro il lilla pieno sembrava più

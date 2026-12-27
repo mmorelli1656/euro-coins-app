@@ -1,5 +1,6 @@
 package com.michele.eurocoins.data.backup
 
+import android.accounts.Account
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -91,6 +92,8 @@ class GoogleAccountManager(context: Context) {
     suspend fun authorizeDrive(context: Context): DriveAuthorization {
         val request = AuthorizationRequest.builder()
             .setRequestedScopes(listOf(Scope(DRIVE_APPDATA_SCOPE)))
+            // L'account mostrato nelle Impostazioni: con due account sul telefono Google ne sceglierebbe uno da sé.
+            .apply { currentAccount()?.let { setAccount(Account(it.email, GOOGLE_ACCOUNT_TYPE)) } }
             .build()
         val result = suspendCancellableCoroutine { cont ->
             Identity.getAuthorizationClient(context).authorize(request)
@@ -127,6 +130,7 @@ class GoogleAccountManager(context: Context) {
         private const val PREFS_NAME = "google_account"
         private const val KEY_EMAIL = "email"
         private const val KEY_NAME = "display_name"
+        private const val GOOGLE_ACCOUNT_TYPE = "com.google"
         const val DRIVE_APPDATA_SCOPE = "https://www.googleapis.com/auth/drive.appdata"
     }
 }

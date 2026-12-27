@@ -108,7 +108,8 @@ private fun DenominationThumbnail(image: RegularIssueImage) {
         Box(modifier = Modifier.fillMaxSize().clip(CircleShape), contentAlignment = Alignment.Center) {
             CoinThumbnailPhoto(
                 thumbnail = CoinThumbnail(image.urlImmagineFonte, rememberThumbnailPx(), ThumbnailStyle.REGULAR),
-                contentDescription = image.taglio,
+                // Il taglio è già scritto nella riga: letto due volte da TalkBack.
+                contentDescription = null,
                 waiting = { ListPlaceholderCircle() },
                 missing = { ListEuroPlaceholder() },
             )

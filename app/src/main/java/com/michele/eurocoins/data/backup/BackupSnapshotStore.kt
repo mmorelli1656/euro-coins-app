@@ -23,6 +23,8 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
     private val file = File(directory, FILE_NAME)
     private val unconfirmedFile = File(directory, UNCONFIRMED_FILE_NAME)
 
+    private val sentFile = File(directory, SENT_FILE_NAME)
+
     private val _snapshot = MutableStateFlow(load(file))
     val snapshot: StateFlow<BackupFile?> = _snapshot.asStateFlow()
 
@@ -37,7 +39,19 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
         _snapshot.value = backup
         // Solo dopo l'istantanea: un'interruzione tra le due lascia un dubbio di troppo, mai un "Up to date" falso.
         unconfirmedFile.delete()
+        sentFile.delete()
         _unconfirmed.value = null
+    }
+
+    /**
+     * Vero se [content], il file che c'è ora su Drive, viene da questo telefono: l'ultimo backup riuscito o ripristinato, o
+     * uno partito senza sapere se è arrivato. Si riconosce dal momento in cui è stato fatto. Un file che non si legge (di una
+     * versione più nuova) non è nostro.
+     */
+    fun isOwn(content: String): Boolean {
+        val made = runCatching { BackupFile.decode(content).exportedAt }.getOrNull() ?: return false
+        val sent = runCatching { if (sentFile.exists()) sentFile.readLines() else emptyList() }.getOrDefault(emptyList())
+        return made == _snapshot.value?.exportedAt || made == _unconfirmed.value?.exportedAt || made.toString() in sent
     }
 
     /**
@@ -46,6 +60,8 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
      * può essere uguale all'istantanea e, se non arriva, nasconderebbe ciò che è rimasto su Drive.
      */
     fun markUnconfirmed(backup: BackupFile) {
+        // Tutti i tentativi, anche quelli che sotto non diventano [unconfirmed]: su Drive può esserci uno qualunque di loro.
+        sentFile.appendText("${backup.exportedAt}\n")
         val reference = _snapshot.value
         val earlier = _unconfirmed.value
         if (reference != null && earlier != null && changesSince(reference, earlier) > 0) return
@@ -53,10 +69,11 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
         _unconfirmed.value = backup
     }
 
-    /** Si dimentica tutto (disconnessione dall'account, ripristino della versione precedente): lo stato torna "non verificabile". */
+    /** Si dimentica tutto (disconnessione dall'account, collezione azzerata, ripristino della versione precedente): lo stato torna "non verificabile". */
     fun clear() {
         file.delete()
         unconfirmedFile.delete()
+        sentFile.delete()
         _snapshot.value = null
         _unconfirmed.value = null
     }
@@ -77,5 +94,6 @@ class BackupSnapshotStore internal constructor(private val directory: File) {
     private companion object {
         const val FILE_NAME = "backup_snapshot.json"
         const val UNCONFIRMED_FILE_NAME = "backup_unconfirmed.json"
+        const val SENT_FILE_NAME = "backup_sent.txt"
     }
 }

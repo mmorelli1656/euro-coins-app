@@ -2,6 +2,9 @@ package com.michele.eurocoins.ui.insights
 
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.components.TapHint
 import com.michele.eurocoins.ui.components.ExpandArrow
 import androidx.compose.animation.AnimatedVisibility
@@ -274,12 +277,18 @@ private fun CountryItem(iso: String, name: String, selected: Boolean, onClick: (
             .clip(RoundedCornerShape(10.dp))
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(role = Role.Button) { onClick(iso) }
+            .semantics { this.selected = selected }
             .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(flagEmojiForIsoCode(iso), fontSize = 20.sp)
-        Text(name, style = MaterialTheme.typography.bodyMedium)
+        // Un nome di una parola sola non può andare a capo: con i caratteri grandi usciva "Lussembu / rgo".
+        if (' ' in name) {
+            Text(name, style = MaterialTheme.typography.bodyMedium)
+        } else {
+            ShrinkingText(name, style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface))
+        }
     }
 }
 

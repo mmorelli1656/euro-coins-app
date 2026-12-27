@@ -142,6 +142,7 @@ import com.michele.eurocoins.ui.detail.SourceCredits
 import com.michele.eurocoins.ui.detail.SourceItem
 import com.michele.eurocoins.ui.detail.NotesCard
 import com.michele.eurocoins.ui.detail.NO_VALUE
+import com.michele.eurocoins.ui.detail.pageIn
 import com.michele.eurocoins.ui.detail.HeroOwnedBadge
 import com.michele.eurocoins.ui.detail.HeroPlaceholder
 import com.michele.eurocoins.ui.detail.OwnedBadge
@@ -199,11 +200,11 @@ fun RegularDenominationDetailScreen(
     onBack: () -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = pages.indexOf(initialPage).coerceAtLeast(0)) { pages.size }
-    val currentState by viewModelFor(pages[pagerState.currentPage]).uiState.collectAsState()
+    val currentState by viewModelFor(pages[pageIn(pages, pagerState.currentPage)]).uiState.collectAsState()
     val currentOnPageShown by rememberUpdatedState(onPageShown)
     LaunchedEffect(pagerState) {
         // drop(1): la prima emissione è la pagina di partenza, la lista è già lì.
-        snapshotFlow { pagerState.settledPage }.drop(1).collect { currentOnPageShown(pages[it]) }
+        snapshotFlow { pagerState.settledPage }.drop(1).collect { currentOnPageShown(pages[pageIn(pages, it)]) }
     }
 
     Scaffold(
@@ -222,7 +223,7 @@ fun RegularDenominationDetailScreen(
                     }
                 },
                 actions = {
-                    if (pages.size > 1) PagePositionPill("${pagerState.currentPage + 1} / ${pages.size}")
+                    if (pages.size > 1) PagePositionPill("${pageIn(pages, pagerState.currentPage) + 1} / ${pages.size}")
                 },
             )
         },
@@ -382,7 +383,8 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
                         Text(
                             text = it,
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline,
+                            // Mai `outline`: è il colore dei filetti, come testo non si leggeva (contrasto 2:1).
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }

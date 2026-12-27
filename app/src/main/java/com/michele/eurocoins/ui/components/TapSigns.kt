@@ -22,7 +22,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import com.michele.eurocoins.R
 import com.michele.eurocoins.text.markedText
+import com.michele.eurocoins.text.str
 
 /*
  * I segni che dicono "qui si tocca" (regola del 2026-12-26, approvata dal proprietario), uguali in tutta l'app: un segno,
@@ -31,7 +34,7 @@ import com.michele.eurocoins.text.markedText
  * - [OpensArrow]: la riga o la card apre un'altra pagina o un pannello.
  * - [ExpandArrow]: si allarga lì, sul posto.
  * - [TapHint]: dove un segno non si può mettere (bandiere, medaglie, monete disegnate).
- * - "Apri fuori" (`OpenInNew`): un sito esterno. "+": il tocco aggiunge.
+ * - "Apri fuori" ([OpensOutside], piccolo accanto ai crediti): un sito esterno. "+": il tocco aggiunge.
  * - Nessun segno: pulsanti (anche se aprono un pannello), chip, pillole, interruttori, monete nelle liste, schede dei
  *   paesi, azioni come Reset. Mai un segno su qualcosa che non si tocca.
  */
@@ -42,6 +45,17 @@ fun OpensArrow(modifier: Modifier = Modifier) {
     Icon(
         Icons.Filled.ChevronRight,
         contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.size(TapSignSize),
+    )
+}
+
+/** "Apri fuori": la riga apre un sito nel browser. */
+@Composable
+fun OpensOutside(modifier: Modifier = Modifier) {
+    Icon(
+        Icons.AutoMirrored.Filled.OpenInNew,
+        contentDescription = str(R.string.opens_website),
         tint = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier.size(TapSignSize),
     )

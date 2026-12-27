@@ -9,6 +9,7 @@ import com.michele.eurocoins.data.backup.BackupStatus
 import com.michele.eurocoins.data.backup.DriveBackupClient
 import com.michele.eurocoins.data.backup.DriveTransport
 import com.michele.eurocoins.data.backup.shouldAutoBackup
+import com.michele.eurocoins.text.WithTexts
 import java.io.IOException
 import java.lang.reflect.Proxy
 import java.net.URLDecoder
@@ -24,6 +25,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Rule
@@ -35,7 +37,7 @@ import org.junit.rules.TemporaryFolder
  * 2026-12-25: monete di prova arrivate su Drive, tolte dall'app, e l'app diceva "Up to date"). La regola: "Up to date" si
  * dice solo se è vero qualunque cosa sia arrivata a Drive.
  */
-class BackupLostResponseTest {
+class BackupLostResponseTest : WithTexts() {
 
     @get:Rule
     val folder = TemporaryFolder()
@@ -271,6 +273,98 @@ class BackupLostResponseTest {
         assertEquals(BackupStatus.Unknown, app.currentStatus())
     }
 
+    // ---- Il backup automatico sovrascrive solo un backup di questo telefono (2026-12-27)
+
+    /** Un secondo telefono con lo stesso account: la sua collezione, la stessa Drive. */
+    private fun otherPhone(items: FakeCollectionDao) =
+        BackupService(items, FakeRegularDao(), GoalStore(emptyPreferences()), DriveBackupClient(drive), BackupSnapshotStore(folder.newFolder()))
+
+    private suspend fun BackupService.automaticBackupRefuses() {
+        try {
+            backup(TOKEN, onlyOverOwn = true)
+        } catch (e: BackupException) {
+            return
+        }
+        fail("Il backup automatico doveva fermarsi")
+    }
+
+    @Test
+    fun theOldPhoneDoesNotOverwriteTheBackupOfTheNewOne() = runBlocking {
+        val old = openApp()
+        coins.items.value = listOf(coin("a"))
+        old.backup(TOKEN)
+        drive.age(DriveBackupClient.FILE_NAME, Duration.ofDays(2))
+        val newCoins = FakeCollectionDao()
+        val new = otherPhone(newCoins)
+        new.restore(TOKEN)
+        newCoins.items.value += (1..50).map { coin("n$it") }
+        new.backup(TOKEN, onlyOverOwn = true)
+        assertEquals("il ripristino rende suo il backup", 51, drive.savedCoins().size)
+        // Sul vecchio si cambia una moneta: non tocca né il backup né la copia precedente.
+        coins.items.value = listOf(coin("a"), coin("b"))
+        val previous = drive.savedCoins(DriveBackupClient.PREVIOUS_FILE_NAME)
+        old.automaticBackupRefuses()
+        assertEquals(51, drive.savedCoins().size)
+        assertEquals(previous, drive.savedCoins(DriveBackupClient.PREVIOUS_FILE_NAME))
+        assertEquals("resta da salvare", BackupStatus.Pending(1), old.currentStatus())
+        // A mano, dopo la conferma, l'utente può sempre; e da lì il backup è di nuovo suo.
+        old.backup(TOKEN)
+        assertEquals(listOf("a", "b"), drive.savedCoins())
+        coins.items.value = listOf(coin("a"))
+        old.backup(TOKEN, onlyOverOwn = true)
+        assertEquals(listOf("a"), drive.savedCoins())
+    }
+
+    @Test
+    fun aLostResponseIsNotMistakenForAnotherPhone() = runBlocking {
+        val app = openApp()
+        app.loseTheResponseThenUndo()
+        app.backup(TOKEN, onlyOverOwn = true)
+        assertEquals(listOf("a"), drive.savedCoins())
+        // Due risposte perse di fila, con il secondo tentativo uguale all'ultimo riuscito: su Drive c'è il secondo.
+        coins.items.value = listOf(coin("a"), coin("b"))
+        drive.failure = Failure.AFTER_WRITE
+        app.backupFails()
+        coins.items.value = listOf(coin("a"))
+        app.backupFails()
+        drive.failure = null
+        coins.items.value = listOf(coin("a"), coin("c"))
+        openApp().backup(TOKEN, onlyOverOwn = true)
+        assertEquals(listOf("a", "c"), drive.savedCoins())
+    }
+
+    @Test
+    fun afterAResetTheAutomaticBackupWaitsForTheUser() = runBlocking {
+        val app = openApp()
+        coins.items.value = (1..300).map { coin("c$it") }
+        app.backup(TOKEN)
+        // Ciò che fa "Azzera la collezione", e poi la prima moneta nuova.
+        app.forgetSnapshot()
+        coins.items.value = listOf(coin("new"))
+        assertFalse(
+            shouldAutoBackup(
+                enabled = true, signedIn = true, localEmpty = false, status = app.currentStatus(),
+                lastAttemptAt = 0L, now = System.currentTimeMillis(),
+            ),
+        )
+        // Anche se fosse già partito, si ferma davanti al file.
+        app.automaticBackupRefuses()
+        assertEquals(300, drive.savedCoins().size)
+        app.restore(TOKEN)
+        assertEquals(300, coins.items.value.size)
+        assertEquals(BackupStatus.UpToDate, app.currentStatus())
+    }
+
+    @Test
+    fun anUnreadableBackupIsNotOverwrittenInSilence() = runBlocking {
+        val app = openApp()
+        coins.items.value = listOf(coin("a"))
+        app.backup(TOKEN)
+        drive.replace(DriveBackupClient.FILE_NAME, """{"version":99}""")
+        app.automaticBackupRefuses()
+        assertEquals("""{"version":99}""", drive.content(DriveBackupClient.FILE_NAME))
+    }
+
     private companion object {
         const val TOKEN = "token"
     }
@@ -308,6 +402,12 @@ private class FakeDrive : DriveTransport {
 
     fun savedCoins(name: String = DriveBackupClient.FILE_NAME): List<String> =
         BackupFile.decode(files.values.single { it.name == name }.content).items.map { it.coinKey }
+
+    fun content(name: String): String = files.values.single { it.name == name }.content
+
+    fun replace(name: String, content: String) {
+        files.values.single { it.name == name }.content = content
+    }
 
     fun age(name: String, by: Duration) {
         files.values.single { it.name == name }.apply { modified = modified.minus(by) }

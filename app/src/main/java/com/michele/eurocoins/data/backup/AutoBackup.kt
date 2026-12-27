@@ -27,7 +27,9 @@ data class AutoBackupError(val message: String, val at: Long)
  * niente sopra un backup buono: il caso che ha reso necessario tutto questo), e solo dopo che
  * questo telefono ha già fatto un backup (altrimenti su un telefono nuovo con qualche moneta
  * sovrascriverebbe il backup di un altro telefono senza chiedere: lì decide l'utente col backup
- * manuale e la sua conferma). In più Drive tiene la versione precedente ([DriveBackupClient.upload]).
+ * manuale e la sua conferma). Anche dopo, sovrascrive solo un backup fatto o ripristinato da QUESTO telefono
+ * ([BackupService.backup] con `onlyOverOwn`), e dopo un azzeramento della collezione si ferma finché l'utente non fa un backup a
+ * mano o un ripristino: una sola moneta nuova non deve prendere il posto della collezione di prima. In più Drive tiene la versione precedente ([DriveBackupClient.upload]).
  */
 class AutoBackup(
     context: Context,
@@ -83,7 +85,7 @@ class AutoBackup(
         try {
             val token = accounts.silentDriveToken(appContext)
                 ?: throw BackupException(str(R.string.error_drive_approval))
-            service.backup(token)
+            service.backup(token, onlyOverOwn = true)
             setError(null)
         } catch (e: BackupException) {
             setError(AutoBackupError(e.message ?: GENERIC_ERROR, System.currentTimeMillis()))
@@ -91,6 +93,9 @@ class AutoBackup(
             setError(AutoBackupError(GENERIC_ERROR, System.currentTimeMillis()))
         }
     }
+
+    /** Dopo un ripristino l'errore di prima ("c'è il backup di un altro telefono") non vale più. */
+    fun clearError() = setError(null)
 
     private fun setError(error: AutoBackupError?) {
         prefs.edit().apply {

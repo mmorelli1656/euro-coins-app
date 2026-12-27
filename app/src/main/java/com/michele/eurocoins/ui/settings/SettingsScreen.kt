@@ -1,5 +1,10 @@
 package com.michele.eurocoins.ui.settings
 
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.ui.text.style.TextAlign
+import com.michele.eurocoins.ui.components.OpensOutside
+import com.michele.eurocoins.ui.components.openWebPage
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.outlined.AutoStories
@@ -114,6 +119,7 @@ fun SettingsScreen(
     /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Simple mode). */
     tour: Boolean = false,
     onCatalogsClick: () -> Unit,
+    onLicensesClick: () -> Unit,
     onBack: () -> Unit,
 ) {
     val hideCommemorativeMicrostates by settingsViewModel.hideCommemorativeMicrostates.collectAsState()
@@ -268,6 +274,18 @@ fun SettingsScreen(
                         )
                     }
 
+                    SectionHeader(str(R.string.about))
+                    SettingsGroup {
+                        // Il link nell'app, oltre a quello nella scheda di Play, lo chiedono le regole di Google sui dati.
+                        ActionRow(
+                            icon = Icons.Outlined.PrivacyTip,
+                            title = str(R.string.privacy_policy),
+                            onClick = { context.openWebPage(PRIVACY_URL + str(R.string.privacy_anchor)) },
+                        ) { OpensOutside() }
+                        RowDivider()
+                        ActionRow(icon = Icons.Outlined.Description, title = str(R.string.licenses), onClick = onLicensesClick) { OpensArrow() }
+                    }
+
                     // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.
                     if (BuildConfig.DEBUG) {
                         DeveloperSection(
@@ -297,6 +315,13 @@ fun SettingsScreen(
                     }
                 }
             }
+            Text(
+                text = str(R.string.app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            )
             Spacer(Modifier.height(24.dp))
             // Spazio sotto l'ultima riga: la scheda del passo copre il fondo e la sezione evidenziata deve poter salire.
             if (touring) Spacer(Modifier.height(TourCardClearance))
@@ -646,3 +671,6 @@ private val DebugProMode.label: String
         DebugProMode.PRO -> "Pro"
         DebugProMode.FREE -> str(R.string.debug_free)
     }
+
+/** L'informativa pubblicata con GitHub Pages (`docs/privacy/`), in inglese e in italiano nella stessa pagina. */
+private const val PRIVACY_URL = "https://mmorelli1656.github.io/euro-coins-app/privacy/"

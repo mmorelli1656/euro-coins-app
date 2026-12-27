@@ -14,6 +14,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -342,7 +346,7 @@ fun CollectionSheet(
  * Con più monete ([needsPage]) prezzo e data lasciano il posto al totale e a una freccia: la spunta resta sulla casella e il
  * resto della card apre la pagina delle monete.
  *
- * Riga a altezza fissa ([CardHeight]): cambia solo il colore di fondo (lilla
+ * Riga a altezza fissa ([CardHeight]; sugli schermi più piccoli la finitura spuntata ha una seconda riga): cambia solo il colore di fondo (lilla
  * se spuntata) e l'attivazione del campo prezzo, mai le dimensioni. L'intera
  * card è `toggleable` DOPO il `clip`, così un unico ripple segue gli angoli da
  * 16 dp; il campo prezzo, quando è attivo, gestisce i propri tocchi (focus e
@@ -363,17 +367,43 @@ internal fun FinishCard(
     onOpenCoins: () -> Unit,
     onCopiesLockedTap: () -> Unit,
 ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        SizedFinishCard(maxWidth, quality, checked, coins, onCheckedChange, onCoinsChange, onOpenCoins, onCopiesLockedTap)
+    }
+}
+
+/** [FinishCard] disegnata sapendo quanto è larga ([width]): su uno schermo stretto si stringe o passa a due righe. */
+@Composable
+private fun SizedFinishCard(
+    width: Dp,
+    quality: CoinQuality,
+    checked: Boolean,
+    coins: List<CoinDraft>,
+    onCheckedChange: (Boolean) -> Unit,
+    onCoinsChange: (List<CoinDraft>) -> Unit,
+    onOpenCoins: () -> Unit,
+    onCopiesLockedTap: () -> Unit,
+) {
     val isPro = LocalProAccess.current.isPro
     val noFinish = quality == CoinQuality.NO_FINISH
     val many = checked && !noFinish && coins.needsPage
     val date = coins.first().date
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
+    // Quanto spazio serve al nome più lungo ("Standard"), uguale per tutte le finiture così le card restano pari.
+    val nameWidth = rememberFinishNameWidth()
+    val translated = isPro && Texts.language.value != Texts.ENGLISH
+    val widePrice = priceFieldWidth(compact = false)
+    val compactPrice = priceFieldWidth(compact = true)
     // Con i caratteri di sistema ingranditi e il tondo delle copie "Standard" non ci starebbe (57 dp su 87 a 1.3): si
     // stringono gli spazi e il campo del prezzo, invece di alzare la card a chi ingrandisce il testo.
-    val tight = isPro && LocalDensity.current.fontScale > 1.1f
+    // Lo stesso su uno schermo stretto: a 360 dp, con il Pro, "Standard" diventava "Standar" (2026-12-27).
+    val tight = (isPro && LocalDensity.current.fontScale > 1.1f) || nameRoom(width, isPro, translated, widePrice) < nameWidth
     // Fuori dall'inglese i sottotitoli sono più lunghi ("Fondo specchio"): si stringono solo gli spazi, il prezzo resta largo.
-    val snug = tight || (isPro && Texts.language.value != Texts.ENGLISH)
+    val snug = tight || translated
+    // Schermo piccolo (320 dp) o piccolo e con caratteri grandi: nemmeno così il nome si leggerebbe ("St"). Data e prezzo vanno
+    // allora in una seconda riga, solo per la finitura spuntata.
+    val stacked = !noFinish && !many && nameRoom(width, isPro, snug = true, compactPrice) < nameWidth * MIN_NAME_SCALE
     // Solo bordo, mai fondo pieno: con la spunta verde già presente, il lilla a tutta card era
     // ridondante ("pesante" secondo l'utente) e competeva con il verde come segnale di stato.
     // Bordo pieno (non più al 40% di opacità) e più spesso (2.5 dp, era 1.5): su fondo bianco un
@@ -383,26 +413,11 @@ internal fun FinishCard(
         animationSpec = tween(durationMillis = 150),
         label = "cardBorderColor",
     )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(CardHeight)
-            .clip(shape)
-            .background(colors.surface)
-            .border(2.5.dp, borderColor, shape)
-            .then(
-                if (many) Modifier.clickable(role = Role.Button, onClickLabel = str(R.string.see_the_coins), onClick = onOpenCoins)
-                else Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
-            )
-            .padding(horizontal = if (snug) 10.dp else 12.dp, vertical = 8.dp),
-    ) {
+    val nameAndNote: @Composable (Modifier) -> Unit = { modifier ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
             // Con le copie servono tutti i dp: anche solo 4 di margine a destra tagliavano "Uncirculated".
-            modifier = Modifier
-                .weight(1f, fill = true)
+            modifier = modifier
                 .fillMaxHeight()
                 .padding(end = if (isPro) 0.dp else 4.dp),
         ) {
@@ -424,7 +439,7 @@ internal fun FinishCard(
             }
             Spacer(Modifier.width(8.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = quality.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
+                ShrinkingText(text = quality.label, style = MaterialTheme.typography.bodyLarge.copy(color = colors.onSurface))
                 // Seconda riga: la data di QUESTA finitura se la card è spuntata e ce l'ha, altrimenti il sottotitolo
                 // ("Circulation"...). La data si conserva in bozza anche se si toglie e rimette la spunta.
                 // Stretta (vedi [tight]) la data perderebbe proprio l'anno: "25 Dec ’26" invece di "25 Dec 2…".
@@ -442,12 +457,8 @@ internal fun FinishCard(
                 )
             }
         }
-        if (many) {
-            CopiesTag(coins.size)
-            PriceText(coins.toCoins())
-            OpensArrow()
-            return@Row
-        }
+    }
+    val controls: @Composable RowScope.() -> Unit = {
         // Il numero di copie: solo con la finitura spuntata, e con il Pro lo spazio resta riservato come per la data. Chi non
         // ha il Pro e non ha doppioni vede la card di sempre.
         if (checked && noFinish && (isPro || coins.size > 1)) {
@@ -460,7 +471,7 @@ internal fun FinishCard(
         } else if (checked && isPro) {
             CopiesCircle(copies = 1, finish = quality.label, onClick = onOpenCoins)
         } else if (isPro) {
-            Spacer(Modifier.size(40.dp))
+            Spacer(Modifier.size(FinishControlSize))
         }
         // Pulsante della data (tondo da 40 dp): solo con la finitura spuntata; senza, lo spazio resta riservato
         // così le scritte non cambiano larghezza a ogni tocco (stessa logica del campo prezzo, sempre presente).
@@ -470,17 +481,95 @@ internal fun FinishCard(
             if (checked) {
                 PurchaseDateButton(epochDay = date, onChange = { onCoinsChange(coins.replacing(coin.copy(date = it))) }, finish = quality.label)
             } else {
-                Spacer(Modifier.size(40.dp))
+                Spacer(Modifier.size(FinishControlSize))
             }
+            // Nella seconda riga il prezzo sta a destra, allineato con il bordo della card.
+            if (stacked) Spacer(Modifier.weight(1f))
             PriceField(
                 value = coin.price,
                 onValueChange = { onCoinsChange(coins.replacing(coin.copy(price = sanitizePrice(it)))) },
                 enabled = checked,
                 description = str(R.string.price_paid_for, quality.label),
-                compact = tight,
+                compact = tight && !stacked,
             )
         }
     }
+    val card = Modifier
+        .fillMaxWidth()
+        .then(if (stacked) Modifier.heightIn(min = CardHeight) else Modifier.height(CardHeight))
+        .clip(shape)
+        .background(colors.surface)
+        .border(2.5.dp, borderColor, shape)
+        .then(
+            if (many) Modifier.clickable(role = Role.Button, onClickLabel = str(R.string.see_the_coins), onClick = onOpenCoins)
+            else Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+        )
+        .padding(horizontal = if (snug) 10.dp else 12.dp, vertical = 8.dp)
+    val gap = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp)
+    if (stacked) {
+        Column(modifier = card) {
+            nameAndNote(Modifier.fillMaxWidth().height(CardHeight - 16.dp))
+            if (checked) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap, content = controls)
+            }
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap, modifier = card) {
+            nameAndNote(Modifier.weight(1f))
+            if (many) {
+                CopiesTag(coins.size)
+                PriceText(coins.toCoins())
+                OpensArrow()
+            } else {
+                controls()
+            }
+        }
+    }
+}
+
+/** Lato del tondo delle copie e di quello della data. */
+private val FinishControlSize = 40.dp
+
+/** Sotto questa parte della misura piena il nome della finitura non si rimpicciolisce più: la card passa a due righe. */
+private const val MIN_NAME_SCALE = 0.85f
+
+/** Quanto resta al nome in una card larga [card] con tutto in una riga: tolti margini, casella, tondi, prezzo e spazi. */
+private fun nameRoom(card: Dp, isPro: Boolean, snug: Boolean, price: Dp): Dp {
+    val circles = if (isPro) 2 else 1
+    val gap = if (snug) 4.dp else 8.dp
+    val margins = (if (snug) 10.dp else 12.dp) * 2 + if (isPro) 0.dp else 4.dp
+    val checkbox = 24.dp + 8.dp
+    return card - margins - checkbox - FinishControlSize * circles - price - gap * (circles + 1)
+}
+
+@Composable
+private fun rememberFinishNameWidth(): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge
+    return with(LocalDensity.current) { CoinQuality.FINISHES.maxOf { measurer.measure(it.label, style, maxLines = 1).size.width }.toDp() }
+}
+
+@Composable
+private fun priceTextStyle(): TextStyle = MaterialTheme.typography.bodyLarge.copy(
+    color = MaterialTheme.colorScheme.onSurface,
+    fontWeight = FontWeight.Medium,
+    textAlign = TextAlign.End,
+)
+
+/** Larghezza delle cifre in un [PriceField], fissa. */
+@Composable
+private fun priceDigitsWidth(compact: Boolean): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = priceTextStyle()
+    return with(LocalDensity.current) { measurer.measure(if (compact) PriceSample.drop(1) else PriceSample, style).size.width.toDp() } + 2.dp
+}
+
+/** Larghezza di tutta la pillola del prezzo: margini, "€", spazio e cifre. */
+@Composable
+private fun priceFieldWidth(compact: Boolean): Dp {
+    val measurer = rememberTextMeasurer()
+    val style = priceTextStyle()
+    return with(LocalDensity.current) { measurer.measure("€", style).size.width.toDp() } + 24.dp + 4.dp + priceDigitsWidth(compact)
 }
 
 /**
@@ -535,19 +624,11 @@ fun PriceField(
         animationSpec = tween(durationMillis = 150),
         label = "priceFill",
     )
-    val textStyle = MaterialTheme.typography.bodyLarge.copy(
-        color = colors.onSurface,
-        fontWeight = FontWeight.Medium,
-        textAlign = TextAlign.End,
-    )
+    val textStyle = priceTextStyle()
     // Larghezza FISSA, tarata sul massimo (9999.99): un BasicTextField a riga singola
     // altrimenti si allarga a tutto lo spazio disponibile, e una larghezza legata al testo
     // faceva cambiare la pillola a ogni cifra disallineandola dalle altre card.
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val textWidth = with(density) {
-        measurer.measure(if (compact) PriceSample.drop(1) else PriceSample, textStyle).size.width.toDp() + 2.dp
-    }
+    val textWidth = priceDigitsWidth(compact)
 
     BasicTextField(
         value = value,

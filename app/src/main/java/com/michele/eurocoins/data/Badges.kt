@@ -191,10 +191,10 @@ internal fun badgesOf(
 private fun finishNote(count: Int, label: String) =
     if (count >= 1) plural(R.plurals.badge_own_finish, count, count, label) else null
 
-/** La stessa moneta in tutte e tre le finiture: la barra segue la moneta che ne ha di più. */
+/** La stessa moneta in tutte e tre le finiture vere ("No finish" non lo è): la barra segue la moneta che ne ha di più. */
 private fun tripleThreat(coins: List<Coin>, items: List<CollectionItem>): Badge {
     val coinByKey = coins.associateBy { it.stableKey }
-    val best = items.filter { it.coinKey in coinByKey }.groupBy { it.coinKey }
+    val best = items.filter { it.coinKey in coinByKey && it.quality in CoinQuality.FINISHES }.groupBy { it.coinKey }
         .mapValues { (_, list) -> list.map { it.quality }.toSet().size }
         .entries.maxWithOrNull(compareBy<Map.Entry<String, Int>>({ it.value }, { coinByKey.getValue(it.key).anno }))
     val count = best?.value ?: 0

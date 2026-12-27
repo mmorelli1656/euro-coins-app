@@ -1,5 +1,7 @@
 package com.michele.eurocoins.data.backup
 
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.str
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -54,13 +56,23 @@ class DriveBackupClient internal constructor(private val transport: DriveTranspo
      *
      * [beforeWrite] si chiama un attimo prima di sovrascrivere il backup attuale: da lì in poi un errore NON vuol dire che
      * Drive abbia ancora il file di prima (la risposta può perdersi dopo che il file è arrivato). Un errore precedente sì.
+     *
+     * [mayReplace] legge il backup attuale e dice se si può sovrascrivere: se no non si scrive niente, nemmeno la
+     * precedente ([BackupException]). Null = si sovrascrive comunque (backup manuale, già confermato dall'utente).
      */
-    suspend fun upload(token: String, content: String, beforeWrite: () -> Unit = {}): Unit = withContext(Dispatchers.IO) {
+    suspend fun upload(
+        token: String,
+        content: String,
+        mayReplace: ((String) -> Boolean)? = null,
+        beforeWrite: () -> Unit = {},
+    ): Unit = withContext(Dispatchers.IO) {
         val existing = find(token)
         if (existing != null) {
+            val current = if (mayReplace != null) download(token, existing.id) else null
+            if (current != null && !mayReplace!!(current)) throw BackupException(str(R.string.error_backup_other_phone))
             val previous = find(token, PREVIOUS_FILE_NAME)
             if (shouldRotatePrevious(parseInstant(existing.modifiedTime), previous != null, Instant.now())) {
-                write(token, PREVIOUS_FILE_NAME, download(token, existing.id), previous)
+                write(token, PREVIOUS_FILE_NAME, current ?: download(token, existing.id), previous)
             }
         }
         beforeWrite()
@@ -135,13 +147,13 @@ internal object HttpDriveTransport : DriveTransport {
             // Il dettaglio grezzo della risposta non va all'utente: messaggi d'uso, niente JSON/HTTP.
             throw BackupException(
                 when (code) {
-                    401 -> "Google Drive session expired. Try again."
-                    403 -> "Google Drive refused access. Check the permissions granted to this app."
-                    else -> "Google Drive is unavailable right now. Please try again later."
+                    401 -> str(R.string.error_drive_expired)
+                    403 -> str(R.string.error_drive_refused)
+                    else -> str(R.string.error_drive_unavailable)
                 },
             )
         } catch (e: IOException) {
-            throw BackupException("Network unavailable. Please check your connection.", e)
+            throw BackupException(str(R.string.error_network), e)
         } finally {
             connection.disconnect()
         }
