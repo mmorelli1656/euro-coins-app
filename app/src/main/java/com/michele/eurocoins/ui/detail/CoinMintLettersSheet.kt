@@ -174,8 +174,9 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
 }
 
 /**
- * La tabella segue i caratteri di sistema finché i numeri ci stanno: colonna della zecca, "30.000.000" e due "715.000" chiedono
- * [GRID_WIDTH] a caratteri normali. Oltre, invece di tagliare i numeri, i caratteri smettono di crescere, uguali in tutta la tabella.
+ * La tabella segue i caratteri di sistema finché i numeri ci stanno: colonna della zecca, "30.000.000", due "715.000" e il vuoto tra loro
+ * chiedono [GRID_WIDTH] a caratteri normali (misurato sul telefono). Se lo spazio è meno i caratteri si fermano prima, uguali in tutta
+ * la tabella: a 280 dp, con i caratteri grandi, l'ultima cifra usciva tagliata.
  */
 @Composable
 private fun MintGridScale(content: @Composable () -> Unit) {
@@ -188,10 +189,10 @@ private fun MintGridScale(content: @Composable () -> Unit) {
     }
 }
 
-private val GRID_WIDTH = 280.dp
+private val GRID_WIDTH = 300.dp
 
 // Lettera più "Monaco di" (la riga più lunga dopo l'a capo) e un po' di vuoto: di più toglierebbe posto ai numeri.
-private val MINT_COLUMN_WIDTH = 92.dp
+private val MINT_COLUMN_WIDTH = 88.dp
 
 /** Cresce con i caratteri, o a 1.3 "Monaco di" andrebbe a capo anche lui. */
 @Composable
