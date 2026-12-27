@@ -199,6 +199,7 @@ fun HomeScreen(
                     progressAnimation = progressAnimation,
                     onClick = onCommemorativeClick,
                     onSlotLoaded = { slot, url -> shown[slot] = url },
+                    compact = showBackupReminder,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 RegularIssuesCard(
@@ -206,6 +207,7 @@ fun HomeScreen(
                     progressAnimation = regularProgressAnimation,
                     onClick = onRegularIssuesClick,
                     onSlotLoaded = { slot, url -> regularShown[slot] = url },
+                    compact = showBackupReminder,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -253,6 +255,10 @@ private const val PHOTO_ZOOM = 1.05f
 private val BandHeight = 153.dp
 private val BandPadding = 20.dp
 
+/** Come [BandHeight] e [BandPadding], ma il minimo quando sopra c'è il promemoria di backup. */
+private val CompactBandHeight = 126.dp
+private val CompactBandPadding = 15.dp
+
 /**
  * Sovrapposizione tra monete vicine nella fascia. 30 dp dalla variante B2 (2026-12-20; era 14): le monete sono limitate
  * dalla larghezza (4 in fila), e con più sovrapposizione crescono fino al tetto dato dall'altezza della fascia
@@ -281,7 +287,8 @@ private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: In
         val fitWidth = (maxWidth - 12.dp + BandOverlap * (BandRatios.size - 1)) / BandRatios.sum()
         // Misura delle monete legata all'altezza FISSA della fascia (BandHeight), non a quella che ha ora: la fascia
         // prende l'avanzo della scheda e le monete non devono crescere con lei, solo stare al centro.
-        val base = minOf(BandHeight - BandPadding * 2, fitWidth)
+        // Solo sotto il promemoria di backup la fascia può essere più bassa, e lì si stringono anche loro.
+        val base = minOf(BandHeight - BandPadding * 2, maxHeight - CompactBandPadding * 2, fitWidth)
         Row(
             horizontalArrangement = Arrangement.spacedBy(-BandOverlap),
             verticalAlignment = Alignment.CenterVertically,
@@ -395,6 +402,8 @@ private fun CardContent(
     titleColor: Color,
     stats: @Composable () -> Unit,
     footer: @Composable () -> Unit,
+    /** Sopra le schede c'è il promemoria di backup: fascia e testi si stringono, o la seconda scheda uscirebbe dallo schermo. */
+    compact: Boolean,
     /** Opacità al centro della luce dietro le monete (vedi [coinGlow]). */
     glow: Float,
 ) {
@@ -408,8 +417,8 @@ private fun CardContent(
     Layout(modifier = Modifier.fillMaxWidth().coinGlow(glow) { bandHeight }, content = {
         Box(Modifier.onSizeChanged { bandHeight = it.height }) { band(Modifier.fillMaxSize()) }
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (compact) 14.dp else 18.dp),
+            verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 // Niente cerchio con la freccia accanto al titolo dalla variante B2 (2026-12-20, scelta del proprietario):
@@ -430,7 +439,7 @@ private fun CardContent(
         }
     }) { (bandPart, textPart), constraints ->
         val texts = textPart.measure(constraints.copy(minHeight = 0))
-        val bandPx = maxOf(BandHeight.roundToPx(), constraints.minHeight - texts.height)
+        val bandPx = maxOf((if (compact) CompactBandHeight else BandHeight).roundToPx(), constraints.minHeight - texts.height)
         val coins = bandPart.measure(Constraints.fixed(constraints.maxWidth, bandPx))
         layout(constraints.maxWidth, bandPx + texts.height) {
             coins.place(0, 0)
@@ -445,6 +454,7 @@ private fun CommemorativeCard(
     progressAnimation: ProgressAnimation,
     onClick: () -> Unit,
     onSlotLoaded: (Int, String) -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -485,6 +495,7 @@ private fun CommemorativeCard(
                     labelColor = onFill,
                 )
             },
+            compact = compact,
             glow = if (dark) GlowAlphaDark else GlowAlphaLight,
         )
     }
@@ -541,6 +552,7 @@ private fun RegularIssuesCard(
     progressAnimation: ProgressAnimation,
     onClick: () -> Unit,
     onSlotLoaded: (Int, String) -> Unit,
+    compact: Boolean,
     modifier: Modifier = Modifier,
 ) {
     // Stesso trattamento pieno di CommemorativeCard: le due schede attive hanno pari peso, non
@@ -589,6 +601,7 @@ private fun RegularIssuesCard(
                     labelColor = onFill,
                 )
             },
+            compact = compact,
             glow = if (dark) GlowAlphaDark else GlowAlphaLight,
         )
     }

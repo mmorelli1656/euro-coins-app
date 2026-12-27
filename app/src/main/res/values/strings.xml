@@ -387,7 +387,7 @@
 
     <!-- BackupSection -->
     <string name="backup_reminder_title">No backup yet</string>
-    <string name="backup_reminder_text">Your coins are only on this phone</string>
+    <string name="backup_reminder_text">Only on this phone</string>
     <string name="backup_reminder_action">Back up</string>
     <string name="backup_now">Back up now</string>
     <string name="restore">Restore</string>

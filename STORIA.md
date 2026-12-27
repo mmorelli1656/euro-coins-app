@@ -328,7 +328,9 @@ approvata dal proprietario; mockup in due versioni, chiaro e scuro.
   un ripristino. Chi aggiorna l'app con un'istantanea già presente ce l'ha da subito.
 - **Dopo "Azzera" può tornare**, a 20 monete nuove: il backup automatico è fermo, quindi le monete nuove non sono salvate davvero.
 - **"Salva" senza completare** (accesso annullato, rete assente): il promemoria resta. Solo la X lo toglie, per sempre.
-- **Misure**: `HomeStack` misura prima il promemoria e divide il resto tra le due schede. Con schermo stretto o caratteri grandi sparisce
+- **Misure**: `HomeStack` misura prima il promemoria e divide il resto tra le due schede. Non bastava: sul telefono del proprietario la
+  seconda usciva di circa 50 dp. Con il promemoria (`compact`) monete e spazi tra i testi si stringono un po', e la Home sta esattamente
+  in una schermata; chiuso il promemoria torna tutto come prima. Con schermo stretto o caratteri grandi sparisce
   la nuvola, i testi vanno a capo e la Home scorre. L'ultimo stato si ricorda (`backup_reminder_shown`): all'apertura le schede non
   si spostano quando il database risponde.
 
