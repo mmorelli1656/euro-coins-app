@@ -284,7 +284,7 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   scritta si rimpicciolisce da sola. Visto sul telefono in italiano, font 1.0 e 1.3.
 - **Testo che non ci sta** (2026-12-26): in uno spazio fisso si usa `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Nel pannello della
   collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto e visto sul telefono (1.0 e 1.3). Mai aggiungergli `TextOverflow.Ellipsis`: rimpicciolisce tutto.
-- **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, non unito a `main`): crash alla riapertura, backup tra due
+- **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): crash alla riapertura, backup tra due
   telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne account e backup su Drive, tastiera
   su Android 8-10 e TalkBack dal vivo. Racconto in STORIA.md § Correzioni dalla revisione.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
