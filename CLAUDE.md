@@ -276,8 +276,9 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 Qui sta solo ciò che è **aperto**. Un lavoro finito si toglie da qui: il racconto va in STORIA.md nella sezione della sua funzione,
 le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § Lavori finiti fino alla versione 5.
 
-- **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); i commit successivi sono solo note e si pushano con la
-  prossima versione. Nessun ramo di lavoro aperto.
+- **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
+  versione. Nessun ramo di lavoro aperto.
+- **Già in `main` per la versione 6** (2026-12-27): ritocchi a Monete, Finiture e tirature per zecca. Da provare con la release R8.
 - **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
