@@ -52,11 +52,11 @@
         <item quantity="other">Hai %1$s monete %2$s.</item>
     </plurals>
     <string name="badge_all_finishes">%1$s %2$s in tutte e tre le finiture.</string>
-    <string name="badge_some_finishes">%1$s %2$s: %3$s finiture su 3.</string>
+    <string name="badge_some_finishes">%1$s %2$s: finiture %3$s su 3.</string>
     <string name="badge_show_coin">Vedi %1$s %2$s</string>
     <string name="badge_mints_all">Una moneta da A, D, F, G e J.</string>
     <string name="badge_mints_none">Segna la zecca delle monete tedesche per iniziare.</string>
-    <string name="badge_mints_some">Finora: %1$s zecche su 5.</string>
+    <string name="badge_mints_some">Zecche finora: %1$s su 5.</string>
     <string name="badge_show_that">Vedi quella moneta</string>
     <string name="badge_show_german">Vedi le monete tedesche</string>
 
@@ -64,7 +64,7 @@
     <string name="quality_no_finish">Senza finitura</string>
     <string name="quality_standard">Standard</string>
     <string name="quality_bu">FDC</string>
-    <string name="quality_proof">Proof</string>
+    <string name="quality_proof">FS</string>
 
     <!-- CollectionStats -->
     <string name="stats_country_series">%1$s, %2$s</string>
@@ -98,7 +98,7 @@
 
     <!-- RegularMintageSummary -->
     <string name="mintage_all_years">tutti gli anni</string>
-    <string name="mintage_some_years">%1$s anni su %2$s</string>
+    <string name="mintage_some_years">%1$s su %2$s anni</string>
 
     <!-- MintLetterTable -->
     <string name="unit_thousand">k</string>
@@ -151,6 +151,12 @@
     <string name="error_drive_consent">Google Drive chiede un permesso che non si può mostrare.</string>
     <string name="error_drive_token">Google Drive non ha dato l’accesso.</string>
     <string name="error_drive_denied">Permesso per Google Drive non concesso.</string>
+
+    <!-- DriveBackupClient -->
+    <string name="error_drive_expired">Google Drive chiede di nuovo l’accesso. Riprova.</string>
+    <string name="error_drive_refused">Google Drive ha rifiutato l’accesso. Controlla i permessi dell’app.</string>
+    <string name="error_drive_unavailable">Google Drive non è disponibile. Riprova più tardi.</string>
+    <string name="error_backup_other_phone">Su Google Drive c’è il backup di un altro telefono. Ripristinalo, o tocca Salva ora per sostituirlo.</string>
 
     <!-- ProBilling -->
     <string name="pro_restored">Acquisto ripristinato. Grazie!</string>
@@ -249,7 +255,7 @@
     <string name="mint_look_label">Dov’è la lettera della zecca?</string>
     <string name="mint_info_title">Zecche tedesche</string>
     <string name="mint_info_photo">La lettera D su una moneta tedesca da 1 euro, da vicino</string>
-    <string name="mint_info_text">Una piccola lettera dice dove è stata coniata. Qui è la **D**, accanto all’anno.</string>
+    <string name="mint_info_text">Una piccola lettera dice dove è stata coniata la moneta. Qui è la **D**, accanto all’anno.</string>
 
     <!-- RegularCollectionSheet -->
     <string name="year">Anno</string>
@@ -560,7 +566,7 @@
     <string name="tab_finishes">Finiture</string>
 
     <!-- FinishesTab -->
-    <string name="finishes_same_coin">La stessa moneta in FDC e in Proof.</string>
+    <string name="finishes_same_coin">La stessa moneta in FDC e in FS.</string>
     <string name="finishes_blank">Ogni moneta nasce da un tondello, un disco di metallo liscio. Una pressa lo colpisce tra due stampi. La finitura dipende da come si preparano.</string>
     <string name="finishes_made">Com’è fatta</string>
     <string name="finishes_looks">Si riconosce</string>
@@ -585,8 +591,8 @@
     <string name="badge_own_text">Arriva a %1$s monete commemorative.</string>
     <string name="badge_first_bu">Prima FDC</string>
     <string name="badge_first_bu_text">Una moneta in finitura FDC.</string>
-    <string name="badge_first_proof">Prima Proof</string>
-    <string name="badge_first_proof_text">Una moneta in finitura Proof.</string>
+    <string name="badge_first_proof">Prima FS</string>
+    <string name="badge_first_proof_text">Una moneta in finitura FS.</string>
     <string name="badge_joint_text">Completa una delle cinque emissioni comuni, con la moneta di ogni paese.</string>
     <string name="badge_first_country">Primo paese</string>
     <string name="badge_first_country_text">Completa tutte le commemorative di un paese.</string>
@@ -601,7 +607,7 @@
     <string name="badge_big_spender">Spesa grande</string>
     <string name="badge_big_spender_text">Spendi almeno 100 € per la collezione. Il portafoglio lo sa.</string>
     <string name="badge_triple">Tre su tre</string>
-    <string name="badge_triple_text">La stessa moneta in Standard, FDC e Proof. Perché scegliere?</string>
+    <string name="badge_triple_text">La stessa moneta in Standard, FDC e FS. Perché scegliere?</string>
     <string name="badge_pocket">Spiccioli</string>
     <string name="badge_pocket_text">Aggiungi una moneta avuta al valore facciale o meno, come un 2 euro dal resto. Segna 2,00 € o meno.</string>
     <string name="badge_hunter">Caccia a ΕΥΡΩ</string>
@@ -682,8 +688,8 @@
     <string name="finishes_note">Una moneta può avere più finiture.</string>
     <string name="finish_share">%1$s%% delle tue %2$s</string>
     <string name="none_yet">Ancora nessuna</string>
-    <string name="based_on_some">Su %1$s monete con prezzo, di %2$s in tutto.</string>
-    <string name="based_on_all">Su tutte le %1$s monete.</string>
+    <string name="based_on_some">Monete con prezzo: %1$s su %2$s.</string>
+    <string name="based_on_all">Tutte le monete hanno un prezzo (%1$s).</string>
     <string name="total_spent">Spesa totale</string>
     <string name="average_item">Media per moneta</string>
     <string name="per_year">Per anno, da %1$s monete con prezzo e data.</string>
@@ -729,6 +735,13 @@
     <string name="pro_more">Statistiche e altro</string>
     <string name="active">Attivo</string>
     <string name="restore_pro">Ripristina Pro</string>
+    <string name="about">Informazioni</string>
+    <string name="privacy_policy">Informativa sulla privacy</string>
+    <string name="privacy_anchor">#it</string>
+    <string name="licenses">Licenze open source</string>
+    <string name="app_version">Versione %1$s (%2$s)</string>
+    <string name="opens_website">Apre un sito</string>
+    <string name="filter_on">Filtri attivi</string>
     <string name="reset_collection">Azzera la collezione</string>
     <plurals name="reset_count">
         <item quantity="one">Toglie %1$s moneta da questo telefono</item>

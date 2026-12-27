@@ -38,8 +38,14 @@ class BackupService(
 ) {
     private val mutex = Mutex()
 
-    /** Carica la collezione locale su Drive; restituisce quante voci ha salvato (commemorative + Regular Issues). */
-    suspend fun backup(token: String): Int = mutex.withLock {
+    /**
+     * Carica la collezione locale su Drive; restituisce quante voci ha salvato (commemorative + Regular Issues).
+     *
+     * [onlyOverOwn] (salvataggio automatico): sovrascrive solo un backup che questo telefono ha fatto o ripristinato. Se su
+     * Drive ce n'è un altro (un secondo telefono con lo stesso account) non tocca niente e lancia [BackupException]: prima il
+     * telefono vecchio cancellava in silenzio il backup del nuovo (2026-12-27).
+     */
+    suspend fun backup(token: String, onlyOverOwn: Boolean = false): Int = mutex.withLock {
         val items = collectionDao.getAll()
         val regularItems = regularCollectionDao.getAll()
         val goals = goalStore.goals.value
@@ -58,7 +64,11 @@ class BackupService(
         // Chi chiama può sparire a metà (il ViewModel muore con la schermata Impostazioni): il file arriverebbe su Drive senza
         // che il telefono lo sappia. Una volta partito, il backup si finisce.
         withContext(NonCancellable) {
-            drive.upload(token, BackupFile.encode(file), beforeWrite = { snapshots.markUnconfirmed(file) })
+            drive.upload(
+                token, BackupFile.encode(file),
+                mayReplace = if (onlyOverOwn) snapshots::isOwn else null,
+                beforeWrite = { snapshots.markUnconfirmed(file) },
+            )
             snapshots.save(file)
         }
         items.size + regularItems.size
@@ -135,8 +145,9 @@ class BackupService(
     }
 
     /**
-     * Si dimentica l'ultimo backup noto (cambio di account): lo stato torna "non verificabile". Aspetta un backup in corso,
-     * che altrimenti riscriverebbe l'istantanea del vecchio account subito dopo.
+     * Si dimentica l'ultimo backup noto (cambio di account, collezione azzerata): lo stato torna "non verificabile" e il
+     * salvataggio automatico si ferma fino al prossimo backup a mano o ripristino. Aspetta un backup in corso, che altrimenti
+     * riscriverebbe l'istantanea subito dopo.
      */
     suspend fun forgetSnapshot() = withContext(NonCancellable) { mutex.withLock { snapshots.clear() } }
 

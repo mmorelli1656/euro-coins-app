@@ -57,7 +57,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -229,6 +231,17 @@ fun CoinListContent(
                 headerNote?.let { InfoNote(it, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) }
             }
         }
+        // Lista vuota: si dice perché, invece di una pagina bianca (come nelle Regular).
+        if (!state.loading && state.coins.isEmpty()) {
+            item {
+                Text(
+                    text = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
+                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Default),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+                )
+            }
+        }
         items(state.coins, key = { it.id }) { coin ->
             CoinRow(
                 coin = coin,
@@ -350,7 +363,8 @@ private fun CoinThumbnail(coin: Coin) {
         } else {
             CoinThumbnailPhoto(
                 thumbnail = CoinThumbnail(coin.urlImmagineFonte!!, rememberThumbnailPx(), ThumbnailStyle.COMMEMORATIVE),
-                contentDescription = coin.displayTema(),
+                // Il titolo è già scritto nella riga: letto due volte da TalkBack.
+                contentDescription = null,
                 waiting = { ListPlaceholderCircle() },
                 missing = { ListEuroPlaceholder() },
             )

@@ -147,11 +147,12 @@ fun CoinDetailScreen(
     onBack: () -> Unit,
 ) {
     val pagerState = rememberPagerState(initialPage = coinIds.indexOf(initialCoinId).coerceAtLeast(0)) { coinIds.size }
-    val currentCoin by viewModelFor(coinIds[pagerState.currentPage]).coin.collectAsState()
+    // `currentPage` ripristinata da Android può superare l'elenco (vedi [pageIn]): mai usarla da sola come indice.
+    val currentCoin by viewModelFor(coinIds[pageIn(coinIds, pagerState.currentPage)]).coin.collectAsState()
     val currentOnPageShown by rememberUpdatedState(onPageShown)
     LaunchedEffect(pagerState) {
         // drop(1): la prima emissione è la pagina di partenza, la lista è già lì.
-        snapshotFlow { pagerState.settledPage }.drop(1).collect { currentOnPageShown(coinIds[it]) }
+        snapshotFlow { pagerState.settledPage }.drop(1).collect { currentOnPageShown(coinIds[pageIn(coinIds, it)]) }
     }
 
     Scaffold(
@@ -165,7 +166,7 @@ fun CoinDetailScreen(
                     }
                 },
                 actions = {
-                    if (coinIds.size > 1) PagePositionPill("${pagerState.currentPage + 1} / ${coinIds.size}")
+                    if (coinIds.size > 1) PagePositionPill("${pageIn(coinIds, pagerState.currentPage) + 1} / ${coinIds.size}")
                 },
             )
         },
@@ -616,7 +617,7 @@ private fun MintageSection(coin: Coin) {
         Text(
             text = str(R.string.quota_note, coin.displayCountry()),
             style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Default),
-            color = MaterialTheme.colorScheme.secondary,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 8.dp),
         )
     }

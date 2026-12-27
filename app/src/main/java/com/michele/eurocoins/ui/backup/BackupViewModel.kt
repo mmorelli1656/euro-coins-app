@@ -226,6 +226,7 @@ class BackupViewModel(
             }
             BackupAction.RESTORE -> {
                 val count = service.restore(token)
+                autoBackup.clearError()
                 _state.update { it.copy(message = plural(R.plurals.restore_done, count)) }
             }
             BackupAction.RESTORE_PREVIOUS -> {

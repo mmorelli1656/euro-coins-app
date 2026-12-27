@@ -43,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.lifecycleScope
@@ -71,7 +72,8 @@ class WidgetConfigActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         val app = application as EuroCoinsApplication
         // Da Android l'id arriva come extra, dal tasto di modifica di Xiaomi dentro il link.
-        val id = intent?.data?.getQueryParameter(XIAOMI_ID_PARAMETER)?.toIntOrNull()
+        // `isHierarchical`: su un link di un'altra app fatto diversamente ("mailto:") leggere il parametro è un crash.
+        val id = intent?.data?.takeIf { it.isHierarchical }?.getQueryParameter(XIAOMI_ID_PARAMETER)?.toIntOrNull()
             ?: intent?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
             ?: AppWidgetManager.INVALID_APPWIDGET_ID
         val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
@@ -150,7 +152,7 @@ private fun ConfigScreen(
                     .padding(start = 16.dp, top = 20.dp, end = 16.dp, bottom = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(str(R.string.widget_screen_title), style = MaterialTheme.typography.titleLarge)
+                Text(str(R.string.widget_screen_title), style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default))
                 if (WidgetColors.phoneAvailable) {
                     Text(str(R.string.colors), style = MaterialTheme.typography.titleMedium)
                     PillSegmented(options = WidgetColors.entries, selected = style.colors, label = { it.label }, onSelect = onColors)

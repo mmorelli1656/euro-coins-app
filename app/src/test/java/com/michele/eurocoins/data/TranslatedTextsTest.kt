@@ -104,6 +104,15 @@ class TranslatedTextsTest : WithTexts(Texts.ITALIAN) {
             assertFalse(countryMatches("Germania", "france"))
         }
         assertTrue(coins.any { it.matchesQuery("unita d'italia") })
+        // Lo spazio che la tastiera aggiunge da sola, e paese e anno insieme (2026-12-27: davano zero monete).
+        val german = coins.filter { it.matchesQuery("Germania") }
+        assertTrue(german.isNotEmpty())
+        assertEquals(german, coins.filter { it.matchesQuery("Germania ") })
+        val year = coins.filter { it.matchesQuery("germany 2024") }
+        assertTrue(year.isNotEmpty())
+        assertTrue(year.all { it.anno == 2024 })
+        assertTrue(year.containsAll(coins.filter { it.paese == "Germania" && it.anno == 2024 }))
+        assertEquals(coins.size, coins.count { it.matchesQuery("  ") })
     }
 
     private companion object {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -19,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
@@ -45,7 +48,16 @@ fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
         modifier = Modifier
             .size(44.dp)
             .clip(CircleShape)
-            .clickable(role = Role.Button, onClick = onClick),
+            .then(
+                // In Simple mode è una casella anche per TalkBack, con il suo nome e il suo stato: vuota era solo "pulsante".
+                if (quickAdd) {
+                    Modifier
+                        .toggleable(value = owned, role = Role.Checkbox, onValueChange = { onClick() })
+                        .semantics { contentDescription = str(R.string.my_collection) }
+                } else {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         if (quickAdd) {
@@ -64,7 +76,7 @@ fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
                 if (owned) {
                     Icon(
                         imageVector = Icons.Filled.Check,
-                        contentDescription = str(R.string.owned_tap_remove),
+                        contentDescription = null,
                         tint = MaterialTheme.colorScheme.onPrimary,
                         modifier = Modifier.size(18.dp),
                     )

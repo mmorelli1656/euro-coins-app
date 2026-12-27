@@ -47,6 +47,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -91,7 +93,7 @@ private val RowHeight = 56.dp
  *
  * Il trascinamento passa SOLO dalla maniglia: il pannello si chiude trascinando dal bordo in alto, e una riga trascinata non deve
  * trascinarlo. Ogni spostamento oltre mezza riga scambia subito le due card e si salva (nessun "Save"), come un interruttore.
- * Per TalkBack ogni riga ha "Move up" e "Move down".
+ * Per TalkBack ogni interruttore ha "Move up" e "Move down".
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -134,7 +136,7 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
                     modifier = Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable(enabled = canReset) { apply(StatsLayout()) }
+                        .clickable(enabled = canReset, role = Role.Button) { apply(StatsLayout()) }
                         .padding(vertical = 8.dp),
                 )
             }
@@ -152,13 +154,7 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
                     Column(
                         modifier = Modifier
                             .zIndex(if (isDragging) 1f else 0f)
-                            .graphicsLayer { translationY = if (isDragging) dragOffset else 0f }
-                            .semantics {
-                                customActions = listOf(
-                                    CustomAccessibilityAction(str(R.string.move_up)) { currentApply(currentWorking.move(card, index - 1)); true },
-                                    CustomAccessibilityAction(str(R.string.move_down)) { currentApply(currentWorking.move(card, index + 1)); true },
-                                )
-                            },
+                            .graphicsLayer { translationY = if (isDragging) dragOffset else 0f },
                     ) {
                         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
                         Row(
@@ -198,6 +194,15 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
                             Switch(
                                 checked = shown,
                                 onCheckedChange = { apply(working.toggle(card)) },
+                                // Nome e azioni stanno sull'interruttore, l'unica cosa della riga su cui TalkBack si ferma: sulla
+                                // riga intera le azioni non si raggiungevano e l'interruttore non diceva di quale card è.
+                                modifier = Modifier.semantics {
+                                    contentDescription = card.title
+                                    customActions = listOf(
+                                        CustomAccessibilityAction(str(R.string.move_up)) { currentApply(currentWorking.move(card, index - 1)); true },
+                                        CustomAccessibilityAction(str(R.string.move_down)) { currentApply(currentWorking.move(card, index + 1)); true },
+                                    )
+                                },
                                 thumbContent = if (shown) {
                                     { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(SwitchDefaults.IconSize)) }
                                 } else {

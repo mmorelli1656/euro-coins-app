@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
@@ -93,11 +94,16 @@ fun MintStrip(
                     label = {
                         // Con i caratteri grandi "No mint" / "Nessuna" non starebbe nel chip: si rimpicciolisce, mai tagliata.
                         val style = LocalTextStyle.current
-                        ShrinkingText(
-                            text = mintChipLabel(mint),
-                            style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+                        if (mint == NO_MINT) {
+                            ShrinkingText(
+                                text = mintChipLabel(mint),
+                                style = style.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        } else {
+                            // Una lettera sola può uscire dai margini interni del chip: a 320 dp lì restano 4 dp e si vedeva a metà.
+                            Text(mintChipLabel(mint), maxLines = 1, softWrap = false, modifier = Modifier.fillMaxWidth().wrapContentWidth(unbounded = true))
+                        }
                     },
                     modifier = Modifier.fillMaxWidth().semantics {
                         contentDescription = buildString {

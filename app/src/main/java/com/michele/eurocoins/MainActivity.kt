@@ -5,7 +5,9 @@ import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import android.graphics.Color
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -67,12 +69,19 @@ class MainActivity : ComponentActivity() {
     /** L'utente lascia l'app: se la collezione è cambiata dall'ultimo backup parte il salvataggio automatico (se acceso). */
     override fun onStop() {
         super.onStop()
+        // L'activity si ricrea (lingua, schermo): l'utente non è uscito, e il tentativo occuperebbe l'attesa del prossimo.
+        if (isChangingConfigurations) return
         (application as EuroCoinsApplication).autoBackup.onAppLeft()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Fino ad Android 10 l'altezza della tastiera arriva solo con questa modalità: senza, coprirebbe la barra di ricerca.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            @Suppress("DEPRECATION")
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
 
         // Solo al primo avvio di questa activity: dopo una ricreazione, o riaperta dai recenti, l'intent è ancora quello
         // vecchio e riporterebbe al catalogo.

@@ -117,6 +117,11 @@ class CollectionCsvTest : WithTexts() {
     @Test
     fun cellsWithCommasOrQuotesAreQuoted() {
         assertEquals("plain", csvCell("plain"))
+        // Una nota che Excel leggerebbe come una formula resta testo.
+        assertEquals("'=1+1", csvNote("=1+1"))
+        assertEquals("'-5 euro", csvNote("-5 euro"))
+        assertEquals("Mercato, 2019", csvNote("Mercato, 2019"))
+        assertEquals("", csvNote(""))
         assertEquals("\"a, b\"", csvCell("a, b"))
         assertEquals("\"say \"\"hi\"\"\"", csvCell("say \"hi\""))
         assertEquals("\"two\nlines\"", csvCell("two\nlines"))

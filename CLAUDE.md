@@ -48,7 +48,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (512 al 2026-12-26). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (523 al 2026-12-27). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -135,7 +135,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   versione si scrive solo quando serve, così un telefono più vecchio può ancora ripristinare: 8 con copie o note, 7 con "No finish", 6 con
   obiettivi, 5 con zecche, altrimenti 4 (`BackupFile.versionFor`). Un file più nuovo dell'app si rifiuta. Mai caricare una
   collezione vuota. Il salvataggio automatico parte all'uscita dall'app solo con modifiche e un backup già fatto da QUESTO
-  telefono. Login e Drive veri non sono provabili dai test. Un upload senza risposta resta segnato
+  telefono, e **sovrascrive solo un file scritto da questo telefono** (2026-12-27, `isOwn`; a mano si può sempre); dopo un Reset aspetta
+  un backup a mano o un ripristino. Login e Drive veri non sono provabili dai test. Un upload senza risposta resta segnato
   (`BackupSnapshotStore.unconfirmed`) e fino al prossimo backup riuscito "Up to date" si dice solo se è vero in ogni caso.
 
 ## Funzioni in vigore (in breve)
@@ -175,6 +176,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Scelta della serie** (2026-12-26, pagina di un paese delle Regular): il titolo "Series 4" è una scheda con la pillola
   menta "4 of 6" (posizione) che apre un pannello dal basso con periodo e monete possedute per serie (stesso conto della
   card del paese: le caselle spuntate in quella serie). Con una sola serie restano titolo e periodo.
+- **Solo in verticale** (2026-12-27; i tablet girano lo stesso): `MainActivity` non si ricrea se cambiano tema, caratteri o misura (`configChanges`).
+- **Liste sfogliabili**: elenco e pagina stanno nel `SavedStateHandle`, e la pagina passa sempre da `pageIn`, o riaprendo l'app va in crash.
+- **Informazioni** (Impostazioni, 2026-12-27): privacy, licenze (`assets/licenses.txt`: una libreria nuova si aggiunge lì) e versione.
 - **Designer**: in interfaccia solo "Designer" (mai l'incisore); un nome "probabile" ha l'icona di attenzione in oro.
 - **"Joint"** (2026-12-25): la pillola sulla card dell'anno (mai "Common issue"); dove c'è spazio "Joint issue".
 - **Widget** (2026-12-26, gratis): Commemorative e Regular Issues (2×2) e Both (4×2), anello e "x of y" come la Home; tutto
@@ -280,6 +284,9 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
   scritta si rimpicciolisce da sola. Visto sul telefono in italiano, font 1.0 e 1.3.
 - **Testo che non ci sta** (2026-12-26): in uno spazio fisso si usa `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Nel pannello della
   collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto e visto sul telefono (1.0 e 1.3). Mai aggiungergli `TextOverflow.Ellipsis`: rimpicciolisce tutto.
+- **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): crash alla riapertura, backup tra due
+  telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne account e backup su Drive, tastiera
+  su Android 8-10 e TalkBack dal vivo. Racconto in STORIA.md § Correzioni dalla revisione.
 - **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
   ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
   note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.

@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.home
 
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -373,14 +375,15 @@ private fun CardContent(
     /** Opacità al centro della luce dietro le monete (vedi [coinGlow]). */
     glow: Float,
 ) {
-    // Altezza almeno [minHeight]: in una colonna a max illimitato (dentro lo scroll) il `weight` prende proprio quel
-    // minimo. Dal restyling A (2026-12-19) l'avanzo va alla FASCIA, con le monete centrate dentro e della stessa misura
+    // Altezza almeno [minHeight]: prima si misurano i testi, poi la fascia prende l'avanzo, ma mai meno di [BandHeight]. Con un
+    // `weight` in una colonna la fascia si schiacciava quando i testi erano alti (schermo stretto e caratteri grandi) e le
+    // monete uscivano tagliate in alto: ora è la scheda ad allungarsi, e la Home scorre. Dal restyling A (2026-12-19) l'avanzo va alla FASCIA, con le monete centrate dentro e della stessa misura
     // di prima (vedi [CoinBand]): senza il velo chiaro, l'avanzo tra i testi lasciava ~80 dp vuoti sotto le monete,
     // che sembravano staccate dal resto. Non è la vecchia "fascia che prende tutto" con le monete che crescono.
     // Altezza della fascia, nota dopo la misura: serve solo al disegno della luce, quindi non ricompone.
     var bandHeight by remember { mutableIntStateOf(0) }
-    Column(modifier = Modifier.fillMaxWidth().heightIn(min = minHeight).coinGlow(glow) { bandHeight }) {
-        band(Modifier.weight(1f).heightIn(min = BandHeight).onSizeChanged { bandHeight = it.height })
+    Layout(modifier = Modifier.fillMaxWidth().coinGlow(glow) { bandHeight }, content = {
+        Box(Modifier.onSizeChanged { bandHeight = it.height }) { band(Modifier.fillMaxSize()) }
         Column(
             modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -401,6 +404,14 @@ private fun CardContent(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 34.dp),
                 contentAlignment = Alignment.CenterStart,
             ) { footer() }
+        }
+    }) { (bandPart, textPart), constraints ->
+        val texts = textPart.measure(constraints.copy(minHeight = 0))
+        val bandPx = maxOf(BandHeight.roundToPx(), minHeight.roundToPx() - texts.height)
+        val coins = bandPart.measure(Constraints.fixed(constraints.maxWidth, bandPx))
+        layout(constraints.maxWidth, bandPx + texts.height) {
+            coins.place(0, 0)
+            texts.place(0, bandPx)
         }
     }
 }

@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
@@ -188,6 +189,7 @@ private fun BadgeCell(badge: Badge, selected: Boolean, reserveProgress: Boolean,
             .clickable { onTap(badge) }
             .semantics {
                 role = Role.Button
+                this.selected = selected
                 contentDescription = copy.name + ", " + if (badge.earned) str(R.string.badge_cell_earned) else str(R.string.badge_cell_not_yet, cellProgress(badge))
             }
             .padding(horizontal = 2.dp, vertical = 4.dp),
