@@ -583,10 +583,7 @@
     <string name="finishes_proof_made">Una alla volta, con tondelli scelti con cura e stampi lucidati.</string>
     <string name="finishes_proof_looks">Sfondo a specchio, che può sembrare scuro, e figure opache.</string>
     <string name="finishes_proof_found">In astuccio, in poche copie. Costa di più.</string>
-    <string name="finishes_care">Come tenerle</string>
-    <string name="finishes_care_text">Prendi le monete per il bordo e non pulirle: possono perdere valore.</string>
     <string name="finishes_photo_of">Foto %1$s</string>
-    <string name="finishes_coin">2 euro Vaticano 2026</string>
 
     <!-- BadgesCard -->
     <string name="badge_first_coin">Prima moneta</string>
@@ -866,9 +863,9 @@
     <string name="magnet_none">Non magnetica</string>
     <string name="magnet_centre">Centro poco magnetico</string>
     <string name="steel">Acciaio ricoperto di rame</string>
-    <string name="steel_text">Un disco di acciaio ricoperto di rame. È per l’acciaio che la calamita la attira.</string>
+    <string name="steel_text">È un disco di acciaio ricoperto di rame, ed è proprio l’acciaio a farla attirare dalla calamita.</string>
     <string name="nordic">Oro nordico</string>
-    <string name="nordic_text">Una lega color oro di rame, alluminio, zinco e stagno. Non contiene oro. Secondo la BCE è difficile da fondere e si usa solo per le monete.</string>
+    <string name="nordic_text">Nonostante il nome, non contiene oro: è una lega di rame, alluminio, zinco e stagno che dell’oro ha solo il colore. Secondo la BCE è difficile da fondere e si usa solo per le monete.</string>
     <string name="two_metals">Due metalli</string>
     <string name="edge_smooth">Liscio</string>
     <string name="edge_groove">Liscio con un solco</string>
@@ -876,9 +873,9 @@
     <string name="edge_plain">Liscio (a fiore)</string>
     <string name="edge_interrupted">Zigrinato a tratti</string>
     <string name="edge_lettering">Con scritta, zigrinato fine</string>
-    <string name="one_euro_text">Un anello color oro di ottone al nichel intorno a un centro color argento a tre strati: cupronichel, nichel e cupronichel. L’ottone al nichel è ottone, cioè rame e zinco, con del nichel. Il cupronichel è rame con nichel.</string>
-    <string name="two_euro_text">Un anello color argento di cupronichel intorno a un centro color oro a tre strati: ottone al nichel, nichel e ottone al nichel. Il cupronichel è rame con nichel. L’ottone al nichel è ottone, cioè rame e zinco, con del nichel.</string>
-    <string name="materials_note">La BCE e la Bundesbank indicano i metalli ma non le percentuali.</string>
+    <string name="one_euro_text">L’anello color oro è di ottone al nichel, una lega di rame, zinco e nichel. Il centro color argento ha un cuore di nichel, rivestito sui due lati di cupronichel, cioè rame e nichel.</string>
+    <string name="two_euro_text">L’anello color argento è di cupronichel, cioè rame e nichel. Il centro color oro ha un cuore di nichel, rivestito sui due lati di ottone al nichel, una lega di rame, zinco e nichel.</string>
+    <string name="materials_note">La BCE e la Bundesbank indicano i metalli, ma non le percentuali.</string>
     <string name="common_side_text">La vecchia mappa mostrava i 15 paesi dell’UE come pezzi separati. La nuova è un’Europa sola, dalla penisola iberica all’est: l’UE era cresciuta il 1° maggio 2004. Vale per 10, 20, 50 cent, 1 e 2 euro.</string>
     <string name="source_joining">Ingressi</string>
     <string name="source_agreements">Accordi</string>

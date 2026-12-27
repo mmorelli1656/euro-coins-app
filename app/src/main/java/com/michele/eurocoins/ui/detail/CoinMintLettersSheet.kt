@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.detail
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -22,14 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Coin
@@ -123,41 +128,44 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
             )
-            Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                HeaderCell(str(R.string.mint), Modifier.width(MINT_COLUMN_WIDTH), center = false)
-                CoinQuality.FINISHES.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
-            }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-            shares.forEach { share ->
-                ValuesRow(
-                    label = {
-                        // Colonna della lettera a larghezza FISSA: con "  Città" dopo la lettera, la città partiva
-                        // dove finiva la lettera (una "J" è più stretta di una "G") e i nomi non si allineavano.
-                        Text(
-                            text = share.lettera,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.width(LETTER_COLUMN_WIDTH),
-                        )
-                        mintLetterCity(coin.paese, share.lettera)?.let {
+            MintGridScale {
+                Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
+                    HeaderCell(str(R.string.mint), Modifier.width(mintColumnWidth()), center = false)
+                    CoinQuality.FINISHES.forEach { HeaderCell(it.label, Modifier.weight(it.columnWeight()), center = true) }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                shares.forEach { share ->
+                    ValuesRow(
+                        label = {
+                            // Colonna della lettera a larghezza FISSA: con "  Città" dopo la lettera, la città partiva
+                            // dove finiva la lettera (una "J" è più stretta di una "G") e i nomi non si allineavano.
                             Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                text = share.lettera,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.width(LETTER_COLUMN_WIDTH * LocalDensity.current.fontScale),
                             )
-                        }
-                    },
-                    values = CoinQuality.FINISHES.map { format(share.mintageFor(it)) },
-                    bold = false,
+                            mintLetterCity(coin.paese, share.lettera)?.let {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    // "Monaco di Baviera" sta su due righe, sempre. Mai "Monaco" da solo: è il Principato, che ha i suoi euro.
+                                    maxLines = 2,
+                                )
+                            }
+                        },
+                        values = CoinQuality.FINISHES.map { format(share.mintageFor(it)) },
+                        bold = false,
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+                }
+                ValuesRow(
+                    label = { Text(str(R.string.total), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) },
+                    values = CoinQuality.FINISHES.map { format(total(it)) },
+                    bold = true,
                 )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
             }
-            ValuesRow(
-                label = { Text(str(R.string.total), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold) },
-                values = CoinQuality.FINISHES.map { format(total(it)) },
-                bold = true,
-            )
             TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
                 Text(str(R.string.close))
             }
@@ -165,7 +173,29 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
     }
 }
 
-private val MINT_COLUMN_WIDTH = 104.dp
+/**
+ * La tabella segue i caratteri di sistema finché i numeri ci stanno: colonna della zecca, "30.000.000" e due "715.000" chiedono
+ * [GRID_WIDTH] a caratteri normali. Oltre, invece di tagliare i numeri, i caratteri smettono di crescere, uguali in tutta la tabella.
+ */
+@Composable
+private fun MintGridScale(content: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val density = LocalDensity.current
+        val fontScale = minOf(density.fontScale, maxWidth / GRID_WIDTH)
+        CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+            Column { content() }
+        }
+    }
+}
+
+private val GRID_WIDTH = 280.dp
+
+// Lettera più "Monaco di" (la riga più lunga dopo l'a capo) e un po' di vuoto: di più toglierebbe posto ai numeri.
+private val MINT_COLUMN_WIDTH = 92.dp
+
+/** Cresce con i caratteri, o a 1.3 "Monaco di" andrebbe a capo anche lui. */
+@Composable
+private fun mintColumnWidth(): Dp = MINT_COLUMN_WIDTH * LocalDensity.current.fontScale
 
 // Abbastanza larga per la lettera più larga (D, G) più il vuoto che prima era "  " davanti alla città.
 private val LETTER_COLUMN_WIDTH = 24.dp
@@ -190,7 +220,7 @@ private fun ValuesRow(label: @Composable () -> Unit, values: List<String>, bold:
         modifier = Modifier.fillMaxWidth().padding(vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(modifier = Modifier.width(MINT_COLUMN_WIDTH), verticalAlignment = Alignment.CenterVertically) { label() }
+        Row(modifier = Modifier.width(mintColumnWidth()), verticalAlignment = Alignment.CenterVertically) { label() }
         CoinQuality.FINISHES.forEachIndexed { index, quality ->
             Text(
                 text = values[index],

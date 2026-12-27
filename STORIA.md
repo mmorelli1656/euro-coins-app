@@ -539,6 +539,12 @@ nell'app non c'era scritto che cosa fossero né dove guardare.
   riconosce, dove si trova; in fondo una card su come tenerle. Fonti lette: Monnaie de Paris (stampi nuovi per le BU, tondelli
   scelti e coniatura una alla volta per le Proof) e Royal Canadian Mint (bordo, niente pulizia). Scartati i colpi di pressa e le
   monete al minuto: le pagine che li davano (US Mint, Royal Australian Mint) non si aprivano.
+- **Ritocchi del proprietario** (2026-12-27, dopo la versione 5): via la card "Come tenerle" e la scritta "2 euro Vaticano 2026"; nomi
+  estesi allineati alle risposte; un credito solo per le due foto, che apre la pagina della moneta FDC sul sito del CFN (non esiste una
+  pagina con tutte e due le foto). Riscritti anche i materiali di Coins ("molto didascalica e poco connessa"), stessi fatti di prima.
+- **Tirature per zecca, "Monaco di Baviera" tagliato** (stesso giorno): la colonna era fissa a 104 dp con una riga sola. Ora il nome sta su
+  due righe; scartata la colonna larga (132 dp), che a 320 dp o con i caratteri grandi non lascia posto ai numeri. La tabella cresce con
+  i caratteri di sistema solo finché i numeri ci stanno (`MintGridScale`).
 - **Belgio**: nel 2008 il re ha un ritratto diverso e dal 2009 torna quello di prima, così altrove le serie sono quattro. Qui restano
   tre (cambiarle toccherebbe le chiavi della collezione). La frase era sopra la card, solo nella serie 2; il proprietario la voleva
   "integrata con il resto della descrizione": ora sta dentro il testo, subito prima della serie del 2014, in tutte e tre le

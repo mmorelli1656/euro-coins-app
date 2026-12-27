@@ -582,10 +582,7 @@
     <string name="finishes_proof_made">One at a time, from carefully chosen blanks and polished dies.</string>
     <string name="finishes_proof_looks">Mirror background, which can look dark, and matt figures.</string>
     <string name="finishes_proof_found">In a case, in small numbers. It costs more.</string>
-    <string name="finishes_care">Handling</string>
-    <string name="finishes_care_text">Hold coins by the edge and do not clean them: they can lose value.</string>
     <string name="finishes_photo_of">%1$s photo</string>
-    <string name="finishes_coin">2 euro Vatican City 2026</string>
 
     <!-- BadgesCard -->
     <string name="badge_first_coin">First coin</string>
@@ -865,9 +862,9 @@
     <string name="magnet_none">Not magnetic</string>
     <string name="magnet_centre">Centre slightly magnetic</string>
     <string name="steel">Copper-covered steel</string>
-    <string name="steel_text">A steel disc with a copper covering. The steel is why a magnet picks the coin up.</string>
+    <string name="steel_text">It is a steel disc covered in copper, and the steel is what makes a magnet pick it up.</string>
     <string name="nordic">Nordic gold</string>
-    <string name="nordic_text">A gold-coloured alloy of copper, aluminium, zinc and tin. There is no gold in it. The ECB says it is difficult to melt and used only for coins.</string>
+    <string name="nordic_text">Despite its name, there is no gold in it: it is an alloy of copper, aluminium, zinc and tin that only has the colour of gold. The ECB says it is difficult to melt and is used only for coins.</string>
     <string name="two_metals">Two metals</string>
     <string name="edge_smooth">Smooth</string>
     <string name="edge_groove">Smooth with a groove</string>
@@ -875,9 +872,9 @@
     <string name="edge_plain">Plain (flower shape)</string>
     <string name="edge_interrupted">Interrupted milled</string>
     <string name="edge_lettering">Edge lettering, fine milled</string>
-    <string name="one_euro_text">A gold-coloured ring of nickel brass around a silver-coloured centre in three layers: cupronickel, nickel and cupronickel. Nickel brass is brass, which is copper and zinc, with nickel added. Cupronickel is copper with nickel.</string>
-    <string name="two_euro_text">A silver-coloured ring of cupronickel around a gold-coloured centre in three layers: nickel brass, nickel and nickel brass. Cupronickel is copper with nickel. Nickel brass is brass, which is copper and zinc, with nickel added.</string>
-    <string name="materials_note">The ECB and the Bundesbank name the metals but give no percentages.</string>
+    <string name="one_euro_text">The gold-coloured ring is nickel brass, an alloy of copper, zinc and nickel. The silver-coloured centre has a nickel core, covered on both sides with cupronickel, which is copper and nickel.</string>
+    <string name="two_euro_text">The silver-coloured ring is cupronickel, which is copper and nickel. The gold-coloured centre has a nickel core, covered on both sides with nickel brass, an alloy of copper, zinc and nickel.</string>
+    <string name="materials_note">The ECB and the Bundesbank name the metals, but not the percentages.</string>
     <string name="common_side_text">The old map drew the 15 EU countries as separate pieces, with gaps. The new one is a single Europe, from Iberia to the east. The EU had grown on 1 May 2004. It applies to 10, 20, 50 cent, 1 and 2 euro.</string>
     <string name="source_joining">Joining</string>
     <string name="source_agreements">Agreements</string>
