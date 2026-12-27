@@ -3672,6 +3672,48 @@ Una chat ha riletto tutta l'app prima del .aab e il proprietario ha chiesto di c
 - **Noto**: se Android chiude l'app mentre si guarda una moneta, tornando indietro l'elenco riparte dall'inizio.
 - **Da provare dal vero**: l'account scelto per Drive e il blocco del backup (servono login veri), la tastiera su Android 8-10, TalkBack.
 
+## Lavori finiti fino alla versione 5 (archivio, 2026-12-27)
+
+Righe tolte INTATTE da CLAUDE.md § Stato dei lavori il 2026-12-27, per alleggerire il file che ogni chat legge per intero. Sono una
+fotografia di quel giorno: i "non provato" e i "da fare" ancora validi stanno in CLAUDE.md § Stato dei lavori.
+
+- **Rami**: il 2026-12-26 `ad-free`, `csv-export`, `simple-mode` e `palette` sono stati uniti a `main` e cancellati.
+  **`main` è stato pushato il 2026-12-27** (da46301), con la nuova informativa sulla privacy. Nessun ramo di lavoro aperto.
+- **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5` unito a `main` con il sì del proprietario):
+  regole in § Aspetto, racconto in STORIA.md. Non visti dal vero il "+" del suggerimento di Milestones, la card Duplicates con
+  doppioni veri e il grassetto nel sottotesto di Simple mode.
+- **Foto più leggere** (2026-12-26, ramo `claude/light-photos-c82630`, unito a `main` con il sì del proprietario): dati dell'app da circa 180 a 63,5 MB, stessi
+  tempi. Non provati dal vivo: installazione da zero, soli dati mobili, microstati nascosti e rimostrati. STORIA.md § Foto più leggere.
+- **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
+  120 ms. Racconto e misure in STORIA.md § Foto più veloci.
+- **Statistics a un tocco dalla Home** (2026-12-26, unito a `main` con il sì del
+  proprietario): racconto e prove in STORIA.md § Statistics a un tocco dalla Home.
+- **Finiture, foto delle lettere e nota sul Belgio** (2026-12-26, ramo `claude/finishes-tab`, unito a
+  `main` con il sì del proprietario). Racconto e prove in STORIA.md § Finiture e lettere sulle monete.
+- **Chip "No mint"** (2026-12-26): in italiano è "Nessuna" ("Senza zecca" era tagliata; scartata "No zecca"), e con i caratteri grandi la
+  scritta si rimpicciolisce da sola. Visto sul telefono in italiano, font 1.0 e 1.3.
+- **Testo che non ci sta** (2026-12-26): in uno spazio fisso si usa `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Nel pannello della
+  collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto e visto sul telefono (1.0 e 1.3). Mai aggiungergli `TextOverflow.Ellipsis`: rimpicciolisce tutto.
+- **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): crash alla riapertura, backup tra due
+  telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne il blocco tra due telefoni, la tastiera
+  su Android 8-10 e TalkBack dal vivo. Racconto in STORIA.md § Correzioni dalla revisione.
+- **Promemoria di backup e versione 5** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): installata sul suo telefono; provato con una copia a parte (R8, tema chiaro e scuro,
+  italiano e inglese, 320 dp, font 1.3). STORIA.md § Promemoria di backup.
+- **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
+  ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
+  note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
+- **App in italiano** (2026-12-26, unita a `main`): interfaccia, widget, testi BCE, ricerca nelle due lingue, voce "Lingua"
+  (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
+  widget nelle due lingue e TalkBack. La privacy policy è già nelle due lingue; resta in inglese la scheda di Google Play.
+- **Foto del Vaticano dal CFN e titolo di Lussemburgo 2023** (2026-12-26, unito a `main`, provato sul
+  telefono). Le Regular restano 328: le 8 righe c'erano già senza foto.
+- **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
+  prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
+  con i colori del telefono; widget a posto dopo il riavvio. Collezione identica prima e dopo.
+- **Non provato**: un acquisto nuovo del Pro (l'account del proprietario l'ha già), il backup automatico dall'app di Play, due telefoni con lo
+  stesso account, TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non compare: in quel caso si
+  toglie il link `miuiEditUri`).
+
 ## Backlog e decisioni aperte
 
 Nella **pipeline dati** (repo separato, va fatto lì):

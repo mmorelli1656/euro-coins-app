@@ -27,6 +27,8 @@ pacchetti in STORIA.md § Struttura del progetto.
 - **Testi dell'app**: corti, una riga, niente a capo; parole semplici (niente slang né giochi di parole, chi legge può sapere
   poco inglese); in minuscolo con l'iniziale maiuscola (niente MAIUSCOLO); mai "Bought" (una moneta si trova, si riceve, si
   eredita); in italiano mai "comprata".
+- **Testo che non ci sta** in uno spazio fisso: `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Mai aggiungergli
+  `TextOverflow.Ellipsis`: rimpicciolisce tutto. In italiano il chip "No mint" è "Nessuna".
 - **Rami**: dal 2026-10-07 l'app è su Google Play. **Mai merge o push su `main` senza una richiesta esplicita del
   proprietario in QUELLA chat.** Ogni chat lavora sul suo ramo (o worktree). Un ramo unito a `main` si cancella (locale,
   remoto, worktree). Tag solo locali da non pubblicare: `archive/closed-test-vc2`, `archive/main-pre-squash`.
@@ -270,46 +272,26 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 
 ## Stato dei lavori (al 2026-12-27)
 
-- **Rami**: il 2026-12-26 `ad-free`, `csv-export`, `simple-mode` e `palette` sono stati uniti a `main` e cancellati.
-  **`main` è stato pushato il 2026-12-27** (da46301), con la nuova informativa sulla privacy. Nessun ramo di lavoro aperto.
+Qui sta solo ciò che è **aperto**. Un lavoro finito si toglie da qui: il racconto va in STORIA.md nella sezione della sua funzione,
+le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § Lavori finiti fino alla versione 5.
+
+- **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); i commit successivi sono solo note e si pushano con la
+  prossima versione. Nessun ramo di lavoro aperto.
+- **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
+  italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati.
 - **Scelta della serie** (2026-12-26): unita a `main` con il sì del proprietario, ma il tasto in alto non lo convince
   (il pannello dal basso sì). Da riprendere solo se lo chiede: proposte una barra in basso come quella di "Filtri"
   (consigliata) o un pulsante nell'angolo.
-- **Impostazioni, note e segni di tocco** (2026-12-26, ramo `claude/settings-tidy-5d39d5` unito a `main` con il sì del proprietario):
-  regole in § Aspetto, racconto in STORIA.md. Non visti dal vero il "+" del suggerimento di Milestones, la card Duplicates con
-  doppioni veri e il grassetto nel sottotesto di Simple mode.
-- **Foto più leggere** (2026-12-26, ramo `claude/light-photos-c82630`, unito a `main` con il sì del proprietario): dati dell'app da circa 180 a 63,5 MB, stessi
-  tempi. Non provati dal vivo: installazione da zero, soli dati mobili, microstati nascosti e rimostrati. STORIA.md § Foto più leggere.
-- **Foto veloci** (2026-12-26, ramo `fast-photos` unito a `main`): miniature pronte, scaricamento in anticipo, dissolvenza di
-  120 ms. Racconto e misure in STORIA.md § Foto più veloci.
-- **Statistics a un tocco dalla Home** (2026-12-26, unito a `main` con il sì del
-  proprietario): racconto e prove in STORIA.md § Statistics a un tocco dalla Home.
-- **Finiture, foto delle lettere e nota sul Belgio** (2026-12-26, ramo `claude/finishes-tab`, unito a
-  `main` con il sì del proprietario). Racconto e prove in STORIA.md § Finiture e lettere sulle monete.
-- **Chip "No mint"** (2026-12-26): in italiano è "Nessuna" ("Senza zecca" era tagliata; scartata "No zecca"), e con i caratteri grandi la
-  scritta si rimpicciolisce da sola. Visto sul telefono in italiano, font 1.0 e 1.3.
-- **Testo che non ci sta** (2026-12-26): in uno spazio fisso si usa `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Nel pannello della
-  collezione "Fondo specchio" usciva "Fondo spe…" con font 1.3: corretto e visto sul telefono (1.0 e 1.3). Mai aggiungergli `TextOverflow.Ellipsis`: rimpicciolisce tutto.
-- **Correzioni dalla revisione completa** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): crash alla riapertura, backup tra due
-  telefoni, schermi piccoli, caratteri grandi, TalkBack, privacy. Provate sul telefono (R8 compresa) tranne il blocco tra due telefoni, la tastiera
-  su Android 8-10 e TalkBack dal vivo. Racconto in STORIA.md § Correzioni dalla revisione.
-- **Promemoria di backup e versione 5** (2026-12-27, ramo `claude/app-review-09b3b0`, unito a `main` con il sì del proprietario): installata sul suo telefono; provato con una copia a parte (R8, tema chiaro e scuro,
-  italiano e inglese, 320 dp, font 1.3). STORIA.md § Promemoria di backup.
-- **Fatto**: niente pubblicità, export CSV, Simple mode, restyling (palette, bordi e superfici, controlli, Home con anello
-  ondulato), titoli in Fraunces, foto e tirature delle commemorative 2026 (616 monete), swipe tra le schede, doppioni e
-  note, banner verde dell'invito, pillola "Joint", luce nella Home, widget.
-- **App in italiano** (2026-12-26, unita a `main`): interfaccia, widget, testi BCE, ricerca nelle due lingue, voce "Lingua"
-  (Italiano / English). Provata sul telefono (release R8, anche con font 1.3 e cambio di lingua ad app aperta); non provati i
-  widget nelle due lingue e TalkBack. La privacy policy è già nelle due lingue; resta in inglese la scheda di Google Play.
-- **Foto del Vaticano dal CFN e titolo di Lussemburgo 2023** (2026-12-26, unito a `main`, provato sul
-  telefono). Le Regular restano 328: le 8 righe c'erano già senza foto.
+- **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
+  misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
+  monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
+  (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
+- **Non provato dal vivo**: un acquisto nuovo del Pro (l'account del proprietario l'ha già), il backup automatico dall'app di Play e il suo
+  blocco tra due telefoni con lo stesso account, TalkBack, la tastiera su Android 8-10, l'installazione da zero, i soli dati mobili, i
+  microstati nascosti e rimostrati, la card Duplicates con doppioni veri, il "+" del suggerimento di Milestones, il grassetto nel sottotesto
+  di Simple mode, i widget nelle due lingue, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non compare: in quel
+  caso si toglie il link `miuiEditUri`).
 - **Dati da correggere** (visti traducendo): sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
-- **Provato il 2026-12-26 sulla release R8**: cataloghi, foto 2026, tirature per zecca tedesca, due monete uguali con
-  prezzo e nota (salvate e rilette), Statistics, CSV, widget, schermata "Widget", slider nelle Impostazioni, tema chiaro
-  con i colori del telefono; widget a posto dopo il riavvio. Collezione identica prima e dopo.
-- **Non provato**: un acquisto nuovo del Pro (l'account del proprietario l'ha già), il backup automatico dall'app di Play, due telefoni con lo
-  stesso account, TalkBack dal vivo, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non compare: in quel caso si
-  toglie il link `miuiEditUri`).
 - **Noto, non toccato**: le finestre di Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga: i numeri
   differiscono (286 e 290 per la stessa collezione) e non manca niente.
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026 e i testi italiani (`italian-texts`,
@@ -318,9 +300,3 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **Commemorative 2026 ancora da completare**: 10 senza tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,
   Finlandia Pietilä, Portogallo Gulbenkian), 8 anche senza foto (le vaticane l'hanno dal CFN). Quando la BCE aggiorna la pagina: passi in NOTES.md della pipeline
   § "Commemorative 2026", poi lo script dell'app e una riga di chiave congelata per ognuna.
-- **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
-  misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
-  monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
-  (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
-- **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
-  italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati.
