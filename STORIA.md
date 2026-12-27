@@ -3599,6 +3599,32 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   `adb shell "run-as … sh -c 'cat > shared_prefs/…'"` resta in attesa di input e blocca la chat; le preferenze si
   scrivono con `adb push` in `/data/local/tmp/` e `run-as … cp`, ad app chiusa.
 
+### Correzioni dalla revisione (2026-12-27)
+
+Una chat ha riletto tutta l'app prima del .aab e il proprietario ha chiesto di correggere tutto ciò che aveva trovato.
+
+- **Crash alla riapertura**: Android chiude l'app in sottofondo mentre si guarda la quarta moneta di una lista; alla riapertura
+  `rememberPagerState` ricordava "pagina 4", ma l'elenco stava solo in memoria e tornava di una moneta. Ora `CoinPagerSession` e
+  `RegularPagerSession` lo tengono nel `SavedStateHandle`, e `pageIn` limita la pagina a quelle che ci sono.
+- **Doppio "indietro"**: due tocchi veloci chiudevano due schermate, fino a una pagina vuota. `back(entry)` nel NavHost torna indietro
+  solo se la schermata che lo chiede è ancora quella in cima.
+- **Backup automatico e due telefoni**: il vecchio telefono, con una sola modifica, copriva in silenzio il backup del nuovo. Ora prima
+  di scrivere legge il file su Drive e si ferma se non l'ha scritto lui (`BackupSnapshotStore.isOwn`: confronta `exportedAt` con
+  quelli mandati, comprese le risposte perse) e lo dice nelle Impostazioni. A mano si può sempre. Scartato unire i due file: una
+  moneta tolta su un telefono tornerebbe dall'altro.
+- **Dopo un Reset** il telefono dimentica di avere un backup suo, quindi quello automatico non riparte finché non si fa un backup a
+  mano o un ripristino: prima la prima moneta nuova copriva la collezione vera.
+- **Solo verticale**: in orizzontale si vedevano due righe. `configChanges` tiene aperto il pannello della collezione se cambiano tema o
+  caratteri. Una bozza si perde ancora se Android chiude l'app: salvarla ogni volta non valeva la complicazione.
+- **Finiture sugli schermi stretti**: il pannello misura il nome più lungo; se non ci sta stringe prezzo e data, e se non basta (320 dp)
+  mette data e prezzo in una seconda riga della sola finitura spuntata. A 375 dp, il telefono del proprietario, resta com'era.
+- **Caratteri grandi**: righe degli elenchi più alte, nome e numero su due righe in Statistics quando non ci stanno, e nella Home è la
+  scheda ad allungarsi, non la fascia delle monete a schiacciarsi.
+- **Spesa per anno**: la cifra intera sopra ogni colonna; con molti anni scorre di lato, partendo dai più recenti.
+- **Privacy**: l'informativa diceva che le foto si caricano "quando servono", ma dal 2026-12-26 si scaricano tutte in anticipo. Si
+  pubblica da sola con il push di `main`.
+- **Da provare dal vero**: l'account scelto per Drive e il blocco del backup (servono login veri), la tastiera su Android 8-10, TalkBack.
+
 ## Backlog e decisioni aperte
 
 Nella **pipeline dati** (repo separato, va fatto lì):
@@ -3666,7 +3692,7 @@ Nell'**app**:
   la versione precedente su Drive (§ Backup su Google Drive). Non verificati end-to-end con un account
   Drive reale; il salvataggio automatico in particolare dipende dal sistema che lascia vivere il
   processo qualche secondo dopo l'uscita dall'app. Il Reset mostra nel dialog se la collezione è
-  ripristinabile e da quando (`resetBackupNote`, `ResetBackupNoteTest`): due paragrafi (l'elenco "This removes the following coins:" e l'esito sul backup, con spazi non separabili dentro la data perché a capo non resti "07:44)" da solo, visto sul telefono). **Nessun consiglio**: c'era "Restore before adding new coins: the next backup replaces this one." e si è tolto (decisione del 2026-10-06): il dialog conferma un'azione voluta, la frase serviva a chi si pente dopo, e il testo non risolve il rischio vero, cioè che dopo un reset il backup automatico, appena si aggiunge una moneta, sovrascrive quello buono (la copia precedente su Drive resta solo se il file aveva più di 24 ore). Se il rischio preoccupa, il rimedio è nel comportamento (sospendere il salvataggio automatico dopo un reset finché non c'è un backup manuale o un restore), non nel testo: decisione di prodotto aperta. Prima era un blocco unico che chiudeva con la nota tecnica "(the previous version stays on Drive)", e la ripeteva anche senza backup. Verificato sul telefono solo il caso "backup aggiornato"; gli altri tre sono coperti dal test.
+  ripristinabile e da quando (`resetBackupNote`, `ResetBackupNoteTest`): due paragrafi (l'elenco "This removes the following coins:" e l'esito sul backup, con spazi non separabili dentro la data perché a capo non resti "07:44)" da solo, visto sul telefono). **Nessun consiglio**: c'era "Restore before adding new coins: the next backup replaces this one." e si è tolto (decisione del 2026-10-06): il dialog conferma un'azione voluta, la frase serviva a chi si pente dopo, e il testo non risolve il rischio vero, cioè che dopo un reset il backup automatico, appena si aggiunge una moneta, sovrascrive quello buono (la copia precedente su Drive resta solo se il file aveva più di 24 ore). Se il rischio preoccupa, il rimedio è nel comportamento (sospendere il salvataggio automatico dopo un reset finché non c'è un backup manuale o un restore), non nel testo: **fatto il 2026-12-27** (§ Correzioni dalla revisione). Prima era un blocco unico che chiudeva con la nota tecnica "(the previous version stays on Drive)", e la ripeteva anche senza backup. Verificato sul telefono solo il caso "backup aggiornato"; gli altri tre sono coperti dal test.
 - Monetizzazione: fatti Play Billing, banner, annuncio a tutto schermo e consenso UMP (§ Pro e pubblicità);
   restano da provare end-to-end in Play Console. Funzioni Pro future (più esemplari della stessa moneta,
   quantità) oggi NON esistono; dal 2026-12-19 il Pro sblocca Statistics, zecche tedesche ed export CSV (niente pubblicità).
