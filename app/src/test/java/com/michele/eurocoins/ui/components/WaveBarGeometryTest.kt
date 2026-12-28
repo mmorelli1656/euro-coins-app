@@ -70,11 +70,12 @@ class WaveBarGeometryTest {
 
     @Test
     fun `salendo al cento arriva in fondo senza scatti`() {
-        var previous = waveBarShape(0.8f, width, unit = 1f, completing = true)
-        for (i in 801..1000) {
-            val shape = waveBarShape(i / 1000f, width, unit = 1f, completing = true)
+        var previous = waveBarShape(0.001f, width, unit = 1f, completing = 0.001f)
+        for (i in 2..1000) {
+            val shape = waveBarShape(i / 1000f, width, unit = 1f, completing = i / 1000f)
+            if (i > 100) assertTrue(abs(shape.amplitude - previous.amplitude) < 0.02f)
             assertTrue(abs(shape.end - previous.end) < 0.5f)
-            assertTrue(abs(shape.trackStart - previous.trackStart) < 1.5f)
+            assertTrue(abs(shape.trackStart - previous.trackStart) < 0.5f)
             previous = shape
         }
         assertEquals(end, previous.end, 0.001f)
