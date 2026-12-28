@@ -316,10 +316,9 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
-- **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. La revisione di quel
-  giorno ha dato 7,4. Fatti e uniti: ricerca e filtri, pagina della moneta (da provare sulla release: fluidità, TalkBack, Grecia 2002 EFS e monete con
-  più di 8 anni). In lavorazione: benvenuto nuovo e Home vuota, disegno approvato (ramo `claude/first-run-f0f0c7`). Alla fine nuova valutazione. Dopo la
-  versione 6: lista delle mancanti come testo.
+- **Uniti a `main` per la versione 6, da provare sulla release**: ricerca e filtri (fluidità mentre si scrive), pagina della moneta (Grecia 2002 EFS, monete
+  con più di 8 anni), primo avvio e Home vuota (ripristino vero, aggiornamento dalla versione 5 di Play). Per tutti: TalkBack. In corso: valutazione di
+  tutta l'app. Dopo la versione 6: lista delle mancanti come testo.
 - **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
   aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né
