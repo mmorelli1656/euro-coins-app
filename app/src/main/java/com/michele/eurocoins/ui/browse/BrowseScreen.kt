@@ -58,7 +58,10 @@ import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.components.ModeSelector
 import com.michele.eurocoins.ui.components.ChoiceSection
+import com.michele.eurocoins.ui.components.BarTab
 import com.michele.eurocoins.ui.components.CollectionProgressBar
+import com.michele.eurocoins.ui.components.rememberBarMemory
+import com.michele.eurocoins.ui.components.rememberBarTab
 import com.michele.eurocoins.ui.components.FilterSheet
 import com.michele.eurocoins.ui.components.FloatingSearchBar
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -107,6 +110,9 @@ fun BrowseScreen(
         tabs.select(BrowseMode.ALL.ordinal)
     }
 
+    // Ciò che le barre a onda hanno già mostrato: resta anche mentre si guarda un elenco.
+    val barMemory = rememberBarMemory()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -153,6 +159,7 @@ fun BrowseScreen(
                 ) { page ->
                     when (BrowseMode.entries[page]) {
                         BrowseMode.YEARS -> Box {
+                            val bars = rememberBarTab(barMemory, "years", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
                                 resetScrollKey = state.prefs.yearsAscending,
@@ -164,7 +171,7 @@ fun BrowseScreen(
                                         badge = if (card.commonOnly) { { CommonIssueBadge() } } else null,
                                     ) {
                                         Text(card.year.toString(), style = MaterialTheme.typography.headlineMedium)
-                                        CardFooter(card.progress)
+                                        CardFooter(card.progress, bars, key = "${card.year}_${card.commonOnly}")
                                     }
                                 }
                             }
@@ -178,6 +185,7 @@ fun BrowseScreen(
                             }
                         }
                         BrowseMode.COUNTRIES -> Box {
+                            val bars = rememberBarTab(barMemory, "countries", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
                                 resetScrollKey = state.prefs.countriesAscending,
@@ -191,7 +199,7 @@ fun BrowseScreen(
                                             style = MaterialTheme.typography.titleMedium,
                                             modifier = Modifier.padding(top = 4.dp),
                                         )
-                                        CardFooter(card.progress)
+                                        CardFooter(card.progress, bars, key = card.paese)
                                     }
                                 }
                             }
@@ -360,13 +368,14 @@ private fun CommonIssueBadge() {
 }
 
 @Composable
-internal fun CardFooter(progress: Progress) {
+internal fun CardFooter(progress: Progress, bars: BarTab, key: String) {
     Text(
         text = plural(R.plurals.coins_total, progress.total),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
-    CollectionProgressBar(progress = progress, modifier = Modifier.padding(top = 10.dp))
+    // 7 dp sopra e non 10: la barra a onda è più alta di quella dritta, la card resta alta uguale.
+    CollectionProgressBar(progress = progress, bars = bars, key = key, modifier = Modifier.padding(top = 7.dp))
 }
 
 /**
