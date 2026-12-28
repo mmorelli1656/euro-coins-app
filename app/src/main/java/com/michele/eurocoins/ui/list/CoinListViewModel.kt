@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.list
 
 import androidx.lifecycle.ViewModel
+import com.michele.eurocoins.data.searchQuery
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Coin
@@ -43,10 +44,18 @@ class CoinListViewModel(
     private val filter: CoinFilter,
     /** Il filtro con cui la lista si apre (da Statistics), vedi [startOptions]. */
     start: CoinListOptions = CoinListOptions(),
+    /**
+     * Le monete trovate dalla ricerca del catalogo ([searchQuery]): un elenco a parte, che di quello della scheda All
+     * ([searchOf]) ha filtro e ordine, gli stessi oggetti. Se si cercasse nella scheda, svuotando il testo non sarebbe più
+     * dov'era.
+     */
+    searchOf: CoinListViewModel? = null,
+    searchQuery: StateFlow<String>? = null,
 ) : ViewModel() {
 
-    private val query = MutableStateFlow("")
-    private val options = MutableStateFlow(start)
+    private val ownQuery = MutableStateFlow("")
+    private val query: StateFlow<String> = searchQuery ?: ownQuery
+    private val options: MutableStateFlow<CoinListOptions> = searchOf?.options ?: MutableStateFlow(start)
 
     val sortChoices: List<CoinSort> = filter.sortChoices()
     val defaultSort: CoinSort = filter.defaultSort()
@@ -85,11 +94,8 @@ class CoinListViewModel(
             is CoinFilter.Country -> coins.filter { it.paese == filter.paese }
         }
         val byKey = items.groupBy { it.coinKey }
-        val searched = if (q.isBlank()) {
-            scoped
-        } else {
-            scoped.filter { it.matchesQuery(q) }
-        }
+        val wanted = searchQuery(q, withSeries = false)
+        val searched = if (wanted.isEmpty) scoped else scoped.filter { it.matchesQuery(wanted) }
         val filtered = searched
             .filter { coin ->
                 val mine = byKey[coin.stableKey].orEmpty()
@@ -147,7 +153,7 @@ class CoinListViewModel(
     val currentQuery: String get() = query.value
 
     fun onQueryChange(newQuery: String) {
-        query.value = newQuery
+        ownQuery.value = newQuery
     }
 
     fun onOptionsChange(newOptions: CoinListOptions) {

@@ -49,33 +49,3 @@ fun allDenominationRows(
 /** Filtro "Owned quality": vuoto = nessun vincolo, altrimenti almeno un'annata della riga in una di queste qualità. */
 fun DenominationRow.ownsAnyQuality(qualities: Set<CoinQuality>): Boolean =
     qualities.isEmpty() || items.any { it.quality in qualities }
-
-private val DENOMINATION_IN_QUERY = Regex("""(\d+)\s*(euro|cent)(?:esim[io]|s)?""", RegexOption.IGNORE_CASE)
-private val SERIES_IN_QUERY = Regex("""serie?s?\s*(\d+)""", RegexOption.IGNORE_CASE)
-
-/**
- * Ricerca nell'elenco "All": paese, serie, periodo ("2022") e taglio. Una serie ("series 2") e un taglio
- * scritto per intero ("5 cent", "2euro") devono coincidere con quelli della riga — altrimenti "2" troverebbe
- * anche le serie con un 2 negli anni e "5" i 50 cent —, il resto della query si cerca in paese, serie e
- * periodo; "euro" o "cent" da soli trovano tutti i tagli di quel tipo.
- */
-fun DenominationRow.matchesAllQuery(query: String): Boolean {
-    var rest = query.trim()
-    if (rest.isEmpty()) return true
-    val series = SERIES_IN_QUERY.find(rest)
-    if (series != null) {
-        if (series.groupValues[1].toIntOrNull() != seriesNumber) return false
-        rest = rest.removeRange(series.range).trim()
-        if (rest.isEmpty()) return true
-    }
-    val wanted = DENOMINATION_IN_QUERY.find(rest)
-    if (wanted != null) {
-        val (number, unit) = wanted.destructured
-        if (denomination.image.taglio.replace(" ", "") != "$number${unit.lowercase()}") return false
-        rest = rest.removeRange(wanted.range).trim()
-        if (rest.isEmpty()) return true
-    }
-    val fields = (countrySearchNames(paese) + seriesSearchNames() + denomination.image.taglio).map { it.forSearch() }
-    fun has(text: String) = text.forSearch().let { t -> fields.any { it.contains(t) } }
-    return has(rest) || rest.split(Regex("\\s+")).all(::has)
-}

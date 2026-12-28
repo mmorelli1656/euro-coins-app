@@ -1,6 +1,8 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.animation.animateContentSize
+import com.michele.eurocoins.data.CoinQuality
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -18,7 +20,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -39,85 +40,106 @@ import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.Motion
 
 /**
- * Pannello dal basso del pulsante FILTER. Le scelte si applicano subito (si
- * vede l'elenco cambiare dietro): "Reset" riporta tutto al predefinito,
- * "Done" chiude. Titolo centrato con "Reset" a destra; l'altezza si anima quando una sezione
- * compare o sparisce (es. "Owned quality" solo con Collection = Owned), e scorre se non sta.
+ * Il pannello del cerchio "Filters" (2026-12-28, prima filtri e ordine stavano insieme): cosa tenere della collezione. È una
+ * scelta sola, quindi toccandola il pannello si chiude da sé. Con [keepOpenOn] ("Owned") resta aperto, perché sotto
+ * compaiono le finiture, e si chiude con "Done". Niente "Clear filters": basta la prima voce.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilterSheet(
-    onReset: () -> Unit,
+fun <T> CollectionFilterSheet(
+    options: List<T>,
+    selected: T,
+    label: (T) -> String,
+    onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
-    content: @Composable () -> Unit,
+    keepOpenOn: T? = null,
+    qualities: Set<CoinQuality> = emptySet(),
+    onToggleQuality: (CoinQuality) -> Unit = {},
 ) {
     val sheet = rememberAppSheet(onDismiss)
-    AppSheet(
-        onDismiss = onDismiss,
-        state = sheet,
-        // Superficie rialzata (2026-12-19, restyling A): non più il fondo dello schermo; i chip non scelti sono pieni
-        // di un grigio tenue, senza contorno. Il pannello della collezione resta sul fondo: le sue card sono bianche.
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
-        Column(
-            modifier = Modifier
-                .animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .padding(bottom = 16.dp)
-                .navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            FilterTitle(onReset)
+    // Mentre scende resta com'era al tocco, o le finiture sparirebbero sotto gli occhi.
+    val open = keepOpenOn != null && selected == keepOpenOn
+    AppSheet(onDismiss = onDismiss, state = sheet) {
+        SheetColumn {
+            SheetTitle(str(R.string.filter))
+            ChoiceSection(
+                title = str(R.string.collection),
+                options = options,
+                selected = selected,
+                label = label,
+                onSelect = {
+                    onSelect(it)
+                    if (it != keepOpenOn) sheet.close()
+                },
+            )
+            if (sheet.whileOpen(open)) {
+                MultiChoiceSection(
+                    title = str(R.string.owned_quality),
+                    options = CoinQuality.FINISHES,
+                    selected = qualities,
+                    label = { it.label },
+                    onToggle = onToggleQuality,
+                )
+                Button(onClick = { sheet.close() }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
+            }
+        }
+    }
+}
+
+/** Il pannello del cerchio "Sort": solo le scelte di ordine, che si applicano subito. "Reset" non tocca i filtri. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SortSheet(onReset: () -> Unit, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    val sheet = rememberAppSheet(onDismiss)
+    AppSheet(onDismiss = onDismiss, state = sheet) {
+        SheetColumn {
+            SheetTitle(str(R.string.sort_header), onReset)
             content()
             Button(onClick = { sheet.close() }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
         }
     }
 }
 
+@Composable
+private fun SheetColumn(content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 16.dp)
+            .navigationBarsPadding(),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+        content = content,
+    )
+}
+
 /**
- * Titolo al centro e "Clear filters" a destra. Se al centro i due si toccherebbero, il titolo si sposta quanto basta verso
+ * Titolo al centro e "Reset" a destra, se c'è. Se al centro i due si toccherebbero, il titolo si sposta quanto basta verso
  * sinistra, e se non ci sta nemmeno così si rimpicciolisce: uno sopra l'altro non finiscono mai.
  */
 @Composable
-private fun FilterTitle(onReset: () -> Unit) {
+private fun SheetTitle(title: String, onReset: (() -> Unit)? = null) {
     Layout(
         content = {
             ShrinkingText(
-                text = str(R.string.filter_and_sort),
+                text = title,
                 style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, color = MaterialTheme.colorScheme.onSurface),
                 modifier = Modifier.semantics { heading() },
             )
-            TextButton(onClick = onReset) { Text(str(R.string.reset_filters)) }
+            if (onReset != null) TextButton(onClick = onReset) { Text(str(R.string.reset)) }
         },
         modifier = Modifier.fillMaxWidth(),
-    ) { (title, reset), constraints ->
+    ) { parts, constraints ->
         val width = constraints.maxWidth
-        val button = reset.measure(constraints.copy(minWidth = 0, maxWidth = width * 3 / 5, minHeight = 0))
-        val text = title.measure(constraints.copy(minWidth = 0, maxWidth = width - button.width, minHeight = 0))
-        val height = maxOf(button.height, text.height)
+        val button = parts.getOrNull(1)?.measure(constraints.copy(minWidth = 0, maxWidth = width * 3 / 5, minHeight = 0))
+        val taken = button?.width ?: 0
+        val text = parts[0].measure(constraints.copy(minWidth = 0, maxWidth = width - taken, minHeight = 0))
+        val height = maxOf(button?.height ?: 0, text.height)
         layout(width, height) {
-            text.placeRelative(minOf((width - text.width) / 2, width - button.width - text.width), (height - text.height) / 2)
-            button.placeRelative(width - button.width, (height - button.height) / 2)
+            text.placeRelative(minOf((width - text.width) / 2, width - taken - text.width), (height - text.height) / 2)
+            button?.placeRelative(width - taken, (height - button.height) / 2)
         }
-    }
-}
-
-/** Intestazione di un gruppo di sezioni ("Sort", "Filter"): titolo piccolo centrato con un filetto per lato. */
-@Composable
-fun FilterGroupHeader(title: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
-        Text(
-            title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.outline)
     }
 }
 

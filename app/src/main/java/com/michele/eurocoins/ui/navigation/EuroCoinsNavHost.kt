@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.navigation
 
 import androidx.compose.runtime.remember
+import com.michele.eurocoins.ui.regular.pageKey
 import androidx.compose.ui.Modifier
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.list.startOptions
@@ -73,7 +74,7 @@ import com.michele.eurocoins.widget.WidgetRequest
 private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
 // Argomenti facoltativi: il catalogo si apre sulla scheda All già filtrata (vedi [browseRoute]).
-private const val ROUTE_BROWSE_PATTERN = "browse?owned={owned}&quality={quality}&missing={missing}"
+private const val ROUTE_BROWSE_PATTERN = "browse?owned={owned}&quality={quality}&missing={missing}&query={query}"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
 private const val ROUTE_STATISTICS = "statistics"
@@ -85,7 +86,7 @@ private const val ROUTE_COINS = "coins/{kind}/{value}?missing={missing}"
 private const val ROUTE_DETAIL = "detail/{coinId}"
 private const val ROUTE_REGULAR_ISSUES = "regular-issues"
 // `owned` (facoltativo): si apre sulla scheda All già su "Owned" (da Statistics, "Your collection").
-private const val ROUTE_REGULAR_ISSUES_PATTERN = "regular-issues?owned={owned}"
+private const val ROUTE_REGULAR_ISSUES_PATTERN = "regular-issues?owned={owned}&query={query}"
 // `series` (facoltativo, 1-based): le monete di quella serie; senza, un paese con più serie mostra le schede tra cui scegliere.
 private const val ROUTE_REGULAR_ISSUE_COUNTRY = "regular-issues/{paese}?series={series}"
 private const val ROUTE_REGULAR_DENOMINATION = "regular-issues/{paese}/{ordine}/{taglio}"
@@ -98,6 +99,8 @@ private const val ARG_MISSING = "missing"
 private const val ARG_QUALITY = "quality"
 private const val ARG_OWNED = "owned"
 private const val ARG_SERIES = "series"
+// Una ricerca già scritta, arrivando dall'altro catalogo.
+private const val ARG_QUERY = "query"
 private const val ARG_COIN_ID = "coinId"
 private const val ARG_PAESE = "paese"
 private const val ARG_ORDINE = "ordine"
@@ -117,6 +120,9 @@ internal fun browseRoute(owned: Boolean = false, quality: CoinQuality? = null, m
     missing -> "$ROUTE_BROWSE?$ARG_MISSING=true"
     else -> ROUTE_BROWSE
 }
+
+/** Il catalogo [route] con la ricerca [query] già scritta. */
+private fun searchRoute(route: String, query: String): String = "$route?$ARG_QUERY=${Uri.encode(query)}"
 
 /**
  * `LocalProAccess` (il Pro e il pannello per chi non ce l'ha) lo fornisce `MainActivity` a tutte le schermate sotto, senza
@@ -148,6 +154,11 @@ fun EuroCoinsNavHost(
     // arriva alla schermata che sta sfumando, e senza il controllo chiudeva anche quella sotto (dalla Home: schermo vuoto).
     fun back(from: NavBackStackEntry): () -> Unit = {
         if (navController.currentBackStackEntry?.id == from.id) navController.popBackStack()
+    }
+
+    // La stessa ricerca nell'altro catalogo. Se si è arrivati da lì con quel testo ([opened]) si torna indietro, senza aprirne un altro.
+    fun searchElsewhere(route: String, query: String, opened: String) {
+        if (query == opened) navController.popBackStack() else navController.navigate(searchRoute(route, query))
     }
 
     fun openDetail(id: Long) = navController.navigate("detail/$id")
@@ -300,6 +311,7 @@ fun EuroCoinsNavHost(
                 navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false },
                 navArgument(ARG_QUALITY) { type = NavType.StringType; defaultValue = "" },
                 navArgument(ARG_MISSING) { type = NavType.BoolType; defaultValue = false },
+                navArgument(ARG_QUERY) { type = NavType.StringType; defaultValue = "" },
             ),
         ) { backStackEntry ->
             val start = startOptions(
@@ -307,26 +319,36 @@ fun EuroCoinsNavHost(
                 quality = backStackEntry.arguments?.getString(ARG_QUALITY)?.let { name -> CoinQuality.entries.firstOrNull { it.name == name } },
                 owned = backStackEntry.arguments?.getBoolean(ARG_OWNED) ?: false,
             )
+            val query = backStackEntry.arguments?.getString(ARG_QUERY).orEmpty()
             val browseViewModel: BrowseViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { BrowseViewModel(repository, if (start.isActive) BrowseMode.ALL else userSettings.defaultTab.value) }
+                    initializer { BrowseViewModel(repository, regularIssueRepository, createSavedStateHandle(), query, if (start.isActive) BrowseMode.ALL else userSettings.defaultTab.value) }
                 },
             )
             val allCoinsViewModel: CoinListViewModel = viewModel(
                 key = "all",
                 factory = viewModelFactory { initializer { CoinListViewModel(repository, CoinFilter.All, start) } },
             )
+            val foundCoinsViewModel: CoinListViewModel = viewModel(
+                key = "found",
+                factory = viewModelFactory {
+                    initializer { CoinListViewModel(repository, CoinFilter.All, searchOf = allCoinsViewModel, searchQuery = browseViewModel.query) }
+                },
+            )
             BrowseScreen(
                 viewModel = browseViewModel,
                 allCoinsViewModel = allCoinsViewModel,
+                foundCoinsViewModel = foundCoinsViewModel,
+                startQuery = query,
+                onSearchRegular = { searchElsewhere(ROUTE_REGULAR_ISSUES, it, opened = query) },
                 // Uri.encode: "Città del Vaticano" e "Paesi Bassi" hanno spazi/accenti.
                 onYearClick = { year, commonOnly ->
                     val kind = if (commonOnly) KIND_YEAR_COMMON else KIND_YEAR
                     navController.navigate("coins/$kind/$year")
                 },
                 onCountryClick = { paese -> navController.navigate("coins/$KIND_COUNTRY/${Uri.encode(paese)}") },
-                onCoinClick = { id ->
-                    pagerSession.open(allCoinsViewModel)
+                onCoinClick = { id, from ->
+                    pagerSession.open(from)
                     openDetail(id)
                 },
                 onBack = back(backStackEntry),
@@ -387,12 +409,16 @@ fun EuroCoinsNavHost(
         }
         composable(
             route = ROUTE_REGULAR_ISSUES_PATTERN,
-            arguments = listOf(navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false }),
+            arguments = listOf(
+                navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false },
+                navArgument(ARG_QUERY) { type = NavType.StringType; defaultValue = "" },
+            ),
         ) { backStackEntry ->
             val owned = backStackEntry.arguments?.getBoolean(ARG_OWNED) ?: false
+            val query = backStackEntry.arguments?.getString(ARG_QUERY).orEmpty()
             val viewModel: RegularIssuesViewModel = viewModel(
                 factory = viewModelFactory {
-                    initializer { RegularIssuesViewModel(regularIssueRepository, userSettings.defaultRegularTab.value, startOwned = owned) }
+                    initializer { RegularIssuesViewModel(regularIssueRepository, repository, createSavedStateHandle(), query, userSettings.defaultRegularTab.value, startOwned = owned) }
                 },
             )
             RegularIssuesScreen(
@@ -400,16 +426,12 @@ fun EuroCoinsNavHost(
                 // Uri.encode: stesso motivo delle commemorative, "Città del Vaticano" e "Paesi Bassi" hanno spazi/accenti.
                 onCountryClick = { paese -> navController.navigate("regular-issues/${Uri.encode(paese)}") },
                 onDenominationClick = { taglio -> navController.navigate("regular-denominations/${Uri.encode(taglio)}") },
-                onRowClick = { series, taglio ->
-                    regularPagerSession.open(
-                        pages = viewModel.uiState.value.all.map {
-                            RegularPageKey(it.paese, it.viewedSeries.ordineCronologico, it.denomination.image.taglio)
-                        },
-                        onShown = viewModel::requestScrollTo,
-                    )
-                    navController.navigate(
-                        "regular-issues/${Uri.encode(series.paese)}/${series.ordineCronologico}/${Uri.encode(taglio)}",
-                    )
+                startQuery = query,
+                onSearchCommemorative = { searchElsewhere(ROUTE_BROWSE, it, opened = query) },
+                onRowClick = { row, list ->
+                    regularPagerSession.open(pages = list.map { it.pageKey }, onShown = viewModel::requestScrollTo)
+                    val key = row.pageKey
+                    navController.navigate("regular-issues/${Uri.encode(key.paese)}/${key.ordine}/${Uri.encode(key.taglio)}")
                 },
                 onBack = back(backStackEntry),
             )

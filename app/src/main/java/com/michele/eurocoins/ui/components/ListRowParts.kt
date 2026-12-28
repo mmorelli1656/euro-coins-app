@@ -1,6 +1,15 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.foundation.background
+import com.michele.eurocoins.text.str
+import androidx.compose.ui.semantics.Role
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -68,11 +77,54 @@ fun ListEuroPlaceholder() {
 
 /** "12 coins" in cima a un elenco, o "3 coins found" con una ricerca o un filtro. */
 @Composable
-fun ListCount(count: Int, filtering: Boolean) {
-    Text(
-        text = plural(if (filtering) R.plurals.coins_found else R.plurals.coins_count, count),
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-    )
+fun ListCount(
+    count: Int,
+    /** C'è una ricerca scritta: "found". */
+    searching: Boolean,
+    /** Il filtro di collezione acceso ("Missing"), con la X che lo toglie. */
+    filter: String? = null,
+    onRemoveFilter: () -> Unit = {},
+) {
+    // FlowRow: con i caratteri grandi il conteggio va sotto la pillola invece di stringersi.
+    FlowRow(
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = if (filter == null) 8.dp else 0.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (filter != null) ActiveFilterPill(filter, onRemoveFilter)
+        Text(
+            text = plural(if (searching) R.plurals.coins_found else R.plurals.coins_count, count),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Il filtro acceso, in menta perché è una scelta, con la X che lo toglie. L'area di tocco è 48 dp, più alta della pillola. */
+@Composable
+fun ActiveFilterPill(filter: String, onRemove: () -> Unit, modifier: Modifier = Modifier) {
+    val remove = str(R.string.remove_filter)
+    Box(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(onClickLabel = remove, role = Role.Button, onClick = onRemove),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            modifier = Modifier
+                .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape)
+                .padding(start = 12.dp, end = 9.dp, top = 6.dp, bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            Text(filter, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSecondaryContainer)
+            Icon(
+                Icons.Filled.Close,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(16.dp),
+            )
+        }
+    }
 }

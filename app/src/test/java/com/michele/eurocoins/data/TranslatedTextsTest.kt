@@ -97,11 +97,11 @@ class TranslatedTextsTest : WithTexts(Texts.ITALIAN) {
             Texts.install(XmlTexts(language))
             for (query in listOf("italy", "ITALIA", "treaty of rome", "trattati di roma", "2007")) assertTrue("$language $query", rome.matchesQuery(query))
             assertFalse(rome.matchesQuery("germany"))
-            assertTrue(countryMatches("Germania", " germany "))
-            assertTrue(countryMatches("Germania", "germania"))
+            assertTrue(matchesWords(" germany ".searchWords(), countrySearchNames("Germania")))
+            assertTrue(matchesWords("germania".searchWords(), countrySearchNames("Germania")))
             // Accenti e apostrofi curvi non servono.
-            assertTrue(countryMatches("Città del Vaticano", "citta"))
-            assertFalse(countryMatches("Germania", "france"))
+            assertTrue(matchesWords("citta".searchWords(), countrySearchNames("Città del Vaticano")))
+            assertFalse(matchesWords("france".searchWords(), countrySearchNames("Germania")))
         }
         assertTrue(coins.any { it.matchesQuery("unita d'italia") })
         // Lo spazio che la tastiera aggiunge da sola, e paese e anno insieme (2026-12-27: davano zero monete).

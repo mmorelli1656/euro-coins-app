@@ -1,13 +1,24 @@
 package com.michele.eurocoins.ui.browse
 
 import androidx.annotation.StringRes
+import com.michele.eurocoins.data.searchShortcuts
+import com.michele.eurocoins.data.searchQuery
+import com.michele.eurocoins.data.matchesAllQuery
+import com.michele.eurocoins.data.denominationRows
+import com.michele.eurocoins.data.allDenominationRows
+import com.michele.eurocoins.data.SearchShortcut
+import com.michele.eurocoins.data.RegularAllOrder
+import com.michele.eurocoins.data.DenominationRow
+import com.michele.eurocoins.data.RegularIssueRepository
+import com.michele.eurocoins.ui.components.SearchExtras
+import kotlinx.coroutines.flow.map
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Coin
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.Progress
-import com.michele.eurocoins.data.countryMatches
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.flagEmoji
 import com.michele.eurocoins.data.progress
@@ -31,6 +42,9 @@ enum class CompletionFilter(@param:StringRes private val labelRes: Int) {
     ;
 
     val label: String get() = str(labelRes)
+
+    /** Il testo della pillola, `null` se non filtra niente. */
+    val activeLabel: String? get() = if (this == ALL) null else label
 }
 
 /** [commonOnly] separa la card "anno" (monete del singolo paese) da quella "anno · comune". */
@@ -39,21 +53,17 @@ data class YearCardData(val year: Int, val progress: Progress, val commonOnly: B
 /** [paese] è la chiave stabile (`Coin.paese`) usata per navigare, [name] il nome mostrato. */
 data class CountryCardData(val paese: String, val name: String, val flag: String, val progress: Progress)
 
-/** Query, ordine e filtro delle due griglie; ognuna ha i suoi, così cambiando scheda non si perdono. */
+/** Ordine e filtro delle due griglie; ognuna ha i suoi, così cambiando scheda non si perdono. */
 data class GridPrefs(
     /** false = dal più recente (2025 → 2004, default); true = dal 2004. */
     val yearsAscending: Boolean = false,
     /** true = A → Z (default); false = Z → A. */
     val countriesAscending: Boolean = true,
-    val yearsQuery: String = "",
-    val countriesQuery: String = "",
     val yearsCompletion: CompletionFilter = CompletionFilter.ALL,
     val countriesCompletion: CompletionFilter = CompletionFilter.ALL,
 ) {
-    val yearsFilterActive: Boolean
-        get() = yearsAscending || yearsCompletion != CompletionFilter.ALL
-    val countriesFilterActive: Boolean
-        get() = !countriesAscending || countriesCompletion != CompletionFilter.ALL
+    val yearsFilter: String? get() = yearsCompletion.activeLabel
+    val countriesFilter: String? get() = countriesCompletion.activeLabel
 }
 
 data class BrowseUiState(
@@ -73,12 +83,44 @@ internal fun Progress.matches(filter: CompletionFilter): Boolean = when (filter)
 
 class BrowseViewModel(
     private val repository: CoinRepository,
+    /** Solo per contare cosa la ricerca troverebbe nell'altro catalogo. */
+    private val regular: RegularIssueRepository,
+    /** La ricerca scritta sta qui: Android può chiudere l'app in sottofondo, e riaprendola si ritrovano i risultati. */
+    private val savedState: SavedStateHandle,
+    /** Aperto dalle Regular Issues con una ricerca già scritta. */
+    startQuery: String = "",
     /** Scheda con cui si apre il catalogo (Impostazioni → Default tab). */
     initialMode: BrowseMode = BrowseMode.YEARS,
 ) : ViewModel() {
 
     private val mode = MutableStateFlow(initialMode)
     private val prefs = MutableStateFlow(GridPrefs())
+
+    val query: StateFlow<String> = savedState.getStateFlow(KEY_SEARCH, startQuery)
+
+    fun onQueryChange(value: String) {
+        savedState[KEY_SEARCH] = value
+    }
+
+    val extras: StateFlow<SearchExtras> = combine(
+        repository.coins,
+        regular.series.map { allDenominationRows(denominationRows(it, emptyList()), RegularAllOrder()) },
+        query,
+        ::searchExtras,
+    ).flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchExtras())
+
+    private fun searchExtras(coins: List<Coin>, regularRows: List<DenominationRow>, text: String): SearchExtras {
+        if (text.isBlank()) return SearchExtras()
+        val elsewhere = searchQuery(text)
+        return SearchExtras(
+            shortcuts = searchShortcuts(
+                searchQuery(text, withSeries = false),
+                countries = coins.distinctBy { it.paese }.sortedBy { it.displayCountry() }.map { it.paese },
+                years = coins.mapTo(mutableSetOf()) { SearchShortcut.Year(it.anno, it.emissioneComune) },
+            ),
+            otherCount = regularRows.count { it.matchesAllQuery(elsewhere) },
+        )
+    }
 
     val uiState: StateFlow<BrowseUiState> = combine(
         repository.coins,
@@ -119,8 +161,7 @@ class BrowseViewModel(
                         if (common.isNotEmpty()) add(YearCardData(year, common.progress(owned), commonOnly = true))
                     }
                 }
-                .filter { it.progress.matches(p.yearsCompletion) }
-                .filter { p.yearsQuery.isBlank() || it.year.toString().contains(p.yearsQuery.trim()) },
+                .filter { it.progress.matches(p.yearsCompletion) },
             countries = coins
                 .groupBy { it.paese }
                 .map { (paese, list) ->
@@ -132,15 +173,10 @@ class BrowseViewModel(
                     )
                 }
                 .filter { it.progress.matches(p.countriesCompletion) }
-                .filter { p.countriesQuery.isBlank() || countryMatches(it.paese, p.countriesQuery) }
                 .let { list ->
                     if (p.countriesAscending) list.sortedBy { it.name } else list.sortedByDescending { it.name }
                 },
         )
-
-    /** Query attuali delle due griglie, lette subito (uiState arriva con qualche fotogramma di ritardo). */
-    val yearsQueryNow: String get() = prefs.value.yearsQuery
-    val countriesQueryNow: String get() = prefs.value.countriesQuery
 
     fun onModeChange(newMode: BrowseMode) {
         mode.value = newMode
@@ -148,16 +184,11 @@ class BrowseViewModel(
 
     fun setYearsAscending(value: Boolean) = prefs.update { it.copy(yearsAscending = value) }
     fun setCountriesAscending(value: Boolean) = prefs.update { it.copy(countriesAscending = value) }
-    fun setYearsQuery(value: String) = prefs.update { it.copy(yearsQuery = value) }
-    fun setCountriesQuery(value: String) = prefs.update { it.copy(countriesQuery = value) }
     fun setYearsCompletion(value: CompletionFilter) = prefs.update { it.copy(yearsCompletion = value) }
     fun setCountriesCompletion(value: CompletionFilter) = prefs.update { it.copy(countriesCompletion = value) }
 
-    fun resetYears() = prefs.update {
-        it.copy(yearsAscending = false, yearsCompletion = CompletionFilter.ALL)
-    }
-
-    fun resetCountries() = prefs.update {
-        it.copy(countriesAscending = true, countriesCompletion = CompletionFilter.ALL)
-    }
+    fun resetYearsOrder() = setYearsAscending(false)
+    fun resetCountriesOrder() = setCountriesAscending(true)
 }
+
+internal const val KEY_SEARCH = "search"

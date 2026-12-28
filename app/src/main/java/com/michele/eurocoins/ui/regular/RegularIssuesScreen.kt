@@ -1,6 +1,14 @@
 package com.michele.eurocoins.ui.regular
 
-import androidx.annotation.StringRes
+import com.michele.eurocoins.ui.components.rememberSearchField
+import com.michele.eurocoins.ui.components.rememberSearchBack
+import com.michele.eurocoins.ui.components.SortSheet
+import com.michele.eurocoins.ui.components.SearchShortcuts
+import com.michele.eurocoins.ui.components.OtherCatalogRow
+import com.michele.eurocoins.ui.components.CollectionFilterSheet
+import com.michele.eurocoins.data.RegularAllOrder
+import com.michele.eurocoins.data.SearchShortcut
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
@@ -47,10 +55,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.DenominationRow
 import com.michele.eurocoins.data.RegularAllGroup
-import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.ui.browse.BrowseCard
 import com.michele.eurocoins.ui.browse.CardFooter
@@ -60,10 +66,7 @@ import com.michele.eurocoins.ui.components.ChoiceSection
 import com.michele.eurocoins.ui.components.CollectionProgressBar
 import com.michele.eurocoins.ui.components.rememberBarMemory
 import com.michele.eurocoins.ui.components.rememberBarTab
-import com.michele.eurocoins.ui.components.FilterGroupHeader
-import com.michele.eurocoins.ui.components.FilterSheet
 import com.michele.eurocoins.ui.components.FloatingSearchBar
-import com.michele.eurocoins.ui.components.MultiChoiceSection
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
@@ -76,8 +79,8 @@ import dev.chrisbanes.haze.hazeSource
  * Catalogo Regular Issues: un selettore Countries / Denominations / All. Countries è la griglia dei paesi
  * (un tocco apre le serie), Denominations una card per taglio (un tocco apre l'elenco di quel taglio in
  * tutti i paesi), All l'elenco di tutte le righe (il tocco apre il dettaglio, la casella il pannello di
- * collezione). In basso la stessa barra flottante di ricerca + FILTER delle commemorative, con query,
- * ordine e filtro propri di ogni scheda. Le schede si cambiano anche con uno swipe.
+ * collezione). In basso la stessa barra flottante delle commemorative: la ricerca trova sempre le monete e i risultati
+ * prendono il posto delle schede; ordine e filtro sono quelli della scheda mostrata. Le schede si cambiano anche con uno swipe.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -85,13 +88,23 @@ fun RegularIssuesScreen(
     viewModel: RegularIssuesViewModel,
     onCountryClick: (String) -> Unit,
     onDenominationClick: (String) -> Unit,
-    /** Dettaglio di un taglio dalla scheda All: serie GUARDATA e taglio. */
-    onRowClick: (series: RegularIssueSeries, taglio: String) -> Unit,
+    /** La ricerca con cui la pagina si è aperta, dall'altro catalogo. */
+    startQuery: String,
+    /** Dettaglio di una riga (serie GUARDATA e taglio) e l'elenco da cui è stata toccata. */
+    onRowClick: (row: DenominationRow, list: List<DenominationRow>) -> Unit,
+    /** La stessa ricerca nelle Commemorative. */
+    onSearchCommemorative: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     val hazeState = remember { HazeState() }
     var showFilters by remember { mutableStateOf(false) }
+    var showSort by remember { mutableStateOf(false) }
+    val search = rememberSearchField(viewModel.query.value, viewModel::onQueryChange)
+    val found by viewModel.found.collectAsState()
+    // I risultati arrivano qualche fotogramma dopo la prima lettera: fino ad allora restano le schede.
+    val searching = search.hasQuery && found.query.isNotBlank()
+    val goBack = rememberSearchBack(search, startQuery, onBack)
     val quickAdd = LocalQuickAdd.current
     val notes = LocalCollectionNotes.current
     var editing by remember { mutableStateOf<DenominationRow?>(null) }
@@ -105,24 +118,57 @@ fun RegularIssuesScreen(
         onSettled = { viewModel.onModeChange(RegularBrowseMode.entries[it]) },
     )
     val mode = RegularBrowseMode.entries[tabs.shown]
+    // Cercando valgono il filtro e l'ordine della scheda All, da qualunque scheda si sia partiti.
+    val scope = if (searching) RegularBrowseMode.ALL else mode
+    // Mentre si cerca le schede non ci sono: qui resta dove erano scorse.
+    val tabsState = rememberSaveableStateHolder()
+    val onEdit = { row: DenominationRow ->
+        when {
+            !quickAdd -> editing = row
+            quickTapForRegular(row.items, hasNote = notes.forItems(row.items).isNotEmpty()) == QuickTap.CONFIRM_REMOVE -> removing = row
+            else -> viewModel.onQuickToggle(row)
+        }
+    }
 
     // Ciò che le barre a onda hanno già mostrato: resta anche mentre si guarda un elenco.
     val barMemory = rememberBarMemory()
 
     Scaffold(
         topBar = {
-            AppTopBar(str(R.string.regular_issues), onBack = onBack)
+            AppTopBar(str(R.string.regular_issues), onBack = goBack)
         },
     ) { padding ->
         // Una barra per scheda: cambiando scheda lo stato riparte "visibile".
-        val barState = rememberFloatingBarState(mode)
+        val barState = rememberFloatingBarState(mode, searching)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = padding.calculateTopPadding())
                 .nestedScroll(barState.connection),
         ) {
-            Column {
+            if (searching) {
+                RegularRowList(
+                    rows = found.rows,
+                    viewModel = viewModel,
+                    prefs = state.prefs,
+                    query = found.query.trim(),
+                    hazeState = hazeState,
+                    onRowClick = onRowClick,
+                    onEdit = onEdit,
+                    aboveRows = {
+                        SearchShortcuts(found.extras.shortcuts) { shortcut ->
+                            when (shortcut) {
+                                is SearchShortcut.Country -> onCountryClick(shortcut.paese)
+                                is SearchShortcut.Value -> onDenominationClick(shortcut.taglio)
+                                is SearchShortcut.Year -> Unit
+                            }
+                        }
+                    },
+                    belowRows = {
+                        OtherCatalogRow(str(R.string.commemorative), found.extras.otherCount) { onSearchCommemorative(search.text.trim()) }
+                    },
+                )
+            } else tabsState.SaveableStateProvider("tabs") { Column {
                 ModeSelector(
                     modes = RegularBrowseMode.entries,
                     selected = mode,
@@ -147,8 +193,11 @@ fun RegularIssuesScreen(
                             val bars = rememberBarTab(barMemory, "countries", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
-                                resetScrollKey = state.prefs.countriesAscending,
+                                resetScrollKey = state.prefs.countriesAscending to state.prefs.countriesCompletion,
                                 hazeState = hazeState,
+                                filter = state.prefs.countriesFilter,
+                                onRemoveFilter = { viewModel.setCountriesCompletion(CompletionFilter.ALL) },
+                                empty = if (state.countries.isEmpty()) str(R.string.no_countries_filter) else null,
                             ) {
                                 items(state.countries, key = { it.paese }) { card ->
                                     BrowseCard(onClick = { onCountryClick(card.paese) }) {
@@ -169,21 +218,16 @@ fun RegularIssuesScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.countries.isEmpty()) {
-                                NoMatch(
-                                    noMatch = R.string.no_countries_match, noMatchFilter = R.string.no_countries_filter,
-                                    onClearFilters = if (state.prefs.countriesCompletion == CompletionFilter.ALL) null else ({ viewModel.setCountriesCompletion(CompletionFilter.ALL) }),
-                                    hint = str(R.string.countries_hint),
-                                    query = state.prefs.countriesQuery.trim(),
-                                )
-                            }
                         }
                         RegularBrowseMode.DENOMINATIONS -> Box {
                             val bars = rememberBarTab(barMemory, "values", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
-                                resetScrollKey = state.prefs.denominationsLargestFirst,
+                                resetScrollKey = state.prefs.denominationsLargestFirst to state.prefs.denominationsCompletion,
                                 hazeState = hazeState,
+                                filter = state.prefs.denominationsFilter,
+                                onRemoveFilter = { viewModel.setDenominationsCompletion(CompletionFilter.ALL) },
+                                empty = if (state.denominations.isEmpty()) str(R.string.no_values_filter) else null,
                             ) {
                                 items(state.denominations, key = { it.taglio }) { card ->
                                     BrowseCard(onClick = { onDenominationClick(card.taglio) }) {
@@ -198,127 +242,67 @@ fun RegularIssuesScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.denominations.isEmpty()) {
-                                NoMatch(
-                                    noMatch = R.string.no_values_match, noMatchFilter = R.string.no_values_filter,
-                                    onClearFilters = if (state.prefs.denominationsCompletion == CompletionFilter.ALL) null else ({ viewModel.setDenominationsCompletion(CompletionFilter.ALL) }),
-                                    hint = str(R.string.values_hint),
-                                    query = state.prefs.denominationsQuery.trim(),
-                                )
-                            }
                         }
-                        RegularBrowseMode.ALL -> Box {
-                            // key(...) e non un LaunchedEffect: lo scorrimento si ricrea nella stessa composizione,
-                            // come nelle liste di Commemorative (un effetto arriverebbe un fotogramma dopo).
-                            key(state.prefs.allOrder) {
-                                val listState = rememberLazyListState()
-                                val thumbnailUrls = remember(state.all) { state.all.map { it.denomination.image.urlImmagineFonte } }
-                                // Indice 0 della lista è il conteggio: la riga i è l'elemento i + 1.
-                                PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR, firstIndex = 1)
-                                val scrollTarget by viewModel.scrollTo.collectAsState()
-                                val highlight = rememberReturnHighlight<RegularPageKey>()
-                                ScrollToRequestedItem(
-                                    target = scrollTarget,
-                                    listState = listState,
-                                    ready = state.all.isNotEmpty(),
-                                    rowHeight = ListRowHeight,
-                                    indexOf = { key ->
-                                        state.all.indexOfFirst {
-                                            it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine &&
-                                                it.denomination.image.taglio == key.taglio
-                                        }.let { if (it < 0) -1 else it + 1 }
-                                    },
-                                    highlight = highlight,
-                                    onHandled = viewModel::consumeScrollTo,
-                                )
-                                LazyColumn(
-                                    state = listState,
-                                    modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-                                    contentPadding = PaddingValues(bottom = floatingBarClearance()),
-                                ) {
-                                    if (state.loaded) {
-                                        item(key = "count") {
-                                            ListCount(state.all.size, filtering = state.prefs.allQuery.isNotBlank() || state.prefs.allOwnership != OwnershipFilter.ALL)
-                                        }
-                                    }
-                                    items(state.all, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}|${it.denomination.image.taglio}" }) { row ->
-                                        // Come CoinRow: riga piccola "Paese · …" in verde sopra, il taglio come titolo. La serie
-                                        // serve: lo stesso 5 cent francese compare in tre serie con la stessa foto.
-                                        RegularCoinRow(
-                                            image = row.denomination.image,
-                                            status = "${row.flag} ${row.countryName} · ${seriesTitle(row.seriesNumber)}".trim(),
-                                            statusHighlight = true,
-                                            title = row.denomination.image.taglio,
-                                            owned = row.owned,
-                                            duplicates = duplicateCount(row.items.map { it.copies }),
-                                            onClick = { onRowClick(row.viewedSeries, row.denomination.image.taglio) },
-                                            highlighted = highlight.key ==
-                                                RegularPageKey(row.paese, row.viewedSeries.ordineCronologico, row.denomination.image.taglio),
-                                            onEditCollection = {
-                                                when {
-                                                    !quickAdd -> editing = row
-                                                    quickTapForRegular(row.items, hasNote = notes.forItems(row.items).isNotEmpty()) == QuickTap.CONFIRM_REMOVE -> removing = row
-                                                    else -> viewModel.onQuickToggle(row)
-                                                }
-                                            },
-                                        )
-                                    }
-                                }
-                            }
-                            if (state.loaded && state.all.isEmpty()) {
-                                NoMatch(
-                                    noMatch = R.string.no_coins_match, noMatchFilter = R.string.no_coins_filter,
-                                    onClearFilters = if (state.prefs.allOwnership == OwnershipFilter.ALL) null else ({ viewModel.setAllOwnership(OwnershipFilter.ALL) }),
-                                    hint = str(R.string.all_hint),
-                                    query = state.prefs.allQuery.trim(),
-                                )
-                            }
+                        RegularBrowseMode.ALL -> if (state.loaded) {
+                            RegularRowList(
+                                rows = state.all,
+                                viewModel = viewModel,
+                                prefs = state.prefs,
+                                query = "",
+                                hazeState = hazeState,
+                                onRowClick = onRowClick,
+                                onEdit = onEdit,
+                            )
                         }
                     }
                 }
-            }
+            } }
 
-            when (mode) {
-                RegularBrowseMode.COUNTRIES -> FloatingSearchBar(
-                    query = viewModel.countriesQueryNow,
-                    onQueryChange = viewModel::setCountriesQuery,
-                    placeholder = str(R.string.filter_by_country),
-                    filterActive = state.prefs.countriesFilterActive,
-                    onFilterClick = { showFilters = true },
-                    hazeState = hazeState,
-                    barState = barState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-                RegularBrowseMode.DENOMINATIONS -> FloatingSearchBar(
-                    query = viewModel.denominationsQueryNow,
-                    onQueryChange = viewModel::setDenominationsQuery,
-                    placeholder = str(R.string.filter_by_value),
-                    filterActive = state.prefs.denominationsFilterActive,
-                    onFilterClick = { showFilters = true },
-                    hazeState = hazeState,
-                    barState = barState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-                RegularBrowseMode.ALL -> FloatingSearchBar(
-                    query = viewModel.allQueryNow,
-                    onQueryChange = viewModel::setAllQuery,
-                    placeholder = str(R.string.search_country_value_series),
-                    filterActive = state.prefs.allFilterActive,
-                    onFilterClick = { showFilters = true },
-                    hazeState = hazeState,
-                    barState = barState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-            }
+            // Una barra sola per schede e risultati: cambiandola, il campo perderebbe il cursore alla prima lettera.
+            FloatingSearchBar(
+                search = search,
+                placeholder = str(R.string.find_a_coin),
+                filterActive = when (scope) {
+                    RegularBrowseMode.COUNTRIES -> state.prefs.countriesFilter
+                    RegularBrowseMode.DENOMINATIONS -> state.prefs.denominationsFilter
+                    RegularBrowseMode.ALL -> state.prefs.allFilter
+                } != null,
+                onFilterClick = { showFilters = true },
+                sortActive = when (scope) {
+                    RegularBrowseMode.COUNTRIES -> !state.prefs.countriesAscending
+                    RegularBrowseMode.DENOMINATIONS -> !state.prefs.denominationsLargestFirst
+                    RegularBrowseMode.ALL -> state.prefs.allOrder != RegularAllOrder()
+                },
+                onSortClick = { showSort = true },
+                hazeState = hazeState,
+                barState = barState,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 
     if (showFilters) {
-        when (mode) {
-            RegularBrowseMode.COUNTRIES -> FilterSheet(
-                onReset = viewModel::resetCountries,
-                onDismiss = { showFilters = false },
-            ) {
+        val onDismiss = { showFilters = false }
+        when (scope) {
+            RegularBrowseMode.COUNTRIES -> CollectionFilterSheet(CompletionFilter.entries, state.prefs.countriesCompletion, { it.label }, viewModel::setCountriesCompletion, onDismiss)
+            RegularBrowseMode.DENOMINATIONS -> CollectionFilterSheet(CompletionFilter.entries, state.prefs.denominationsCompletion, { it.label }, viewModel::setDenominationsCompletion, onDismiss)
+            RegularBrowseMode.ALL -> CollectionFilterSheet(
+                options = OwnershipFilter.entries,
+                selected = state.prefs.allOwnership,
+                label = { it.label },
+                onSelect = viewModel::setAllOwnership,
+                onDismiss = onDismiss,
+                keepOpenOn = OwnershipFilter.OWNED,
+                qualities = state.prefs.allQualities,
+                onToggleQuality = viewModel::toggleAllQuality,
+            )
+        }
+    }
+
+    if (showSort) {
+        val onDismiss = { showSort = false }
+        when (scope) {
+            RegularBrowseMode.COUNTRIES -> SortSheet(onReset = viewModel::resetCountriesOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_name),
                     options = listOf(true, false),
@@ -326,18 +310,8 @@ fun RegularIssuesScreen(
                     label = { if (it) str(R.string.a_z) else str(R.string.z_a) },
                     onSelect = viewModel::setCountriesAscending,
                 )
-                ChoiceSection(
-                    title = str(R.string.collection),
-                    options = CompletionFilter.entries,
-                    selected = state.prefs.countriesCompletion,
-                    label = { it.label },
-                    onSelect = viewModel::setCountriesCompletion,
-                )
             }
-            RegularBrowseMode.DENOMINATIONS -> FilterSheet(
-                onReset = viewModel::resetDenominations,
-                onDismiss = { showFilters = false },
-            ) {
+            RegularBrowseMode.DENOMINATIONS -> SortSheet(onReset = viewModel::resetDenominationsOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_value),
                     options = listOf(true, false),
@@ -345,19 +319,8 @@ fun RegularIssuesScreen(
                     label = { if (it) str(R.string.largest_first) else str(R.string.smallest_first) },
                     onSelect = viewModel::setDenominationsLargestFirst,
                 )
-                ChoiceSection(
-                    title = str(R.string.collection),
-                    options = CompletionFilter.entries,
-                    selected = state.prefs.denominationsCompletion,
-                    label = { it.label },
-                    onSelect = viewModel::setDenominationsCompletion,
-                )
             }
-            RegularBrowseMode.ALL -> FilterSheet(
-                onReset = viewModel::resetAll,
-                onDismiss = { showFilters = false },
-            ) {
-                FilterGroupHeader(str(R.string.sort_header))
+            RegularBrowseMode.ALL -> SortSheet(onReset = viewModel::resetAllOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_first_by),
                     options = RegularAllGroup.entries,
@@ -379,23 +342,6 @@ fun RegularIssuesScreen(
                     label = { if (it) str(R.string.largest_first) else str(R.string.smallest_first) },
                     onSelect = viewModel::setAllLargestFirst,
                 )
-                FilterGroupHeader(str(R.string.filter_header))
-                ChoiceSection(
-                    title = str(R.string.collection),
-                    options = OwnershipFilter.entries,
-                    selected = state.prefs.allOwnership,
-                    label = { it.label },
-                    onSelect = viewModel::setAllOwnership,
-                )
-                if (state.prefs.allOwnership == OwnershipFilter.OWNED) {
-                    MultiChoiceSection(
-                        title = str(R.string.owned_quality),
-                        options = CoinQuality.FINISHES,
-                        selected = state.prefs.allQualities,
-                        label = { it.label },
-                        onToggle = viewModel::toggleAllQuality,
-                    )
-                }
             }
         }
     }
@@ -435,11 +381,77 @@ fun RegularIssuesScreen(
     }
 }
 
-/**
- * Nessuna card o riga corrisponde alla ricerca o al filtro. A differenza di Commemorative non c'è il
- * pulsante "Search all" sulle griglie: l'avviso resta semplice, la scheda All si sceglie dal selettore.
- */
+/** Le righe di tutti i tagli, della scheda All o trovate dalla ricerca ([query]). */
 @Composable
-private fun NoMatch(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, onClearFilters: (() -> Unit)?, hint: String, query: String) {
-    EmptyState(title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query), onClearFilters = onClearFilters, hint = hint)
+private fun RegularRowList(
+    rows: List<DenominationRow>,
+    viewModel: RegularIssuesViewModel,
+    prefs: RegularGridPrefs,
+    query: String,
+    hazeState: HazeState,
+    onRowClick: (DenominationRow, List<DenominationRow>) -> Unit,
+    onEdit: (DenominationRow) -> Unit,
+    aboveRows: @Composable () -> Unit = {},
+    belowRows: @Composable () -> Unit = {},
+) {
+    // key(...) e non un LaunchedEffect: lo scorrimento si ricrea nella stessa composizione,
+    // come nelle liste di Commemorative (un effetto arriverebbe un fotogramma dopo).
+    key(prefs.allOrder, query) {
+        val listState = rememberLazyListState()
+        val thumbnailUrls = remember(rows) { rows.map { it.denomination.image.urlImmagineFonte } }
+        // Indice 0 della lista è il conteggio: la riga i è l'elemento i + 1.
+        PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR, firstIndex = 1)
+        val scrollTarget by viewModel.scrollTo.collectAsState()
+        val highlight = rememberReturnHighlight<RegularPageKey>()
+        ScrollToRequestedItem(
+            target = scrollTarget,
+            listState = listState,
+            ready = rows.isNotEmpty(),
+            rowHeight = ListRowHeight,
+            indexOf = { key -> rows.indexOfFirst { it.pageKey == key }.let { if (it < 0) -1 else it + 1 } },
+            highlight = highlight,
+            onHandled = viewModel::consumeScrollTo,
+        )
+        val removeFilter = { viewModel.setAllOwnership(OwnershipFilter.ALL) }
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().hazeSource(hazeState),
+            contentPadding = PaddingValues(bottom = floatingBarClearance()),
+        ) {
+            item(key = "count") {
+                Column {
+                    ListCount(rows.size, searching = query.isNotEmpty(), filter = prefs.allFilter, onRemoveFilter = removeFilter)
+                    aboveRows()
+                }
+            }
+            if (rows.isEmpty()) {
+                item(key = "empty") {
+                    EmptyState(
+                        title = if (query.isEmpty()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, query),
+                        onClearFilters = if (prefs.allFilter == null) null else removeFilter,
+                        hint = str(R.string.all_hint),
+                    )
+                }
+            }
+            items(rows, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}|${it.denomination.image.taglio}" }) { row ->
+                // Come CoinRow: riga piccola "Paese · …" in verde sopra, il taglio come titolo. La serie
+                // serve: lo stesso 5 cent francese compare in tre serie con la stessa foto.
+                RegularCoinRow(
+                    image = row.denomination.image,
+                    status = "${row.flag} ${row.countryName} · ${seriesTitle(row.seriesNumber)}".trim(),
+                    statusHighlight = true,
+                    title = row.denomination.image.taglio,
+                    owned = row.owned,
+                    duplicates = duplicateCount(row.items.map { it.copies }),
+                    onClick = { onRowClick(row, rows) },
+                    highlighted = highlight.key == row.pageKey,
+                    onEditCollection = { onEdit(row) },
+                )
+            }
+            item(key = "below") { belowRows() }
+        }
+    }
 }
+
+internal val DenominationRow.pageKey: RegularPageKey
+    get() = RegularPageKey(paese, viewedSeries.ordineCronologico, denomination.image.taglio)

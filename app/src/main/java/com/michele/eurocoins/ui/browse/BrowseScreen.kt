@@ -1,6 +1,18 @@
 package com.michele.eurocoins.ui.browse
 
-import androidx.annotation.StringRes
+import com.michele.eurocoins.ui.components.rememberSearchField
+import com.michele.eurocoins.ui.components.rememberSearchBack
+import com.michele.eurocoins.ui.components.SortSheet
+import com.michele.eurocoins.ui.components.SearchShortcuts
+import com.michele.eurocoins.ui.components.OtherCatalogRow
+import com.michele.eurocoins.ui.components.CollectionFilterSheet
+import com.michele.eurocoins.ui.components.ActiveFilterPill
+import com.michele.eurocoins.ui.list.CoinListSortSheet
+import com.michele.eurocoins.ui.list.CoinListFilterSheet
+import com.michele.eurocoins.data.SearchShortcut
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.layout.Row
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -34,13 +46,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.material3.Button
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,14 +64,12 @@ import com.michele.eurocoins.ui.components.BarTab
 import com.michele.eurocoins.ui.components.CollectionProgressBar
 import com.michele.eurocoins.ui.components.rememberBarMemory
 import com.michele.eurocoins.ui.components.rememberBarTab
-import com.michele.eurocoins.ui.components.FilterSheet
 import com.michele.eurocoins.ui.components.FloatingSearchBar
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
 import com.michele.eurocoins.ui.components.rememberTabPagerState
 import com.michele.eurocoins.ui.list.CoinListContent
-import com.michele.eurocoins.ui.list.CoinListSearchBar
 import com.michele.eurocoins.ui.list.CoinListViewModel
 import com.michele.eurocoins.ui.theme.Motion
 import dev.chrisbanes.haze.HazeState
@@ -72,23 +78,38 @@ import dev.chrisbanes.haze.hazeSource
 /**
  * Catalogo commemorative: un selettore Years / Countries / All. Years e
  * Countries sono griglie di card (un tocco apre la lista filtrata), All è
- * l'elenco completo. In basso una barra flottante di ricerca + FILTER (che
- * contiene anche l'ordinamento) cambia contenuto con la scheda. Le schede si
- * cambiano anche con uno swipe (la barra resta ferma).
+ * l'elenco completo. In basso una barra flottante: la ricerca trova sempre le monete, da ogni scheda, e i risultati prendono
+ * il posto delle schede (2026-12-28; prima Years e Countries cercavano solo le proprie card). I cerchi dell'ordine e dei
+ * filtri valgono per la scheda mostrata. Le schede si cambiano anche con uno swipe (la barra resta ferma).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BrowseScreen(
     viewModel: BrowseViewModel,
     allCoinsViewModel: CoinListViewModel,
+    /** Le monete trovate dalla ricerca. */
+    foundCoinsViewModel: CoinListViewModel,
+    /** La ricerca con cui la pagina si è aperta, dall'altro catalogo. */
+    startQuery: String,
     onYearClick: (Int, Boolean) -> Unit,
     onCountryClick: (String) -> Unit,
-    onCoinClick: (Long) -> Unit,
+    /** La moneta e l'elenco da cui è stata toccata. */
+    onCoinClick: (Long, CoinListViewModel) -> Unit,
+    /** La stessa ricerca nelle Regular Issues. */
+    onSearchRegular: (String) -> Unit,
     onBack: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     val hazeState = remember { HazeState() }
     var showFilters by remember { mutableStateOf(false) }
+    var showSort by remember { mutableStateOf(false) }
+    val search = rememberSearchField(viewModel.query.value, viewModel::onQueryChange)
+    val found by foundCoinsViewModel.uiState.collectAsState()
+    val extras by viewModel.extras.collectAsState()
+    val all by allCoinsViewModel.uiState.collectAsState()
+    // I risultati arrivano qualche fotogramma dopo la prima lettera: fino ad allora restano le schede.
+    val searching = search.hasQuery && found.query.isNotBlank()
+    val goBack = rememberSearchBack(search, startQuery, onBack)
     // Le schede si cambiano dal selettore o con uno swipe: comanda il pager, il ViewModel ricorda dove si è fermato.
     val tabs = rememberTabPagerState(
         count = BrowseMode.entries.size,
@@ -96,32 +117,47 @@ fun BrowseScreen(
         onSettled = { viewModel.onModeChange(BrowseMode.entries[it]) },
     )
     val mode = BrowseMode.entries[tabs.shown]
-    // La scheda All ricorda dove era scorsa: un "Search all" la riporta in cima.
-    var allListResets by rememberSaveable { mutableIntStateOf(0) }
-    // Dal vicolo cieco di una griglia (nessuna card corrisponde): apre la scheda All con il testo già scritto.
-    val searchAllCoins = { q: String ->
-        allCoinsViewModel.onQueryChange(q)
-        allListResets++
-        tabs.select(BrowseMode.ALL.ordinal)
-    }
+    // Cercando valgono il filtro e l'ordine della scheda All, da qualunque scheda si sia partiti.
+    val scope = if (searching) BrowseMode.ALL else mode
+    // Mentre si cerca le schede non ci sono: qui resta dove erano scorse.
+    val tabsState = rememberSaveableStateHolder()
 
     // Ciò che le barre a onda hanno già mostrato: resta anche mentre si guarda un elenco.
     val barMemory = rememberBarMemory()
 
     Scaffold(
         topBar = {
-            AppTopBar(str(R.string.commemorative), onBack = onBack)
+            AppTopBar(str(R.string.commemorative), onBack = goBack)
         },
     ) { padding ->
         // Una barra per scheda: cambiando scheda lo stato riparte "visibile".
-        val barState = rememberFloatingBarState(mode)
+        val barState = rememberFloatingBarState(mode, searching)
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(top = padding.calculateTopPadding())
                 .nestedScroll(barState.connection),
         ) {
-            Column {
+            if (searching) {
+                CoinListContent(
+                    viewModel = foundCoinsViewModel,
+                    onCoinClick = { onCoinClick(it, foundCoinsViewModel) },
+                    hazeState = hazeState,
+                    scrollResetKey = found.query.trim(),
+                    aboveCoins = {
+                        SearchShortcuts(extras.shortcuts) { shortcut ->
+                            when (shortcut) {
+                                is SearchShortcut.Country -> onCountryClick(shortcut.paese)
+                                is SearchShortcut.Year -> onYearClick(shortcut.year, shortcut.joint)
+                                is SearchShortcut.Value -> Unit
+                            }
+                        }
+                    },
+                    belowCoins = {
+                        OtherCatalogRow(str(R.string.regular_issues), extras.otherCount) { onSearchRegular(search.text.trim()) }
+                    },
+                )
+            } else tabsState.SaveableStateProvider("tabs") { Column {
                 ModeSelector(
                     modes = BrowseMode.entries,
                     selected = mode,
@@ -149,8 +185,11 @@ fun BrowseScreen(
                             val bars = rememberBarTab(barMemory, "years", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
-                                resetScrollKey = state.prefs.yearsAscending,
+                                resetScrollKey = state.prefs.yearsAscending to state.prefs.yearsCompletion,
                                 hazeState = hazeState,
+                                filter = state.prefs.yearsFilter,
+                                onRemoveFilter = { viewModel.setYearsCompletion(CompletionFilter.ALL) },
+                                empty = if (state.years.isEmpty()) str(R.string.no_years_filter) else null,
                             ) {
                                 items(state.years, key = { "${it.year}_${it.commonOnly}" }) { card ->
                                     BrowseCard(
@@ -162,23 +201,16 @@ fun BrowseScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.years.isEmpty()) {
-                                NoMatchState(
-                                    noMatch = R.string.no_years_match,
-                                    noMatchFilter = R.string.no_years_filter,
-                                    onClearFilters = if (state.prefs.yearsCompletion == CompletionFilter.ALL) null else ({ viewModel.setYearsCompletion(CompletionFilter.ALL) }),
-                                    hint = str(R.string.years_hint),
-                                    query = state.prefs.yearsQuery.trim(),
-                                    onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
-                                )
-                            }
                         }
                         BrowseMode.COUNTRIES -> Box {
                             val bars = rememberBarTab(barMemory, "countries", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
-                                resetScrollKey = state.prefs.countriesAscending,
+                                resetScrollKey = state.prefs.countriesAscending to state.prefs.countriesCompletion,
                                 hazeState = hazeState,
+                                filter = state.prefs.countriesFilter,
+                                onRemoveFilter = { viewModel.setCountriesCompletion(CompletionFilter.ALL) },
+                                empty = if (state.countries.isEmpty()) str(R.string.no_countries_filter) else null,
                             ) {
                                 items(state.countries, key = { it.paese }) { card ->
                                     BrowseCard(onClick = { onCountryClick(card.paese) }) {
@@ -192,65 +224,52 @@ fun BrowseScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.countries.isEmpty()) {
-                                NoMatchState(
-                                    noMatch = R.string.no_countries_match,
-                                    noMatchFilter = R.string.no_countries_filter,
-                                    onClearFilters = if (state.prefs.countriesCompletion == CompletionFilter.ALL) null else ({ viewModel.setCountriesCompletion(CompletionFilter.ALL) }),
-                                    hint = str(R.string.countries_hint),
-                                    query = state.prefs.countriesQuery.trim(),
-                                    onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
-                                )
-                            }
                         }
                         BrowseMode.ALL -> CoinListContent(
                             viewModel = allCoinsViewModel,
-                            onCoinClick = onCoinClick,
+                            onCoinClick = { onCoinClick(it, allCoinsViewModel) },
                             hazeState = hazeState,
-                            scrollResetKey = allListResets,
                         )
                     }
                 }
-            }
+            } }
 
-            // La scheda "All" ha la sua barra (query e filtri del suo ViewModel).
-            when (mode) {
-                BrowseMode.YEARS -> FloatingSearchBar(
-                    query = viewModel.yearsQueryNow,
-                    onQueryChange = viewModel::setYearsQuery,
-                    placeholder = str(R.string.filter_by_year),
-                    filterActive = state.prefs.yearsFilterActive,
-                    onFilterClick = { showFilters = true },
-                    hazeState = hazeState,
-                    barState = barState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-                BrowseMode.COUNTRIES -> FloatingSearchBar(
-                    query = viewModel.countriesQueryNow,
-                    onQueryChange = viewModel::setCountriesQuery,
-                    placeholder = str(R.string.filter_by_country),
-                    filterActive = state.prefs.countriesFilterActive,
-                    onFilterClick = { showFilters = true },
-                    hazeState = hazeState,
-                    barState = barState,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-                BrowseMode.ALL -> CoinListSearchBar(
-                    viewModel = allCoinsViewModel,
-                    placeholder = str(R.string.search_theme_country_year),
-                    hazeState = hazeState,
-                    barState = barState,
-                )
-            }
+            // Una barra sola per schede e risultati: cambiandola, il campo perderebbe il cursore alla prima lettera.
+            FloatingSearchBar(
+                search = search,
+                placeholder = str(R.string.find_a_coin),
+                filterActive = when (scope) {
+                    BrowseMode.YEARS -> state.prefs.yearsFilter
+                    BrowseMode.COUNTRIES -> state.prefs.countriesFilter
+                    BrowseMode.ALL -> all.options.activeFilter
+                } != null,
+                onFilterClick = { showFilters = true },
+                sortActive = when (scope) {
+                    BrowseMode.YEARS -> state.prefs.yearsAscending
+                    BrowseMode.COUNTRIES -> !state.prefs.countriesAscending
+                    BrowseMode.ALL -> all.options.sorted
+                },
+                onSortClick = { showSort = true },
+                hazeState = hazeState,
+                barState = barState,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
         }
     }
 
     if (showFilters) {
-        when (mode) {
-            BrowseMode.YEARS -> FilterSheet(
-                onReset = viewModel::resetYears,
-                onDismiss = { showFilters = false },
-            ) {
+        val onDismiss = { showFilters = false }
+        when (scope) {
+            BrowseMode.YEARS -> CollectionFilterSheet(CompletionFilter.entries, state.prefs.yearsCompletion, { it.label }, viewModel::setYearsCompletion, onDismiss)
+            BrowseMode.COUNTRIES -> CollectionFilterSheet(CompletionFilter.entries, state.prefs.countriesCompletion, { it.label }, viewModel::setCountriesCompletion, onDismiss)
+            BrowseMode.ALL -> CoinListFilterSheet(allCoinsViewModel, all.options, onDismiss)
+        }
+    }
+
+    if (showSort) {
+        val onDismiss = { showSort = false }
+        when (scope) {
+            BrowseMode.YEARS -> SortSheet(onReset = viewModel::resetYearsOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_year),
                     options = listOf(false, true),
@@ -258,18 +277,8 @@ fun BrowseScreen(
                     label = { if (it) str(R.string.oldest_first) else str(R.string.newest_first) },
                     onSelect = viewModel::setYearsAscending,
                 )
-                ChoiceSection(
-                    title = str(R.string.collection),
-                    options = CompletionFilter.entries,
-                    selected = state.prefs.yearsCompletion,
-                    label = { it.label },
-                    onSelect = viewModel::setYearsCompletion,
-                )
             }
-            BrowseMode.COUNTRIES -> FilterSheet(
-                onReset = viewModel::resetCountries,
-                onDismiss = { showFilters = false },
-            ) {
+            BrowseMode.COUNTRIES -> SortSheet(onReset = viewModel::resetCountriesOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_name),
                     options = listOf(true, false),
@@ -277,15 +286,8 @@ fun BrowseScreen(
                     label = { if (it) str(R.string.a_z) else str(R.string.z_a) },
                     onSelect = viewModel::setCountriesAscending,
                 )
-                ChoiceSection(
-                    title = str(R.string.collection),
-                    options = CompletionFilter.entries,
-                    selected = state.prefs.countriesCompletion,
-                    label = { it.label },
-                    onSelect = viewModel::setCountriesCompletion,
-                )
             }
-            BrowseMode.ALL -> Unit
+            BrowseMode.ALL -> CoinListSortSheet(allCoinsViewModel, all.options, onDismiss)
         }
     }
 }
@@ -295,6 +297,11 @@ internal fun CardGrid(
     resetScrollKey: Any,
     loaded: Boolean,
     hazeState: HazeState,
+    /** Il filtro acceso: la pillola che lo toglie, in una riga sua sopra le card. */
+    filter: String? = null,
+    onRemoveFilter: () -> Unit = {},
+    /** Nessuna card con quel filtro. */
+    empty: String? = null,
     content: androidx.compose.foundation.lazy.grid.LazyGridScope.() -> Unit,
 ) {
     // Cambiando l'ordine le card mantengono la loro chiave, quindi la griglia
@@ -312,8 +319,13 @@ internal fun CardGrid(
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = floatingBarClearance()),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
-        content = content,
-    )
+    ) {
+        if (filter != null) item(key = "filter", span = { GridItemSpan(maxLineSpan) }) { Row { ActiveFilterPill(filter, onRemoveFilter) } }
+        if (loaded && empty != null) {
+            item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { EmptyState(title = empty, onClearFilters = onRemoveFilter, hint = "") }
+        }
+        content()
+    }
 }
 
 @Composable
@@ -367,24 +379,4 @@ internal fun CardFooter(progress: Progress, bars: BarTab, key: String) {
     )
     // 7 dp sopra e non 10: la barra a onda è più alta di quella dritta, la card resta alta uguale.
     CollectionProgressBar(progress = progress, bars = bars, key = key, modifier = Modifier.padding(top = 7.dp))
-}
-
-/**
- * Nessuna card di una griglia corrisponde. Con una ricerca porta anche alla scheda All (dove si cerca per tema, paese e anno)
- * con il testo già scritto; con il solo filtro non c'è niente da cercare altrove.
- */
-@Composable
-private fun NoMatchState(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, onClearFilters: (() -> Unit)?, hint: String, query: String, onSearchAll: () -> Unit) {
-    EmptyState(
-        title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query),
-        onClearFilters = onClearFilters,
-        hint = hint,
-        action = if (query.isEmpty()) null else {
-            {
-                Button(onClick = onSearchAll, modifier = Modifier.padding(top = 8.dp)) {
-                    Text(str(R.string.search_all_for, query), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        },
-    )
 }

@@ -1,6 +1,13 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.State
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -21,7 +28,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -33,7 +39,6 @@ import androidx.compose.material.icons.filled.FilterList
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -60,7 +65,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -76,6 +80,7 @@ private val BarHeight = 72.dp
 private val BarBottomMargin = 24.dp
 private val BarSideMargin = 8.dp
 private val BarDeadZone = 32.dp
+private val BarButtonSize = 48.dp
 
 /**
  * Spazio da lasciare in fondo a una lista/griglia perché l'ultimo elemento
@@ -140,8 +145,41 @@ fun rememberFloatingBarState(vararg keys: Any?): FloatingBarState {
 }
 
 /**
- * Barra a pillola fissa in basso: ricerca a sinistra, divisore, pulsante
- * FILTER a destra. Lo sfondo è vetro smerigliato: [hazeState] deve essere lo
+ * Il testo scritto nella barra, tenuto dalla schermata: "indietro" e la freccia in alto lo svuotano da fuori.
+ *
+ * Testo e cursore restano QUI, il ViewModel riceve solo le copie ([onChange]): il valore che ne torna passa da un StateFlow
+ * e arriva con uno o più fotogrammi di ritardo, e un campo che riceve un valore vecchio riporta il testo e il cursore
+ * indietro (cursore dopo la terza lettera, caratteri persi).
+ */
+@Stable
+class SearchFieldState internal constructor(initial: String, private val onChange: State<(String) -> Unit>) {
+    internal var field by mutableStateOf(TextFieldValue(initial, TextRange(initial.length)))
+        private set
+
+    val text: String get() = this.field.text
+
+    /** Qualcosa di scritto, spazi esclusi: come per il ViewModel, uno spazio da solo non è una ricerca. */
+    val hasQuery: Boolean by derivedStateOf { field.text.isNotBlank() }
+
+    internal fun update(value: TextFieldValue) {
+        val changed = value.text != field.text
+        field = value
+        if (changed) onChange.value(value.text)
+    }
+
+    fun clear() = update(TextFieldValue(""))
+}
+
+/** [initial] vale solo alla nascita (anche al ritorno da un dettaglio): poi il testo lo tiene lo stato. */
+@Composable
+fun rememberSearchField(initial: String, onChange: (String) -> Unit): SearchFieldState {
+    val current = rememberUpdatedState(onChange)
+    return remember { SearchFieldState(initial, current) }
+}
+
+/**
+ * Barra a pillola fissa in basso: ricerca a sinistra, a destra due cerchi uguali, ordine e filtri (2026-12-28; prima un solo
+ * pulsante con la scritta). Lo sfondo è vetro smerigliato: [hazeState] deve essere lo
  * stesso passato con `hazeSource` al contenuto che scorre sotto. Sotto
  * Android 12 (niente RenderEffect) resta il solo fondo semitrasparente.
  *
@@ -151,14 +189,18 @@ fun rememberFloatingBarState(vararg keys: Any?): FloatingBarState {
  */
 @Composable
 fun FloatingSearchBar(
-    query: String,
-    onQueryChange: (String) -> Unit,
+    search: SearchFieldState,
     placeholder: String,
+    /** Un filtro di collezione acceso: il pallino sul cerchio. Quale, lo dice la pillola sopra l'elenco. */
     filterActive: Boolean,
     onFilterClick: () -> Unit,
     hazeState: HazeState,
     barState: FloatingBarState,
     modifier: Modifier = Modifier,
+    /** Un ordine diverso dal predefinito. */
+    sortActive: Boolean = false,
+    /** Null = qui non c'è niente da ordinare (l'elenco di un taglio) e il cerchio non si mostra. */
+    onSortClick: (() -> Unit)? = null,
 ) {
     val onSurface = MaterialTheme.colorScheme.onSurface
     // Tema scuro: fondo molto opaco (0.84), altrimenti il solo blur lascia leggibile il testo
@@ -171,12 +213,7 @@ fun FloatingSearchBar(
     val borderWidth = if (isDark) 1.5.dp else 2.dp
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
-    // Testo e cursore restano QUI: il valore che torna da `query` passa da un StateFlow e arriva
-    // con uno o più fotogrammi di ritardo, e un BasicTextField(String) che riceve un valore
-    // vecchio riporta il testo e il cursore indietro (cursore dopo la terza lettera, caratteri persi).
-    // `query` vale solo come valore iniziale: ogni barra ha il suo punto nella composizione
-    // (Years, Countries, All, elenco), e la cancellazione passa da qui.
-    var field by remember { mutableStateOf(TextFieldValue(query, TextRange(query.length))) }
+    val field = search.field
     val keyboard = LocalSoftwareKeyboardController.current
 
     // Sollevamento sopra barra di navigazione o tastiera. Usa direttamente gli
@@ -244,20 +281,11 @@ fun FloatingSearchBar(
                 )
                 Box(modifier = Modifier.weight(1f).padding(start = 12.dp), contentAlignment = Alignment.CenterStart) {
                     if (field.text.isEmpty()) {
-                        Text(
-                            placeholder,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        ShrinkingText(placeholder, MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurfaceVariant))
                     }
                     BasicTextField(
                         value = field,
-                        onValueChange = {
-                            field = it
-                            if (it.text != query) onQueryChange(it.text)
-                        },
+                        onValueChange = search::update,
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyLarge.copy(color = onSurface),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
@@ -276,10 +304,7 @@ fun FloatingSearchBar(
                         modifier = Modifier
                             .size(32.dp)
                             .clip(CircleShape)
-                            .clickable {
-                                field = TextFieldValue("")
-                                onQueryChange("")
-                            },
+                            .clickable(onClick = search::clear),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
@@ -292,46 +317,45 @@ fun FloatingSearchBar(
                 }
             }
 
+            Row(
+                modifier = Modifier.padding(end = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (onSortClick != null) {
+                    BarButton(Icons.Filled.SwapVert, str(R.string.sort_header), active = sortActive, onClick = onSortClick)
+                }
+                BarButton(
+                    Icons.Filled.FilterList,
+                    str(if (filterActive) R.string.filter_on else R.string.filter),
+                    active = filterActive,
+                    onClick = onFilterClick,
+                )
+            }
+        }
+    }
+}
+
+/** Un cerchio della barra: solo il simbolo (il nome lo legge TalkBack), con il pallino se la scelta non è quella di partenza. */
+@Composable
+private fun BarButton(icon: ImageVector, name: String, active: Boolean, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .size(BarButtonSize)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = name, tint = MaterialTheme.colorScheme.onPrimary)
+        if (active) {
             Box(
                 modifier = Modifier
-                    .fillMaxHeight(0.5f)
-                    .width(1.dp)
-                    .background(onSurface.copy(alpha = 0.2f)),
-            )
-
-            Row(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(6.dp)
+                    .align(Alignment.TopEnd)
+                    .padding(top = 9.dp, end = 9.dp)
+                    .size(8.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primary)
-                    .clickable(onClick = onFilterClick)
-                    .padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    Icons.Filled.FilterList,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
-                )
-                Text(
-                    str(R.string.filter),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-                if (filterActive) {
-                    // Pallino: c'è un filtro/ordinamento diverso dal predefinito.
-                    Box(
-                        modifier = Modifier
-                            .padding(start = 8.dp)
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onPrimary)
-                            .semantics { contentDescription = str(R.string.filter_on) },
-                    )
-                }
-            }
+                    .background(MaterialTheme.colorScheme.onPrimary),
+            )
         }
     }
 }
