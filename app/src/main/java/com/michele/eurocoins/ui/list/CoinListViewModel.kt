@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.list
 
+import com.michele.eurocoins.data.DescriptionIndexes
+import com.michele.eurocoins.data.findCoins
+import com.michele.eurocoins.data.Found
 import androidx.lifecycle.ViewModel
 import com.michele.eurocoins.data.searchQuery
 import androidx.lifecycle.viewModelScope
@@ -60,6 +63,13 @@ class CoinListViewModel(
     val sortChoices: List<CoinSort> = filter.sortChoices()
     val defaultSort: CoinSort = filter.defaultSort()
 
+    /** Se l'elenco è raggruppato per paese: la lista delle mancanti da condividere lo segue. */
+    fun groupsByCountry(options: CoinListOptions): Boolean = when (filter) {
+        CoinFilter.All -> options.group == CoinGroup.COUNTRY
+        is CoinFilter.Country -> true
+        is CoinFilter.Year -> false
+    }
+
     val uiState: StateFlow<CoinListUiState> = combine(
         repository.coins,
         query,
@@ -95,8 +105,8 @@ class CoinListViewModel(
         }
         val byKey = items.groupBy { it.coinKey }
         val wanted = searchQuery(q, withSeries = false)
-        val searched = if (wanted.isEmpty) scoped else scoped.filter { it.matchesQuery(wanted) }
-        val filtered = searched
+        val found = if (wanted.isEmpty) Found(scoped, emptyList()) else findCoins(scoped, wanted) { DescriptionIndexes.ofCoins(coins) }
+        fun shown(part: List<Coin>) = part
             .filter { coin ->
                 val mine = byKey[coin.stableKey].orEmpty()
                 when (opts.ownership) {
@@ -118,6 +128,8 @@ class CoinListViewModel(
                     }
                 }
             }
+        val named = shown(found.named)
+        val described = shown(found.described)
         return CoinListUiState(
             title = when (filter) {
                 CoinFilter.All -> str(R.string.all_coins)
@@ -126,7 +138,8 @@ class CoinListViewModel(
             },
             query = q,
             options = opts,
-            coins = filtered,
+            coins = named + described,
+            described = described.size,
             collection = byKey,
             loading = false,
         )
@@ -209,6 +222,8 @@ data class CoinListUiState(
     val query: String = "",
     val options: CoinListOptions = CoinListOptions(),
     val coins: List<Coin> = emptyList(),
+    /** Quante delle ultime [coins] sono state trovate solo nella descrizione: stanno sotto un titoletto loro. */
+    val described: Int = 0,
     /** Voci di collezione per chiave stabile della moneta (vedi Coin.stableKey): chiave presente = posseduta. */
     val collection: Map<String, List<CollectionItem>> = emptyMap(),
     val loading: Boolean = true,

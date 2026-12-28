@@ -490,6 +490,10 @@
     <!-- CoinListOptions -->
     <string name="filter_owned">Mie</string>
     <string name="filter_missing">Mancanti</string>
+    <string name="in_description">Nella descrizione · %1$s</string>
+    <string name="share">Condividi</string>
+    <string name="missing_title">Monete che mi mancano: %1$s</string>
+    <string name="missing_commemorative">2 euro commemorative</string>
     <string name="sort_default">Predefinito</string>
     <string name="sort_country_az">Paese A → Z</string>
     <string name="sort_country_za">Paese Z → A</string>

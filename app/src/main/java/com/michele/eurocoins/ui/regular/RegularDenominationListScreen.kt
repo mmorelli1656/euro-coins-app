@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.ui.components.listIndexOf
+import com.michele.eurocoins.ui.components.DescribedHeader
+import com.michele.eurocoins.data.missingRowsText
 import com.michele.eurocoins.R
 import com.michele.eurocoins.ui.components.rememberSearchField
 import com.michele.eurocoins.ui.components.CollectionFilterSheet
@@ -97,7 +100,9 @@ fun RegularDenominationListScreen(
                 ready = state.rows.isNotEmpty(),
                 rowHeight = ListRowHeight,
                 indexOf = { key ->
-                    state.rows.indexOfFirst { it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine }.let { if (it < 0) -1 else it + 1 }
+                    listIndexOf(
+                        state.rows.indexOfFirst { it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine }, state.rows.size, state.described,
+                    )
                 },
                 highlight = highlight,
                 onHandled = viewModel::consumeScrollTo,
@@ -107,7 +112,17 @@ fun RegularDenominationListScreen(
                 modifier = Modifier.fillMaxSize().hazeSource(hazeState),
                 contentPadding = PaddingValues(bottom = floatingBarClearance()),
             ) {
-                if (!state.loading) item(key = "count") { ListCount(state.rows.size, searching = state.query.isNotBlank(), filter = state.ownership.activeLabel, onRemoveFilter = viewModel::resetFilters) }
+                if (!state.loading) item(key = "count") {
+                    ListCount(
+                        count = state.rows.size - state.described,
+                        searching = state.query.isNotBlank(),
+                        filter = state.ownership.activeLabel,
+                        onRemoveFilter = viewModel::resetFilters,
+                        described = state.described,
+                        shareText = if (state.ownership != OwnershipFilter.MISSING || state.rows.isEmpty()) null
+                        else ({ missingRowsText(state.rows, state.query) }),
+                    )
+                }
                 if (!state.loading && state.rows.isEmpty()) {
                     item(key = "empty") {
                         EmptyState(
@@ -117,7 +132,7 @@ fun RegularDenominationListScreen(
                         )
                     }
                 }
-                items(state.rows, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}" }) { row ->
+                val coinRow: @Composable (DenominationRow) -> Unit = { row ->
                     RegularCoinRow(
                         image = row.denomination.image,
                         status = row.seriesLabel,
@@ -136,6 +151,11 @@ fun RegularDenominationListScreen(
                         },
                     )
                 }
+                val rowKey = { row: DenominationRow -> "${row.paese}|${row.viewedSeries.ordineCronologico}" }
+                val named = state.rows.size - state.described
+                items(state.rows.subList(0, named), key = rowKey) { coinRow(it) }
+                if (named > 0 && state.described > 0) item(key = "described") { DescribedHeader(state.described) }
+                items(state.rows.subList(named, state.rows.size), key = rowKey) { coinRow(it) }
             }
             FloatingSearchBar(
                 search = rememberSearchField(viewModel.queryNow, viewModel::onQueryChange),

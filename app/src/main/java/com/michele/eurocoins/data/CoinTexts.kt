@@ -76,6 +76,19 @@ object CoinTexts {
         return loaded.value.orEmpty().values.mapNotNull { it.coins[key]?.title }
     }
 
+    /** Le storie di [coin] in tutte le lingue lette, per la ricerca nelle descrizioni. */
+    fun notesOf(coin: Coin): List<String> {
+        val key = coin.naturalKey
+        return loaded.value.orEmpty().values.mapNotNull { it.coins[key]?.notes }
+    }
+
+    /** Lo stesso per un taglio di una serie. */
+    fun descriptionsOf(series: RegularIssueSeries, taglio: String): List<String> =
+        loaded.value.orEmpty().values.mapNotNull { it.regularCoins["${series.textKey}|$taglio"]?.text }
+
+    /** Cambia quando i testi arrivano: chi ne ha ricavato qualcosa lo rifà. */
+    internal val loadedTexts: Any? get() = loaded.value
+
     private val RegularIssueSeries.textKey: String get() = "$paese|$ordineCronologico"
 
     /** Le lingue con un file di testi delle monete, oltre all'inglese. Una lingua nuova si aggiunge qui e in [Texts]. */

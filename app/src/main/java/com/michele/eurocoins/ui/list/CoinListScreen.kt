@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.list
 
+import com.michele.eurocoins.ui.components.listIndexOf
+import com.michele.eurocoins.ui.components.DescribedHeader
+import com.michele.eurocoins.data.missingCoinsText
 import androidx.compose.ui.layout.Layout
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
@@ -202,7 +205,7 @@ fun CoinListContent(
         listState = listState,
         ready = state.coins.isNotEmpty(),
         rowHeight = ListRowHeight,
-        indexOf = { id -> state.coins.indexOfFirst { it.id == id }.let { if (it < 0) -1 else it + 1 } },
+        indexOf = { id -> listIndexOf(state.coins.indexOfFirst { it.id == id }, state.coins.size, state.described) },
         highlight = highlight,
         onHandled = viewModel::consumeScrollTo,
     )
@@ -216,7 +219,15 @@ fun CoinListContent(
     ) {
         item {
             Column {
-                ListCount(state.coins.size, searching = state.query.isNotBlank(), filter = state.options.activeFilter, onRemoveFilter = removeFilter)
+                ListCount(
+                    count = state.coins.size - state.described,
+                    searching = state.query.isNotBlank(),
+                    filter = state.options.activeFilter,
+                    onRemoveFilter = removeFilter,
+                    described = state.described,
+                    shareText = if (state.options.ownership != OwnershipFilter.MISSING || state.coins.isEmpty()) null
+                    else ({ missingCoinsText(state.coins, byCountry = viewModel.groupsByCountry(state.options), query = state.query) }),
+                )
                 aboveCoins()
                 headerNote?.let { InfoNote(it, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) }
             }
@@ -231,7 +242,7 @@ fun CoinListContent(
                 )
             }
         }
-        items(state.coins, key = { it.id }) { coin ->
+        val row: @Composable (Coin) -> Unit = { coin ->
             CoinRow(
                 coin = coin,
                 owned = coin.stableKey in state.collection,
@@ -248,6 +259,10 @@ fun CoinListContent(
                 },
             )
         }
+        val named = state.coins.size - state.described
+        items(state.coins.subList(0, named), key = { it.id }) { row(it) }
+        if (named > 0 && state.described > 0) item(key = "described") { DescribedHeader(state.described) }
+        items(state.coins.subList(named, state.coins.size), key = { it.id }) { row(it) }
         item(key = "below") { belowCoins() }
     }
 }

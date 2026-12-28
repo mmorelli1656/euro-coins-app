@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.data.findRows
+import com.michele.eurocoins.data.DescriptionIndexes
 import androidx.annotation.StringRes
 import com.michele.eurocoins.data.matchesAllQuery
 import com.michele.eurocoins.data.searchQuery
@@ -62,6 +64,8 @@ data class RegularDenominationListUiState(
     val qualities: Set<CoinQuality> = emptySet(),
     /** Righe del taglio dopo ricerca e filtro. */
     val rows: List<DenominationRow> = emptyList(),
+    /** Quante delle ultime [rows] sono state trovate solo nella descrizione del taglio. */
+    val described: Int = 0,
     /** Tutte le righe del taglio, prima di ricerca e filtro. */
     val total: Int = 0,
 ) {
@@ -110,15 +114,15 @@ class RegularDenominationListViewModel(
     ): RegularDenominationListUiState {
         val all = denominationRows(series, collection)[taglio].orEmpty()
         val wanted = searchQuery(q)
+        val found = findRows(all.filter { f.matches(it) }, wanted, inTaglioList = true) { DescriptionIndexes.ofRegular(series) }
         return RegularDenominationListUiState(
             loading = false,
             query = q,
             ownership = f.ownership,
             qualities = f.qualities,
             total = all.size,
-            rows = all
-                .filter { f.matches(it) }
-                .filter { it.matchesAllQuery(wanted, inTaglioList = true) },
+            rows = found.all,
+            described = found.described.size,
         )
     }
 

@@ -489,6 +489,10 @@
     <!-- CoinListOptions -->
     <string name="filter_owned">Owned</string>
     <string name="filter_missing">Missing</string>
+    <string name="in_description">In the description · %1$s</string>
+    <string name="share">Share</string>
+    <string name="missing_title">Coins I\'m missing: %1$s</string>
+    <string name="missing_commemorative">2 euro commemorative coins</string>
     <string name="sort_default">Default</string>
     <string name="sort_country_az">Country A → Z</string>
     <string name="sort_country_za">Country Z → A</string>

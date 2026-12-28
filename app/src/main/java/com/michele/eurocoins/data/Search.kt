@@ -65,8 +65,12 @@ internal fun searchQuery(text: String, withSeries: Boolean = true): SearchQuery 
 internal fun Coin.matchesQuery(query: String): Boolean = matchesQuery(searchQuery(query, withSeries = false))
 
 internal fun Coin.matchesQuery(query: SearchQuery): Boolean =
-    (query.taglio == null || query.taglio == COMMEMORATIVE_TAGLIO) &&
-        matchesWords(query.words, countrySearchNames(paese) + zeccaRaw + tema + CoinTexts.titlesOf(this) + anno.toString())
+    query.fitsCommemorative && matchesWords(query.words, searchTexts())
+
+/** I testi in cui si cerca per primi; le descrizioni a parte, in [DescriptionIndex]. */
+internal fun Coin.searchTexts(): List<String> = countrySearchNames(paese) + zeccaRaw + tema + CoinTexts.titlesOf(this) + anno.toString()
+
+internal val SearchQuery.fitsCommemorative: Boolean get() = taglio == null || taglio == COMMEMORATIVE_TAGLIO
 
 private const val COMMEMORATIVE_TAGLIO = "2 euro"
 
@@ -75,9 +79,13 @@ internal fun DenominationRow.matchesAllQuery(query: String): Boolean = matchesAl
 
 /** [inTaglioList]: nell'elenco di un taglio il taglio non si cerca, o "2" troverebbe tutto l'elenco dei 2 euro. */
 internal fun DenominationRow.matchesAllQuery(query: SearchQuery, inTaglioList: Boolean = false): Boolean =
-    (query.series == null || query.series == seriesNumber) &&
-        (query.taglio == null || query.taglio == denomination.image.taglio) &&
-        matchesWords(query.words, countrySearchNames(paese) + seriesSearchNames() + if (inTaglioList) emptyList() else listOf(denomination.image.taglio))
+    fits(query) && matchesWords(query.words, searchTexts(inTaglioList))
+
+internal fun DenominationRow.fits(query: SearchQuery): Boolean =
+    (query.series == null || query.series == seriesNumber) && (query.taglio == null || query.taglio == denomination.image.taglio)
+
+internal fun DenominationRow.searchTexts(inTaglioList: Boolean): List<String> =
+    countrySearchNames(paese) + seriesSearchNames() + if (inTaglioList) emptyList() else listOf(denomination.image.taglio)
 
 /** Una pagina del catalogo che la ricerca nomina: sta sopra le monete trovate e il tocco la apre. */
 sealed interface SearchShortcut {

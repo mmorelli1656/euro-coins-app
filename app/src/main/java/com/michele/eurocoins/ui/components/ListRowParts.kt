@@ -1,5 +1,12 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.foundation.layout.PaddingValues
+import android.content.Intent
 import androidx.compose.foundation.background
 import com.michele.eurocoins.text.str
 import androidx.compose.ui.semantics.Role
@@ -84,20 +91,68 @@ fun ListCount(
     /** Il filtro di collezione acceso ("Missing"), con la X che lo toglie. */
     filter: String? = null,
     onRemoveFilter: () -> Unit = {},
+    /** Quante sono trovate solo nella descrizione: se sono tutte, [count] è 0 e qui sta il loro titoletto. */
+    described: Int = 0,
+    /** Il testo da mandare a qualcuno, `null` = niente "Share". */
+    shareText: (() -> String)? = null,
 ) {
-    // FlowRow: con i caratteri grandi il conteggio va sotto la pillola invece di stringersi.
-    FlowRow(
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = if (filter == null) 8.dp else 0.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.padding(start = 16.dp, end = if (shareText == null) 16.dp else 4.dp, top = if (filter == null) 8.dp else 0.dp, bottom = if (filter == null) 8.dp else 0.dp),
     ) {
-        if (filter != null) ActiveFilterPill(filter, onRemoveFilter)
-        Text(
-            text = plural(if (searching) R.plurals.coins_found else R.plurals.coins_count, count),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        // FlowRow: con i caratteri grandi il conteggio va sotto la pillola invece di stringersi.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.weight(1f),
+        ) {
+            if (filter != null) ActiveFilterPill(filter, onRemoveFilter)
+            Text(
+                text = if (count == 0 && described > 0) str(R.string.in_description, described)
+                else plural(if (searching) R.plurals.coins_found else R.plurals.coins_count, count),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (shareText != null) ShareButton(shareText)
     }
+}
+
+/** Apre il pannello di condivisione di Android con [text], preparato solo al tocco. */
+@Composable
+private fun ShareButton(text: () -> String) {
+    val context = LocalContext.current
+    TextButton(
+        onClick = {
+            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text())
+            context.startActivity(Intent.createChooser(send, null))
+        },
+        contentPadding = PaddingValues(horizontal = 12.dp),
+    ) {
+        Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+        Text(str(R.string.share), maxLines = 1, softWrap = false, modifier = Modifier.padding(start = 6.dp))
+    }
+}
+
+/** Il titoletto tra le monete trovate dal titolo e quelle trovate solo nella descrizione. */
+@Composable
+fun DescribedHeader(count: Int) {
+    Text(
+        text = str(R.string.in_description, count),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
+    )
+}
+
+/**
+ * La posizione nella lista della riga [index] di [total], dopo l'intestazione e, per le ultime [described], dopo [DescribedHeader]
+ * (che non c'è se sono tutte lì).
+ */
+internal fun listIndexOf(index: Int, total: Int, described: Int): Int = when {
+    index < 0 -> -1
+    described in 1 until total && index >= total - described -> index + 2
+    else -> index + 1
 }
 
 /** Il filtro acceso, in menta perché è una scelta, con la X che lo toglie. L'area di tocco è 48 dp, più alta della pillola. */
