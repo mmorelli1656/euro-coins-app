@@ -311,6 +311,13 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
   (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
+- **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. La revisione di quel
+  giorno ha dato 7,4. Approvata e in lavorazione: ricerca e filtri (ramo `claude/search-filters-940129`). Ancora da fare, mockup prima: "Aggiungi" visibile
+  senza scorrere nella pagina della moneta, FDC e FS per intero nelle tirature, benvenuto che spiega l'app senza chiedere Google, Home vuota con una riga
+  che spiega le due schede. Da decidere: numero dei doppioni gratis. Dopo la versione 6: lista delle mancanti come testo. Alla fine nuova valutazione.
+- **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
+  aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né
+  paese né anno: ripartire da card bianche come Anni e Paesi, solo commemorative, con miniature nuove fatte dalle foto già sul telefono.
 - **Non provato dal vivo**: un acquisto nuovo del Pro (l'account del proprietario l'ha già), il backup automatico dall'app di Play e il suo
   blocco tra due telefoni con lo stesso account, TalkBack, la tastiera su Android 8-10, l'installazione da zero, i soli dati mobili, i
   microstati nascosti e rimostrati, la card Duplicates con doppioni veri, il "+" del suggerimento di Milestones, il grassetto nel sottotesto
