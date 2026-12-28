@@ -313,8 +313,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 
 - **Rami**: tutto è unito a `main` e pushato con la versione 6 (2026-12-28). Racconto e prove: STORIA.md § Correzioni prima della versione 6, § Ultimi
   ritocchi prima della versione 6, § Versione 6: codice e ultime prove.
-- **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
-  con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
+- **Copia "Euro Coins TEST"** (`com.michele.eurocoins.prova`): tolta dal telefono il 2026-12-28. Per rifarla: worktree `.claude/worktrees/prova-telefono` (HEAD
+  staccato, con un commit "SOLO PROVA" da non unire mai), unendo lì `main`. Parte senza monete.
 - **Poi**, prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
