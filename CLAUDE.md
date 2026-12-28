@@ -295,9 +295,9 @@ Qui sta solo ciò che è **aperto**. Un lavoro finito si toglie da qui: il racco
 le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § Lavori finiti fino alla versione 5.
 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
-  versione. **Aperto, da unire quando il proprietario lo dice**: `claude/pre-v6-fixes-0a071c`, le 25 correzioni prima della versione 6 (2026-12-28,
-  STORIA.md § Correzioni prima della versione 6), provate sul telefono con la copia, anche in release. Non provati: percorso guidato, conferma di
-  "Salva" nelle ordinarie, telefoni prima di Android 12, TalkBack acceso (controllato solo l'albero di accessibilità).
+  versione. Le 25 correzioni prima della versione 6 sono unite dal 2026-12-28 (STORIA.md § Correzioni prima della versione 6), provate sul telefono con
+  la copia, anche in release. Non provati: percorso guidato, conferma di "Salva" nelle ordinarie, telefoni prima di Android 12, TalkBack acceso
+  (controllato solo l'albero di accessibilità), "1 zecca su 5".
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
   "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
   confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 finale, TalkBack e le animazioni di sistema spente.
