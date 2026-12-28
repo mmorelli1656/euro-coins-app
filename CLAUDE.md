@@ -67,7 +67,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Timeout dello schermo**: a inizio sessione portarlo a 30 minuti (`settings put system screen_off_timeout 1800000`); se
   torna corto a metà sessione, riallungarlo subito. **Valore di partenza: `30000`** (letto il
   2026-12-27): si rimette SOLO quando il proprietario dice che la sessione è finita. Uno schermo bloccato lo sblocca lui.
-- **Sul telefono c'è l'app di Google Play** (dal 2026-12-27, versione 5): una build locale NON si installa più sopra (firma diversa,
+- **Sul telefono c'è l'app di Google Play** (dal 2026-12-28, versione 6): una build locale NON si installa più sopra (firma diversa,
   `INSTALL_FAILED_UPDATE_INCOMPATIBLE`) e `run-as` non funziona. Le prove si fanno con una **copia a parte** (altro `applicationId`, nome
   "Euro Coins TEST"), da togliere alla fine; l'app vera si aggiorna solo da Play con un nuovo .aab. Nella copia non funziona l'accesso Google.
 - **Mai disinstallare l'app** (cancella la collezione vera) senza un backup Drive appena fatto e il sì del proprietario.
@@ -277,7 +277,7 @@ pagina intera (2026-12-28); nei widget la moneta del giorno con foto, il "+"
 
 ## Rilascio
 
-- `versionCode` **5** nel test interno di Play dal 2026-12-27: il prossimo .aab deve avere **6 o più**. I .aab stanno in
+- `versionCode` **6** nel test interno di Play dal 2026-12-28: il prossimo .aab deve avere **7 o più**. I .aab stanno in
   `C:\Users\mik16\EuroCoins-release\`.
 - .aab firmato con la chiave di upload (`C:\Users\mik16\EuroCoinsKeys\`, fuori dal repo):
   `./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`.
@@ -288,7 +288,10 @@ pagina intera (2026-12-28); nei widget la moneta del giorno con foto, il "+"
   quella scheda E `docs/privacy/`. L'app AdMob si può eliminare. Le modifiche NON sono inviate alla revisione: si fa con il test chiuso, solo se lo chiede.
 - L'informativa (`docs/privacy/`, GitHub Pages) si pubblica da sola a ogni push di `main`: pushare insieme al .aab che descrive.
 - **Provati dall'app di Play** (2026-12-27): aggiornamento da 4 a 5, accesso Google, ripristino, backup, Pro già acquistato, cambio di lingua.
-- **Versione 6** (2026-12-28): `euro-coins-1.0-vc6.aab` pronto e firmato, da caricare nel test interno. Dopo il caricamento il prossimo `versionCode` è 7.
+- **Caricamento** (lo fa Claude dal browser dell'app, accesso Google del proprietario): Test interno → bozza → verifica → pubblica. Le note di rilascio sono
+  solo in en-US, lingua della scheda. Con la 6 i 25 dispositivi esclusi dal blocco in verticale sono tornati; resta l'avviso innocuo sui simboli di debug.
+- **Versione 6 provata da Play** (2026-12-28): aggiornamento dalla 5 con collezione (94 e 196), backup, accesso e Pro intatti; foto vere del Lussemburgo 2026 al
+  posto dei vecchi disegni; ricerca.
 - Produzione bloccata dal test chiuso (12 tester per 14 giorni): sospeso dal proprietario, riprendere solo se lo chiede.
 
 ## Chat di coordinamento ("master", dal 2026-12-23)
@@ -319,8 +322,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. Valutazione di quel giorno,
   da una chat che non sapeva cosa era cambiato: generale 8,3 (prima 7,4), estetica 9, **funzioni 7,5**, rispetto allo store 8,3. Tra le app per l'euro nessuna
   sembra batterla in estetica (le altre giudicate solo dalle immagini).
-- **Da provare con la versione 6 arrivata da Play**: aggiornamento dalla 5 (collezione, foto del Lussemburgo), ripristino vero, widget, invio vero della lista
-  delle mancanti. TalkBack: provati selezione e attivazione, mai ascoltata la voce.
+- **Da provare con la versione 6 di Play**: ripristino vero, widget, invio vero della lista delle mancanti. TalkBack: provati selezione e attivazione,
+  mai ascoltata la voce.
 - **Difetti piccoli da correggere**: il bordo della barra di ricerca è toccabile ma senza nome per TalkBack; con una tastiera collegata, Tab nella pagina
   della moneta può passare alla moneta vicina.
 - **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
