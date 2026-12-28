@@ -326,8 +326,8 @@ internal fun CardGrid(
                 item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { EmptyState(title = empty, onClearFilters = onRemoveFilter, hint = "") }
             }
             content()
-        }    }
-
+        }
+    }
 }
 
 @Composable

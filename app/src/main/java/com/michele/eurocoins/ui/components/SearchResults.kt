@@ -63,7 +63,7 @@ internal fun SearchShortcuts(shortcuts: List<SearchShortcut>, onClick: (SearchSh
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         for (pair in shortcuts.chunked(2)) {
-            // Le due card di una riga sono alte uguali anche se un nome va a capo.
+            // Le due card di una riga sono alte uguali.
             Row(modifier = Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (shortcut in pair) ShortcutCard(shortcut, Modifier.weight(1f).fillMaxHeight()) { onClick(shortcut) }
                 if (pair.size == 1 && shortcuts.size > 1) Spacer(Modifier.weight(1f))
@@ -79,7 +79,12 @@ private fun ShortcutCard(shortcut: SearchShortcut, modifier: Modifier, onClick: 
         when (shortcut) {
             is SearchShortcut.Country -> {
                 Text(flagEmojiForCountry(shortcut.paese), style = MaterialTheme.typography.titleLarge)
-                Text(countryNameOrNull(shortcut.paese) ?: shortcut.paese, style = style, modifier = Modifier.weight(1f))
+                // Con i caratteri al massimo un nome andava a capo a metà parola ("Vati-cano").
+                ShrinkingText(
+                    countryNameOrNull(shortcut.paese) ?: shortcut.paese,
+                    style = style.copy(color = MaterialTheme.colorScheme.onSurface),
+                    modifier = Modifier.weight(1f),
+                )
             }
             is SearchShortcut.Year -> {
                 Text(shortcut.year.toString(), style = style)
