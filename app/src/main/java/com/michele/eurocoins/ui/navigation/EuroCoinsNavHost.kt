@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.navigation
 
+import com.michele.eurocoins.ui.browse.BrowseMode
+import com.michele.eurocoins.ui.list.startOptions
 import com.michele.eurocoins.ui.settings.LicensesScreen
 import com.michele.eurocoins.ui.insights.DuplicatesScreen
 import android.net.Uri
@@ -68,6 +70,8 @@ import com.michele.eurocoins.widget.WidgetRequest
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
+// Argomenti facoltativi: il catalogo si apre sulla scheda All già filtrata (vedi [browseRoute]).
+private const val ROUTE_BROWSE_PATTERN = "browse?owned={owned}&quality={quality}&missing={missing}"
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
 private const val ROUTE_STATISTICS = "statistics"
@@ -75,9 +79,7 @@ private const val ROUTE_DUPLICATES = "statistics/duplicates"
 private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
 private const val ROUTE_LICENSES = "licenses"
 // `missing` (facoltativo, falso se manca): la lista si apre già filtrata su "Missing".
-// `quality` (facoltativo): la lista parte su "Owned" in quella finitura (nome di `CoinQuality`).
-// `owned` (facoltativo): la lista parte su "Owned", in qualunque finitura.
-private const val ROUTE_COINS = "coins/{kind}/{value}?missing={missing}&quality={quality}&owned={owned}"
+private const val ROUTE_COINS = "coins/{kind}/{value}?missing={missing}"
 private const val ROUTE_DETAIL = "detail/{coinId}"
 private const val ROUTE_REGULAR_ISSUES = "regular-issues"
 // `owned` (facoltativo): si apre sulla scheda All già su "Owned" (da Statistics, "Your collection").
@@ -102,7 +104,17 @@ private const val ARG_TAGLIO = "taglio"
 private const val KIND_YEAR = "year"
 private const val KIND_YEAR_COMMON = "year-common"
 private const val KIND_COUNTRY = "country"
-private const val KIND_ALL = "all"
+
+/**
+ * Il catalogo delle commemorative aperto sulla scheda All, già sulle monete possedute (tutte o in una finitura) o su quelle che
+ * mancano: da Statistics si arriva alla stessa schermata della Home, con le sue schede, come per le Regular Issues.
+ */
+internal fun browseRoute(owned: Boolean = false, quality: CoinQuality? = null, missing: Boolean = false): String = when {
+    quality != null -> "$ROUTE_BROWSE?$ARG_QUALITY=${quality.name}"
+    owned -> "$ROUTE_BROWSE?$ARG_OWNED=true"
+    missing -> "$ROUTE_BROWSE?$ARG_MISSING=true"
+    else -> ROUTE_BROWSE
+}
 
 /**
  * `LocalProAccess` (il Pro e il pannello per chi non ce l'ha) lo fornisce `MainActivity` a tutte le schermate sotto, senza
@@ -237,18 +249,18 @@ fun EuroCoinsNavHost(
                 onRegularSeriesClick = openRegularSeries,
                 onYearClick = openYear,
                 onValueClick = { taglio -> navController.navigate("regular-denominations/${Uri.encode(taglio)}?$ARG_MISSING=true") },
-                // Una riga di "Your collection": ciò che si possiede in quel catalogo (le commemorative nella scheda All, le Regular nella sua).
-                onCommemorativeOwnedClick = { navController.navigate("coins/$KIND_ALL/all?$ARG_OWNED=true") },
+                // Una riga di "Your collection": ciò che si possiede in quel catalogo, nella sua scheda All.
+                onCommemorativeOwnedClick = { navController.navigate(browseRoute(owned = true)) },
                 onRegularOwnedClick = { navController.navigate("regular-issues?$ARG_OWNED=true") },
                 onDuplicatesClick = { navController.navigate(ROUTE_DUPLICATES) },
                 // Una finitura di "By finish": tutte le commemorative possedute in quella finitura.
-                onFinishClick = { quality -> navController.navigate("coins/$KIND_ALL/all?$ARG_QUALITY=${quality.name}") },
+                onFinishClick = { quality -> navController.navigate(browseRoute(quality = quality)) },
                 onSpentItemClick = openSpent,
                 // Il tasto di una medaglia non conquistata: le stesse destinazioni di Milestones e di "Most expensive".
                 onBadgeClick = { target ->
                     when (target) {
                         is BadgeTarget.Spent -> openSpent(target.target)
-                        BadgeTarget.AllMissing -> navController.navigate("coins/$KIND_ALL/all?$ARG_MISSING=true")
+                        BadgeTarget.AllMissing -> navController.navigate(browseRoute(missing = true))
                         is BadgeTarget.Milestone -> when (val t = target.target) {
                             is MilestoneTarget.CommemorativeCountry -> openCommemorativeCountry(t.paese)
                             is MilestoneTarget.Year -> openYear(t.anno, t.joint)
@@ -278,13 +290,27 @@ fun EuroCoinsNavHost(
             )
         }
         composable(ROUTE_LICENSES) { backStackEntry -> LicensesScreen(onBack = back(backStackEntry)) }
-        composable(ROUTE_BROWSE) { backStackEntry ->
+        composable(
+            route = ROUTE_BROWSE_PATTERN,
+            arguments = listOf(
+                navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false },
+                navArgument(ARG_QUALITY) { type = NavType.StringType; defaultValue = "" },
+                navArgument(ARG_MISSING) { type = NavType.BoolType; defaultValue = false },
+            ),
+        ) { backStackEntry ->
+            val start = startOptions(
+                missing = backStackEntry.arguments?.getBoolean(ARG_MISSING) ?: false,
+                quality = backStackEntry.arguments?.getString(ARG_QUALITY)?.let { name -> CoinQuality.entries.firstOrNull { it.name == name } },
+                owned = backStackEntry.arguments?.getBoolean(ARG_OWNED) ?: false,
+            )
             val browseViewModel: BrowseViewModel = viewModel(
-                factory = viewModelFactory { initializer { BrowseViewModel(repository, userSettings.defaultTab.value) } },
+                factory = viewModelFactory {
+                    initializer { BrowseViewModel(repository, if (start.isActive) BrowseMode.ALL else userSettings.defaultTab.value) }
+                },
             )
             val allCoinsViewModel: CoinListViewModel = viewModel(
                 key = "all",
-                factory = viewModelFactory { initializer { CoinListViewModel(repository, CoinFilter.All) } },
+                factory = viewModelFactory { initializer { CoinListViewModel(repository, CoinFilter.All, start) } },
             )
             BrowseScreen(
                 viewModel = browseViewModel,
@@ -308,25 +334,20 @@ fun EuroCoinsNavHost(
                 navArgument(ARG_KIND) { type = NavType.StringType },
                 navArgument(ARG_VALUE) { type = NavType.StringType },
                 navArgument(ARG_MISSING) { type = NavType.BoolType; defaultValue = false },
-                navArgument(ARG_QUALITY) { type = NavType.StringType; defaultValue = "" },
-                navArgument(ARG_OWNED) { type = NavType.BoolType; defaultValue = false },
             ),
         ) { backStackEntry ->
             val kind = backStackEntry.arguments?.getString(ARG_KIND) ?: return@composable
             val value = backStackEntry.arguments?.getString(ARG_VALUE) ?: return@composable
             val missing = backStackEntry.arguments?.getBoolean(ARG_MISSING) ?: false
-            val owned = backStackEntry.arguments?.getBoolean(ARG_OWNED) ?: false
-            val quality = backStackEntry.arguments?.getString(ARG_QUALITY)?.let { name -> CoinQuality.entries.firstOrNull { it.name == name } }
             val filter = when (kind) {
                 KIND_YEAR -> CoinFilter.Year(value.toInt())
                 KIND_YEAR_COMMON -> CoinFilter.Year(value.toInt(), commonOnly = true)
-                KIND_ALL -> CoinFilter.All
                 else -> CoinFilter.Country(value)
             }
             val viewModel: CoinListViewModel = viewModel(
-                key = "coins-$kind-$value-$missing-$quality-$owned",
+                key = "coins-$kind-$value-$missing",
                 factory = viewModelFactory {
-                    initializer { CoinListViewModel(repository, filter, startMissing = missing, startQuality = quality, startOwned = owned) }
+                    initializer { CoinListViewModel(repository, filter, startOptions(missing = missing)) }
                 },
             )
             CoinListScreen(
