@@ -333,6 +333,11 @@ approvata dal proprietario; mockup in due versioni, chiaro e scuro.
   in una schermata; chiuso il promemoria torna tutto come prima. Con schermo stretto o caratteri grandi sparisce
   la nuvola, i testi vanno a capo e la Home scorre. L'ultimo stato si ricorda (`backup_reminder_shown`): all'apertura le schede non
   si spostano quando il database risponde.
+- **Monete più centrate e schede sempre alte uguali (2026-12-28)**: al proprietario le schede sotto il promemoria sembravano schiacciate e
+  diverse. Misurate sul telefono erano identiche (914 px), ma le monete centrali stavano a 9 dp dal bordo alto: la fila scende di 6 dp
+  (`CompactBandDrop`, mockup approvato), solo col promemoria. Con i caratteri a 1.3 invece le altezze sarebbero state diverse davvero (la riga
+  "616 monete · 24 paesi · 2004–2026" va a capo, l'altra no): `HomeStack` chiede l'altezza minima a tutte e due e dà la più alta, e le monete
+  restano della stessa misura (`CoinRoom`): nella scheda col testo più corto l'avanzo è aria.
 
 ### Pillola "Joint" e luce nella Home (2026-12-25)
 
