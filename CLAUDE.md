@@ -88,7 +88,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **2026** (dal 2026-12-23): 32 monete, 22 dalla pagina BCE con foto e tiratura, 10 solo dell'emittente nazionale con "—"
   (mai il numero annunciato, nemmeno se lo riporta Numista) e, tranne le 2 vaticane, il segnaposto. La nota "More coins…" resta
   finché l'anno non è completo.
-- **Foto dall'emittente nazionale solo per il Vaticano** (dal CFN, 2026-12-26: 6 commemorative e la serie 6), solo la foto e mai
+- **Foto dall'emittente nazionale solo per il Vaticano e il Lussemburgo 2026** (riga sotto). Vaticano (dal CFN, 2026-12-26: 6 commemorative e la serie 6), solo la foto e mai
   la tiratura annunciata; se la BCE pubblica la sua, vince la BCE. La fonte della foto si ricava dall'indirizzo (`isCfnPhoto`),
   mai da `fonteDati`, che è nella chiave. Ritaglio proprio: `PaperPhotoFrame`. STORIA.md § Foto del Vaticano dal CFN.
 - **Foto del Lussemburgo 2026** (2026-12-28): otto monete in UNA foto BCL da 6 MB; ogni taglio ha l'indirizzo con il suo riquadro (`#xywh=`), il file
@@ -278,20 +278,22 @@ sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la
 - **La memoria è nei file, non nelle chat**: una decisione che conta va in CLAUDE.md, STORIA.md o in un commit prima di
   chiudere la chat. Se la master diventa pesante se ne apre un'altra, che riparte da qui.
 
-## Stato dei lavori (al 2026-12-27)
+## Stato dei lavori (al 2026-12-28)
 
 Qui sta solo ciò che è **aperto**. Un lavoro finito si toglie da qui: il racconto va in STORIA.md nella sezione della sua funzione,
 le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § Lavori finiti fino alla versione 5.
 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
   versione. Nessun ramo di lavoro aperto.
-- **Già in `main` per la versione 6** (2026-12-27): ritocchi a Monete, Finiture e tirature per zecca. Da provare con la release R8.
+- **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
+  "Rimuovi" al posto di "Togli" (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
+  confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 e TalkBack.
+- **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
+  con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
 - **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
-- **Ramo `series-cards`** (2026-12-28, da unire a `main` per la versione 6): vetrina delle serie, fonti con il link, "Rimuovi" al posto di
-  "Togli". Provato sul telefono con la copia (chiaro e scuro, due lingue, caratteri a 1.3, animazione); mancano release R8 e TalkBack.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
