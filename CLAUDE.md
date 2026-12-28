@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (549 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (550 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login

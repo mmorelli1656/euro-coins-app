@@ -69,6 +69,18 @@ class WaveBarGeometryTest {
     }
 
     @Test
+    fun `salendo al cento arriva in fondo senza scatti`() {
+        var previous = waveBarShape(0.8f, width, unit = 1f, completing = true)
+        for (i in 801..1000) {
+            val shape = waveBarShape(i / 1000f, width, unit = 1f, completing = true)
+            assertTrue(abs(shape.end - previous.end) < 0.5f)
+            assertTrue(abs(shape.trackStart - previous.trackStart) < 1.5f)
+            previous = shape
+        }
+        assertEquals(end, previous.end, 0.001f)
+    }
+
+    @Test
     fun `a cento e intera e liscia`() {
         val shape = shape(1f)
         assertEquals(RingKind.FULL, shape.kind)

@@ -3200,14 +3200,15 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
 - **Barre di avanzamento** sulle card: parte del progetto dall'inizio, ora
   collegate alla collezione vera.
   - **A onda (2026-12-28, proposta del proprietario, scelta su mockup)**: le card di Anni, Paesi e Tagli usano lo stesso
-    linguaggio degli anelli. La barra sale da zero all'apertura della scheda ondeggiando (1,1 s), poi **resta ferma** con la
+    linguaggio degli anelli. La barra sale da zero all'apertura della scheda ondeggiando (1,6 s, come la vetrina; erano 1,1, troppo veloci per il proprietario), poi **resta ferma** con la
     forma a onda. Scartate: la barra dritta di prima e l'onda sempre in movimento (tante onde insieme distraggono e consumano).
     Tratto 4 dp in 12 dp di altezza, ampiezza 1,7 dp, lunghezza d'onda 14 dp, spenta alle estremità e nei valori molto bassi;
     0% solo traccia, 100% liscia, finché manca una moneta resta un punto di traccia (`WaveBarGeometry.kt`,
     `WaveBarGeometryTest`). La card è alta come prima (7+12+1 dp invece di 10+6+4).
     **Un orologio per scheda, non uno per card** (`BarTab`): chi entra scorrendo è già piena. **Cambiando scheda** (swipe o
     selettore) ogni scheda sale la prima volta che diventa quella scelta; poi è già ferma. Le schede solo attraversate non
-    partono. **Tornando da un elenco** si muove solo la differenza (`BarMemory`, 0,6 s). Durante il movimento si ridisegna
+    partono. **Tornando da un elenco** si muove solo la differenza (`BarMemory`, 1 s). Salendo al 100% lo spazio si chiude a poco a poco (`completing`): prima l'ultimo pezzo compariva di
+    colpo. Durante il movimento si ridisegna
     soltanto; da ferma zero fotogrammi (misurato sul telefono con `dumpsys gfxinfo`).
   - **Anche gli anelli della Home si fermano (2026-12-28)**: l'onda scorreva senza fine. Un movimento che non finisce
     sembra un caricamento, porta l'occhio via dalle monete e consuma. Ora scorre quando si arriva sulla Home e quando il

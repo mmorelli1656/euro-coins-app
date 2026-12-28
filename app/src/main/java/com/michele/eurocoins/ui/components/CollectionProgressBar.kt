@@ -149,14 +149,14 @@ class ProgressAnimation internal constructor(
 }
 
 /** Salita delle barre all'apertura di una scheda, e movimento della sola differenza tornando indietro. */
-private const val BAR_OPEN_MS = 1100
-private const val BAR_UPDATE_MS = 600
+private const val BAR_OPEN_MS = 1600
+private const val BAR_UPDATE_MS = 1000
 
 /** Attesa prima di muoversi: lascia finire la dissolvenza tra le pagine e la comparsa della griglia. */
 private const val BAR_DELAY_MS = 200
 
 /** Giri dell'onda durante il movimento: interi, così si ferma nella stessa forma di una barra ferma. */
-private const val BAR_WAVE_TURNS = 2
+private const val BAR_WAVE_TURNS = 1
 
 /**
  * Ciò che le barre di una schermata (Commemorative o Regular Issues) hanno già mostrato: quali schede sono state aperte
@@ -240,7 +240,7 @@ fun CollectionProgressBar(
         ) {
             // Una barra che non cambia non legge l'orologio: non si ridisegna e la sua onda non scorre.
             val done = if (from == target) 1f else bars.clock.value
-            val shape = waveBarShape(from + (target - from) * done, size.width, density)
+            val shape = waveBarShape(from + (target - from) * done, size.width, density, completing = target >= 1f)
             val phase = 2f * PI.toFloat() * BAR_WAVE_TURNS * done
             val mirrored = layoutDirection == LayoutDirection.Rtl
             scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {

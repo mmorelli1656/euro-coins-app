@@ -23,6 +23,9 @@ private const val BAR_TAPER_DP = 7f
 /** Spazio visibile tra la parte piena e la traccia (oltre ai cappucci tondi). */
 private const val BAR_GAP_DP = 4f
 
+/** Negli ultimi tratti verso il 100% lo spazio si chiude. */
+private const val BAR_CLOSING = 0.15f
+
 /** Passo di campionamento dell'onda. */
 private const val BAR_STEP_DP = 1.5f
 
@@ -65,9 +68,10 @@ internal class WaveBarShape(
 /**
  * La forma della barra larga [width] pixel per una frazione [fraction]; [unit] = pixel per un dp. L'onda si spegne
  * anche nei valori molto bassi e vicino al 100%, come nell'anello. Finché manca una moneta resta sempre lo spazio con
- * almeno un punto di traccia: la barra non deve sembrare completa.
+ * almeno un punto di traccia: la barra non deve sembrare completa. Con [completing] (la card è completa e la barra ci
+ * sta salendo) lo spazio invece si chiude a poco a poco: senza, l'ultimo pezzo compariva di colpo.
  */
-internal fun waveBarShape(fraction: Float, width: Float, unit: Float): WaveBarShape {
+internal fun waveBarShape(fraction: Float, width: Float, unit: Float, completing: Boolean = false): WaveBarShape {
     val start = BAR_STROKE_DP * unit / 2f
     val end = max(start, width - start)
     if (fraction <= 0.0005f) return WaveBarShape(RingKind.EMPTY, start, start, start, end)
@@ -76,9 +80,9 @@ internal fun waveBarShape(fraction: Float, width: Float, unit: Float): WaveBarSh
     // Distanza tra i centri dei cappucci: mezzo tratto per parte più lo spazio visibile.
     val gap = (BAR_GAP_DP + BAR_STROKE_DP) * unit
     val filledEnd = (start + (end - start) * fraction)
-        .coerceAtMost(end - gap)
+        .coerceAtMost(if (completing) end else end - gap)
         .coerceAtLeast(start + BAR_MIN_SEGMENT_PX)
-    val trackStart = filledEnd + gap
+    val trackStart = if (completing) min(end, filledEnd + gap * min(1f, (1f - fraction) / BAR_CLOSING)) else filledEnd + gap
     val valueFade = min(1f, fraction / 0.1f) * min(1f, (1f - fraction) / 0.05f)
     return WaveBarShape(
         kind = RingKind.PARTIAL,
