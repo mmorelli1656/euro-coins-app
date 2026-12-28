@@ -184,12 +184,12 @@
     <string name="edit_copies_pro">Modifica doppioni e note con Pro</string>
     <string name="back">Indietro</string>
     <string name="price_paid_for">Prezzo pagato per %1$s (€)</string>
-    <string name="remove_named">Togli %1$s</string>
+    <string name="remove_named">Rimuovi %1$s</string>
     <string name="note_for">Nota per %1$s</string>
     <string name="see_the_coins">Vedi le monete</string>
 
     <!-- CollectionControl -->
-    <string name="owned_tap_remove">In collezione, tocca per togliere</string>
+    <string name="owned_tap_remove">In collezione, tocca per rimuovere</string>
     <string name="owned_tap_edit">In collezione, tocca per modificare</string>
     <string name="add_to_your_collection">Aggiungi alla collezione</string>
 
@@ -288,19 +288,19 @@
     <string name="date_of_finish">Data di %1$s: %2$s</string>
     <string name="add_date_for">Aggiungi data per %1$s</string>
     <string name="ok">OK</string>
-    <string name="remove">Togli</string>
+    <string name="remove">Rimuovi</string>
 
     <!-- QuickAdd -->
     <string name="simple_mode_note">Per i dettagli spegni la modalità semplice.</string>
     <string name="in_your_collection">In collezione</string>
-    <string name="remove_from_collection">Togli dalla collezione</string>
+    <string name="remove_from_collection">Rimuovi dalla collezione</string>
 
     <!-- RemoveFromCollection -->
-    <string name="remove_question">Togliere dalla collezione?</string>
-    <string name="removes_value">Stai per togliere %1$s (%2$s).</string>
-    <string name="removes_year">Stai per togliere il %1$s di %2$s (%3$s).</string>
-    <string name="removes_years">Stai per togliere tutti i %1$s anni di %2$s (%3$s): %4$s.</string>
-    <string name="removes_many_years">Stai per togliere tutti i %1$s anni di %2$s (%3$s): %4$s…</string>
+    <string name="remove_question">Rimuovere dalla collezione?</string>
+    <string name="removes_value">Stai per rimuovere %1$s (%2$s).</string>
+    <string name="removes_year">Stai per rimuovere il %1$s di %2$s (%3$s).</string>
+    <string name="removes_years">Stai per rimuovere tutti i %1$s anni di %2$s (%3$s): %4$s.</string>
+    <string name="removes_many_years">Stai per rimuovere tutti i %1$s anni di %2$s (%3$s): %4$s…</string>
     <plurals name="removes_mints">
         <item quantity="one">Compresa la zecca %1$s.</item>
         <item quantity="other">Comprese le zecche %1$s.</item>
@@ -310,11 +310,11 @@
         <item quantity="other">In tutto sono %1$s monete.</item>
     </plurals>
     <plurals name="removes_notes">
-        <item quantity="one">Si toglie anche la nota.</item>
-        <item quantity="other">Si tolgono anche le note.</item>
+        <item quantity="one">Si rimuove anche la nota.</item>
+        <item quantity="other">Si rimuovono anche le note.</item>
     </plurals>
-    <string name="removes_coin">Stai per togliere %1$s dalla collezione.</string>
-    <string name="removes_finishes">Stai per togliere %1$s (%2$s).</string>
+    <string name="removes_coin">Stai per rimuovere %1$s dalla collezione.</string>
+    <string name="removes_finishes">Stai per rimuovere %1$s (%2$s).</string>
 
     <!-- VarietyInfo -->
     <string name="what_is_efs_label">Che cos’è la variante EFS?</string>
@@ -644,7 +644,7 @@
     <!-- MilestonesCard -->
     <string name="goals_empty">Scegli un obiettivo, come completare un paese.</string>
     <string name="new_milestone">Nuovo obiettivo</string>
-    <string name="goals_max">Massimo %1$s insieme. Togline uno per aggiungerne un altro.</string>
+    <string name="goals_max">Massimo %1$s insieme. Rimuovine uno per aggiungerne un altro.</string>
     <string name="goal_suggested">Prossimo passo: completa %1$s</string>
     <plurals name="goal_left">
         <item quantity="one">Ne manca %1$s</item>
@@ -705,7 +705,7 @@
     <!-- SettingsScreen -->
     <string name="section_account">Account e backup</string>
     <string name="simple_mode">Modalità semplice</string>
-    <string name="simple_mode_text">Un tocco aggiunge o toglie una moneta, senza **finitura, anno, prezzo e data**</string>
+    <string name="simple_mode_text">Un tocco aggiunge o rimuove una moneta, senza **finitura, anno, prezzo e data**</string>
     <string name="appearance">Aspetto</string>
     <string name="rotate_coins">Monete diverse ogni giorno</string>
     <string name="rotate_coins_text">Nella schermata iniziale</string>
@@ -717,8 +717,8 @@
     <string name="skip">Salta</string>
     <string name="next">Avanti</string>
     <string name="reset_question">Azzerare la collezione?</string>
-    <string name="reset_text">La collezione verrà tolta da questo telefono.</string>
-    <string name="reset_removes">Verranno tolte</string>
+    <string name="reset_text">La collezione verrà rimossa da questo telefono.</string>
+    <string name="reset_removes">Verranno rimosse</string>
     <string name="hide_microstates">Nascondi i microstati</string>
     <string name="hide_microstates_text">Andorra, Monaco, San Marino, Vaticano</string>
     <string name="default_tab">Scheda iniziale</string>
@@ -741,8 +741,8 @@
     <string name="filter_on">Filtri attivi</string>
     <string name="reset_collection">Azzera la collezione</string>
     <plurals name="reset_count">
-        <item quantity="one">Toglie %1$s moneta da questo telefono</item>
-        <item quantity="other">Toglie %1$s monete da questo telefono</item>
+        <item quantity="one">Rimuove %1$s moneta da questo telefono</item>
+        <item quantity="other">Rimuove %1$s monete da questo telefono</item>
     </plurals>
     <string name="collection_empty_now">La collezione è vuota</string>
     <string name="reset_signed_out">Non hai fatto l’accesso: non c’è un backup da ripristinare.</string>
