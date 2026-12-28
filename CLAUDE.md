@@ -286,8 +286,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
-- **Ramo `series-cards`** (2026-12-28, da unire a `main` per la versione 6): scelta della serie a schede e fonte con il link. Provato solo con i test:
-  manca il telefono (aspetto, swipe, caratteri a 1.3, tema scuro, arrivo da medaglie e obiettivi, TalkBack).
+- **Ramo `series-cards`** (2026-12-28, da unire a `main` per la versione 6): scelta della serie a schede e fonte con il link. Provato
+  sul telefono con la copia (chiaro e scuro, due lingue, caratteri a 1.3, swipe, arrivo da una medaglia, riapertura); mancano release R8 e TalkBack.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
