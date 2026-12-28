@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (535 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (538 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -180,8 +180,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Scelta della serie** (2026-12-28, "vetrina", `SeriesShowcase`): un paese con più serie si apre su una scheda verde come quelle della Home, con
-  il 2 euro di ogni serie grande dentro l'anello ondulato della Home, **fermo**: le monete sono le protagoniste. Il tocco apre le 8 monete. La scheda
-  prende l'altezza che avanza; sotto, le descrizioni in secondo piano (2 righe grigie e freccia), ognuna una volta sola. Tra le serie anche uno
+  il 2 euro di ogni serie grande dentro un anello ondulato: le monete sono le protagoniste. L'anello ha **16 onde** (`CoinWave`; Home e widget 12),
+  sale da zero all'apertura e poi **sta fermo**; tornando da una serie si muove solo la differenza. Il tocco apre le 8 monete. La scheda prende l'altezza che avanza; sotto, le descrizioni in secondo piano (2 righe grigie e freccia), ognuna una volta sola. Tra le serie anche uno
   swipe, con il pager e la pillola "4 / 6" del dettaglio. Con una serie sola si va dritti alle monete, con la descrizione in fondo.
 - **Fonti delle descrizioni delle serie** (2026-12-28): tutte insieme in fondo alla pagina, mai tra una descrizione e l'altra; se sono più di una dicono la
   serie ("Series 1–5: ECB"). `SourceCredits` con il link alla pagina di QUEL testo (`textSourceUrl`): Commissione in inglese, BCE in italiano, la fonte dell'originale se tradotto da noi. Mai un indirizzo indovinato; serie nuova = `SeriesTextSourceTest`.
@@ -289,7 +289,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
 - **Ramo `series-cards`** (2026-12-28, da unire a `main` per la versione 6): vetrina delle serie, fonti con il link, "Rimuovi" al posto di
-  "Togli". Provato sul telefono con la copia (chiaro e scuro, due lingue, caratteri a 1.3); mancano release R8 e TalkBack.
+  "Togli". Provato sul telefono con la copia (chiaro e scuro, due lingue, caratteri a 1.3, animazione); mancano release R8 e TalkBack.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento

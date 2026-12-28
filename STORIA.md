@@ -1681,9 +1681,16 @@ catalogo completo.
     (`ShowcaseStack`), con le monete al centro: niente vuoto in fondo. Conta l'altezza dei testi chiusi, così aprendone uno le
     monete non si spostano. Niente luce dietro le monete, che in Home c'è: qui finirebbe dietro ai testi.
     **Anello attorno alla moneta** (parere chiesto dal proprietario): è il solo segno a colpo d'occhio di quanto è completa una
-    serie, e in Home e nei widget quell'onda vuol dire già "quante ne hai"; liscio sarebbe sembrato una cornice. **Fermo**
-    (`StillProgressRing`, stesso disegno di `CollectionProgressRing`): sei onde che scorrono attorno alle foto porterebbero
+    serie, e in Home e nei widget quell'onda vuol dire già "quante ne hai"; liscio sarebbe sembrato una cornice. Da fermo **non si
+    muove** (`CoinProgressRing`, stesso disegno di `CollectionProgressRing`): sei onde che scorrono attorno alle foto porterebbero
     l'occhio via dalle monete. Attorno alle monete piccole (Vaticano) è più sottile, in proporzione. A 0 solo la traccia, a 8 su 8 liscio.
+    **16 onde** (`CoinWave`, scelta del proprietario tra cinque versioni animate): con onde della misura della Home, su un anello
+    fino a due volte e mezzo più grande, ce ne stavano 32 e sembrava "troppo fitta". Il numero ora è fisso, uguale a ogni misura, e sono
+    due onde per moneta: il tratto finisce sempre a un'onda intera. Scartate 20 (ancora zigrinata), 12 come in Home (un tappo di
+    bottiglia), 8 (un cerchio storto).
+    **Animazione** (idea del proprietario): all'apertura della pagina gli anelli salgono insieme da zero in 0,9 secondi, con
+    l'onda che scorre un giro e si ferma dov'era partita. Il valore mostrato resta con la pagina (`rememberSaveable`), quindi
+    tornando da una serie si muove solo la differenza (0,6 secondi), e se non è cambiato niente sta tutto fermo. I numeri non contano.
     **Descrizioni in secondo piano**: `NotesCard(compact = true)`, 2 righe grigie e la freccia accanto al titolo; si tocca tutta la card.
     **Foto**: quasi tutte da 540 px; le più piccole (Monaco 3 e Paesi Bassi 2, 245-270 px) a questa misura reggono. Senza foto, l'euro
     d'oro al centro (il segnaposto delle liste ha una misura fissa e finiva nell'angolo).

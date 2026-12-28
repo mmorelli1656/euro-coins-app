@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.EuroSymbol
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,9 +33,9 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.CoinProgressRing
 import com.michele.eurocoins.ui.components.CoinTileShape
 import com.michele.eurocoins.ui.components.ShrinkingText
-import com.michele.eurocoins.ui.components.StillProgressRing
 import com.michele.eurocoins.ui.components.coinShadow
 import com.michele.eurocoins.ui.components.coinTileColor
 import com.michele.eurocoins.ui.components.onCoinTileColor
@@ -69,7 +70,11 @@ internal fun SeriesShowcase(series: List<SeriesUiState>, onSeriesClick: (Int) ->
             for (row in series.chunked(columns)) {
                 // Una riga non piena sta al centro.
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    for (item in row) ShowcaseSeries(item, ring, fill, ink, Modifier.width(cell)) { onSeriesClick(item.number) }
+                    for (item in row) {
+                        key(item.series.ordineCronologico) {
+                            ShowcaseSeries(item, ring, fill, ink, Modifier.width(cell)) { onSeriesClick(item.number) }
+                        }
+                    }
                 }
             }
         }
@@ -97,7 +102,7 @@ private fun ShowcaseSeries(series: SeriesUiState, ring: Dp, fill: Color, ink: Co
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(modifier = Modifier.size(ring), contentAlignment = Alignment.Center) {
-            StillProgressRing(
+            CoinProgressRing(
                 progress = progress,
                 color = VerdigrisDark,
                 trackColor = ink.copy(alpha = 0.22f),
