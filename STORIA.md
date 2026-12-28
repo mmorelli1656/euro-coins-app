@@ -1688,9 +1688,9 @@ catalogo completo.
     fino a due volte e mezzo più grande, ce ne stavano 32 e sembrava "troppo fitta". Il numero ora è fisso, uguale a ogni misura, e sono
     due onde per moneta: il tratto finisce sempre a un'onda intera. Scartate 20 (ancora zigrinata), 12 come in Home (un tappo di
     bottiglia), 8 (un cerchio storto).
-    **Animazione** (idea del proprietario): all'apertura della pagina gli anelli salgono insieme da zero in 0,9 secondi, con
+    **Animazione** (idea del proprietario): all'apertura della pagina gli anelli salgono insieme da zero in 1,3 secondi (0,9 era "un filo troppo veloce"), con
     l'onda che scorre un giro e si ferma dov'era partita. Il valore mostrato resta con la pagina (`rememberSaveable`), quindi
-    tornando da una serie si muove solo la differenza (0,6 secondi), e se non è cambiato niente sta tutto fermo. I numeri non contano.
+    tornando da una serie si muove solo la differenza (0,8 secondi), e se non è cambiato niente sta tutto fermo. I numeri non contano.
     **Descrizioni in secondo piano**: `NotesCard(compact = true)`, 2 righe grigie e la freccia accanto al titolo; si tocca tutta la card.
     **Foto**: quasi tutte da 540 px; le più piccole (Monaco 3 e Paesi Bassi 2, 245-270 px) a questa misura reggono. Senza foto, l'euro
     d'oro al centro (il segnaposto delle liste ha una misura fissa e finiva nell'angolo).
