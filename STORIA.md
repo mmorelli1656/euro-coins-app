@@ -1554,12 +1554,8 @@ catalogo completo.
   `ecb`, le 8 del Lussemburgo restano `bcl`** (il Granduca Guglielmo non è
   ancora sulla BCE; **le immagini BCL sono 3 file di gruppo e quella di 1 e 2 euro,
   `1-2-euro.png`, ha DUE monete affiancate (417×211)**: ritagliata a cerchio mostrava un pezzo di
-  ciascuna. Non esiste di meglio — la pagina BCE del Lussemburgo descrive ancora il Granduca Enrico,
-  Numista non è usabile —, quindi `RegularIssueImages.kt` (`withUsableImages`, applicata in lettura
-  in `RegularIssueRepository.series`, non al seeding: l'asset non cambia e non ripopolerebbe) toglie
-  quell'URL e mette il segnaposto generico, con anche fonte/licenza/credito dell'immagine vuoti
-  perché i crediti non accreditino una foto che non c'è. I centesimi della stessa serie sono monete
-  singole e restano. Da togliere quando la BCE pubblica le immagini vere). **Una sola immagine BCE ha lo sfondo NERO**,
+  ciascuna, e fino al 2026-12-28 al suo posto c'era il segnaposto. Ora tutte e otto hanno la foto vera, vedi
+  § Foto del Lussemburgo). **Una sola immagine BCE ha lo sfondo NERO**,
   `France_1euro_2022.jpg` (1 euro della serie 2022 e, per eredità, della 2024; segnalata dall'utente
   come "strano riquadro nero" nel dettaglio; scansionati gli angoli di tutti i 295 URL BCE: le altre
   hanno lo sfondo bianco o sono ritagliate a filo): sulla card bianca del dettaglio era un quadrato
@@ -3008,6 +3004,27 @@ sono solo i test).
   sono le 4 monete Vaticano non ancora pubblicate, non link morti.
 - Il numero di monete per paese/anno mostrato nelle card è quello del
   database, mai un valore fisso nel codice.
+
+### Foto del Lussemburgo (serie 2026, 2026-12-28, ramo `claude/luxembourg-2026-photos-3ba72f`)
+
+Richiesta del proprietario: mancavano 1 e 2 euro, e le altre immagini erano "molto finte" (tre disegni digitali del 2025). La BCL ha
+pubblicato la foto vera, ma una sola con le otto monete in fila: JPEG 9430x2831, 6,2 MB. File singoli o più leggeri non ce ne sono (nel
+PDF della brochure le monete sono di 300-700 px); la pagina BCE il 2026-12-28 mostra ancora Enrico.
+
+- **Un indirizzo per moneta**: `…-WebFile-01.jpg#xywh=x,y,larghezza,altezza`, sintassi standard dei Media Fragments. Le copie salvate sono
+  legate all'indirizzo, quindi miniature, foto grandi, impronta del catalogo e pulizia funzionano senza sapere niente dei ritagli. I
+  riquadri (`LUXEMBOURG_2026_COINS`) sono misurati sull'originale con la stessa soglia di bianco di `RegularIssueImageTrim`.
+- **Uno scaricamento per otto monete**: in `DownloadQueue` le otto richieste aspettano lo stesso file; la prima lo scarica e `cutCoins`
+  (`photos/PhotoStrip.kt`) salva tutte le foto grandi, circa 0,9 MB in tutto, poi l'originale si butta. `BitmapRegionDecoder` legge solo
+  il riquadro, a piena risoluzione: intera la foto occuperebbe oltre 100 MB di memoria. Se il file cambia misura resta il segnaposto.
+- **Sostituzione in lettura** (`withUsableImages`), non nell'asset: un nuovo export non la annulla, il database non si ripopola e chi
+  aggiorna la vede subito. Riconosce solo i vecchi disegni: con le foto BCE nell'asset vince la BCE.
+- **Trappola**: la pulizia delle foto legge `RegularIssueRepository.exportSnapshot`, che dava gli indirizzi grezzi dell'asset. Avrebbe
+  cancellato i ritagli a ogni avvio e tenuto i vecchi disegni; ora passa anche lui da `withUsableImages`.
+- **Nei crediti** il link apre la pagina della BCL, non il file (`creditUrl`).
+- **Costo**: anche con i dati mobili, la prima moneta guardata scarica 6,2 MB (una volta sola). Nessuna versione alzata.
+- **Scartati**: ritagliare a ogni lettura come `CoinCrop` (la copia salvata è larga 1080 px: ogni moneta ne avrebbe un centinaio) e
+  otto file nostri nell'APK o su un sito (le foto restano alla fonte).
 
 ## Convenzioni di lavoro
 

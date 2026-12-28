@@ -5,7 +5,6 @@ import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,31 +18,44 @@ class RegularIssueImagesTest {
     private val luxembourg2 get() = all.first { it.paese == "Lussemburgo" && it.ordineCronologico == 2 }.withUsableImages()
 
     @Test
-    fun luxembourgNewSeriesOneAndTwoEuroUsePlaceholder() {
-        for (taglio in listOf("1 euro", "2 euro")) {
-            val image = luxembourg2.immagini.first { it.taglio == taglio }
-            assertNull(taglio, image.urlImmagineFonte)
-            // niente fonte/licenza/credito dell'immagine: i crediti non accreditano una foto che non c'e'
-            assertEquals("", image.fonteDati)
-            assertEquals("", image.licenzaImmagine)
-            assertNull(image.attribuzioneImmagineRaw)
+    fun everyCoinOfTheNewLuxembourgSeriesHasItsOwnPhoto() {
+        assertEquals(8, luxembourg2.immagini.size)
+        assertEquals(8, luxembourg2.immagini.map { it.urlImmagineFonte }.toSet().size)
+        for (image in luxembourg2.immagini) {
+            assertEquals(image.taglio, LUXEMBOURG_2026_COINS.getValue(image.taglio), image.urlImmagineFonte)
+            assertEquals("bcl", image.fonteDati)
+            assertTrue(image.licenzaImmagine.isNotBlank())
         }
     }
 
     @Test
-    fun theCentCoinsOfTheSameSeriesKeepTheirPhotos() {
-        val cents = luxembourg2.immagini.filter { it.taglio.endsWith("cent") }
-        assertEquals(6, cents.size)
-        assertTrue(cents.all { it.urlImmagineFonte != null && it.fonteDati == "bcl" })
+    fun theCreditsOpenThePageAndNotTheSixMegabyteFile() {
+        assertTrue(luxembourg2.immagini.all { it.creditUrl()!!.endsWith("Les-pieces-en-euros-depuis-2026/index.html") })
+        val italian = all.first { it.paese == "Italia" }.immagini.first()
+        assertEquals(italian.urlImmagineFonte, italian.creditUrl())
+    }
+
+    /** Il giorno che la BCE pubblica le sue, vincono loro. */
+    @Test
+    fun aPhotoFromAnotherSourceIsNotReplaced() {
+        val ecb = luxembourg2.immagini.first().copy(urlImmagineFonte = "https://www.ecb.europa.eu/lu.jpg", fonteDati = "ecb")
+        assertSame(ecb, ecb.withUsableImage())
     }
 
     @Test
-    fun onlyThoseTwoImagesChangeInTheWholeCatalog() {
+    fun onlyThoseEightImagesChangeInTheWholeCatalog() {
         val before = all.flatMap { it.immagini }
         val after = all.map { it.withUsableImages() }.flatMap { it.immagini }
         assertEquals(before.size, after.size)
-        assertEquals(2, before.indices.count { before[it] != after[it] })
-        assertEquals(0, after.count { it.urlImmagineFonte?.endsWith("nouvelles-faces/1-2-euro.png") == true })
+        assertEquals(8, before.indices.count { before[it] != after[it] })
+        assertEquals(0, after.count { it.urlImmagineFonte?.contains("nouvelles-faces") == true })
+    }
+
+    @Test
+    fun theCollectionKeyDoesNotChange() {
+        val raw = all.first { it.paese == "Lussemburgo" && it.ordineCronologico == 2 }
+        assertEquals(raw.stableKey, luxembourg2.stableKey)
+        assertEquals(raw.immagini.map { it.taglio to it.annoInizio }, luxembourg2.immagini.map { it.taglio to it.annoInizio })
     }
 
     @Test

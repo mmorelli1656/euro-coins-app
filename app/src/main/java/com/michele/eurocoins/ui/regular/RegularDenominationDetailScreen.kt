@@ -124,6 +124,7 @@ import com.michele.eurocoins.data.anyPurchaseDate
 import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.data.displayCoinDescription
 import com.michele.eurocoins.data.designerCredit
+import com.michele.eurocoins.data.creditUrl
 import com.michele.eurocoins.data.displayImageLicense
 import com.michele.eurocoins.data.displayMint
 import com.michele.eurocoins.data.displaySourceName
@@ -960,15 +961,15 @@ private fun DenominationCreditFooter(series: RegularIssueSeries, image: RegularI
     val sources = buildList {
         when {
             imageSource != null && textSource == imageSource ->
-                add(SourceItem(str(R.string.source), displaySourceName(imageSource), image.urlImmagineFonte))
+                add(SourceItem(str(R.string.source), displaySourceName(imageSource), image.creditUrl()))
             else -> {
                 textSource?.let { add(SourceItem(str(R.string.credit_text_label), displaySourceName(it))) }
-                imageSource?.let { add(SourceItem(str(R.string.credit_image_label), displaySourceName(it), image.urlImmagineFonte)) }
+                imageSource?.let { add(SourceItem(str(R.string.credit_image_label), displaySourceName(it), image.creditUrl())) }
             }
         }
         image.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
     }
-    // Un taglio senza immagine (1 e 2 euro 2026 del Lussemburgo) non ha licenza da mostrare.
+    // Un taglio senza immagine non ha licenza da mostrare.
     val license = if (image.licenzaImmagine.isBlank()) null else listOfNotNull(
         str(R.string.license, image.displayImageLicense()),
         image.attribuzioneImmagineRaw?.let { str(R.string.credit, it) },
