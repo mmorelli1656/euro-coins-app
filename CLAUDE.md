@@ -179,10 +179,11 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
-- **Scelta della serie** (2026-12-28): un paese con più serie si apre su una scheda LARGA per serie (foto del 2 euro, periodo, barra) e, sotto,
-  le descrizioni, ognuna una volta sola; il tocco apre le 8 monete. Tra le serie anche uno swipe, con il pager e la pillola "4 / 6" del dettaglio.
-  Con una serie sola si va dritti alle monete, con la descrizione in fondo. Larghe perché a due colonne, con 2 o 3 serie, resta un vuoto.
-- **Fonti delle descrizioni delle serie** (2026-12-28): tutte insieme in fondo alla pagina, mai tra una scheda e l'altra; se sono più di una dicono la
+- **Scelta della serie** (2026-12-28, "vetrina", `SeriesShowcase`): un paese con più serie si apre su una scheda verde come quelle della Home, con
+  il 2 euro di ogni serie grande dentro l'anello ondulato della Home, **fermo**: le monete sono le protagoniste. Il tocco apre le 8 monete. La scheda
+  prende l'altezza che avanza; sotto, le descrizioni in secondo piano (2 righe grigie e freccia), ognuna una volta sola. Tra le serie anche uno
+  swipe, con il pager e la pillola "4 / 6" del dettaglio. Con una serie sola si va dritti alle monete, con la descrizione in fondo.
+- **Fonti delle descrizioni delle serie** (2026-12-28): tutte insieme in fondo alla pagina, mai tra una descrizione e l'altra; se sono più di una dicono la
   serie ("Series 1–5: ECB"). `SourceCredits` con il link alla pagina di QUEL testo (`textSourceUrl`): Commissione in inglese, BCE in italiano, la fonte dell'originale se tradotto da noi. Mai un indirizzo indovinato; serie nuova = `SeriesTextSourceTest`.
 - **Solo in verticale** (2026-12-27; i tablet girano lo stesso): `MainActivity` non si ricrea se cambiano tema, caratteri o misura (`configChanges`).
 - **Liste sfogliabili**: elenco e pagina stanno nel `SavedStateHandle`, e la pagina passa sempre da `pageIn`, o riaprendo l'app va in crash.
@@ -240,7 +241,8 @@ dettagliata; interruttore per nascondere la barra di ricerca; Engraver accanto a
 Mintages (2026-12-25: totali diversi da quelli Numista); le righe del Pro dentro la scheda delle Impostazioni, "What's included" accanto a "Restore Pro" con acquisto diretto dal prezzo e
 una pagina per le donazioni (2026-12-26); per scegliere la serie i chip in riga, la pillola unica, le pillole che scorrono,
 le foto nei pulsanti, il menu ancorato sotto il titolo e la freccia in giù (2026-12-26), la scheda in alto con il pannello
-dal basso, le serie che si aprono sul posto o tutte in fila e l'album a griglia (2026-12-28); contatori delle copie sempre in vista sotto le finiture, filtro
+dal basso, le serie che si aprono sul posto o tutte in fila, l'album a griglia, le schede larghe con la foto
+piccola, una moneta gigante per serie, la linea del tempo e l'arrivo diretto alle monete senza pagina di mezzo (2026-12-28); contatori delle copie sempre in vista sotto le finiture, filtro
 "Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25); un colore diverso per Regular Issues, il bordo semitrasparente
 sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la moneta del giorno con foto, il "+"
 (nemmeno come unico punto cliccabile), lo sfondo finto nella schermata di scelta e le animazioni (2026-12-26).
@@ -286,8 +288,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
-- **Ramo `series-cards`** (2026-12-28, da unire a `main` per la versione 6): scelta della serie a schede e fonte con il link. Provato
-  sul telefono con la copia (chiaro e scuro, due lingue, caratteri a 1.3, swipe, arrivo da una medaglia, riapertura); mancano release R8 e TalkBack.
+- **Ramo `series-cards`** (2026-12-28, da unire a `main` per la versione 6): vetrina delle serie, fonti con il link, "Rimuovi" al posto di
+  "Togli". Provato sul telefono con la copia (chiaro e scuro, due lingue, caratteri a 1.3); mancano release R8 e TalkBack.
 - **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
   misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento

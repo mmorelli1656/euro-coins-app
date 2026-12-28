@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.SpanStyle
@@ -151,35 +152,53 @@ private fun WavyRing(
     val path = remember { Path() }
 
     Canvas(modifier = modifier) {
-        val stroke = Stroke(width = RING_STROKE_DP.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val center = Offset(size.width / 2f, size.height / 2f)
         val fraction = if (progress.total == 0) 0f else (animation.shownOwned / progress.total).coerceIn(0f, 1f)
         val shape = ringShape(fraction, min(size.width, size.height), density, animation.agitation)
-        val radius = shape.radius
+        drawRing(shape, unit = density, wavePhase = 2f * PI.toFloat() * phase.value, path, color, trackColor)
+    }
+}
 
-        when (shape.kind) {
-            // 0%: solo la traccia, un cerchio intero.
-            RingKind.EMPTY -> drawCircle(color = trackColor, radius = radius, center = center, style = Stroke(width = stroke.width))
-            // 100%: cerchio pieno, liscio.
-            RingKind.FULL -> drawCircle(color = color, radius = radius, center = center, style = Stroke(width = stroke.width))
-            RingKind.PARTIAL -> {
-                if (shape.trackSweepDeg > 0f) {
-                    drawArc(
-                        color = trackColor,
-                        startAngle = shape.trackStartDeg,
-                        sweepAngle = shape.trackSweepDeg,
-                        useCenter = false,
-                        topLeft = Offset(center.x - radius, center.y - radius),
-                        size = Size(radius * 2f, radius * 2f),
-                        style = stroke,
-                    )
-                }
-                path.reset()
-                shape.forEachWavePoint(center.x, center.y, wavePhase = 2f * PI.toFloat() * phase.value) { x, y, first ->
-                    if (first) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                drawPath(path = path, color = color, style = stroke)
+/**
+ * L'anello ondulato fermo e senza percentuale, attorno a una moneta (vetrina delle serie). Fermo come nei widget: con più
+ * anelli insieme l'onda che scorre porterebbe l'occhio via dalle foto. [weight] assottiglia tratto e onda attorno alle monete
+ * più piccole.
+ */
+@Composable
+internal fun StillProgressRing(progress: Progress, color: Color, trackColor: Color, weight: Float, modifier: Modifier = Modifier) {
+    val path = remember { Path() }
+    Canvas(modifier = modifier) {
+        val unit = density * weight
+        drawRing(ringShape(progress.fraction, min(size.width, size.height), unit), unit, wavePhase = 0f, path, color, trackColor)
+    }
+}
+
+/** Disegna [shape] al centro. [unit] = pixel per un dp dell'anello, lo stesso passato a [ringShape]; [path] si riusa. */
+private fun DrawScope.drawRing(shape: RingShape, unit: Float, wavePhase: Float, path: Path, color: Color, trackColor: Color) {
+    val stroke = Stroke(width = RING_STROKE_DP * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val center = Offset(size.width / 2f, size.height / 2f)
+    val radius = shape.radius
+    when (shape.kind) {
+        // 0%: solo la traccia, un cerchio intero.
+        RingKind.EMPTY -> drawCircle(color = trackColor, radius = radius, center = center, style = Stroke(width = stroke.width))
+        // 100%: cerchio pieno, liscio.
+        RingKind.FULL -> drawCircle(color = color, radius = radius, center = center, style = Stroke(width = stroke.width))
+        RingKind.PARTIAL -> {
+            if (shape.trackSweepDeg > 0f) {
+                drawArc(
+                    color = trackColor,
+                    startAngle = shape.trackStartDeg,
+                    sweepAngle = shape.trackSweepDeg,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = Size(radius * 2f, radius * 2f),
+                    style = stroke,
+                )
             }
+            path.reset()
+            shape.forEachWavePoint(center.x, center.y, wavePhase) { x, y, first ->
+                if (first) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path = path, color = color, style = stroke)
         }
     }
 }

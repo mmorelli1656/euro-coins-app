@@ -1,13 +1,10 @@
 package com.michele.eurocoins.ui.regular
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -33,12 +29,12 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -59,8 +55,6 @@ import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.seriesWithDistinctTexts
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.components.CollectionProgressBar
-import com.michele.eurocoins.ui.components.ListThumbnailSize
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.ui.components.LocalQuickAdd
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
@@ -75,10 +69,10 @@ import com.michele.eurocoins.ui.detail.pageIn
 import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
- * Le serie divisionali (1 cent - 2 euro) di un paese. Un paese con più serie (8 su 25: Vaticano 6, Belgio 3...) si apre su una
- * scheda per serie ([SeriesCards]), che porta alle sue monete: lo stesso percorso di Countries, Years e Values, schede e poi
- * righe (2026-12-28, al posto della scheda-titolo che apriva un pannello dal basso). Con una serie sola si va dritti alle
- * monete. [seriesNumber] (1-based) è la serie da aprire: dalla sua scheda, o da una medaglia o un obiettivo; null = nessuna.
+ * Le serie divisionali (1 cent - 2 euro) di un paese. Un paese con più serie (8 su 25: Vaticano 6, Belgio 3...) si apre sulla
+ * vetrina ([SeriesShowcase]): il 2 euro di ogni serie, che porta alle sue 8 monete, e sotto le descrizioni. Con una serie sola
+ * si va dritti alle monete. [seriesNumber] (1-based) è la serie da aprire: dalla vetrina, o da una medaglia o un obiettivo;
+ * null = nessuna.
  */
 @Composable
 fun RegularIssueCountryScreen(
@@ -92,7 +86,7 @@ fun RegularIssueCountryScreen(
     when {
         // Dati non ancora letti: il pager deve nascere quando sa quante pagine ha, o perderebbe quella da cui ripartire.
         state.series.isEmpty() -> CountryScaffold(state, onBack) {}
-        seriesNumber == null && state.series.size > 1 -> CountryScaffold(state, onBack) { SeriesCards(state, it, onSeriesClick) }
+        seriesNumber == null && state.series.size > 1 -> CountryScaffold(state, onBack) { ShowcasePage(state, it, onSeriesClick) }
         else -> SeriesPages(state, viewModel, startIndex = (seriesNumber ?: 1) - 1, onDenominationClick, onBack)
     }
 }
@@ -122,57 +116,45 @@ private fun CountryScaffold(
     )
 }
 
-/** Una scheda larga per serie e, sotto, le descrizioni. */
+/** La vetrina delle serie, alta quanto lo spazio che avanza, e sotto le descrizioni. */
 @Composable
-private fun SeriesCards(state: RegularIssueCountryUiState, padding: PaddingValues, onSeriesClick: (Int) -> Unit) {
-    ScrollingPage(padding) { scrollState, viewport ->
-        Column(
-            modifier = Modifier.padding(start = CARDS_MARGIN, end = CARDS_MARGIN, top = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            for (series in state.series) SeriesCard(series, onClick = { onSeriesClick(series.number) })
+private fun ShowcasePage(state: RegularIssueCountryUiState, padding: PaddingValues, onSeriesClick: (Int) -> Unit) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val available = maxHeight - padding.calculateTopPadding() - padding.calculateBottomPadding() - PAGE_BOTTOM
+        ScrollingPage(padding) { scrollState, viewport ->
+            ShowcaseStack(available) {
+                SeriesShowcase(state.series, onSeriesClick, Modifier.padding(horizontal = SHOWCASE_MARGIN))
+                SeriesTexts(state.series.map { it.series }, SHOWCASE_MARGIN, scrollState, viewport, compact = true)
+            }
         }
-        SeriesTexts(state.series.map { it.series }, CARDS_MARGIN, scrollState, viewport)
     }
 }
 
+/** Altezza dei testi quando sono chiusi, scritta durante il layout (non è stato osservabile). */
+private class ClosedTexts {
+    var height = Int.MAX_VALUE
+}
+
 /**
- * La scheda di una serie: il suo 2 euro, "Series 4", il periodo e la barra delle schede dei paesi. È larga quanto la pagina e non
- * a due colonne come quelle: i paesi hanno anche solo 2 o 3 serie, e resterebbe un vuoto (richiesta del proprietario). Nessuna
- * freccia, come tutte le schede.
+ * La vetrina (primo figlio) riempie l'altezza [available] che i testi sotto lasciano libera; se non basta, la pagina scorre.
+ * Conta l'altezza dei testi CHIUSI: quando se ne apre uno le monete restano ferme e la pagina si allunga.
  */
 @Composable
-private fun SeriesCard(series: SeriesUiState, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(onClick = onClick)
-            .padding(start = 10.dp, end = 16.dp, top = 12.dp, bottom = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Box(modifier = Modifier.size(ListThumbnailSize), contentAlignment = Alignment.Center) {
-            series.denominations.firstOrNull()?.let { DenominationThumbnail(it.image) }
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    seriesTitle(series.number),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f).alignByBaseline(),
-                )
-                series.period.label?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                }
+private fun ShowcaseStack(available: Dp, content: @Composable () -> Unit) {
+    val closed = remember(available, LocalDensity.current) { ClosedTexts() }
+    Layout(content = content) { measurables, constraints ->
+        val loose = constraints.copy(minHeight = 0)
+        val texts = measurables.drop(1).map { it.measure(loose) }
+        val textsHeight = texts.sumOf { it.height }
+        closed.height = minOf(closed.height, textsHeight)
+        val showcase = measurables.first().measure(loose.copy(minHeight = (available.roundToPx() - closed.height).coerceAtLeast(0)))
+        layout(constraints.maxWidth, showcase.height + textsHeight) {
+            showcase.place(0, 0)
+            var y = showcase.height
+            for (text in texts) {
+                text.place(0, y)
+                y += text.height
             }
-            CollectionProgressBar(progress = series.progress, modifier = Modifier.padding(top = 10.dp))
         }
     }
 }
@@ -305,7 +287,7 @@ private fun ScrollingPage(padding: PaddingValues, content: @Composable (ScrollSt
             .padding(top = padding.calculateTopPadding())
             .onGloballyPositioned { viewport = it.boundsInWindow() }
             .verticalScroll(scrollState)
-            .padding(bottom = padding.calculateBottomPadding() + 16.dp),
+            .padding(bottom = padding.calculateBottomPadding() + PAGE_BOTTOM),
     ) {
         content(scrollState) { viewport }
     }
@@ -335,10 +317,11 @@ private fun SeriesTitle(number: Int, period: SeriesPeriod) {
  * Le descrizioni delle serie di un paese ([all]), ogni testo una volta sola, ciascuna in una card espandibile (`NotesCard`, la
  * stessa di "About this coin" nel dettaglio: 4 righe + "Show more"). Le fonti stanno tutte in fondo, SEMPRE visibili anche a
  * card chiuse, nel formato di tutti i crediti: centrate e con il link alla pagina da cui viene il testo ([seriesTextCredits]). Se
- * dentro c'è una frase nostra ([hasOwnNote]) lo si dice sotto. Senza descrizioni non compare niente.
+ * dentro c'è una frase nostra ([hasOwnNote]) lo si dice sotto. Senza descrizioni non compare niente. [compact]: sotto la vetrina
+ * le card stanno in secondo piano, con 2 righe e la freccia.
  */
 @Composable
-private fun SeriesTexts(all: List<RegularIssueSeries>, margin: Dp, scrollState: ScrollState, viewport: () -> Rect?) {
+private fun SeriesTexts(all: List<RegularIssueSeries>, margin: Dp, scrollState: ScrollState, viewport: () -> Rect?, compact: Boolean = false) {
     val described = seriesWithDistinctTexts(all)
     if (described.isEmpty()) return
     Column(
@@ -347,7 +330,7 @@ private fun SeriesTexts(all: List<RegularIssueSeries>, margin: Dp, scrollState: 
     ) {
         for (series in described) {
             key(series.ordineCronologico) {
-                NotesCard(series.displayDescription(), scrollState, viewport, label = seriesTextLabel(all, series))
+                NotesCard(series.displayDescription(), scrollState, viewport, label = seriesTextLabel(all, series), compact = compact)
             }
         }
         SourceCredits(
@@ -377,6 +360,9 @@ private fun DenominationRow(denom: DenominationUiState, onClick: () -> Unit, onE
     )
 }
 
-/** I margini delle due pagine: quello delle schede (come Countries e Years) e quello delle righe ([RegularCoinRow]). */
-private val CARDS_MARGIN = 16.dp
+/** L'aria in fondo alle pagine. */
+private val PAGE_BOTTOM = 16.dp
+
+/** I margini delle due pagine: quello della vetrina (come le schede della Home) e quello delle righe ([RegularCoinRow]). */
+private val SHOWCASE_MARGIN = 16.dp
 private val ROWS_MARGIN = 12.dp

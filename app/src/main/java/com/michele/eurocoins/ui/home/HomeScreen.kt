@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
@@ -37,8 +36,6 @@ import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
-import com.michele.eurocoins.ui.theme.TileDark
-import com.michele.eurocoins.ui.theme.InkDark
 import com.michele.eurocoins.ui.theme.VerdigrisDark
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -51,7 +48,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -75,6 +71,10 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.ui.components.CollectionProgressRing
+import com.michele.eurocoins.ui.components.CoinTileShape
+import com.michele.eurocoins.ui.components.coinShadow
+import com.michele.eurocoins.ui.components.coinTileColor
+import com.michele.eurocoins.ui.components.onCoinTileColor
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
 import com.michele.eurocoins.ui.settings.WelcomeSheet
@@ -246,8 +246,6 @@ private val CardGap = 14.dp
 /** Tetto all'altezza di una scheda sugli schermi alti. */
 private val CardMaxHeight = 320.dp
 
-private val CardShape = RoundedCornerShape(22.dp)
-
 /** Ingrandimento delle foto dentro il cerchio: taglia l'anello bianco dello sfondo del JPEG BCE. */
 private const val PHOTO_ZOOM = 1.05f
 
@@ -300,34 +298,6 @@ private fun CoinBand(modifier: Modifier = Modifier, coin: @Composable (index: In
         }
     }
 }
-
-/**
- * Ombra morbida sotto una moneta della fascia (variante B del 2026-12-20): le monete sembrano appoggiate sulla scheda,
- * non incollate. Disegnata a mano (sfumatura radiale nera, spostata in basso) e non con `Modifier.shadow`: l'ombra
- * di sistema dipende dalla luce del dispositivo e sul verde scuro quasi non si vede. Il centro dell'ombra sta sotto la
- * moneta: si vede solo l'alone che esce in basso. La moneta seguente, disegnata dopo, getta l'ombra sul bordo della
- * precedente, come in una pila vera.
- */
-private fun Modifier.coinShadow(): Modifier = drawBehind {
-    val r = size.minDimension / 2f
-    val center = Offset(size.width / 2f, size.height / 2f + r * CoinShadowDrop)
-    drawCircle(
-        brush = Brush.radialGradient(
-            0f to Color.Black.copy(alpha = CoinShadowAlpha),
-            0.80f to Color.Black.copy(alpha = CoinShadowAlpha),
-            1f to Color.Transparent,
-            center = center,
-            radius = r * CoinShadowSpread,
-        ),
-        radius = r * CoinShadowSpread,
-        center = center,
-    )
-}
-
-/** Ombra delle monete: spostamento in basso e raggio rispetto al raggio della moneta, opacità al centro. */
-private const val CoinShadowDrop = 0.14f
-private const val CoinShadowSpread = 1.12f
-private const val CoinShadowAlpha = 0.34f
 
 /**
  * Riga unica di dati sotto il titolo: "584 coins · 24 countries · 2004–2025", numeri in grassetto e
@@ -458,11 +428,11 @@ private fun CommemorativeCard(
     modifier: Modifier = Modifier,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val onFill = if (dark) InkDark else MaterialTheme.colorScheme.onPrimary
+    val onFill = onCoinTileColor(dark)
     Box(
         modifier = modifier
-            .clip(CardShape)
-            .background(if (dark) TileDark else MaterialTheme.colorScheme.primary)
+            .clip(CoinTileShape)
+            .background(coinTileColor(dark))
             .clickable(onClick = onClick),
         propagateMinConstraints = true,
     ) {
@@ -558,11 +528,11 @@ private fun RegularIssuesCard(
     // Stesso trattamento pieno di CommemorativeCard: le due schede attive hanno pari peso, non
     // più una attiva e una "coming soon" tratteggiata.
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val onFill = if (dark) InkDark else MaterialTheme.colorScheme.onPrimary
+    val onFill = onCoinTileColor(dark)
     Box(
         modifier = modifier
-            .clip(CardShape)
-            .background(if (dark) TileDark else MaterialTheme.colorScheme.primary)
+            .clip(CoinTileShape)
+            .background(coinTileColor(dark))
             .clickable(onClick = onClick),
         propagateMinConstraints = true,
     ) {
@@ -617,10 +587,11 @@ private val FallbackCoins = listOf(
  * Una moneta della fascia con catena di ripiego: prova gli [urls] in ordine (foto di oggi, poi quella
  * dell'ultimo set mostrato: sta già nella cache su disco di Coil; è anche l'unico usato finché il database non ha risposto, così le monete ci sono già al primo fotogramma); se falliscono tutti, o non ce ne
  * sono (meno di 4 monete con foto), mostra [fallback] invece di un buco. Finché i dati non
- * sono pronti ([dataReady] falso) o una foto sta arrivando, resta un tondo tenue in [tint].
+ * sono pronti ([dataReady] falso) o una foto sta arrivando, resta un tondo tenue in [tint]. La usa anche la vetrina delle
+ * serie di un paese (`SeriesShowcase`).
  */
 @Composable
-private fun ShowcaseCoin(
+internal fun ShowcaseCoin(
     urls: List<String>,
     dataReady: Boolean,
     size: Dp,

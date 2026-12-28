@@ -16,7 +16,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ScrollState
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.layout
 import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.scrollBy
@@ -295,6 +297,8 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
     }
 }
 
+private val DetailCardShape = RoundedCornerShape(14.dp)
+
 /**
  * Superficie delle card del dettaglio: colore del tema, bordo da 1 dp, angoli 16 dp.
  * Esportata (non più `private`): riusata da `RegularDenominationDetailScreen`, stesso linguaggio
@@ -302,11 +306,10 @@ private fun CoinHero(coin: Coin, owned: Boolean) {
  */
 @Composable
 fun DetailCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
+            .clip(DetailCardShape)
             .background(MaterialTheme.colorScheme.surface)
             .padding(16.dp),
         content = content,
@@ -339,7 +342,7 @@ fun sansTitleMedium(): TextStyle =
 /** Misure del testo delle note, scritte durante il layout (non sono stato osservabile). */
 private class NotesMetrics {
     var natural = 0 // altezza naturale del testo con le righe attuali
-    var fourLines = 0 // altezza delle prime 4 righe (dal layout a righe piene)
+    var closed = 0 // altezza da chiusa: le prime righe (dal layout a righe piene)
 }
 
 /**
@@ -356,6 +359,9 @@ private class NotesMetrics {
  * Esportata e con etichetta parametrica: `RegularDenominationDetailScreen` la riusa tale e quale
  * per la descrizione del singolo taglio ("About this coin") — stesso componente e stesso
  * comportamento, non una copia.
+ *
+ * [compact] (vetrina delle serie, dove il testo sta in secondo piano): 2 righe in grigio, niente pulsante ma la freccia accanto
+ * al titolo, e si tocca tutta la card.
  */
 @Composable
 fun NotesCard(
@@ -363,7 +369,9 @@ fun NotesCard(
     scrollState: ScrollState,
     viewport: () -> Rect?,
     label: String = str(R.string.about_this_coin),
+    compact: Boolean = false,
 ) {
+    val closedLines = if (compact) 2 else 4
     var expanded by rememberSaveable(note) { mutableStateOf(false) }
     var showFull by remember(note) { mutableStateOf(expanded) }
     var animating by remember(note) { mutableStateOf(false) }
@@ -395,7 +403,7 @@ fun NotesCard(
         scope.launch {
             animating = true
             if (!expanded) {
-                height.snapTo(metrics.natural.toFloat()) // altezza a 4 righe, senza salti
+                height.snapTo(metrics.natural.toFloat()) // altezza da chiusa, senza salti
                 val rest = metrics.natural
                 showFull = true
                 expanded = true
@@ -404,31 +412,46 @@ fun NotesCard(
             } else {
                 expanded = false
                 height.snapTo(metrics.natural.toFloat())
-                height.animateTo(metrics.fourLines.toFloat(), spec)
+                height.animateTo(metrics.closed.toFloat(), spec)
                 showFull = false
             }
             animating = false
         }
     }
 
-    DetailCard(modifier = Modifier.onGloballyPositioned { coords = it }) {
-        SectionLabel(label)
+    val expandable = truncated || expanded
+    val toggleLabel = str(if (expanded) R.string.show_less else R.string.show_more)
+    DetailCard(
+        modifier = Modifier
+            .onGloballyPositioned { coords = it }
+            .then(if (compact) Modifier.clip(DetailCardShape).clickable(enabled = expandable, onClickLabel = toggleLabel) { toggle() } else Modifier),
+    ) {
+        if (compact) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SectionLabel(label, Modifier.weight(1f))
+                // Sempre al suo posto, anche invisibile: se il testo è troncato si sa solo dopo averlo misurato, e la card cambierebbe altezza.
+                ExpandArrow(expanded, Modifier.alpha(if (expandable) 1f else 0f))
+            }
+        } else {
+            SectionLabel(label)
+        }
         Text(
             text = note,
+            color = if (compact) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
             style = MaterialTheme.typography.bodyMedium.copy(
                 textAlign = TextAlign.Justify,
                 lineHeight = 20.sp,
                 lineBreak = LineBreak.Paragraph,
                 hyphens = Hyphens.Auto,
             ),
-            maxLines = if (showFull) Int.MAX_VALUE else 4,
+            maxLines = if (showFull) Int.MAX_VALUE else closedLines,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = {
-                if (showFull) metrics.fourLines = it.getLineBottom(minOf(3, it.lineCount - 1)).toInt()
+                if (showFull) metrics.closed = it.getLineBottom(minOf(closedLines - 1, it.lineCount - 1)).toInt()
                 else truncated = it.hasVisualOverflow
             },
             modifier = Modifier
-                .padding(top = 8.dp)
+                .padding(top = if (compact) 4.dp else 8.dp)
                 .clipToBounds()
                 .layout { measurable, constraints ->
                     val placeable = measurable.measure(constraints)
@@ -437,12 +460,12 @@ fun NotesCard(
                     layout(placeable.width, h) { placeable.place(0, 0) }
                 },
         )
-        if (truncated || expanded) {
+        if (expandable && !compact) {
             TextButton(
                 onClick = { toggle() },
                 modifier = Modifier.align(Alignment.CenterHorizontally),
             ) {
-                Text(if (expanded) str(R.string.show_less) else str(R.string.show_more))
+                Text(toggleLabel)
                 Spacer(Modifier.width(4.dp))
                 ExpandArrow(expanded, tint = MaterialTheme.colorScheme.primary)
             }

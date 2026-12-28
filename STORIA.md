@@ -1672,7 +1672,24 @@ catalogo completo.
 - **`RegularIssueCountryScreen`**: con più di una serie per il paese (Belgio
   3, Monaco 3, Città del Vaticano 6...) si apre su **una scheda per serie**, che porta alle sue monete — con una
   sola serie si va dritti alle monete.
-  - **Scelta della serie a schede (2026-12-28, dopo quattro giri di mockup)**: la scheda in alto con il pannello
+  - **Vetrina delle serie (2026-12-28, dopo altri tre giri di mockup; al posto delle schede larghe della voce sotto)**: provate sul
+    telefono, le schede larghe non convincevano ("le serie sono troppo in alto e ci sono schermate, vedi San Marino, in cui
+    sembra essere il testo il protagonista"). La pagina di mezzo con le descrizioni va bene, ma le protagoniste devono
+    essere le monete. Ora è **una scheda verde come quelle della Home** (`SeriesShowcase`; forma, colori e ombra in comune in
+    `CoinTile.kt`) con il 2 euro di ogni serie, "Series 4", periodo e "3 / 8". Due serie affiancate, tre due sopra e una sotto al
+    centro, sei in due file da tre; sui tablet tutte in fila. La scheda prende l'altezza che i testi lasciano libera
+    (`ShowcaseStack`), con le monete al centro: niente vuoto in fondo. Conta l'altezza dei testi chiusi, così aprendone uno le
+    monete non si spostano. Niente luce dietro le monete, che in Home c'è: qui finirebbe dietro ai testi.
+    **Anello attorno alla moneta** (parere chiesto dal proprietario): è il solo segno a colpo d'occhio di quanto è completa una
+    serie, e in Home e nei widget quell'onda vuol dire già "quante ne hai"; liscio sarebbe sembrato una cornice. **Fermo**
+    (`StillProgressRing`, stesso disegno di `CollectionProgressRing`): sei onde che scorrono attorno alle foto porterebbero
+    l'occhio via dalle monete. Attorno alle monete piccole (Vaticano) è più sottile, in proporzione. A 0 solo la traccia, a 8 su 8 liscio.
+    **Descrizioni in secondo piano**: `NotesCard(compact = true)`, 2 righe grigie e la freccia accanto al titolo; si tocca tutta la card.
+    **Foto**: quasi tutte da 540 px; le più piccole (Monaco 3 e Paesi Bassi 2, 245-270 px) a questa misura reggono. Senza foto, l'euro
+    d'oro al centro (il segnaposto delle liste ha una misura fissa e finiva nell'angolo).
+    **Scartati** in questo giro: schede grandi neutre con quattro monete finte e schede centrate con il testo dietro una riga ("tutte
+    terribili"); arrivo diretto alle monete con lo swipe, una moneta gigante per serie e la linea del tempo ("non mi piace").
+  - **Scelta della serie a schede larghe (2026-12-28, dopo quattro giri di mockup; schede tolte lo stesso giorno, il resto vale ancora)**: la scheda in alto con il pannello
     dal basso (voce più sotto), usandola, era "estremamente innaturale" e inaspettata (proprietario).
     Ora la pagina del paese ha una scheda larga per serie (foto del 2 euro, "Series 4", periodo, la barra "3 / 8
     collected" delle schede dei paesi) e sotto le descrizioni; il tocco apre le 8 monete, la pagina di sempre.
