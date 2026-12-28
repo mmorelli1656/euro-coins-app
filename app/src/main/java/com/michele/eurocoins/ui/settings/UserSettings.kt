@@ -34,7 +34,7 @@ class UserSettings(context: Context) {
     private val _quickAdd = MutableStateFlow(prefs.getBoolean(KEY_QUICK_ADD, false))
     private val _showMints = MutableStateFlow(prefs.getBoolean(KEY_SHOW_MINTS, true))
     private val _statsLayout = MutableStateFlow(StatsLayout.decode(prefs.getString(KEY_STATS_LAYOUT, null)))
-    private val _setupTour = MutableStateFlow(loadSetupTour(context))
+    private val _welcome = MutableStateFlow(loadWelcome(context))
     private val _backupReminderDismissed = MutableStateFlow(prefs.getBoolean(KEY_BACKUP_REMINDER_DISMISSED, false))
 
     /** true = nasconde monete e card di Andorra, Monaco, San Marino e Città del Vaticano nelle commemorative. */
@@ -168,19 +168,24 @@ class UserSettings(context: Context) {
         _defaultTab.value = mode
     }
 
-    /** Percorso di primo avvio (scheda di benvenuto e Impostazioni guidate): [SetupTour.PENDING] solo su un'installazione nuova. */
-    val setupTour: StateFlow<SetupTour> = _setupTour.asStateFlow()
+    /** Benvenuto del primo avvio: [Welcome.PENDING] solo su un'installazione nuova. */
+    val welcome: StateFlow<Welcome> = _welcome.asStateFlow()
 
-    /** Il percorso è finito, o l'utente non lo vuole: non si ripropone. */
-    fun finishSetupTour() {
-        prefs.edit().putString(KEY_SETUP_TOUR, SetupTour.DONE.name).apply()
-        _setupTour.value = SetupTour.DONE
+    /** La risposta già segnata nel benvenuto, vedi [welcomeSimpleMode]. */
+    val welcomeSimple: Boolean
+        get() = welcomeSimpleMode(if (prefs.contains(KEY_QUICK_ADD)) _quickAdd.value else null)
+
+    /** Il benvenuto è chiuso e non torna. [simple] = la risposta; `null` (chi va a ripristinare un backup) non tocca Simple mode. */
+    fun finishWelcome(simple: Boolean?) {
+        if (simple != null) setQuickAdd(simple)
+        prefs.edit().putString(KEY_WELCOME, Welcome.DONE.name).apply()
+        _welcome.value = Welcome.DONE
     }
 
-    /** Solo per la sezione Developer delle build di sviluppo: rimette il percorso a "da fare", così si rivede senza `adb`. */
-    fun restartSetupTour() {
-        prefs.edit().putString(KEY_SETUP_TOUR, SetupTour.PENDING.name).apply()
-        _setupTour.value = SetupTour.PENDING
+    /** Solo per la sezione Developer delle build di sviluppo: rimette il benvenuto a "da fare", così si rivede senza `adb`. */
+    fun restartWelcome() {
+        prefs.edit().putString(KEY_WELCOME, Welcome.PENDING.name).apply()
+        _welcome.value = Welcome.PENDING
     }
 
     /** true = il promemoria di backup della Home è stato chiuso con la X: non torna più. */
@@ -199,13 +204,13 @@ class UserSettings(context: Context) {
         }
 
     // Si decide qui, alla prima lettura delle preferenze, perché il seeding del catalogo (che lascia l'hash) parte dopo;
-    // il risultato si salva subito, vedi resolveSetupTour.
-    private fun loadSetupTour(context: Context): SetupTour {
+    // il risultato si salva subito, vedi resolveWelcome.
+    private fun loadWelcome(context: Context): Welcome {
         val hasPriorData = context.applicationContext
             .getSharedPreferences(CoinRepository.PREFS_NAME, Context.MODE_PRIVATE)
             .contains(CoinRepository.KEY_ASSET_HASH)
-        val resolved = resolveSetupTour(prefs.getString(KEY_SETUP_TOUR, null), hasPriorData)
-        prefs.edit().putString(KEY_SETUP_TOUR, resolved.name).apply()
+        val resolved = resolveWelcome(prefs.getString(KEY_WELCOME, null), hasPriorData)
+        prefs.edit().putString(KEY_WELCOME, resolved.name).apply()
         return resolved
     }
 
@@ -223,7 +228,8 @@ class UserSettings(context: Context) {
         const val KEY_QUICK_ADD = "quick_add"
         const val KEY_SHOW_MINTS = "show_mints"
         const val KEY_STATS_LAYOUT = "stats_layout"
-        const val KEY_SETUP_TOUR = "setup_tour"
+        // Il nome è del vecchio percorso guidato: cambiarlo farebbe rivedere il benvenuto a chi aggiorna.
+        const val KEY_WELCOME = "setup_tour"
         const val KEY_BACKUP_REMINDER_DISMISSED = "backup_reminder_dismissed"
         const val KEY_BACKUP_REMINDER_SHOWN = "backup_reminder_shown"
         const val KEY_LAST_SHOWCASE = "last_showcase"

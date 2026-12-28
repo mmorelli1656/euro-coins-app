@@ -57,12 +57,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
-import kotlin.math.roundToInt
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.ui.components.CountsBox
 import com.michele.eurocoins.ui.components.PillSegmented
@@ -112,8 +106,6 @@ fun SettingsScreen(
     settingsViewModel: SettingsViewModel,
     backupViewModel: BackupViewModel,
     billing: ProBilling,
-    /** true = si arriva dalla scheda di benvenuto: parte il percorso guidato (account, poi Simple mode). */
-    tour: Boolean = false,
     onCatalogsClick: () -> Unit,
     onLicensesClick: () -> Unit,
     onBack: () -> Unit,
@@ -139,171 +131,139 @@ fun SettingsScreen(
         if (uri != null) settingsViewModel.exportCsv(context.contentResolver, uri)
     }
 
-    // Percorso di primo avvio: il passo corrente sopravvive alla rotazione. La pagina scorre da sola alla zona
-    // evidenziata; la posizione della sezione Collection si legge dal layout (positionInParent dentro la colonna
-    // che scorre non dipende dallo scorrimento).
-    var tourStep by rememberSaveable { mutableIntStateOf(if (tour) TOUR_ACCOUNT else TOUR_OFF) }
-    val touring = tourStep != TOUR_OFF
-    val scroll = rememberScrollState()
-    var collectionTop by remember { mutableIntStateOf(0) }
-    LaunchedEffect(tourStep, collectionTop) {
-        when (tourStep) {
-            TOUR_ACCOUNT -> scroll.animateScrollTo(0)
-            TOUR_COLLECTION -> scroll.animateScrollTo(collectionTop)
-        }
-    }
-    val accountSpot = tourSpotFor(tourStep, TOUR_ACCOUNT)
-    val collectionSpot = tourSpotFor(tourStep, TOUR_COLLECTION)
-    // Tutto il resto (Pro, Catalogs, Appearance…) resta attenuato e non si tocca finché dura il percorso.
-    val otherSpot = if (touring) TourSpot.DIM else TourSpot.NONE
-
     Scaffold(
         topBar = {
             AppTopBar(str(R.string.settings), onBack = onBack)
         },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scroll)
+                .padding(top = padding.calculateTopPadding())
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            TourSpotBox(headerSpotFor(accountSpot)) { SectionHeader(str(R.string.section_account), first = true) }
-            TourSpotBox(accountSpot) { BackupSection(backupViewModel) }
+            SectionHeader(str(R.string.section_account), first = true)
+            BackupSection(backupViewModel)
 
             Spacer(Modifier.height(12.dp))
-            TourSpotBox(otherSpot) { ProSection(billing) }
+            ProSection(billing)
 
-            TourSpotBox(
-                spot = headerSpotFor(collectionSpot),
-                modifier = Modifier.onGloballyPositioned { collectionTop = it.positionInParent().y.roundToInt() },
-            ) { SectionHeader(str(R.string.collection)) }
+            SectionHeader(str(R.string.collection))
             SettingsGroup {
-                // Il percorso guidato evidenzia SOLO questa riga: Cataloghi e CSV, nella stessa card, porterebbero fuori.
-                TourSpotBox(collectionSpot) {
-                    SwitchRow(
-                        // "Simple mode" e non più "Quick add" (2026-12-19, mockup approvato): è una modalità vera, il
-                        // pannello dei dettagli non si apre più. La chiave salvata resta `quick_add`.
-                        title = str(R.string.simple_mode),
-                        subtitle = str(R.string.simple_mode_text),
-                        checked = quickAdd,
-                        onCheckedChange = settingsViewModel::setQuickAdd,
-                        icon = Icons.Outlined.CheckCircle,
-                    )
-                }
-                TourSpotBox(otherSpot) {
-                    Column {
-                        RowDivider()
-                        // Microstati, scheda iniziale e zecche tedesche stanno in una sottopagina: si toccano una volta sola.
-                        ActionRow(
-                            icon = Icons.Outlined.AutoStories,
-                            title = str(R.string.catalogs),
-                            subtitle = catalogsHiddenNote(
-                                hideCommemorative = hideCommemorativeMicrostates,
-                                hideRegular = hideRegularMicrostates,
-                                // Senza Pro la funzione si vede sempre (bloccata): "nascosta" vale solo con il Pro.
-                                germanMintsHidden = isPro && !showMints,
-                            ) ?: CATALOGS_ROW_TEXT,
-                            onClick = onCatalogsClick,
-                        ) { OpensArrow() }
-                        RowDivider()
-                        // L'esito ("Saved 298 entries.") prende il posto del sottotitolo.
-                        ActionRow(
-                            icon = Icons.Outlined.TableView,
-                            title = str(R.string.pro_csv_title),
-                            subtitle = exportMessage?.text ?: str(R.string.csv_row_text),
-                            subtitleIsError = exportMessage?.isError == true,
-                            announceSubtitle = true,
-                            onClick = {
-                                when {
-                                    !isPro -> onGoPro()
-                                    owned.total == 0 -> settingsViewModel.showExportMessage(
-                                        ExportMessage(str(R.string.add_coins_first), isError = false),
-                                    )
-                                    else -> {
-                                        settingsViewModel.showExportMessage(null)
-                                        exportLauncher.launch(collectionCsvFileName(LocalDate.now()))
-                                    }
-                                }
-                            },
-                        ) { if (isPro) OpensArrow() else ProPill() }
-                    }
-                }
+                SwitchRow(
+                    // "Simple mode" e non più "Quick add" (2026-12-19, mockup approvato): è una modalità vera, il
+                    // pannello dei dettagli non si apre più. La chiave salvata resta `quick_add`.
+                    title = str(R.string.simple_mode),
+                    subtitle = str(R.string.simple_mode_text),
+                    checked = quickAdd,
+                    onCheckedChange = settingsViewModel::setQuickAdd,
+                    icon = Icons.Outlined.CheckCircle,
+                )
+                RowDivider()
+                // Microstati, scheda iniziale e zecche tedesche stanno in una sottopagina: si toccano una volta sola.
+                ActionRow(
+                    icon = Icons.Outlined.AutoStories,
+                    title = str(R.string.catalogs),
+                    subtitle = catalogsHiddenNote(
+                        hideCommemorative = hideCommemorativeMicrostates,
+                        hideRegular = hideRegularMicrostates,
+                        // Senza Pro la funzione si vede sempre (bloccata): "nascosta" vale solo con il Pro.
+                        germanMintsHidden = isPro && !showMints,
+                    ) ?: CATALOGS_ROW_TEXT,
+                    onClick = onCatalogsClick,
+                ) { OpensArrow() }
+                RowDivider()
+                // L'esito ("Saved 298 entries.") prende il posto del sottotitolo.
+                ActionRow(
+                    icon = Icons.Outlined.TableView,
+                    title = str(R.string.pro_csv_title),
+                    subtitle = exportMessage?.text ?: str(R.string.csv_row_text),
+                    subtitleIsError = exportMessage?.isError == true,
+                    announceSubtitle = true,
+                    onClick = {
+                        when {
+                            !isPro -> onGoPro()
+                            owned.total == 0 -> settingsViewModel.showExportMessage(
+                                ExportMessage(str(R.string.add_coins_first), isError = false),
+                            )
+                            else -> {
+                                settingsViewModel.showExportMessage(null)
+                                exportLauncher.launch(collectionCsvFileName(LocalDate.now()))
+                            }
+                        }
+                    },
+                ) { if (isPro) OpensArrow() else ProPill() }
             }
 
-            TourSpotBox(otherSpot) {
-                Column {
-                    SectionHeader(str(R.string.appearance))
-                    SettingsGroup {
-                        ChoiceRow(Icons.Outlined.DarkMode, str(R.string.theme)) {
-                            // Ordine Auto, Light, Dark = ordine dell'enum; "Auto" segue il telefono.
-                            SegmentedChoice(
-                                options = ThemeMode.entries,
-                                selected = themeMode,
-                                label = { it.label },
-                                onSelect = settingsViewModel::setThemeMode,
-                            )
-                        }
-                        RowDivider()
-                        ChoiceRow(Icons.Outlined.Language, str(R.string.language_title)) {
-                            SegmentedChoice(
-                                options = AppLanguage.entries,
-                                selected = AppLanguage.fromCode(language) ?: AppLanguage.ENGLISH,
-                                label = { it.label },
-                                onSelect = settingsViewModel::setLanguage,
-                            )
-                        }
-                        RowDivider()
-                        SwitchRow(
-                            title = str(R.string.rotate_coins),
-                            subtitle = str(R.string.rotate_coins_text),
-                            checked = rotateHomeCoins,
-                            onCheckedChange = settingsViewModel::setRotateHomeCoins,
-                            icon = Icons.Outlined.Autorenew,
-                        )
-                    }
-
-                    SectionHeader(str(R.string.about))
-                    SettingsGroup {
-                        // Il link nell'app, oltre a quello nella scheda di Play, lo chiedono le regole di Google sui dati.
-                        ActionRow(
-                            icon = Icons.Outlined.PrivacyTip,
-                            title = str(R.string.privacy_policy),
-                            onClick = { context.openWebPage(PRIVACY_URL + str(R.string.privacy_anchor)) },
-                        ) { OpensOutside() }
-                        RowDivider()
-                        ActionRow(icon = Icons.Outlined.Description, title = str(R.string.licenses), onClick = onLicensesClick) { OpensArrow() }
-                    }
-
-                    // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.
-                    if (BuildConfig.DEBUG) {
-                        DeveloperSection(
-                            billing = billing,
-                            // Rimette il percorso a "da fare" e torna alla Home, dove ricompare la scheda di benvenuto.
-                            onReplayTour = {
-                                settingsViewModel.restartSetupTour()
-                                onBack()
-                            },
-                        )
-                    }
-
-                    // In fondo e da sola, senza titolo: "Zona pericolosa" gridava, e la conferma protegge già. Niente freccia:
-                    // è un'azione, non una pagina.
-                    Spacer(Modifier.height(24.dp))
-                    val hasCoins = owned.total > 0
-                    SettingsGroup {
-                        ActionRow(
-                            icon = Icons.Outlined.Delete,
-                            title = str(R.string.reset_collection),
-                            // Solo il totale: il dettaglio per sezione sta nel dialog di conferma.
-                            subtitle = if (hasCoins) plural(R.plurals.reset_count, owned.total) else str(R.string.collection_empty_now),
-                            destructive = true,
-                            enabled = hasCoins,
-                            onClick = { confirmReset = true },
-                        )
-                    }
+            SectionHeader(str(R.string.appearance))
+            SettingsGroup {
+                ChoiceRow(Icons.Outlined.DarkMode, str(R.string.theme)) {
+                    // Ordine Auto, Light, Dark = ordine dell'enum; "Auto" segue il telefono.
+                    SegmentedChoice(
+                        options = ThemeMode.entries,
+                        selected = themeMode,
+                        label = { it.label },
+                        onSelect = settingsViewModel::setThemeMode,
+                    )
                 }
+                RowDivider()
+                ChoiceRow(Icons.Outlined.Language, str(R.string.language_title)) {
+                    SegmentedChoice(
+                        options = AppLanguage.entries,
+                        selected = AppLanguage.fromCode(language) ?: AppLanguage.ENGLISH,
+                        label = { it.label },
+                        onSelect = settingsViewModel::setLanguage,
+                    )
+                }
+                RowDivider()
+                SwitchRow(
+                    title = str(R.string.rotate_coins),
+                    subtitle = str(R.string.rotate_coins_text),
+                    checked = rotateHomeCoins,
+                    onCheckedChange = settingsViewModel::setRotateHomeCoins,
+                    icon = Icons.Outlined.Autorenew,
+                )
+            }
+
+            SectionHeader(str(R.string.about))
+            SettingsGroup {
+                // Il link nell'app, oltre a quello nella scheda di Play, lo chiedono le regole di Google sui dati.
+                ActionRow(
+                    icon = Icons.Outlined.PrivacyTip,
+                    title = str(R.string.privacy_policy),
+                    onClick = { context.openWebPage(PRIVACY_URL + str(R.string.privacy_anchor)) },
+                ) { OpensOutside() }
+                RowDivider()
+                ActionRow(icon = Icons.Outlined.Description, title = str(R.string.licenses), onClick = onLicensesClick) { OpensArrow() }
+            }
+
+            // Solo nelle build di sviluppo: nella release `BuildConfig.DEBUG` è falso e R8 toglie tutto.
+            if (BuildConfig.DEBUG) {
+                DeveloperSection(
+                    billing = billing,
+                    // Rimette il benvenuto a "da fare" e torna alla Home, dove ricompare la scheda di benvenuto.
+                    onReplayWelcome = {
+                        settingsViewModel.restartWelcome()
+                        onBack()
+                    },
+                )
+            }
+
+            // In fondo e da sola, senza titolo: "Zona pericolosa" gridava, e la conferma protegge già. Niente freccia:
+            // è un'azione, non una pagina.
+            Spacer(Modifier.height(24.dp))
+            val hasCoins = owned.total > 0
+            SettingsGroup {
+                ActionRow(
+                    icon = Icons.Outlined.Delete,
+                    title = str(R.string.reset_collection),
+                    // Solo il totale: il dettaglio per sezione sta nel dialog di conferma.
+                    subtitle = if (hasCoins) plural(R.plurals.reset_count, owned.total) else str(R.string.collection_empty_now),
+                    destructive = true,
+                    enabled = hasCoins,
+                    onClick = { confirmReset = true },
+                )
             }
             Text(
                 text = str(R.string.app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
@@ -313,33 +273,7 @@ fun SettingsScreen(
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
             Spacer(Modifier.height(24.dp))
-            // Spazio sotto l'ultima riga: la scheda del passo copre il fondo e la sezione evidenziata deve poter salire.
-            if (touring) Spacer(Modifier.height(TourCardClearance))
             Spacer(Modifier.height(padding.calculateBottomPadding()))
-        }
-
-        when (tourStep) {
-            TOUR_ACCOUNT -> SetupTourCard(
-                step = TOUR_ACCOUNT,
-                text = TOUR_ACCOUNT_TEXT,
-                hint = null,
-                leftLabel = str(R.string.skip),
-                onLeft = onBack,
-                rightLabel = str(R.string.next),
-                onRight = { tourStep = TOUR_COLLECTION },
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-            TOUR_COLLECTION -> SetupTourCard(
-                step = TOUR_COLLECTION,
-                text = quickAddTourText(quickAdd),
-                hint = TOUR_QUICK_ADD_HINT,
-                leftLabel = str(R.string.back),
-                onLeft = { tourStep = TOUR_ACCOUNT },
-                rightLabel = str(R.string.done),
-                onRight = onBack,
-                modifier = Modifier.align(Alignment.BottomCenter),
-            )
-        }
         }
     }
 
@@ -434,7 +368,7 @@ private fun <T> SegmentedChoice(
  * vera: nessun utente la vede, il chiamante la mostra solo con `BuildConfig.DEBUG`.
  */
 @Composable
-private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
+private fun DeveloperSection(billing: ProBilling, onReplayWelcome: () -> Unit) {
     var proMode by remember { mutableStateOf(billing.debugMode() ?: DebugProMode.PLAY) }
     Row(verticalAlignment = Alignment.CenterVertically) {
         SectionHeader(str(R.string.developer))
@@ -488,14 +422,14 @@ private fun DeveloperSection(billing: ProBilling, onReplayTour: () -> Unit) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f))
         Spacer(Modifier.height(10.dp))
         Row(
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onReplayTour),
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onReplayWelcome),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(str(R.string.replay_tour), style = MaterialTheme.typography.titleMedium)
+                Text(str(R.string.replay_welcome), style = MaterialTheme.typography.titleMedium)
                 Text(
-                    str(R.string.replay_tour_text),
+                    str(R.string.replay_welcome_text),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -515,7 +449,6 @@ private fun ProSection(billing: ProBilling) {
     // L'esito di un ripristino/acquisto resta finché si è qui; uscendo dalla schermata sparisce.
     DisposableEffect(Unit) { onDispose { billing.clearMessage() } }
 
-    // Colonna propria: `TourSpotBox` è un Box, senza la colonna il messaggio si sovrapporrebbe alla card.
     Column {
         ProCard(
             isPro = pro.isPro,
