@@ -25,7 +25,7 @@ pacchetti in STORIA.md § Struttura del progetto.
   `text/Formats.kt`, date con `Texts.locale`. Una `val` di primo livello con un testo dentro vuole `get()`, o resta nella lingua
   di partenza. `TextsTest` fallisce se manca una lingua. Glossario e lingua nuova: STORIA.md § Lingua.
 - **Testi dell'app**: corti, una riga, niente a capo; parole semplici (niente slang né giochi di parole, chi legge può sapere
-  poco inglese); in minuscolo con l'iniziale maiuscola (niente MAIUSCOLO); mai "Bought" (una moneta si trova, si riceve, si
+  poco inglese; in italiano "Rimuovi", mai "Togli", colloquiale); in minuscolo con l'iniziale maiuscola (niente MAIUSCOLO); mai "Bought" (una moneta si trova, si riceve, si
   eredita); in italiano mai "comprata".
 - **"Monaco di Baviera" sempre intero**, anche su due righe: "Monaco" da solo è il Principato, che ha i suoi euro.
 - **Testo che non ci sta** in uno spazio fisso: `ShrinkingText`, che lo rimpicciolisce, mai i puntini. Mai aggiungergli
@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (550 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (558 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -218,6 +218,13 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   rosso = si sta per perdere qualcosa. Ogni altra nota è testo grigio senza simbolo (`InfoNote`).
 - **Impostazioni** (2026-12-26, `SettingsRows.kt`): una card per gruppo, titoli piccoli e grigi, icona grigia per ogni riga, al
   massimo un sottotitolo, che va anche su due o tre righe se accorciarlo toglie un'informazione; Reset in fondo, da solo.
+- **Pannelli dal basso** (2026-12-28): sempre `AppSheet`, mai `ModalBottomSheet` a mano. Un pulsante chiude con `sheet.close()`, che lo fa scivolare; si
+  salva PRIMA, subito. Un pannello solo da leggere non ha "Chiudi".
+- **Movimento** (2026-12-28): durate e curve solo da `Motion` (`ui/theme/Motion.kt`), mai numeri nuovi né molle. Fuori apposta: la dissolvenza tra le
+  pagine e i 2000 ms delle barre a onda. Il gesto "indietro" tra le pagine lo gestisce `BackDragHandler`, non Navigation.
+- **Barra in alto**: sempre `AppTopBar`. **Nessun risultato** in un elenco: sempre `EmptyState`. Una schermata che scorre arriva fino al bordo in basso, con
+  lo spazio della barra dei gesti DENTRO lo scorrimento.
+- **Altezze**: mai fisse attorno a un testo che può crescere (`heightIn(min = …)`).
 - **Tipografia**: serif solo per i titoli delle barre in alto, i titoli delle due schede della Home e gli
   anni/tagli grandi di Years e Values; il resto sans.
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
@@ -288,7 +295,9 @@ Qui sta solo ciò che è **aperto**. Un lavoro finito si toglie da qui: il racco
 le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § Lavori finiti fino alla versione 5.
 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
-  versione. Nessun ramo di lavoro aperto.
+  versione. **Aperto, da unire quando il proprietario lo dice**: `claude/pre-v6-fixes-0a071c`, le 25 correzioni prima della versione 6 (2026-12-28,
+  STORIA.md § Correzioni prima della versione 6), provate sul telefono con la copia, anche in release. Non provati: percorso guidato, conferma di
+  "Salva" nelle ordinarie, telefoni prima di Android 12, TalkBack acceso (controllato solo l'albero di accessibilità).
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
   "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
   confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 finale, TalkBack e le animazioni di sistema spente.
