@@ -306,26 +306,28 @@ internal fun CardGrid(
 ) {
     // Cambiando l'ordine le card mantengono la loro chiave, quindi la griglia
     // resterebbe scorsa "a metà" sulla nuova sequenza: si riparte dall'inizio.
-    // Stato ricreato nella stessa composizione (non con un LaunchedEffect, che
-    // arriva un frame dopo e lascia un fotogramma con l'ordine nuovo scorso a metà).
-    val gridState = key(resetScrollKey) { rememberLazyGridState() }
+    // Si ricrea la griglia intera, nella stessa composizione: un LaunchedEffect arriva un frame dopo e lascia un
+    // fotogramma scorso a metà; con il solo stato nuovo la griglia restava agganciata alla prima card, e la pillola
+    // di un filtro appena acceso finiva nascosta sopra.
     // Alla prima apertura i dati arrivano qualche fotogramma dopo la schermata: senza questo la griglia
     // vuota lascia il posto alle card di colpo. Il fade parte dall'arrivo dei dati (vedi BrowseUiState.loaded).
     val alpha by animateFloatAsState(if (loaded) 1f else 0f, tween(Motion.NORMAL), label = "gridFade")
-    LazyVerticalGrid(
-        state = gridState,
-        columns = GridCells.Fixed(2),
-        modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }.hazeSource(hazeState),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = floatingBarClearance()),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (filter != null) item(key = "filter", span = { GridItemSpan(maxLineSpan) }) { Row { ActiveFilterPill(filter, onRemoveFilter) } }
-        if (loaded && empty != null) {
-            item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { EmptyState(title = empty, onClearFilters = onRemoveFilter, hint = "") }
-        }
-        content()
-    }
+    key(resetScrollKey) {
+        LazyVerticalGrid(
+            state = rememberLazyGridState(),
+            columns = GridCells.Fixed(2),
+            modifier = Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }.hazeSource(hazeState),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = floatingBarClearance()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            if (filter != null) item(key = "filter", span = { GridItemSpan(maxLineSpan) }) { Row { ActiveFilterPill(filter, onRemoveFilter) } }
+            if (loaded && empty != null) {
+                item(key = "empty", span = { GridItemSpan(maxLineSpan) }) { EmptyState(title = empty, onClearFilters = onRemoveFilter, hint = "") }
+            }
+            content()
+        }    }
+
 }
 
 @Composable
