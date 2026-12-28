@@ -290,8 +290,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
   versione. Nessun ramo di lavoro aperto.
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
-  "Rimuovi" al posto di "Togli", Home col promemoria di backup (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
-  confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 e TalkBack.
+  "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
+  confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 finale, TalkBack e le animazioni di sistema spente.
 - **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
   con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
 - **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
