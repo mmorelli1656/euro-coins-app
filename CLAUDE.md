@@ -314,7 +314,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
   (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
 - **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. La revisione di quel
-  giorno ha dato 7,4. Approvata e in lavorazione: ricerca e filtri (ramo `claude/search-filters-940129`). Ancora da fare, mockup prima: "Aggiungi" visibile
+  giorno ha dato 7,4. Fatti e uniti: ricerca e filtri (restano da provare la fluidità mentre si scrive, sulla release, e TalkBack). Ancora da fare, mockup prima: "Aggiungi" visibile
   senza scorrere nella pagina della moneta, FDC e FS per intero nelle tirature, benvenuto che spiega l'app senza chiedere Google, Home vuota con una riga
   che spiega le due schede. Da decidere: numero dei doppioni gratis. Dopo la versione 6: lista delle mancanti come testo. Alla fine nuova valutazione.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
