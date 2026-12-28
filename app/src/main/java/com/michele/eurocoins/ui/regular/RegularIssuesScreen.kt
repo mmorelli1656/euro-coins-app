@@ -62,6 +62,8 @@ import com.michele.eurocoins.ui.browse.CardGrid
 import com.michele.eurocoins.ui.browse.CompletionFilter
 import com.michele.eurocoins.ui.components.ChoiceSection
 import com.michele.eurocoins.ui.components.CollectionProgressBar
+import com.michele.eurocoins.ui.components.rememberBarMemory
+import com.michele.eurocoins.ui.components.rememberBarTab
 import com.michele.eurocoins.ui.components.FilterGroupHeader
 import com.michele.eurocoins.ui.components.FilterSheet
 import com.michele.eurocoins.ui.components.FloatingSearchBar
@@ -109,6 +111,9 @@ fun RegularIssuesScreen(
     )
     val mode = RegularBrowseMode.entries[tabs.shown]
 
+    // Ciò che le barre a onda hanno già mostrato: resta anche mentre si guarda un elenco.
+    val barMemory = rememberBarMemory()
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -152,6 +157,7 @@ fun RegularIssuesScreen(
                 ) { page ->
                     when (RegularBrowseMode.entries[page]) {
                         RegularBrowseMode.COUNTRIES -> Box {
+                            val bars = rememberBarTab(barMemory, "countries", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
                                 resetScrollKey = state.prefs.countriesAscending,
@@ -171,8 +177,8 @@ fun RegularIssuesScreen(
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             modifier = Modifier.padding(top = 10.dp),
                                         )
-                                        // Stessa barra dritta di Years/Countries nelle commemorative: righe possedute, non annate.
-                                        CollectionProgressBar(progress = card.progress, modifier = Modifier.padding(top = 10.dp))
+                                        // Stessa barra a onda di Years/Countries nelle commemorative: righe possedute, non annate.
+                                        CollectionProgressBar(card.progress, bars, key = card.paese, modifier = Modifier.padding(top = 7.dp))
                                     }
                                 }
                             }
@@ -185,6 +191,7 @@ fun RegularIssuesScreen(
                             }
                         }
                         RegularBrowseMode.DENOMINATIONS -> Box {
+                            val bars = rememberBarTab(barMemory, "values", active = tabs.shown == page, loaded = state.loaded)
                             CardGrid(
                                 loaded = state.loaded,
                                 resetScrollKey = state.prefs.denominationsLargestFirst,
@@ -199,7 +206,7 @@ fun RegularIssuesScreen(
                                             style = MaterialTheme.typography.headlineMedium,
                                             modifier = Modifier.padding(top = 6.dp),
                                         )
-                                        CardFooter(card.progress)
+                                        CardFooter(card.progress, bars, key = card.taglio)
                                     }
                                 }
                             }

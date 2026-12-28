@@ -5,28 +5,42 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.text.str
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
@@ -134,35 +148,127 @@ class ProgressAnimation internal constructor(
     val agitation: Float get() = agitationState.floatValue
 }
 
+/** Salita delle barre all'apertura di una scheda, e movimento della sola differenza tornando indietro. */
+private const val BAR_OPEN_MS = 1100
+private const val BAR_UPDATE_MS = 600
+
+/** Attesa prima di muoversi: lascia finire la dissolvenza tra le pagine e la comparsa della griglia. */
+private const val BAR_DELAY_MS = 200
+
+/** Giri dell'onda durante il movimento: interi, così si ferma nella stessa forma di una barra ferma. */
+private const val BAR_WAVE_TURNS = 2
+
 /**
- * Barra dritta "x / y collected" delle card di Years/Countries (commemorative e Regular): niente animazione, centinaia
- * di barre non hanno bisogno di animarsi una per una. La Home usa invece l'anello ondulato ([CollectionProgressRing]);
- * fino al 2026-12-20 qui c'era anche la sua barra "liquido" animata (storia in STORIA.md).
+ * Ciò che le barre di una schermata (Commemorative o Regular Issues) hanno già mostrato: quali schede sono state aperte
+ * e il valore di ogni card. Vive con la schermata, anche mentre si guarda un elenco: al ritorno non si riparte da zero.
+ */
+class BarMemory internal constructor(
+    internal val openedTabs: HashSet<String>,
+    internal val shown: HashMap<String, Float>,
+)
+
+@Composable
+@Suppress("UNCHECKED_CAST")
+fun rememberBarMemory(): BarMemory = rememberSaveable(
+    saver = listSaver(
+        save = { listOf(it.openedTabs, it.shown) },
+        restore = { BarMemory(it[0] as HashSet<String>, it[1] as HashMap<String, Float>) },
+    ),
+) { BarMemory(HashSet(), HashMap()) }
+
+/**
+ * Il movimento delle barre di UNA scheda: un orologio solo per tutte le card, da 0 a 1. Le card che entrano nello
+ * schermo dopo, scorrendo, lo trovano già a 1 e sono subito piene e ferme.
+ */
+class BarTab internal constructor(internal val memory: BarMemory, internal val tab: String) {
+    /** Vero se la scheda non era ancora mai stata guardata: le barre salgono da zero. */
+    internal val firstOpening = tab !in memory.openedTabs
+    internal val clock = Animatable(0f)
+    internal var started by mutableStateOf(false)
+}
+
+/**
+ * [active] = la scheda è quella scelta (dal dito a metà strada, o dal tocco sul selettore): le schede attraversate non
+ * partono. [loaded] = i dati ci sono.
+ */
+@Composable
+fun rememberBarTab(memory: BarMemory, tab: String, active: Boolean, loaded: Boolean): BarTab {
+    val barTab = remember(memory, tab) { BarTab(memory, tab) }
+    LaunchedEffect(barTab, active, loaded) {
+        if (!active || !loaded) return@LaunchedEffect
+        memory.openedTabs += tab
+        barTab.started = true
+        // Con le animazioni di sistema disattivate Compose salta direttamente al valore finale, attesa compresa.
+        val duration = if (barTab.firstOpening) BAR_OPEN_MS else BAR_UPDATE_MS
+        barTab.clock.animateTo(1f, tween(duration, BAR_DELAY_MS, FastOutSlowInEasing))
+    }
+    return barTab
+}
+
+/**
+ * Barra a onda "x / y collected" delle card di Anni, Paesi e Tagli: sale (o si sposta della sola differenza) quando si
+ * apre la scheda, con l'onda che scorre, e poi **sta ferma**. Le barre sono centinaia: sempre in movimento
+ * distrarrebbero e consumerebbero batteria. Durante il movimento si ridisegna soltanto (orologio letto nel blocco di
+ * disegno, [Path] riusato), da ferma non consuma niente. [key] identifica la card nella [BarMemory] della schermata.
  */
 @Composable
 fun CollectionProgressBar(
     progress: Progress,
+    bars: BarTab,
+    key: String,
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.outline,
     labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     labelStyle: TextStyle = MaterialTheme.typography.labelSmall,
 ) {
+    val target = progress.fraction
+    val memoryKey = "${bars.tab}/$key"
+    val from = remember(bars, memoryKey, target) {
+        bars.memory.shown[memoryKey] ?: if (bars.firstOpening) 0f else target
+    }
+    val started = bars.started
+    SideEffect { if (started) bars.memory.shown[memoryKey] = target }
+    val path = remember { Path() }
+
     Column(modifier = modifier) {
-        LinearProgressIndicator(
-            progress = { progress.fraction },
+        Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
-                .clip(RoundedCornerShape(3.dp)),
-            color = color,
-            trackColor = trackColor,
-        )
+                .height(BAR_HEIGHT_DP.dp)
+                .semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo(target, 0f..1f) },
+        ) {
+            // Una barra che non cambia non legge l'orologio: non si ridisegna e la sua onda non scorre.
+            val done = if (from == target) 1f else bars.clock.value
+            val shape = waveBarShape(from + (target - from) * done, size.width, density)
+            val phase = 2f * PI.toFloat() * BAR_WAVE_TURNS * done
+            val mirrored = layoutDirection == LayoutDirection.Rtl
+            scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {
+                drawWaveBar(shape, phase, path, color, trackColor)
+            }
+        }
         Text(
             text = str(R.string.progress_collected, progress.owned, progress.total),
             style = labelStyle,
             color = labelColor,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = 1.dp),
         )
+    }
+}
+
+private fun DrawScope.drawWaveBar(shape: WaveBarShape, wavePhase: Float, path: Path, color: Color, trackColor: Color) {
+    val width = BAR_STROKE_DP * density
+    val y = size.height / 2f
+    if (shape.kind != RingKind.FULL) {
+        drawLine(trackColor, Offset(shape.trackStart, y), Offset(shape.trackEnd, y), width, StrokeCap.Round)
+    }
+    when (shape.kind) {
+        RingKind.EMPTY -> Unit
+        RingKind.FULL -> drawLine(color, Offset(shape.start, y), Offset(shape.end, y), width, StrokeCap.Round)
+        RingKind.PARTIAL -> {
+            path.reset()
+            shape.forEachWavePoint(y, wavePhase) { x, py, first -> if (first) path.moveTo(x, py) else path.lineTo(x, py) }
+            drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
     }
 }
