@@ -288,8 +288,7 @@ pagina intera (2026-12-28); nei widget la moneta del giorno con foto, il "+"
   quella scheda E `docs/privacy/`. L'app AdMob si può eliminare. Le modifiche NON sono inviate alla revisione: si fa con il test chiuso, solo se lo chiede.
 - L'informativa (`docs/privacy/`, GitHub Pages) si pubblica da sola a ogni push di `main`: pushare insieme al .aab che descrive.
 - **Provati dall'app di Play** (2026-12-27): aggiornamento da 4 a 5, accesso Google, ripristino, backup, Pro già acquistato, cambio di lingua.
-- **Nel prossimo .aab**: `<uses-feature android:name="android.hardware.screen.portrait" android:required="false" />` nel manifest; il blocco
-  in verticale ha tolto dai supportati 25 dispositivi (18 auto, 6 tablet, 1 TV; nessun telefono).
+- **Versione 6** (2026-12-28): `euro-coins-1.0-vc6.aab` pronto e firmato, da caricare nel test interno. Dopo il caricamento il prossimo `versionCode` è 7.
 - Produzione bloccata dal test chiuso (12 tester per 14 giorni): sospeso dal proprietario, riprendere solo se lo chiede.
 
 ## Chat di coordinamento ("master", dal 2026-12-23)
@@ -309,25 +308,21 @@ pagina intera (2026-12-28); nei widget la moneta del giorno con foto, il "+"
 Qui sta solo ciò che è **aperto**. Un lavoro finito si toglie da qui: il racconto va in STORIA.md nella sezione della sua funzione,
 le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § Lavori finiti fino alla versione 5.
 
-- **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
-  versione. Le 25 correzioni prima della versione 6 sono unite dal 2026-12-28 (STORIA.md § Correzioni prima della versione 6), provate sul telefono con
-  la copia, anche in release. Non provati: conferma di "Salva" nelle ordinarie, telefoni prima di Android 12, TalkBack acceso
-  (controllato solo l'albero di accessibilità), "1 zecca su 5".
-- **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
-  "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
-  confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 finale, TalkBack e le animazioni di sistema spente.
+- **Rami**: tutto è unito a `main` e pushato con la versione 6 (2026-12-28). Racconto e prove: STORIA.md § Correzioni prima della versione 6, § Ultimi
+  ritocchi prima della versione 6, § Versione 6: codice e ultime prove.
 - **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
   con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
-- **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
+- **Poi**, prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
 - **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. Valutazione di quel giorno,
   da una chat che non sapeva cosa era cambiato: generale 8,3 (prima 7,4), estetica 9, **funzioni 7,5**, rispetto allo store 8,3. Tra le app per l'euro nessuna
   sembra batterla in estetica (le altre giudicate solo dalle immagini).
-- **Da provare per la versione 6**: TalkBack, widget, Grecia 2002 EFS, monete con più di 8 anni, ripristino vero, aggiornamento dalla versione 5 di Play,
-  invio vero della lista delle mancanti, avviso "Uscire senza salvare?" nelle ordinarie (tocco fuori e trascinamento), riga con più monete senza prezzo nel
-  dettaglio. La release con R8 si apre, scorre e cerca senza scatti (misurato il 2026-12-28). Il codice per la 6 è tutto in `main`.
+- **Da provare con la versione 6 arrivata da Play**: aggiornamento dalla 5 (collezione, foto del Lussemburgo), ripristino vero, widget, invio vero della lista
+  delle mancanti. TalkBack: provati selezione e attivazione, mai ascoltata la voce.
+- **Difetti piccoli da correggere**: il bordo della barra di ricerca è toccabile ma senza nome per TalkBack; con una tastiera collegata, Tab nella pagina
+  della moneta può passare alla moneta vicina.
 - **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
   aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né
