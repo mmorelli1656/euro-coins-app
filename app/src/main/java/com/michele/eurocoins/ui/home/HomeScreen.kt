@@ -48,6 +48,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -191,8 +192,11 @@ fun HomeScreen(
         // contenuto (`heightIn(min)` cede al contenuto). Se le due schede non entrano (schermo basso)
         // la colonna scorre invece di comprimerle.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
+            val coinRoom = remember { CoinRoom() }
             HomeStack(
                 available = maxHeight - HomePadding * 2,
+                minBand = if (showBackupReminder) CompactBandHeight else BandHeight,
+                coinRoom = coinRoom,
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
@@ -206,6 +210,7 @@ fun HomeScreen(
                     onClick = onCommemorativeClick,
                     onSlotLoaded = { slot, url -> shown[slot] = url },
                     compact = showBackupReminder,
+                    coinRoom = coinRoom,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 RegularIssuesCard(
@@ -214,6 +219,7 @@ fun HomeScreen(
                     onClick = onRegularIssuesClick,
                     onSlotLoaded = { slot, url -> regularShown[slot] = url },
                     compact = showBackupReminder,
+                    coinRoom = coinRoom,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -224,10 +230,11 @@ fun HomeScreen(
 /**
  * Le due schede (gli ultimi due figli) e, sopra, l'eventuale promemoria. Le schede si dividono ciò che resta di [available]
  * sotto il promemoria, misurato prima di loro: così la Home continua a stare in una schermata, dove lo spazio c'è.
- * Sono SEMPRE alte uguali: se il testo di una va a capo (caratteri grandi) si allunga anche l'altra.
+ * Sono SEMPRE alte uguali: se il testo di una va a capo (caratteri grandi) si allunga anche l'altra, e l'avanzo diventa aria
+ * attorno alle sue monete, che restano della misura di quelle dell'altra ([coinRoom]).
  */
 @Composable
-private fun HomeStack(available: Dp, modifier: Modifier, content: @Composable () -> Unit) {
+private fun HomeStack(available: Dp, minBand: Dp, coinRoom: CoinRoom, modifier: Modifier, content: @Composable () -> Unit) {
     Layout(modifier = modifier, content = content) { measurables, constraints ->
         val gap = CardGap.roundToPx()
         val loose = constraints.copy(minHeight = 0)
@@ -235,7 +242,9 @@ private fun HomeStack(available: Dp, modifier: Modifier, content: @Composable ()
         val left = available.roundToPx() - above.sumOf { it.height + gap }
         val cards = measurables.takeLast(2)
         val shared = ((left - gap) / 2).coerceIn(0, CardMaxHeight.roundToPx())
-        val cardHeight = maxOf(shared, cards.maxOf { it.minIntrinsicHeight(constraints.maxWidth) })
+        val needed = cards.maxOf { it.minIntrinsicHeight(constraints.maxWidth) }
+        val cardHeight = maxOf(shared, needed)
+        coinRoom.height = (cardHeight - needed).toDp() + minBand
         val all = above + cards.map { it.measure(loose.copy(minHeight = cardHeight)) }
         // Mai meno dell'altezza dello schermo: un contenuto più basso di così Compose lo centrerebbe.
         val height = maxOf(constraints.minHeight, all.sumOf { it.height } + gap * (all.size - 1))
@@ -247,6 +256,11 @@ private fun HomeStack(available: Dp, modifier: Modifier, content: @Composable ()
             }
         }
     }
+}
+
+/** L'altezza della fascia nella scheda che ha i testi più alti: su quella si misurano le monete di TUTTE E DUE. */
+private class CoinRoom {
+    var height by mutableStateOf(BandHeight)
 }
 
 private val HomePadding = 16.dp
@@ -295,13 +309,13 @@ private val CompactBandDrop = 6.dp
  * vedi STORIA.md.
  */
 @Composable
-private fun CoinBand(compact: Boolean, modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
+private fun CoinBand(compact: Boolean, room: CoinRoom, modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val fitWidth = (maxWidth - 12.dp + BandOverlap * (BandRatios.size - 1)) / BandRatios.sum()
         // Misura delle monete legata all'altezza FISSA della fascia (BandHeight), non a quella che ha ora: la fascia
         // prende l'avanzo della scheda e le monete non devono crescere con lei, solo stare al centro.
         // Solo sotto il promemoria di backup la fascia può essere più bassa, e lì si stringono anche loro.
-        val base = minOf(BandHeight - BandPadding * 2, maxHeight - CompactBandPadding * 2, fitWidth)
+        val base = minOf(BandHeight - BandPadding * 2, room.height - CompactBandPadding * 2, fitWidth)
         Row(
             modifier = Modifier.offset(y = if (compact) CompactBandDrop else 0.dp),
             horizontalArrangement = Arrangement.spacedBy(-BandOverlap),
@@ -453,6 +467,7 @@ private fun CommemorativeCard(
     onClick: () -> Unit,
     onSlotLoaded: (Int, String) -> Unit,
     compact: Boolean,
+    coinRoom: CoinRoom,
     modifier: Modifier = Modifier,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -466,7 +481,7 @@ private fun CommemorativeCard(
     ) {
         CardContent(
             band = { bandModifier ->
-                CoinBand(compact, modifier = bandModifier) { i, size ->
+                CoinBand(compact, coinRoom, modifier = bandModifier) { i, size ->
                     // Catena per moneta: foto di oggi, poi quella dell'ultimo set mostrato, poi moneta disegnata.
                     ShowcaseCoin(
                         urls = listOfNotNull(state.showcase.getOrNull(i)?.urlImmagineFonte, state.lastShowcaseUrls.getOrNull(i)).distinct(),
@@ -551,6 +566,7 @@ private fun RegularIssuesCard(
     onClick: () -> Unit,
     onSlotLoaded: (Int, String) -> Unit,
     compact: Boolean,
+    coinRoom: CoinRoom,
     modifier: Modifier = Modifier,
 ) {
     // Stesso trattamento pieno di CommemorativeCard: le due schede attive hanno pari peso, non
@@ -571,7 +587,7 @@ private fun RegularIssuesCard(
             // da file a file) attorno alla moneta prima del crop del contenitore — vedi quella
             // classe per il perché.
             band = { bandModifier ->
-                CoinBand(compact, modifier = bandModifier) { i, size ->
+                CoinBand(compact, coinRoom, modifier = bandModifier) { i, size ->
                     // Stessa catena di ripiego di Commemorative: foto di oggi, poi quella dell'ultimo
                     // set mostrato per intero, poi moneta disegnata — vedi ShowcaseCoin.
                     ShowcaseCoin(
