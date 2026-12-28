@@ -10,6 +10,7 @@ import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.displayCountry
+import com.michele.eurocoins.data.flagEmojiForCountry
 import com.michele.eurocoins.data.matchesQuery
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.text.str
@@ -115,7 +116,7 @@ class CoinListViewModel(
             title = when (filter) {
                 CoinFilter.All -> str(R.string.all_coins)
                 is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · ${str(R.string.joint_issue)}" else filter.year.toString()
-                is CoinFilter.Country -> scoped.firstOrNull()?.displayCountry().orEmpty()
+                is CoinFilter.Country -> scoped.firstOrNull()?.let { "${flagEmojiForCountry(it.paese)} ${it.displayCountry()}" }.orEmpty()
             },
             query = q,
             options = opts,

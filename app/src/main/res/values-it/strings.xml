@@ -229,7 +229,7 @@
     <!-- FilterSheet -->
     <string name="filter_and_sort">Filtra e ordina</string>
     <string name="reset">Azzera</string>
-    <string name="reset_filters">Togli i filtri</string>
+    <string name="reset_filters">Rimuovi i filtri</string>
 
     <!-- FloatingSearchBar -->
     <string name="clear_search">Cancella la ricerca</string>
@@ -532,6 +532,7 @@
     <string name="series_count">%1$s serie</string>
     <string name="no_years_filter">Nessun anno con questo filtro</string>
     <string name="no_countries_filter">Nessun paese con questo filtro</string>
+    <string name="coins_hint">Cerca per tema, paese o anno.</string>
     <string name="change_filters_hint">Prova a cambiare i filtri.</string>
     <string name="no_values_filter">Nessun taglio con questo filtro</string>
     <string name="no_values_match">Nessun taglio per “%1$s”</string>

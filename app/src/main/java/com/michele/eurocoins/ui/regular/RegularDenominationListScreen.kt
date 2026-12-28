@@ -133,7 +133,7 @@ fun RegularDenominationListScreen(
             if (!state.loading && state.rows.isEmpty()) {
                 EmptyState(
                     title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
-                    filtered = state.filterActive,
+                    onClearFilters = if (state.filterActive) viewModel::resetFilters else null,
                     hint = str(R.string.regular_list_hint),
                 )
             }

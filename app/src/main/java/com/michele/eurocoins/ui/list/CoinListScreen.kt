@@ -1,10 +1,12 @@
 package com.michele.eurocoins.ui.list
 
+import androidx.compose.ui.layout.Layout
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.DuplicateBadge
 import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.EmptyState
 import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
@@ -54,9 +56,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -218,11 +218,12 @@ fun CoinListContent(
         // Lista vuota: si dice perché, invece di una pagina bianca (come nelle Regular).
         if (!state.loading && state.coins.isEmpty()) {
             item {
-                Text(
-                    text = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
-                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Default),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+                EmptyState(
+                    title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
+                    onClearFilters = if (state.options.ownership == OwnershipFilter.ALL) null else {
+                        { viewModel.onOptionsChange(state.options.copy(ownership = OwnershipFilter.ALL, qualities = emptySet())) }
+                    },
+                    hint = str(R.string.coins_hint),
                 )
             }
         }
@@ -256,6 +257,28 @@ private val IN_PROGRESS_NOTE: String get() = str(R.string.in_progress_note)
 
 /** Foto pubblicata dalla fonte (non placeholder e con URL): distinta dal caso "caricamento fallito a runtime". */
 private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
+
+/**
+ * Il titolo di una moneta: due righe da 14 sp o, se non bastano, tre più piccole (12 sp). In italiano un titolo su cinque
+ * finiva con i puntini, spesso proprio dove due monete diverse si distinguono. La card resta alta uguale.
+ * I puntini restano solo per i pochissimi che non stanno nemmeno così.
+ */
+@Composable
+private fun CoinTitle(text: String) {
+    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    val overflows = remember { booleanArrayOf(false) }
+    Layout(
+        content = {
+            Text(text, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = { overflows[0] = it.isLineEllipsized(it.lineCount - 1) })
+            Text(text, style = style.copy(fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.1.sp), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        },
+    ) { (normal, small), constraints ->
+        // La misura piccola si calcola solo se serve; il testo non scelto non si disegna e TalkBack non lo legge.
+        val full = normal.measure(constraints)
+        val chosen = if (overflows[0]) small.measure(constraints) else full
+        layout(chosen.width, chosen.height) { chosen.placeRelative(0, 0) }
+    }
+}
 
 @Composable
 private fun CoinRow(
@@ -314,14 +337,7 @@ private fun CoinRow(
                     )
                 }
             }
-            Text(
-                text = coin.displayTema(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            CoinTitle(coin.displayTema())
         }
         CollectionControl(owned = owned, coinName = "${coin.displayCountry()} ${coin.anno}, ${coin.displayTema()}", onClick = onEditCollection)
     }

@@ -166,7 +166,7 @@ fun BrowseScreen(
                                 NoMatchState(
                                     noMatch = R.string.no_years_match,
                                     noMatchFilter = R.string.no_years_filter,
-                                    filtered = state.prefs.yearsCompletion != CompletionFilter.ALL,
+                                    onClearFilters = if (state.prefs.yearsCompletion == CompletionFilter.ALL) null else ({ viewModel.setYearsCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.years_hint),
                                     query = state.prefs.yearsQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
@@ -196,7 +196,7 @@ fun BrowseScreen(
                                 NoMatchState(
                                     noMatch = R.string.no_countries_match,
                                     noMatchFilter = R.string.no_countries_filter,
-                                    filtered = state.prefs.countriesCompletion != CompletionFilter.ALL,
+                                    onClearFilters = if (state.prefs.countriesCompletion == CompletionFilter.ALL) null else ({ viewModel.setCountriesCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
@@ -340,9 +340,9 @@ internal fun BrowseCard(
     }
 }
 
-/** Pillola "Joint": segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
+/** Pillola "Joint", una sola per tutta l'app (anche in Statistics): segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
 @Composable
-private fun CommonIssueBadge() {
+internal fun CommonIssueBadge() {
     // Decorazione: non segue la dimensione del carattere di sistema, altrimenti a font grandi cresce
     // e copre l'anno della card (non c'è spazio in quell'angolo).
     val density = LocalDensity.current
@@ -374,10 +374,10 @@ internal fun CardFooter(progress: Progress, bars: BarTab, key: String) {
  * con il testo già scritto; con il solo filtro non c'è niente da cercare altrove.
  */
 @Composable
-private fun NoMatchState(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, filtered: Boolean, hint: String, query: String, onSearchAll: () -> Unit) {
+private fun NoMatchState(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, onClearFilters: (() -> Unit)?, hint: String, query: String, onSearchAll: () -> Unit) {
     EmptyState(
         title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query),
-        filtered = filtered,
+        onClearFilters = onClearFilters,
         hint = hint,
         action = if (query.isEmpty()) null else {
             {

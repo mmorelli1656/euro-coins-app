@@ -531,6 +531,7 @@
     <string name="series_count">%1$s series</string>
     <string name="no_years_filter">No years match this filter</string>
     <string name="no_countries_filter">No countries match this filter</string>
+    <string name="coins_hint">Search by theme, country or year.</string>
     <string name="change_filters_hint">Try changing the filters.</string>
     <string name="no_values_filter">No values match this filter</string>
     <string name="no_values_match">No values match “%1$s”</string>

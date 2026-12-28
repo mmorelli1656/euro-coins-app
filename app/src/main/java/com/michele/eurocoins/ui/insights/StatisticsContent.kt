@@ -10,6 +10,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import com.michele.eurocoins.text.formatWholeEuro
+import com.michele.eurocoins.ui.browse.CommonIssueBadge
 import com.michele.eurocoins.ui.components.ShrinkingText
 import androidx.compose.ui.semantics.Role
 import com.michele.eurocoins.ui.components.TapSignSize
@@ -32,7 +33,6 @@ import androidx.compose.material3.ButtonDefaults
 import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -543,7 +543,7 @@ private fun ProgressRow(item: ProgressItem) {
                     modifier = Modifier.padding(end = 8.dp),
                 ) {
                     Text(item.title, style = MaterialTheme.typography.bodyMedium)
-                    if (item.joint) CommonIssuePill()
+                    if (item.joint) CommonIssueBadge()
                 }
                 Hint(if (item.complete) str(R.string.progress_complete, p.owned, p.total) else str(R.string.progress_missing, p.owned, p.total, p.total - p.owned))
             }
@@ -551,19 +551,6 @@ private fun ProgressRow(item: ProgressItem) {
         }
         OpensArrow()
     }
-}
-
-/** Come la pillola di Browse > Years: l'anno con emissione comune ha una riga sua, e questa la distingue. */
-@Composable
-private fun CommonIssuePill() {
-    Text(
-        text = str(R.string.joint_issue),
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
-            .padding(horizontal = 7.dp, vertical = 1.dp),
-    )
 }
 
 /** La moneta disegnata in scala reale (la stessa della scheda Values del catalogo Regular) nel suo riquadro. */

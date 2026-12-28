@@ -172,7 +172,7 @@ fun RegularIssuesScreen(
                             if (state.loaded && state.countries.isEmpty()) {
                                 NoMatch(
                                     noMatch = R.string.no_countries_match, noMatchFilter = R.string.no_countries_filter,
-                                    filtered = state.prefs.countriesCompletion != CompletionFilter.ALL,
+                                    onClearFilters = if (state.prefs.countriesCompletion == CompletionFilter.ALL) null else ({ viewModel.setCountriesCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                 )
@@ -201,7 +201,7 @@ fun RegularIssuesScreen(
                             if (state.loaded && state.denominations.isEmpty()) {
                                 NoMatch(
                                     noMatch = R.string.no_values_match, noMatchFilter = R.string.no_values_filter,
-                                    filtered = state.prefs.denominationsCompletion != CompletionFilter.ALL,
+                                    onClearFilters = if (state.prefs.denominationsCompletion == CompletionFilter.ALL) null else ({ viewModel.setDenominationsCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.values_hint),
                                     query = state.prefs.denominationsQuery.trim(),
                                 )
@@ -268,7 +268,7 @@ fun RegularIssuesScreen(
                             if (state.loaded && state.all.isEmpty()) {
                                 NoMatch(
                                     noMatch = R.string.no_coins_match, noMatchFilter = R.string.no_coins_filter,
-                                    filtered = state.prefs.allOwnership != OwnershipFilter.ALL,
+                                    onClearFilters = if (state.prefs.allOwnership == OwnershipFilter.ALL) null else ({ viewModel.setAllOwnership(OwnershipFilter.ALL) }),
                                     hint = str(R.string.all_hint),
                                     query = state.prefs.allQuery.trim(),
                                 )
@@ -440,6 +440,6 @@ fun RegularIssuesScreen(
  * pulsante "Search all" sulle griglie: l'avviso resta semplice, la scheda All si sceglie dal selettore.
  */
 @Composable
-private fun NoMatch(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, filtered: Boolean, hint: String, query: String) {
-    EmptyState(title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query), filtered = filtered, hint = hint)
+private fun NoMatch(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, onClearFilters: (() -> Unit)?, hint: String, query: String) {
+    EmptyState(title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query), onClearFilters = onClearFilters, hint = hint)
 }
