@@ -3903,6 +3903,26 @@ Dalla valutazione finale (8,3). Ricerca nelle descrizioni e lista delle mancanti
 - **Velocità della ricerca**: stessa prova sulle due release (due parole scritte e cancellate, tre giri): fotogrammi in ritardo dallo 0,8 al 7% con le
   descrizioni, dal 3,5 al 14% nella versione prima. I giri variano molto tra loro: dice solo che non rallenta, non che sia più veloce.
 
+### Versione 6: codice e ultime prove (2026-12-28, ramo `claude/version-6-e7252f`)
+
+Codice: `versionCode` 6 e `uses-feature screen.portrait` non obbligatorio. Dal `versionCode` 5 (`58c789c`) non cambiano catalogo e chiavi delle monete,
+database (14), formato del backup, permessi, dipendenze, regole R8 e dati mandati fuori (la condivisione della lista passa dal pannello di Android,
+la sceglie l'utente; l'informativa cita già BCL e CFN). 584 test.
+
+Provato sul telefono, release R8 con la copia TEST: primo avvio (sei avvii registrati, chiaro e scuro, nessun lampo bianco), benvenuto, Home vuota,
+dati intatti dopo l'aggiornamento, storie e licenze (italiano e inglese), ricerca, "Uscire senza salvare?" nelle ordinarie (indietro, tocco fuori,
+trascinamento, cambio di anno), Grecia 2002 EFS, moneta con 10 anni, "Condividi" lunga e corta fino al pannello di Android, vetrina delle serie.
+Sulla build di debug (serve il Pro): doppioni senza prezzo, avviso con la pagina delle monete aperta, Statistiche, export CSV fino al pannello.
+
+**Come si prova TalkBack dal computer** (scoperto qui): i tocchi di `adb input` scavalcano TalkBack e gli swipe non fanno niente; Tab
+(`keyevent 61`) e Invio (`keyevent 66`) muovono la selezione, che TalkBack segue. La voce non si sente: i nomi si controllano con
+`uiautomator dump` a TalkBack spento. Si accende con `settings put secure enabled_accessibility_services`, annotando prima tutte le impostazioni.
+`uiautomator dump` e TalkBack fermano o fanno ripartire gli altri servizi di accessibilità del telefono: controllarli alla fine.
+
+Visto e lasciato così:
+- il bordo della barra di ricerca (quello che fa comparire la tastiera) è toccabile ma senza nome per l'accessibilità;
+- con una tastiera collegata, Tab nella pagina di una moneta può passare alla moneta vicina (e nella prova con TalkBack non si staccava dalla freccia).
+
 ## Lavori finiti fino alla versione 5 (archivio, 2026-12-27)
 
 Righe tolte INTATTE da CLAUDE.md § Stato dei lavori il 2026-12-27, per alleggerire il file che ogni chat legge per intero. Sono una
