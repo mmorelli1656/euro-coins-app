@@ -319,6 +319,10 @@
     </plurals>
     <string name="removes_coin">This removes %1$s from your collection.</string>
     <string name="removes_finishes">This removes %1$s for %2$s.</string>
+    <string name="leave_question">Leave without saving?</string>
+    <string name="leave_message">Your changes will be lost.</string>
+    <string name="leave">Leave</string>
+    <string name="stay">Stay</string>
 
     <!-- VarietyInfo -->
     <string name="what_is_efs_label">What is the EFS variety?</string>

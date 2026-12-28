@@ -10,6 +10,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,9 +33,10 @@ class AppSheetState internal constructor(
     internal val sheet: SheetState,
     private val scope: CoroutineScope,
     private val onDismiss: State<() -> Unit>,
+    closing: MutableState<Boolean>,
 ) {
     /** Vero mentre scivola giù. */
-    var closing by mutableStateOf(false)
+    var closing by closing
         private set
 
     /** Fa scivolare giù il pannello e poi chiama [then] (di base lo toglie). Cosa c'è da salvare va salvato PRIMA, subito. */
@@ -60,16 +62,18 @@ class AppSheetState internal constructor(
     }
 }
 
-/** [mayHide] falso = né il dito né un tocco fuori lo chiudono. */
+/** [mayHide] falso = né il dito né un tocco fuori lo chiudono. [AppSheetState.close] lo chiude sempre. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun rememberAppSheet(onDismiss: () -> Unit, mayHide: () -> Boolean = { true }): AppSheetState {
     val currentMayHide = rememberUpdatedState(mayHide)
     val currentOnDismiss = rememberUpdatedState(onDismiss)
-    val confirm = remember { { target: SheetValue -> target != SheetValue.Hidden || currentMayHide.value() } }
+    // Fuori dallo stato del pannello: il suo permesso di chiudersi serve già per crearlo.
+    val closing = remember { mutableStateOf(false) }
+    val confirm = remember { { target: SheetValue -> target != SheetValue.Hidden || closing.value || currentMayHide.value() } }
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = confirm)
     val scope = rememberCoroutineScope()
-    return remember(sheet, scope) { AppSheetState(sheet, scope, currentOnDismiss) }
+    return remember(sheet, scope) { AppSheetState(sheet, scope, currentOnDismiss, closing) }
 }
 
 /**

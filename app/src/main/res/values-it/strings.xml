@@ -319,6 +319,10 @@
     </plurals>
     <string name="removes_coin">Stai per rimuovere %1$s dalla collezione.</string>
     <string name="removes_finishes">Stai per rimuovere %1$s (%2$s).</string>
+    <string name="leave_question">Uscire senza salvare?</string>
+    <string name="leave_message">Le modifiche andranno perse.</string>
+    <string name="leave">Esci</string>
+    <string name="stay">Resta</string>
 
     <!-- VarietyInfo -->
     <string name="what_is_efs_label">Che cos’è la variante EFS?</string>
