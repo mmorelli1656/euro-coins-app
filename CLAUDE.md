@@ -309,14 +309,11 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
-- **Rimandata dal proprietario (2026-12-23), non bocciata**: Home a griglia "bento" sul modello dell'app blockit (riquadri di
-  misure diverse, numeri grandi a punti, un solo accento). Non blocca la prossima versione. Mockup in due versioni, A
-  monocroma con accento arancio e B con il verde di oggi (consigliata), nella chat archiviata "Mockup Home in stile bento
-  (blockit)", da non eliminare. Nessun codice scritto. Non è il mosaico di sole foto già bocciato.
 - **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. La revisione di quel
-  giorno ha dato 7,4. Fatti e uniti: ricerca e filtri (restano da provare la fluidità mentre si scrive, sulla release, e TalkBack). Ancora da fare, mockup prima: "Aggiungi" visibile
-  senza scorrere nella pagina della moneta, FDC e FS per intero nelle tirature, benvenuto che spiega l'app senza chiedere Google, Home vuota con una riga
-  che spiega le due schede. Da decidere: numero dei doppioni gratis. Dopo la versione 6: lista delle mancanti come testo. Alla fine nuova valutazione.
+  giorno ha dato 7,4. Fatti e uniti: ricerca e filtri (restano da provare la fluidità mentre si scrive, sulla release, e TalkBack). In lavorazione:
+  pagina della moneta, con "Aggiungi" sotto la foto (ramo `claude/coin-page-225d3a`). Poi, mockup prima: benvenuto che spiega l'app senza chiedere
+  Google e Home vuota con una riga per scheda. Dopo la versione 6: lista delle mancanti come testo. Alla fine nuova valutazione.
+- **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
   aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né
   paese né anno: ripartire da card bianche come Anni e Paesi, solo commemorative, con miniature nuove fatte dalle foto già sul telefono.
