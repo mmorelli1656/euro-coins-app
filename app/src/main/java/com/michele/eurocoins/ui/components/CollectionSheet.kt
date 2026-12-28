@@ -215,7 +215,7 @@ fun CollectionSheet(
         if (access.isPro) note else null,
     )
 
-    // Finiture tolte che hanno i dati di più monete: "Save" li cancellerebbe, quindi prima lo si dice.
+    // Finiture tolte che hanno un prezzo, una data, una nota o più monete: "Save" li cancellerebbe, quindi prima lo si dice.
     val lost = items.filter { checked[MintFinish(it.mint, it.quality)] != true && it.hasCoinDetails }
     if (confirmLost) {
         RemoveConfirmDialog(

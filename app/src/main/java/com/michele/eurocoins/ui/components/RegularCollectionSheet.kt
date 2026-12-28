@@ -166,7 +166,7 @@ fun RegularCollectionSheet(
     val savedNotes = LocalCollectionNotes.current.forItems(currentItems)
     val notes = remember(stateKey) { mutableStateMapOf<YearOption, String>().apply { putAll(savedNotes) } }
     var showExtrasPrompt by remember { mutableStateOf(false) }
-    // Il salvataggio toglierebbe una nota (nessuna finitura rimasta in quell'anno) o i dati di più monete: si chiede conferma.
+    // Il salvataggio toglierebbe una nota (nessuna finitura rimasta in quell'anno) o i dati scritti di una finitura: si chiede conferma.
     var confirmLost by remember(stateKey) { mutableStateOf(false) }
     // Voci con zecca che questo pannello non vede (senza Pro): contano solo per i puntini.
     val hidden = if (canEditMints) emptyList() else currentItems.filter { it.mint != NO_MINT }

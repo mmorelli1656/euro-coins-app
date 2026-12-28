@@ -49,8 +49,9 @@ internal fun List<CoinDraft>.withCount(count: Int): List<CoinDraft> {
  */
 internal val List<CoinDraft>.needsPage: Boolean get() = size > 1 || first().note.isNotEmpty()
 
-/** Dati scritti moneta per moneta, che un "Save" senza più quella finitura cancellerebbe: prima si chiede conferma. */
+/** Dati scritti a mano (prezzo, data, nota, più monete), che un "Save" senza più quella finitura cancellerebbe: prima si chiede conferma. */
 internal val CollectionItem.hasCoinDetails: Boolean get() = hasDetails(quality)
 internal val RegularCollectionItem.hasCoinDetails: Boolean get() = hasDetails(quality)
 
-private fun OwnedCoins.hasDetails(quality: CoinQuality) = quality != CoinQuality.NO_FINISH && (copies > 1 || coinNote.isNotEmpty())
+private fun OwnedCoins.hasDetails(quality: CoinQuality) =
+    quality != CoinQuality.NO_FINISH && (copies > 1 || coinNote.isNotEmpty() || (priceCents ?: 0) > 0 || purchasedOn != null)

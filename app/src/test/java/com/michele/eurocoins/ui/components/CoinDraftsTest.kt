@@ -61,10 +61,14 @@ class CoinDraftsTest {
     }
 
     @Test
-    fun onlyCoinDetailsNeedAConfirmationWhenTheFinishIsUnticked() {
+    fun onlyWrittenDataNeedsAConfirmationWhenTheFinishIsUnticked() {
         assertTrue(item.hasCoinDetails)
         assertTrue(item.copy(copies = 1, others = emptyList()).hasCoinDetails)
-        assertFalse(item.copy(copies = 1, coinNote = "", others = emptyList()).hasCoinDetails)
+        // Un prezzo o una data da soli bastano: toglierli in silenzio era una perdita (2026-12-28).
+        val bare = item.copy(copies = 1, coinNote = "", others = emptyList(), priceCents = null)
+        assertFalse(bare.hasCoinDetails)
+        assertTrue(bare.copy(priceCents = 250).hasCoinDetails)
+        assertTrue(bare.copy(purchasedOn = 20_000L).hasCoinDetails)
         assertFalse(item.copy(quality = CoinQuality.NO_FINISH, coinNote = "").hasCoinDetails)
     }
 }
