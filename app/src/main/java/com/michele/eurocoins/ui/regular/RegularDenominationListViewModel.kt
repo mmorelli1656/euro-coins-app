@@ -2,6 +2,7 @@ package com.michele.eurocoins.ui.regular
 
 import androidx.annotation.StringRes
 import com.michele.eurocoins.R
+import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.YearOption
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,6 +12,7 @@ import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.countryMatches
+import com.michele.eurocoins.data.ownsAnyQuality
 import com.michele.eurocoins.data.seriesSearchNames
 import com.michele.eurocoins.data.denominationRows
 import com.michele.eurocoins.data.stableKey
@@ -35,10 +37,26 @@ enum class OwnershipFilter(@param:StringRes private val labelRes: Int) {
     val label: String get() = str(labelRes)
 }
 
+/** Cosa tenere dell'elenco di un taglio: possesso e, con "Owned", le finiture. Come nella scheda All ([RegularGridPrefs]). */
+internal data class DenominationListFilter(
+    val ownership: OwnershipFilter = OwnershipFilter.ALL,
+    val qualities: Set<CoinQuality> = emptySet(),
+) {
+    fun matches(row: DenominationRow): Boolean =
+        (ownership == OwnershipFilter.ALL || (ownership == OwnershipFilter.OWNED) == row.owned) && row.ownsAnyQuality(qualities)
+
+    /** Le finiture esistono solo con Owned: uscendone si azzerano, non restano attive di nascosto. */
+    fun with(value: OwnershipFilter) = DenominationListFilter(value, if (value == OwnershipFilter.OWNED) qualities else emptySet())
+
+    fun toggled(value: CoinQuality) = copy(qualities = if (value in qualities) qualities - value else qualities + value)
+}
+
 data class RegularDenominationListUiState(
     val loading: Boolean = true,
     val query: String = "",
     val ownership: OwnershipFilter = OwnershipFilter.ALL,
+    /** Vuoto = nessun vincolo; altrimenti la riga deve avere almeno un'annata in una di queste finiture (solo con Owned). */
+    val qualities: Set<CoinQuality> = emptySet(),
     /** Righe del taglio dopo ricerca e filtro. */
     val rows: List<DenominationRow> = emptyList(),
     /** Tutte le righe del taglio, prima di ricerca e filtro. */
@@ -60,14 +78,14 @@ class RegularDenominationListViewModel(
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    private val ownership = MutableStateFlow(if (startMissing) OwnershipFilter.MISSING else OwnershipFilter.ALL)
+    private val filter = MutableStateFlow(DenominationListFilter(if (startMissing) OwnershipFilter.MISSING else OwnershipFilter.ALL))
 
     val uiState: StateFlow<RegularDenominationListUiState> = combine(
         repository.series,
         repository.collectionItems,
         query,
-        ownership,
-    ) { series, collection, q, o -> buildState(series, collection, q, o) }
+        filter,
+    ) { series, collection, q, f -> buildState(series, collection, q, f) }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initialState())
 
@@ -75,7 +93,7 @@ class RegularDenominationListViewModel(
         val series = repository.seriesNow
         val collection = repository.collectionNow
         return if (series != null && collection != null) {
-            buildState(series, collection, query.value, ownership.value)
+            buildState(series, collection, query.value, filter.value)
         } else {
             RegularDenominationListUiState()
         }
@@ -85,17 +103,18 @@ class RegularDenominationListViewModel(
         series: List<RegularIssueSeries>,
         collection: List<RegularCollectionItem>,
         q: String,
-        o: OwnershipFilter,
+        f: DenominationListFilter,
     ): RegularDenominationListUiState {
         val all = denominationRows(series, collection)[taglio].orEmpty()
         val needle = q.trim()
         return RegularDenominationListUiState(
             loading = false,
             query = q,
-            ownership = o,
+            ownership = f.ownership,
+            qualities = f.qualities,
             total = all.size,
             rows = all
-                .filter { o == OwnershipFilter.ALL || (o == OwnershipFilter.OWNED) == it.owned }
+                .filter { f.matches(it) }
                 .filter { needle.isEmpty() || it.matches(needle) },
         )
     }
@@ -117,8 +136,9 @@ class RegularDenominationListViewModel(
     }
 
     fun onQueryChange(value: String) = query.update { value }
-    fun onOwnershipChange(value: OwnershipFilter) = ownership.update { value }
-    fun resetFilters() = ownership.update { OwnershipFilter.ALL }
+    fun onOwnershipChange(value: OwnershipFilter) = filter.update { it.with(value) }
+    fun toggleQuality(value: CoinQuality) = filter.update { it.toggled(value) }
+    fun resetFilters() = filter.update { DenominationListFilter() }
 
     /** Tocco con Quick add sulla casella di una riga: aggiunge la voce senza anno o la toglie. */
     fun onQuickToggle(row: DenominationRow) {

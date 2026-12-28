@@ -2,12 +2,14 @@ package com.michele.eurocoins.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EuroSymbol
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +17,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.michele.eurocoins.R
+import com.michele.eurocoins.text.plural
 
 /*
  * Parti comuni alle righe degli elenchi: `CoinRow` (commemorative) e `RegularCoinRow` (Regular Issues) hanno
@@ -60,4 +64,15 @@ fun ListEuroPlaceholder() {
             modifier = Modifier.size(26.dp),
         )
     }
+}
+
+/** "12 coins" in cima a un elenco, o "3 coins found" con una ricerca o un filtro. */
+@Composable
+fun ListCount(count: Int, filtering: Boolean) {
+    Text(
+        text = plural(if (filtering) R.plurals.coins_found else R.plurals.coins_count, count),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }

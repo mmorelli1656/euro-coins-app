@@ -1,10 +1,10 @@
 package com.michele.eurocoins.ui.list
 
 import com.michele.eurocoins.R
-import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.DuplicateBadge
 import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
@@ -222,12 +222,7 @@ fun CoinListContent(
     ) {
         item {
             Column {
-                Text(
-                    text = plural(if (filtering) R.plurals.coins_found else R.plurals.coins_count, state.coins.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
+                ListCount(state.coins.size, filtering)
                 headerNote?.let { InfoNote(it, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) }
             }
         }

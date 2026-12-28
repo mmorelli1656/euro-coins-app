@@ -3,7 +3,6 @@ package com.michele.eurocoins.ui.browse
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,6 +32,7 @@ import androidx.compose.material3.TopAppBar
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.EmptyState
 import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Density
@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Button
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
@@ -175,9 +174,11 @@ fun BrowseScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.years.isEmpty() && state.prefs.yearsQuery.isNotBlank()) {
+                            if (state.loaded && state.years.isEmpty()) {
                                 NoMatchState(
                                     noMatch = R.string.no_years_match,
+                                    noMatchFilter = R.string.no_years_filter,
+                                    filtered = state.prefs.yearsCompletion != CompletionFilter.ALL,
                                     hint = str(R.string.years_hint),
                                     query = state.prefs.yearsQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
@@ -203,9 +204,11 @@ fun BrowseScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.countries.isEmpty() && state.prefs.countriesQuery.isNotBlank()) {
+                            if (state.loaded && state.countries.isEmpty()) {
                                 NoMatchState(
                                     noMatch = R.string.no_countries_match,
+                                    noMatchFilter = R.string.no_countries_filter,
+                                    filtered = state.prefs.countriesCompletion != CompletionFilter.ALL,
                                     hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
@@ -379,20 +382,21 @@ internal fun CardFooter(progress: Progress, bars: BarTab, key: String) {
 }
 
 /**
- * Nessuna card corrisponde alla ricerca di una griglia: spiega cosa si può filtrare lì e porta
- * alla scheda All (dove si cerca per tema, paese e anno) con il testo già scritto.
+ * Nessuna card di una griglia corrisponde. Con una ricerca porta anche alla scheda All (dove si cerca per tema, paese e anno)
+ * con il testo già scritto; con il solo filtro non c'è niente da cercare altrove.
  */
 @Composable
-private fun NoMatchState(@StringRes noMatch: Int, hint: String, query: String, onSearchAll: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(str(noMatch, query), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        Button(onClick = onSearchAll, modifier = Modifier.padding(top = 8.dp)) {
-            Text(str(R.string.search_all_for, query), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
+private fun NoMatchState(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, filtered: Boolean, hint: String, query: String, onSearchAll: () -> Unit) {
+    EmptyState(
+        title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query),
+        filtered = filtered,
+        hint = hint,
+        action = if (query.isEmpty()) null else {
+            {
+                Button(onClick = onSearchAll, modifier = Modifier.padding(top = 8.dp)) {
+                    Text(str(R.string.search_all_for, query), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        },
+    )
 }
