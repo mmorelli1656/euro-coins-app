@@ -230,6 +230,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
   traccia piatta; percentuale intera, mai 100% se manca una moneta). Niente cerchio con la freccia (scelta del
   proprietario). Scartati: anello a sinistra (metà scheda vuota), contatori di paesi/anni/serie in Home, nuovi impianti.
+- **Le due schede della Home sono sempre alte uguali, con le monete della stessa misura** (2026-12-28, `HomeStack` e `CoinRoom`), anche col promemoria
+  di backup e i caratteri grandi: un testo che va a capo in una allunga tutte e due.
 - **Invito al Pro in Statistics** (2026-12-25): banner verde pieno come le schede della Home, "Go Pro" menta, ombra morbida.
 
 ## Da non riproporre (il perché in STORIA.md)
@@ -286,7 +288,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
   versione. Nessun ramo di lavoro aperto.
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
-  "Rimuovi" al posto di "Togli" (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
+  "Rimuovi" al posto di "Togli", Home col promemoria di backup (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
   confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 e TalkBack.
 - **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
   con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
