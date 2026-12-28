@@ -912,6 +912,13 @@ mostrava due zeri. Mockup approvato dal proprietario ("Sì, va bene").
 con disegni speciali", "Monete normali, da 1 cent a 2 euro"). Ogni scheda decide per sé (`isEmptyCollection`), solo a dati arrivati. Conteggio e
 anello a 0% restano. Una riga ne sostituisce un'altra: alla prima moneta la pagina non si sposta. Scartati: una riga in più (allunga le schede) e la
 spiegazione al posto di "0 su 616".
+Con i caratteri a 2.0 il titolo "Commemorative" si spezzava ("Commemorativ-e"): i titoli delle due schede ora sono `ShrinkingText`.
+
+**Provato sul telefono** (debug, due copie a parte): installazione da zero e aggiornamento con una collezione (impostazioni e monete come prima); "Inizia",
+scheda trascinata giù, tocco fuori, "indietro", "Ripristina" fino alle Impostazioni, app chiusa con la scheda aperta; prima moneta (nessuna
+riga si sposta con i caratteri normali); chiaro, scuro, italiano, inglese; caratteri a 1.3 e 2.0 su 360 dp, 320 dp a 1.0 e la Home a
+2.0; nessun lampo della spiegazione all'apertura per chi ha monete (video, fotogramma per fotogramma). **Non provati**: la release con R8, TalkBack
+acceso (letto solo l'albero: le due risposte sono un gruppo a scelta singola), un ripristino vero dopo "Ripristina", un aggiornamento dalla versione 5 vera.
 
 ### Primo avvio con il percorso guidato (2026-10-19, tolto il 2026-12-28)
 
