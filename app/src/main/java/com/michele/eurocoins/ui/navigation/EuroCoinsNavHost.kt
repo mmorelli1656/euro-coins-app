@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.navigation
 
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.list.startOptions
 import com.michele.eurocoins.ui.settings.LicensesScreen
@@ -172,9 +174,11 @@ fun EuroCoinsNavHost(
 
     // Il default di Navigation Compose è una dissolvenza da 700 ms: la nuova schermata
     // resta quasi trasparente per un istante e sembra un ritardo dopo il tocco.
+    val drag = remember { BackDrag() }
     NavHost(
         navController = navController,
         startDestination = ROUTE_HOME,
+        modifier = Modifier.backDrag(drag),
         enterTransition = { enterFade },
         exitTransition = { exitFade },
         popEnterTransition = { enterFade },
@@ -507,6 +511,8 @@ fun EuroCoinsNavHost(
             )
         }
     }
+
+    BackDragHandler(navController, drag)
 
     // Dopo il NavHost, che così ha già il suo grafo. popUpTo(Home): "indietro" dal catalogo torna alla Home, da
     // qualunque schermata si arrivi, e il catalogo riparte da capo.

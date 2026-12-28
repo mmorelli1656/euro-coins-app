@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.BorderStroke
@@ -32,8 +34,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
@@ -66,6 +66,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.HazeTint
 import dev.chrisbanes.haze.hazeEffect
@@ -89,7 +90,6 @@ fun floatingBarClearance(): Dp {
 
 private val HideAfterScroll = 40.dp
 private val ShowAfterScroll = 16.dp
-private val BarEasing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 
 /**
  * Se la barra è nascosta: scorrere la lista verso il basso la fa uscire dal bordo, scorrere verso
@@ -105,8 +105,12 @@ class FloatingBarState internal constructor(private val hidePx: Float, private v
     var hidden by mutableStateOf(false)
         private set
 
+    /** 0 = in vista, 1 = fuori dallo schermo. Vive qui e non nella barra: ogni scheda ha la sua, e parte da dov'era l'altra. */
+    internal val hideProgress = Animatable(0f)
+
     fun show() {
         hidden = false
+        travel = 0f
     }
 
     // Spostamento accumulato nella direzione corrente: negativo = la lista scorre verso il basso.
@@ -124,13 +128,15 @@ class FloatingBarState internal constructor(private val hidePx: Float, private v
     }
 }
 
-/** [keys] cambiati (es. scheda diversa di Browse) riportano la barra visibile. */
+/** [keys] cambiati (es. scheda diversa di Browse) riportano la barra visibile, facendola salire se era nascosta. */
 @Composable
 fun rememberFloatingBarState(vararg keys: Any?): FloatingBarState {
     val density = LocalDensity.current
-    return remember(density, *keys) {
+    val state = remember(density) {
         FloatingBarState(hidePx = with(density) { HideAfterScroll.toPx() }, showPx = with(density) { ShowAfterScroll.toPx() })
     }
+    LaunchedEffect(state, *keys) { state.show() }
+    return state
 }
 
 /**
@@ -185,11 +191,9 @@ fun FloatingSearchBar(
     // e la barra non si nasconderebbe più. Il fuoco sul campo la rimostra (vedi sotto), così dopo
     // aver scritto non scivola via davanti ai risultati.
     val hidden = barState.hidden && imeBottom == 0
-    val hideProgress by animateFloatAsState(
-        targetValue = if (hidden) 1f else 0f,
-        animationSpec = tween(300, easing = BarEasing),
-        label = "barHide",
-    )
+    LaunchedEffect(barState, hidden) {
+        barState.hideProgress.animateTo(if (hidden) 1f else 0f, tween(Motion.LARGE, easing = Motion.Decisive))
+    }
     // Scivola con `offset` (layout) e non con graphicsLayer: Haze legge la posizione dal layout, come
     // per il sollevamento sopra la tastiera. Percorso = altezza del Box (zona morta + pillola + margine).
     val hideTravelPx = with(density) { (BarDeadZone + BarHeight + BarBottomMargin).roundToPx() }
@@ -198,7 +202,7 @@ fun FloatingSearchBar(
     // pillola (larga tutto lo schermo) così non finiscono sulle monete vicine.
     Box(
         modifier = modifier
-            .offset { IntOffset(0, -liftPx + (hideProgress * (liftPx + hideTravelPx)).roundToInt()) }
+            .offset { IntOffset(0, -liftPx + (barState.hideProgress.value * (liftPx + hideTravelPx)).roundToInt()) }
             .fillMaxWidth()
             .pointerInput(Unit) { detectTapGestures { } }
             .padding(start = BarSideMargin, end = BarSideMargin, top = BarDeadZone, bottom = BarBottomMargin),

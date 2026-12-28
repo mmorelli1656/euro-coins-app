@@ -81,6 +81,7 @@ import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.text.localDecimals
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
@@ -418,7 +419,7 @@ private fun SizedFinishCard(
     // bordo sottile e sbiadito si vedeva poco.
     val borderColor by animateColorAsState(
         targetValue = if (checked) (if (colors.surface.luminance() < 0.5f) PriceFieldDark else PriceFieldLight) else Color.Transparent,
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(Motion.SHORT),
         label = "cardBorderColor",
     )
     val nameAndNote: @Composable (Modifier) -> Unit = { modifier ->
@@ -640,7 +641,7 @@ fun PriceField(
             focused -> focusColor
             else -> fieldColor
         },
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(Motion.SHORT),
         label = "priceBorder",
     )
     val fillColor by animateColorAsState(
@@ -649,7 +650,7 @@ fun PriceField(
             focused -> colors.surface
             else -> idleFill
         },
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(Motion.SHORT),
         label = "priceFill",
     )
     val textStyle = priceTextStyle()

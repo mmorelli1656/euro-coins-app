@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.animateContentSize
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.layout
@@ -295,7 +297,7 @@ fun RegularCollectionSheet(
 
             // Solo con la varietà EFS scelta: la lettera da cercare su questo taglio, senza aprire niente. L'altezza
             // si anima, così passare da "2002" a "2002 EFS" non fa saltare le card sotto.
-            Box(Modifier.fillMaxWidth().animateContentSize()) {
+            Box(Modifier.fillMaxWidth().animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))) {
                 if (selected.variety.isNotEmpty()) {
                     EfsHint(taglio = denomination.taglio, onClick = { showVarietyInfo = true })
                 }

@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 
 /**
  * Pannello dal basso del pulsante FILTER. Le scelte si applicano subito (si
@@ -59,7 +61,7 @@ fun FilterSheet(
     ) {
         Column(
             modifier = Modifier
-                .animateContentSize()
+                .animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 16.dp)

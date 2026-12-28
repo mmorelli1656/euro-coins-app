@@ -162,7 +162,7 @@ fun SettingsScreen(
             AppTopBar(str(R.string.settings), onBack = onBack)
         },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -315,6 +315,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
             // Spazio sotto l'ultima riga: la scheda del passo copre il fondo e la sezione evidenziata deve poter salire.
             if (touring) Spacer(Modifier.height(TourCardClearance))
+            Spacer(Modifier.height(padding.calculateBottomPadding()))
         }
 
         when (tourStep) {

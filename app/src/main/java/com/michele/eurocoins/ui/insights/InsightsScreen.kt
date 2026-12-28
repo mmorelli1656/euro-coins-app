@@ -2,8 +2,10 @@ package com.michele.eurocoins.ui.insights
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.rememberScrollState
@@ -48,7 +50,7 @@ fun InsightsScreen(onBack: () -> Unit) {
             AppTopBar(str(R.string.insights), onBack = onBack)
         },
     ) { padding ->
-        Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Column(modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             PillSegmentedRow(
                 count = InsightsTab.entries.size,
                 selectedIndex = tabs.shown,
@@ -73,6 +75,8 @@ fun InsightsScreen(onBack: () -> Unit) {
                         InsightsTab.COINS -> CoinsTab()
                         InsightsTab.FINISHES -> FinishesTab()
                     }
+                    // La pagina arriva fino al bordo dello schermo e scorre sotto la barra dei gesti.
+                    Spacer(Modifier.height(padding.calculateBottomPadding()))
                 }
             }
         }

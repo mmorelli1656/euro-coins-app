@@ -2,6 +2,7 @@ package com.michele.eurocoins.ui.detail
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -177,7 +178,7 @@ fun CoinDetailScreen(
     ) { padding ->
         StackedPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             key = { coinIds[it] },
         ) { page ->
             CoinDetailPage(viewModelFor(coinIds[page]))
@@ -230,7 +231,8 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
         modifier = Modifier
             .fillMaxSize()
             .onGloballyPositioned { viewport = it.boundsInWindow() }
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .navigationBarsPadding(),
     ) {
         // Hero card bianca (foto + titolo), poi tre card con la stessa etichetta maiuscola
         // (MINTAGES, COLLECTION, ABOUT THIS COIN) e i crediti in una riga in fondo.

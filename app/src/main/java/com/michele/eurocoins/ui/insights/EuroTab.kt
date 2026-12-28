@@ -10,7 +10,6 @@ import com.michele.eurocoins.ui.components.TapHint
 import com.michele.eurocoins.ui.components.ExpandArrow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutLinearInEasing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -68,6 +67,7 @@ import com.michele.eurocoins.ui.detail.SourceItem
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.regular.DenominationCoin
 import com.michele.eurocoins.ui.regular.coinScaleFor
+import com.michele.eurocoins.ui.theme.Motion
 
 /**
  * Scheda "History" di Insights, libera per tutti: come si è arrivati alla moneta unica e chi l'ha adottata (con la
@@ -333,7 +333,7 @@ private fun CommonSideCompare() {
 
 /**
  * Apertura e chiusura leggere dei contenuti a comparsa di History (2026-10-26): si apre e si chiude con la stessa curva,
- * un breve scorrimento in altezza con dissolvenza (220 ms in apertura, 180 in chiusura, la chiusura un poco più svelta).
+ * un breve scorrimento in altezza con dissolvenza (la dissolvenza in chiusura è più svelta).
  * Prima era un `animateContentSize` con una molla: in apertura il riquadro si riempiva a scatto, in chiusura il contenuto
  * spariva subito e restava solo il vuoto che si restringeva (la chiusura "non c'era").
  */
@@ -345,10 +345,10 @@ internal fun Reveal(visible: Boolean, content: @Composable ColumnScope.() -> Uni
         // il riquadro era già tutto aperto, e si vedeva un vuoto che poi si riempiva.
         // Ancorata in alto (di default è in basso: il contenuto scorreva sotto l'intestazione e in chiusura il primo
         // elemento restava tagliato): si apre e si chiude come una fisarmonica, dal bordo della riga che si tocca.
-        enter = expandVertically(tween(220, easing = FastOutSlowInEasing), expandFrom = Alignment.Top) +
-            fadeIn(tween(220, easing = LinearOutSlowInEasing)),
-        exit = shrinkVertically(tween(180, easing = FastOutSlowInEasing), shrinkTowards = Alignment.Top) +
-            fadeOut(tween(140, easing = FastOutLinearInEasing)),
+        enter = expandVertically(tween(Motion.NORMAL, easing = Motion.Standard), expandFrom = Alignment.Top) +
+            fadeIn(tween(Motion.NORMAL, easing = LinearOutSlowInEasing)),
+        exit = shrinkVertically(tween(Motion.NORMAL, easing = Motion.Standard), shrinkTowards = Alignment.Top) +
+            fadeOut(tween(Motion.SHORT, easing = FastOutLinearInEasing)),
     ) {
         Column(content = content)
     }

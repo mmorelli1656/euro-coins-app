@@ -83,6 +83,7 @@ import com.michele.eurocoins.ui.components.returnHighlight
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
+import com.michele.eurocoins.ui.theme.Motion
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -202,7 +203,7 @@ fun CoinListContent(
     )
     // Alla prima apertura la lista arriva dopo la schermata (state.loading): senza il fade si vedeva
     // "0 coins" e poi le righe di colpo.
-    val alpha by animateFloatAsState(if (state.loading) 0f else 1f, tween(220), label = "listFade")
+    val alpha by animateFloatAsState(if (state.loading) 0f else 1f, tween(Motion.NORMAL), label = "listFade")
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }.hazeSource(hazeState),

@@ -1,7 +1,9 @@
 package com.michele.eurocoins.ui.insights
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -76,7 +78,7 @@ fun StatisticsScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(padding)
+                    .padding(top = padding.calculateTopPadding())
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
@@ -97,10 +99,11 @@ fun StatisticsScreen(
                     onCustomize = { customizing = true },
                     goals = goalsUi,
                 )
+                Spacer(Modifier.height(padding.calculateBottomPadding()))
             }
         } else {
             // Da Free: la pagina vera, sfocata, che scorre sotto la card dell'invito ferma al centro (ha il suo scorrimento).
-            stats?.let { StatisticsLocked(it, onGoPro = pro.onGoPro, modifier = Modifier.fillMaxSize().padding(padding)) }
+            stats?.let { StatisticsLocked(it, onGoPro = pro.onGoPro, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()), bottom = padding.calculateBottomPadding()) }
         }
     }
     if (customizing && pro.isPro) {

@@ -43,8 +43,8 @@ fun LicensesScreen(onBack: () -> Unit) {
         },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp + padding.calculateBottomPadding()),
         ) {
             items(paragraphs) { text ->
                 if (text.startsWith(TITLE_MARK)) {

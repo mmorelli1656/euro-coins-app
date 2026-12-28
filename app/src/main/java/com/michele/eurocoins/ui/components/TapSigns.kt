@@ -1,6 +1,5 @@
 package com.michele.eurocoins.ui.components
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +25,7 @@ import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 
 /*
  * I segni che dicono "qui si tocca" (regola del 2026-12-26, approvata dal proprietario), uguali in tutta l'app: un segno,
@@ -69,7 +69,7 @@ fun ExpandArrow(
     tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     contentDescription: String? = null,
 ) {
-    val angle by animateFloatAsState(if (open) 180f else 0f, tween(200, easing = FastOutSlowInEasing), label = "expandArrow")
+    val angle by animateFloatAsState(if (open) 180f else 0f, tween(Motion.NORMAL, easing = Motion.Standard), label = "expandArrow")
     Icon(
         Icons.Filled.ExpandMore,
         contentDescription = contentDescription,

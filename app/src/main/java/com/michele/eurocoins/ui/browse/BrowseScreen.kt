@@ -65,6 +65,7 @@ import com.michele.eurocoins.ui.components.rememberTabPagerState
 import com.michele.eurocoins.ui.list.CoinListContent
 import com.michele.eurocoins.ui.list.CoinListSearchBar
 import com.michele.eurocoins.ui.list.CoinListViewModel
+import com.michele.eurocoins.ui.theme.Motion
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -303,7 +304,7 @@ internal fun CardGrid(
     val gridState = key(resetScrollKey) { rememberLazyGridState() }
     // Alla prima apertura i dati arrivano qualche fotogramma dopo la schermata: senza questo la griglia
     // vuota lascia il posto alle card di colpo. Il fade parte dall'arrivo dei dati (vedi BrowseUiState.loaded).
-    val alpha by animateFloatAsState(if (loaded) 1f else 0f, tween(220), label = "gridFade")
+    val alpha by animateFloatAsState(if (loaded) 1f else 0f, tween(Motion.NORMAL), label = "gridFade")
     LazyVerticalGrid(
         state = gridState,
         columns = GridCells.Fixed(2),

@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.regular
 
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinTexts
 import com.michele.eurocoins.data.QuickTap
@@ -73,6 +75,7 @@ import com.michele.eurocoins.ui.components.SimpleDetailsFooter
 import com.michele.eurocoins.ui.components.regularRemovalMessage
 import com.michele.eurocoins.ui.detail.PagePositionPill
 import com.michele.eurocoins.ui.detail.StackedPager
+import com.michele.eurocoins.ui.theme.Motion
 import kotlinx.coroutines.flow.drop
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -225,7 +228,7 @@ fun RegularDenominationDetailScreen(
     ) { padding ->
         StackedPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             key = { pages[it].id },
         ) { page ->
             RegularDenominationDetailPage(viewModelFor(pages[page]))
@@ -296,7 +299,8 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
         modifier = Modifier
             .fillMaxSize()
             .onGloballyPositioned { viewport = it.boundsInWindow() }
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .navigationBarsPadding(),
     ) {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -915,7 +919,7 @@ private fun RegularCollectionCard(
             )
         }
         Column(
-            modifier = Modifier.padding(top = 12.dp).animateContentSize(),
+            modifier = Modifier.padding(top = 12.dp).animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard)),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             items
