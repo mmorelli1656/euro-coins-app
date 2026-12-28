@@ -3199,6 +3199,20 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   BU/Proof anche dove non esistono).
 - **Barre di avanzamento** sulle card: parte del progetto dall'inizio, ora
   collegate alla collezione vera.
+  - **A onda (2026-12-28, proposta del proprietario, scelta su mockup)**: le card di Anni, Paesi e Tagli usano lo stesso
+    linguaggio degli anelli. La barra sale da zero all'apertura della scheda ondeggiando (1,1 s), poi **resta ferma** con la
+    forma a onda. Scartate: la barra dritta di prima e l'onda sempre in movimento (tante onde insieme distraggono e consumano).
+    Tratto 4 dp in 12 dp di altezza, ampiezza 1,7 dp, lunghezza d'onda 14 dp, spenta alle estremità e nei valori molto bassi;
+    0% solo traccia, 100% liscia, finché manca una moneta resta un punto di traccia (`WaveBarGeometry.kt`,
+    `WaveBarGeometryTest`). La card è alta come prima (7+12+1 dp invece di 10+6+4).
+    **Un orologio per scheda, non uno per card** (`BarTab`): chi entra scorrendo è già piena. **Cambiando scheda** (swipe o
+    selettore) ogni scheda sale la prima volta che diventa quella scelta; poi è già ferma. Le schede solo attraversate non
+    partono. **Tornando da un elenco** si muove solo la differenza (`BarMemory`, 0,6 s). Durante il movimento si ridisegna
+    soltanto; da ferma zero fotogrammi (misurato sul telefono con `dumpsys gfxinfo`).
+  - **Anche gli anelli della Home si fermano (2026-12-28)**: l'onda scorreva senza fine. Un movimento che non finisce
+    sembra un caricamento, porta l'occhio via dalle monete e consuma. Ora scorre quando si arriva sulla Home e quando il
+    valore cambia, per 2,8 s rallentando fino a zero; tornando dallo sfondo non riparte (la scelta più semplice). Widget e
+    vetrina invariati. La regola vale per tutta l'app: l'onda si muove solo quando succede qualcosa, poi si ferma.
 - **Catalogo per anno/paese** = griglie di card con selettore Years / Countries /
   All, non una lista con etichette di sezione (bocciata: "restava sempre una
   lista").
@@ -3402,7 +3416,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   1,9 dp al picco di velocità del riempimento, spenta vicino a 0% e 100% come in Material; lunghezza d'onda 15 dp
   arrotondata a un numero intero di onde sul giro), spazio di 4 dp tra fatto e traccia; a 100% un cerchio pieno e
   liscio. Stesse animazioni di prima (`rememberProgressAnimation`: riempimento e conteggio dal valore mostrato l'ultima
-  volta, impulso sul testo, fase a 1800 ms). Percentuale intera, mai "100%" con una moneta mancante né "0%" con una
+  volta, impulso sul testo; la fase dal 2026-12-28 si ferma, vedi "Barre di avanzamento"). Percentuale intera, mai "100%" con una moneta mancante né "0%" con una
   posseduta (`ringPercentLabel`, `RingPercentLabelTest`); col font di sistema cresce al massimo del 115% (a 130% "59%"
   riempiva già l'anello). **Ombra delle monete** disegnata a mano (sfumatura radiale nera al 34%, spostata in basso del
   14% del raggio), non `Modifier.shadow`: l'ombra di sistema dipende dalla luce del dispositivo e sul verde scuro quasi

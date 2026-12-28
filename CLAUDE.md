@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (543 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (549 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -226,6 +226,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   alto (sovrapposte di 30 dp, con ombra morbida), titolo, riga di dati. In alto tre cerchi
   tonali UGUALI: Insights (libro), Statistics (barre), Impostazioni. Statistics non è menta: la menta vuol dire "scelto" (2026-12-26).
   Dietro le monete una luce morbida (ellisse bianca sfumata, 2026-12-25).
+- **L'onda si muove solo quando succede qualcosa** (si apre la pagina o cambia un valore), poi si ferma, in Home, vetrina e barre; mai onde sempre in movimento (2026-12-28).
+- **Barre a onda** nelle card di Anni, Paesi e Tagli (`CollectionProgressBar`): ogni scheda sale la prima volta che la si guarda, poi si muove solo la differenza; 0% solo traccia, 100% liscia.
 - **Avanzamento della Home** (variante B2 del 2026-12-20): "**94** of 616 / collected" a sinistra e a destra un anello
   ondulato in stile Material 3 Expressive disegnato a mano (`CollectionProgressRing`: tratto menta ondulato, spazio,
   traccia piatta; percentuale intera, mai 100% se manca una moneta). Niente cerchio con la freccia (scelta del
