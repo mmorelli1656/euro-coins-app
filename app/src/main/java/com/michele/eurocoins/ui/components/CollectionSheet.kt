@@ -5,6 +5,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.animateColorAsState
@@ -343,7 +345,10 @@ fun CollectionSheet(
                             else -> save()
                         }
                     },
-                ) { Text(str(R.string.save)) }
+                ) {
+                    // Con i caratteri al massimo andava a capo ("Salv-a").
+                    ShrinkingText(str(R.string.save), LocalTextStyle.current.copy(color = LocalContentColor.current))
+                }
             }
         }
     }

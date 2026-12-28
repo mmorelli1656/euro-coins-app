@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.theme.Motion
@@ -382,7 +384,10 @@ fun RegularCollectionSheet(
                     onClick = {
                         if (lostYears.isEmpty() && lostItems.isEmpty()) save() else confirmLost = true
                     },
-                ) { Text(str(R.string.save)) }
+                ) {
+                    // Con i caratteri al massimo andava a capo ("Salv-a").
+                    ShrinkingText(str(R.string.save), LocalTextStyle.current.copy(color = LocalContentColor.current))
+                }
             }
         }
     }

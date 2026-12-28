@@ -9,6 +9,7 @@ import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.ui.components.EmptyState
 import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
@@ -320,11 +321,13 @@ private fun CoinRow(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                // Una riga sola: a capo ruberebbe lo spazio del titolo. `weight` lascia il posto al mondo dell'emissione comune.
+                ShrinkingText(
                     text = "${coin.displayCountry()} · ${coin.anno}",
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+                    ),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (coin.emissioneComune) {
                     Icon(

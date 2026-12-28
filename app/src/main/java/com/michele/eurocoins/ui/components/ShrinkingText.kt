@@ -4,7 +4,9 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
@@ -15,12 +17,14 @@ import androidx.compose.ui.unit.sp
  */
 @Composable
 internal fun ShrinkingText(text: String, style: TextStyle, modifier: Modifier = Modifier) {
+    // Con i caratteri al massimo 9 sp sono già 18 dp, e "Mancanti" o "Nessuna" uscivano ancora tagliati: lì si scende fino a 12 dp.
+    val smallest = with(LocalDensity.current) { minOf(9.dp * fontScale, 12.dp).toSp() }
     BasicText(
         text = text,
         style = style,
         maxLines = 1,
         softWrap = false,
-        autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = style.fontSize, stepSize = 0.5.sp),
         modifier = modifier,
     )
 }
