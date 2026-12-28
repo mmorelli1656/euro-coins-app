@@ -2,7 +2,6 @@ package com.michele.eurocoins.ui.components
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -63,10 +62,8 @@ import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.detail.NO_VALUE
 import com.michele.eurocoins.ui.detail.sansTitleMedium
-import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
-import com.michele.eurocoins.ui.theme.PriceFieldLight
 
 /*
  * Le singole monete di una finitura (Pro, 2026-12-25, mockup approvati): la pagina dentro il pannello, dove ognuna ha prezzo,
@@ -280,9 +277,6 @@ internal fun PriceText(coins: List<CoinCopy>) {
 @Composable
 internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: OwnedCoins, withDate: Boolean) {
     val colors = MaterialTheme.colorScheme
-    val dark = colors.surface.luminance() < 0.5f
-    // Rettangolo a 14 dp come le altre card del dettaglio, non una pillola: la pillola è dei controlli e delle etichette.
-    val shape = RoundedCornerShape(14.dp)
     val coins = item.coins()
     val noFinish = quality == CoinQuality.NO_FINISH
     val hasList = !noFinish && (coins.size > 1 || item.coinNote.isNotEmpty())
@@ -292,11 +286,9 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = if (withDate) 58.dp else 44.dp)
-            .clip(shape)
-            .background(colors.surface)
-            .border(2.dp, if (dark) PriceFieldDark else PriceFieldLight, shape)
+            .clip(RoundedCornerShape(8.dp))
             .clickable(enabled = hasList, role = Role.Button, onClickLabel = str(R.string.see_the_coins)) { open = true }
-            .padding(start = 18.dp, end = if (hasList) 10.dp else 18.dp, top = 6.dp, bottom = 6.dp),
+            .padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

@@ -48,6 +48,3 @@ val PriceFieldFocusDark = Color(0xFFBFEFDB)
 // Tile della Home nel tema scuro: verde profondo con testo chiaro, al posto del primario (troppo
 // luminoso a tutta tile). Nel chiaro resta primary.
 val TileDark = Color(0xFF1E4A3C)
-
-/** Fondo della pillola OWNED sulle superfici bianche fisse (Hero) e nel tema chiaro. */
-val OwnedBadgeLight = Color(0xFF1E5443)

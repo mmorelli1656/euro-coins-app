@@ -177,6 +177,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Promemoria di backup** (2026-12-27, `BackupReminder`): riga bassa sopra le schede della Home da 20 monete diverse, se la collezione non è mai
   stata su Drive (`everSaved`: resta vero uscendo dall'account, lo toglie solo Azzera). La X lo chiude per sempre, "Salva" no.
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
+- **Pagina della moneta** (2026-12-28): la collezione sta subito sotto la foto (`CollectionBlock`): solo il pulsante se manca, card "In
+  collezione" con "Modifica" o "Rimuovi" se c'è. Niente "Posseduta" sulla foto, che si stringe (`heroPhotoSize`, mai sotto 180 dp) solo per far vedere quella riga.
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
 - **Ricerca** (2026-12-28): trova sempre le monete, da ogni scheda e nei due cataloghi; dentro un elenco cerca solo lì. Regola in `Search.kt`; "indietro" la svuota con `InterceptBack`, mai un `BackHandler`.
@@ -259,7 +261,8 @@ le foto nei pulsanti, il menu ancorato sotto il titolo e la freccia in giù (202
 dal basso, le serie che si aprono sul posto o tutte in fila, l'album a griglia, le schede larghe con la foto
 piccola, una moneta gigante per serie, la linea del tempo e l'arrivo diretto alle monete senza pagina di mezzo (2026-12-28); contatori delle copie sempre in vista sotto le finiture, filtro
 "Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25); un colore diverso per Regular Issues, il bordo semitrasparente
-sulle schede della Home e la riga di totali in fondo (2026-12-25); nei widget la moneta del giorno con foto, il "+"
+sulle schede della Home e la riga di totali in fondo (2026-12-25); nella pagina della moneta il pulsante sulla foto o fisso in basso, e le
+tirature a righe con FDC e FS per intero (2026-12-28); nei widget la moneta del giorno con foto, il "+"
 (nemmeno come unico punto cliccabile), lo sfondo finto nella schermata di scelta e le animazioni (2026-12-26).
 
 ## Rilascio
@@ -310,9 +313,9 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   proprietario vuole trovarli con l'app di scambio App Hive (`com.codignia.apphive`, scelta del 2026-12-27), a versione 6 pronta; le app
   degli altri vanno su un altro telefono, mai su quello con la collezione vera.
 - **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. La revisione di quel
-  giorno ha dato 7,4. Fatti e uniti: ricerca e filtri (restano da provare la fluidità mentre si scrive, sulla release, e TalkBack). In lavorazione:
-  pagina della moneta, con "Aggiungi" sotto la foto (ramo `claude/coin-page-225d3a`). Poi, mockup prima: benvenuto che spiega l'app senza chiedere
-  Google e Home vuota con una riga per scheda. Dopo la versione 6: lista delle mancanti come testo. Alla fine nuova valutazione.
+  giorno ha dato 7,4. Fatti e uniti: ricerca e filtri, pagina della moneta (da provare sulla release: fluidità, TalkBack, Grecia 2002 EFS e monete con
+  più di 8 anni). In lavorazione: benvenuto nuovo e Home vuota, disegno approvato (ramo `claude/first-run-f0f0c7`). Alla fine nuova valutazione. Dopo la
+  versione 6: lista delle mancanti come testo.
 - **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
   aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né

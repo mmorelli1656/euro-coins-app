@@ -27,14 +27,14 @@ class CoinDetailViewModel(
     private val _coin = MutableStateFlow<Coin?>(null)
     val coin: StateFlow<Coin?> = _coin.asStateFlow()
 
-    /** Le voci di collezione di QUESTA moneta (una per qualità posseduta). */
+    /** Le voci di collezione di QUESTA moneta (una per qualità posseduta); `null` finché non sono state lette. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val items: StateFlow<List<CollectionItem>> = _coin
+    val items: StateFlow<List<CollectionItem>?> = _coin
         .filterNotNull()
         .flatMapLatest { coin ->
             repository.collectionItems.map { all -> all.filter { it.coinKey == coin.stableKey } }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
         viewModelScope.launch {
@@ -54,7 +54,7 @@ class CoinDetailViewModel(
      */
     fun onQuickToggle() {
         val coin = _coin.value ?: return
-        val current = items.value
+        val current = items.value ?: return
         viewModelScope.launch { repository.quickToggle(coin, current) }
     }
 

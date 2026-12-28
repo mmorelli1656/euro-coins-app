@@ -352,8 +352,8 @@
     <string name="license">Licenza: %1$s</string>
     <string name="credit">Crediti: %1$s</string>
     <string name="collection">Collezione</string>
-    <string name="not_in_collection">Non ancora in collezione</string>
     <string name="add_to_collection">Aggiungi alla collezione</string>
+    <string name="edit">Modifica</string>
     <string name="edit_collection">Modifica collezione</string>
     <string name="owned">Posseduta</string>
 
