@@ -192,8 +192,8 @@ internal fun CoinProgressRing(progress: Progress, color: Color, trackColor: Colo
 }
 
 /** Riempimento all'apertura della pagina e per una differenza; parte quando la dissolvenza tra le pagine è quasi finita. */
-private const val COIN_RING_OPEN_MS = 1300
-private const val COIN_RING_UPDATE_MS = 800
+private const val COIN_RING_OPEN_MS = 1600
+private const val COIN_RING_UPDATE_MS = 1000
 private const val COIN_RING_DELAY_MS = 200
 
 /** Disegna [shape] al centro. [unit] = pixel per un dp dell'anello, lo stesso passato a [ringShape]; [path] si riusa. */
