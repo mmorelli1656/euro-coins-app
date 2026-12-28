@@ -5,6 +5,12 @@
     <!-- Le foto si scaricano in anticipo solo con una rete non a consumo (PhotoDownloader). Prima arrivava da una libreria. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+    <!-- Il blocco in verticale non rende obbligatorio lo schermo verticale: senza questa riga Play escluderebbe auto, TV e
+         alcuni tablet. -->
+    <uses-feature
+        android:name="android.hardware.screen.portrait"
+        android:required="false" />
+
     <application
         android:name=".EuroCoinsApplication"
         android:allowBackup="false"
