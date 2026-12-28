@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (558 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (584 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -157,7 +157,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   nel dettaglio UNA riga, mai l'elenco nella card, e il tocco apre l'elenco da leggere. "Add a coin" aggiunge una moneta
   vuota; "No finish" ha solo il numero. In più una nota generale per moneta (nelle Regular per anno e varietà). La spesa somma
   le singole monete. "×N" nelle liste conta solo le voci doppie; card e pagina "Duplicates" in Statistics ("spare" = copie
-  oltre la prima). I totali contano monete diverse, mai copie. CSV: una riga per moneta. Senza Pro si legge e non si cambia.
+  oltre la prima). I totali contano monete diverse, mai copie. CSV: una riga per moneta. Senza Pro si legge e non si cambia. Il tondo "×1" ha il contorno
+  verde del calendario; con più monete senza prezzi niente "—" (2026-12-28).
 - **Pro** (acquisto una tantum `euro_coins_pro`, 2,99 €): sblocca **Statistics**, **zecche tedesche A D F G J**
   (tirature e registrazione per lettera), **doppioni e note** ed **export CSV**. **Niente pubblicità dal 2026-12-19** (tolti AdMob e UMP).
   Perdere il Pro non nasconde né cancella mai dati registrati. Nelle build di sviluppo, Impostazioni → Developer → "Pro
@@ -185,6 +186,10 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
 - **Ricerca** (2026-12-28): trova sempre le monete, da ogni scheda e nei due cataloghi; dentro un elenco cerca solo lì. Regola in `Search.kt`; "indietro" la svuota con `InterceptBack`, mai un `BackHandler`.
+- **Ricerca nelle descrizioni** (2026-12-28): sotto i risultati di sempre, col titoletto "Nella descrizione". Mai numeri, paesi o parole comuni; nelle
+  ordinarie solo il testo del taglio (`DescriptionSearch.kt`).
+- **Lista delle mancanti** (2026-12-28, gratis): "Condividi" col filtro Mancanti; testo semplice, mai tagliato (`MissingList.kt`). Il CSV resta Pro.
+- **Uscire dal pannello della collezione** con dati non salvati chiede conferma (`hasUnsavedChanges`, 2026-12-28); "Annulla" no.
 - **Ordina e Filtri** (2026-12-28): due cerchi uguali e due pannelli; il filtro acceso è una pillola con la X sopra l'elenco.
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
@@ -232,6 +237,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Barra in alto**: sempre `AppTopBar`. **Nessun risultato** in un elenco: sempre `EmptyState`. Una schermata che scorre arriva fino al bordo in basso, con
   lo spazio della barra dei gesti DENTRO lo scorrimento.
 - **Altezze**: mai fisse attorno a un testo che può crescere (`heightIn(min = …)`).
+- **Caratteri grandi** (2026-12-28): mai altezze da `lineHeight.toDp()` né sp moltiplicati (da Android 14 non crescono tutti uguali): misurare il testo.
 - **Tipografia**: serif solo per i titoli delle barre in alto, i titoli delle due schede della Home e gli
   anni/tagli grandi di Years e Values; il resto sans.
   Il serif è **Fraunces 9pt SemiBold** (SIL OFL, un solo file in `res/font`, 108 KB; scelto il 2026-12-20 dopo mockup).
@@ -310,6 +316,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
   "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
   confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 finale, TalkBack e le animazioni di sistema spente.
+- **Pronto, non ancora unito a `main`** (2026-12-28): ramo `claude/final-fixes-f5bed3`, ultimi ritocchi dopo la valutazione, ricerca nelle descrizioni e lista
+  delle mancanti (STORIA.md § Ultimi ritocchi prima della versione 6). Non provati: invio vero della lista, TalkBack.
 - **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
   con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
 - **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
@@ -320,7 +328,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   da una chat che non sapeva cosa era cambiato: generale 8,3 (prima 7,4), estetica 9, **funzioni 7,5**, rispetto allo store 8,3. Tra le app per l'euro nessuna
   sembra batterla in estetica (le altre giudicate solo dalle immagini).
 - **Da provare per la versione 6**: TalkBack, widget, Grecia 2002 EFS, monete con più di 8 anni, ripristino vero, aggiornamento dalla versione 5 di Play.
-  La release con R8 si apre, scorre e cerca senza scatti (misurato il 2026-12-28). Dopo la versione 6: lista delle mancanti come testo.
+  La release con R8 si apre, scorre e cerca senza scatti (misurato il 2026-12-28).
 - **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
   aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né

@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.components
 
+import com.michele.eurocoins.data.totalCents
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -45,6 +46,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.michele.eurocoins.data.hasUnsavedChanges
+import com.michele.eurocoins.data.coins
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -137,7 +141,15 @@ fun CollectionSheet(
 ) {
     // La finitura di cui è aperta la pagina delle monete, al posto delle card.
     var openCoins by remember(coin.stableKey) { mutableStateOf<MintFinish?>(null) }
-    val sheet = rememberAppSheet(onDismiss, mayHide = { openCoins == null })
+    // Dati scritti e non salvati: chiudendo senza "Save" si chiede conferma ([LeaveConfirmDialog]).
+    var unsaved by remember(coin.stableKey) { mutableStateOf(false) }
+    var confirmLeave by remember(coin.stableKey) { mutableStateOf(false) }
+    val sheet = rememberAppSheet(onDismiss, mayHide = {
+        val free = openCoins == null && !unsaved
+        // Trascinato giù o toccato fuori: torna su e chiede.
+        if (openCoins == null && unsaved) confirmLeave = true
+        free
+    })
     val currentItems = sheet.whileOpen(savedItems)
     val access = LocalProAccess.current
     // Le lettere di zecca del paese (oggi la Germania): senza, nessuna riga Mint e il pannello è quello di sempre.
@@ -239,7 +251,26 @@ fun CollectionSheet(
         )
     }
 
-    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, sheet = sheet, onDismiss = onDismiss) {
+    val nowUnsaved = hasUnsavedChanges(
+        saved = items.associate { MintFinish(it.mint, it.quality) to it.coins() },
+        draft = checked.filterValues { it }.keys.associateWith { (coins[it] ?: OneBlankCoin).toCoins() },
+        savedNotes = mapOf(Unit to savedNote),
+        // Senza finiture la nota non si salverebbe: tolta l'ultima, conta già quella.
+        notes = if (hiddenRemain || checked.any { it.value }) mapOf(Unit to note) else emptyMap(),
+        coinOf = {},
+    )
+    SideEffect { unsaved = nowUnsaved }
+    if (confirmLeave) {
+        LeaveConfirmDialog(onLeave = { confirmLeave = false; sheet.close() }, onStay = { confirmLeave = false })
+    }
+
+    CollectionBottomSheet(
+        pageOpen = openCoins != null,
+        onClosePage = { openCoins = null },
+        onLeave = { if (unsaved) confirmLeave = true else sheet.close() },
+        sheet = sheet,
+        onDismiss = onDismiss,
+    ) {
         val page = openCoins
         if (page != null) {
             val drafts = coins[page] ?: OneBlankCoin
@@ -532,7 +563,8 @@ private fun SizedFinishCard(
             nameAndNote(Modifier.weight(1f))
             if (many) {
                 CopiesTag(coins.size)
-                PriceText(coins.toCoins())
+                // Senza prezzi niente trattino: accanto a "×2" sembrava un pulsante per toglierne una.
+                coins.toCoins().let { if (it.totalCents() != null) PriceText(it) }
                 OpensArrow()
             } else {
                 controls()
@@ -565,8 +597,12 @@ private fun nameRoom(card: Dp, isPro: Boolean, snug: Boolean, price: Dp): Dp {
  */
 @Composable
 private fun rememberFinishCardHeight(): Dp {
+    val measurer = rememberTextMeasurer()
     val typography = MaterialTheme.typography
-    return with(LocalDensity.current) { maxOf(CardHeight, typography.bodyLarge.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() + 20.dp) }
+    // Righe misurate, non `lineHeight.toDp()`: da Android 14 con i caratteri al massimo una riga è più alta di così, e per pochi
+    // pixel mancanti "Circolante" usciva minuscolo (2026-12-28).
+    val text = measurer.measure("0", typography.bodyLarge).size.height + measurer.measure("0", typography.bodySmall).size.height
+    return with(LocalDensity.current) { maxOf(CardHeight, text.toDp() + 20.dp) }
 }
 
 @Composable

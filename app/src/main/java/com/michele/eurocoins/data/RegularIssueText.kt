@@ -32,8 +32,15 @@ private val EDGE_LETTERING_TAIL = Regex("""\s*;\s*""" + EDGE_SENTENCE)
 private val EDGE_LETTERING_BOILERPLATE = Regex("""\s*""" + EDGE_SENTENCE)
 
 /**
+ * Il conto delle serie in testa al testo italiano della BCE sul Vaticano: "cinque", ma dal 2026 sono sei e l'app le mostra tutte
+ * (2026-12-28). Si toglie la frase invece di correggerne il numero, che metterebbe in bocca alla BCE parole nostre; il resto del
+ * testo racconta una per una le prime cinque, e la card dice già "Sulle serie 1–5". In inglese la frase non c'è.
+ */
+private val VATICAN_SERIES_COUNT = Regex("""^Attualmente circolano \p{L}+ serie di monete della Città del Vaticano[^.]*\.\s*""")
+
+/**
  * Descrizione della serie per la UI, senza la frase standard sull'anello esterno e senza quella
- * generica sul bordo del 2 euro. Solo in visualizzazione: `descrizione` resta com'è nel dataset e
+ * generica sul bordo del 2 euro, e senza il conto superato delle serie vaticane. Solo in visualizzazione: `descrizione` resta com'è nel dataset e
  * nel database, e l'asset non cambia (quindi nessun ripopolamento).
  */
 fun RegularIssueSeries.displayDescription(): String = withOwnNote(
@@ -41,7 +48,8 @@ fun RegularIssueSeries.displayDescription(): String = withOwnNote(
         .replace(OUTER_RING_BOILERPLATE, "")
         .replace(EDGE_LETTERING_TAIL, ".")
         .replace(EDGE_LETTERING_BOILERPLATE, "")
-        .trim(),
+        .trim()
+        .replace(VATICAN_SERIES_COUNT, ""),
 )
 
 /** Dove comincia, nel testo sul Belgio (inglese e italiano), la frase sulla serie del 2014: la nostra va subito prima. */

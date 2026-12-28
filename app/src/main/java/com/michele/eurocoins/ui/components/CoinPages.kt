@@ -88,19 +88,21 @@ internal fun shortDate(epochDay: Long, tight: Boolean): String =
 /**
  * Il pannello dal basso della collezione, comune a commemorative e Regular. Con la pagina delle monete aperta ([pageOpen])
  * "indietro" torna alle finiture, e trascinare o toccare fuori non chiude niente: si perderebbero i dati appena scritti di
- * molte monete ([sheet] va creato con `mayHide` falso finché la pagina è aperta). "Indietro" si gestisce qui e non da Material, che chiuderebbe sempre tutto.
+ * molte monete ([sheet] va creato con `mayHide` falso finché la pagina è aperta). "Indietro" si gestisce qui e non da Material, che chiuderebbe sempre tutto:
+ * alle finiture chiama [onLeave], che prima di chiudere guarda se c'è qualcosa da salvare ([LeaveConfirmDialog]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CollectionBottomSheet(
     pageOpen: Boolean,
     onClosePage: () -> Unit,
+    onLeave: () -> Unit,
     sheet: AppSheetState,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     AppSheet(onDismiss = onDismiss, state = sheet, containerColor = MaterialTheme.colorScheme.background, dismissOnBack = false) {
-        BackHandler { if (pageOpen) onClosePage() else sheet.close() }
+        BackHandler { if (pageOpen) onClosePage() else onLeave() }
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -308,7 +310,8 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
             if (withDate && coins.size == 1) PurchaseDateLine(item.purchasedOn)
         }
         // "No finish" non ha prezzo (il pannello non lo chiede): niente trattino, che direbbe "manca".
-        if (!noFinish) PriceText(coins)
+        // Nemmeno con più monete senza prezzi: accanto a "×2" sembrava un "meno".
+        if (!noFinish && (coins.size == 1 || coins.totalCents() != null)) PriceText(coins)
         if (hasList) OpensArrow()
     }
 }

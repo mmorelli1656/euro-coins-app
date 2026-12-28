@@ -1,5 +1,10 @@
 package com.michele.eurocoins.ui.browse
 
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import com.michele.eurocoins.data.RegularIssueSeries
+import com.michele.eurocoins.data.findRows
+import com.michele.eurocoins.data.DescriptionIndexes
 import androidx.annotation.StringRes
 import com.michele.eurocoins.data.searchShortcuts
 import com.michele.eurocoins.data.searchQuery
@@ -102,23 +107,29 @@ class BrowseViewModel(
         savedState[KEY_SEARCH] = value
     }
 
+    init {
+        // Le parole delle descrizioni si preparano prima che si scriva: la prima ricerca non deve aspettarle.
+        viewModelScope.launch(Dispatchers.Default) { DescriptionIndexes.ofCoins(repository.coins.first()) }
+    }
+
     val extras: StateFlow<SearchExtras> = combine(
         repository.coins,
-        regular.series.map { allDenominationRows(denominationRows(it, emptyList()), RegularAllOrder()) },
+        regular.series.map { it to allDenominationRows(denominationRows(it, emptyList()), RegularAllOrder()) },
         query,
         ::searchExtras,
     ).flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SearchExtras())
 
-    private fun searchExtras(coins: List<Coin>, regularRows: List<DenominationRow>, text: String): SearchExtras {
+    private fun searchExtras(coins: List<Coin>, regularCatalog: Pair<List<RegularIssueSeries>, List<DenominationRow>>, text: String): SearchExtras {
         if (text.isBlank()) return SearchExtras()
         val elsewhere = searchQuery(text)
+        val (series, rows) = regularCatalog
         return SearchExtras(
             shortcuts = searchShortcuts(
                 searchQuery(text, withSeries = false),
                 countries = coins.distinctBy { it.paese }.sortedBy { it.displayCountry() }.map { it.paese },
                 years = coins.mapTo(mutableSetOf()) { SearchShortcut.Year(it.anno, it.emissioneComune) },
             ),
-            otherCount = regularRows.count { it.matchesAllQuery(elsewhere) },
+            otherCount = findRows(rows, elsewhere) { DescriptionIndexes.ofRegular(series) }.all.size,
         )
     }
 

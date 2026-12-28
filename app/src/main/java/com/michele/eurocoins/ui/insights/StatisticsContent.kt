@@ -91,6 +91,7 @@ import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.data.StatsLayout
 import com.michele.eurocoins.data.flagEmojiForCountry
 import com.michele.eurocoins.ui.detail.DetailCard
+import com.michele.eurocoins.ui.detail.DetailCardShape
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.regular.DenominationCoin
 import com.michele.eurocoins.ui.regular.coinScaleFor
@@ -217,8 +218,14 @@ internal fun CardBody(content: @Composable ColumnScope.() -> Unit) {
  * sulla pagina): serve a riconoscere le card scorrendo e dà il tono "gioco". Resta nitido anche da Free, come il titolo.
  */
 @Composable
-internal fun StatCard(title: String, icon: ImageVector? = null, content: @Composable ColumnScope.() -> Unit) {
-    DetailCard {
+internal fun StatCard(
+    title: String,
+    icon: ImageVector? = null,
+    /** Per una card che si tocca tutta, titolo compreso; le altre hanno righe che si toccano da sole. */
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    DetailCard(modifier = if (onClick == null) Modifier else Modifier.clip(DetailCardShape).clickable(role = Role.Button, onClick = onClick)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (icon != null) {
                 Icon(
@@ -358,13 +365,18 @@ internal fun Hint(text: String, modifier: Modifier = Modifier) {
 @Composable
 private fun YourCollectionCard(stats: CollectionStats, onCommemorativeOwned: () -> Unit, onRegularOwned: () -> Unit) {
     StatCard(StatsCard.COLLECTION.title, StatsCard.COLLECTION.icon) {
-        Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.padding(top = 6.dp)) {
+        // Con i caratteri grandi le due parti non stanno in una riga: la seconda va sotto intera, invece di spezzarsi a metà.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.Bottom,
+            modifier = Modifier.padding(top = 6.dp),
+        ) {
             Text(
                 text = stats.total.owned.toString(),
                 style = sansTitleMedium().copy(fontSize = 34.sp, fontWeight = FontWeight.Medium),
             )
             Text(
-                text = " " + str(R.string.stats_of_coins, stats.total.total, percent(stats.total)),
+                text = str(R.string.stats_of_coins, stats.total.total, percent(stats.total)),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 5.dp),

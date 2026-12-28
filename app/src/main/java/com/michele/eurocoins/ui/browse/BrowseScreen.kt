@@ -19,6 +19,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -196,7 +198,7 @@ fun BrowseScreen(
                                         onClick = { onYearClick(card.year, card.commonOnly) },
                                         badge = if (card.commonOnly) { { CommonIssueBadge() } } else null,
                                     ) {
-                                        Text(card.year.toString(), style = MaterialTheme.typography.headlineMedium)
+                                        YearTitle(card.year)
                                         CardFooter(card.progress, bars, key = "${card.year}_${card.commonOnly}")
                                     }
                                 }
@@ -353,6 +355,30 @@ internal fun BrowseCard(
         }
     }
 }
+
+/**
+ * L'anno di una card, largo al massimo quanto lascia la pillola "Joint" nell'angolo: con i caratteri al massimo ci finiva sotto
+ * ("2022" coperto da "Comune"). Si stringe in tutte le card, anche senza pillola, e della stessa misura: restano uguali tra loro.
+ */
+@Composable
+private fun YearTitle(year: Int) {
+    val style = MaterialTheme.typography.headlineMedium
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val widest = measurer.measure(WIDEST_YEAR, style, maxLines = 1).size.width
+        val room = with(LocalDensity.current) { (maxWidth - JOINT_BADGE_ROOM).toPx() }
+        val scale = (room / widest).coerceAtMost(1f)
+        // In pixel: da Android 14 i caratteri ingranditi non crescono tutti uguali, e un numero più piccolo di sp cresce di più.
+        val size = with(LocalDensity.current) { (style.fontSize.toPx() * scale).toSp() }
+        Text(year.toString(), style = if (scale < 1f) style.copy(fontSize = size, lineHeight = size * 1.3f) else style, maxLines = 1, softWrap = false)
+    }
+}
+
+/** Le cifre del carattere non sono larghe uguali: si misura sempre lo stesso anno, o "2011" uscirebbe più grande di "2020". */
+private const val WIDEST_YEAR = "2020"
+
+/** Quanto la pillola (che non cresce con i caratteri) entra nella larghezza del testo, più un po' d'aria. */
+private val JOINT_BADGE_ROOM = 62.dp
 
 /** Pillola "Joint", una sola per tutta l'app (anche in Statistics): segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
 @Composable

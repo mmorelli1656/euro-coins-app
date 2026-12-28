@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
+import com.michele.eurocoins.ui.components.listIndexOf
+import com.michele.eurocoins.ui.components.DescribedHeader
+import com.michele.eurocoins.data.missingRowsText
 import com.michele.eurocoins.ui.components.rememberSearchField
 import com.michele.eurocoins.ui.components.rememberSearchBack
 import com.michele.eurocoins.ui.components.SortSheet
@@ -149,6 +152,7 @@ fun RegularIssuesScreen(
             if (searching) {
                 RegularRowList(
                     rows = found.rows,
+                    described = found.described,
                     viewModel = viewModel,
                     prefs = state.prefs,
                     query = found.query.trim(),
@@ -385,6 +389,8 @@ fun RegularIssuesScreen(
 @Composable
 private fun RegularRowList(
     rows: List<DenominationRow>,
+    /** Le ultime righe trovate solo nella descrizione. */
+    described: Int = 0,
     viewModel: RegularIssuesViewModel,
     prefs: RegularGridPrefs,
     query: String,
@@ -408,7 +414,7 @@ private fun RegularRowList(
             listState = listState,
             ready = rows.isNotEmpty(),
             rowHeight = ListRowHeight,
-            indexOf = { key -> rows.indexOfFirst { it.pageKey == key }.let { if (it < 0) -1 else it + 1 } },
+            indexOf = { key -> listIndexOf(rows.indexOfFirst { it.pageKey == key }, rows.size, described) },
             highlight = highlight,
             onHandled = viewModel::consumeScrollTo,
         )
@@ -420,7 +426,14 @@ private fun RegularRowList(
         ) {
             item(key = "count") {
                 Column {
-                    ListCount(rows.size, searching = query.isNotEmpty(), filter = prefs.allFilter, onRemoveFilter = removeFilter)
+                    ListCount(
+                        count = rows.size - described,
+                        searching = query.isNotEmpty(),
+                        filter = prefs.allFilter,
+                        onRemoveFilter = removeFilter,
+                        described = described,
+                        shareText = if (prefs.allOwnership != OwnershipFilter.MISSING || rows.isEmpty()) null else ({ missingRowsText(rows, query) }),
+                    )
                     aboveRows()
                 }
             }
@@ -433,7 +446,7 @@ private fun RegularRowList(
                     )
                 }
             }
-            items(rows, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}|${it.denomination.image.taglio}" }) { row ->
+            val coinRow: @Composable (DenominationRow) -> Unit = { row ->
                 // Come CoinRow: riga piccola "Paese · …" in verde sopra, il taglio come titolo. La serie
                 // serve: lo stesso 5 cent francese compare in tre serie con la stessa foto.
                 RegularCoinRow(
@@ -448,6 +461,11 @@ private fun RegularRowList(
                     onEditCollection = { onEdit(row) },
                 )
             }
+            val rowKey = { row: DenominationRow -> "${row.paese}|${row.viewedSeries.ordineCronologico}|${row.denomination.image.taglio}" }
+            val named = rows.size - described
+            items(rows.subList(0, named), key = rowKey) { coinRow(it) }
+            if (named > 0 && described > 0) item(key = "described") { DescribedHeader(described) }
+            items(rows.subList(named, rows.size), key = rowKey) { coinRow(it) }
             item(key = "below") { belowRows() }
         }
     }

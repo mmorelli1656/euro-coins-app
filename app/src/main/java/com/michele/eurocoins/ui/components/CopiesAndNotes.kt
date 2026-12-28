@@ -92,8 +92,8 @@ class CollectionNotes(private val coins: Map<String, String>, private val regula
 val LocalCollectionNotes = compositionLocalOf { CollectionNotes.Empty }
 
 /**
- * Tondo "×1" delle card di finitura, tra il nome e il calendario: grigio con una copia (la maggioranza, non deve attirare
- * l'occhio), menta da due in su. Il tocco apre la pagina delle monete. Scartata l'opzione B (contatori sempre in vista sotto
+ * Tondo "×1" delle card di finitura, tra il nome e il calendario: con una copia ha lo stesso contorno verde del calendario
+ * vuoto, menta da due in su. Fino al 2026-12-28 era un numero grigio, per non attirare l'occhio: nessuno capiva che si tocca. Il tocco apre la pagina delle monete. Scartata l'opzione B (contatori sempre in vista sotto
  * le finiture): allungava il pannello a tutti per una cosa che usano in pochi.
  */
 @Composable
@@ -105,15 +105,16 @@ fun CopiesCircle(copies: Int, finish: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(40.dp)
             .clip(CircleShape)
-            .background(if (many) colors.secondaryContainer else colors.surface)
+            .background(if (many) colors.secondaryContainer else colors.primary.copy(alpha = 0.08f))
+            .then(if (many) Modifier else Modifier.border(1.5.dp, colors.primary, CircleShape))
             .clickable(role = Role.Button, onClickLabel = str(R.string.change_copies), onClick = onClick)
             .semantics { contentDescription = str(R.string.finish_copies_description, finish, copiesLabel(copies)) },
     ) {
         Text(
             text = "×$copies",
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = if (many) FontWeight.Medium else FontWeight.Normal,
-            color = if (many) colors.onSecondaryContainer else colors.onSurfaceVariant,
+            fontWeight = FontWeight.Medium,
+            color = if (many) colors.onSecondaryContainer else colors.primary,
             maxLines = 1,
             softWrap = false,
             modifier = Modifier.clearAndSetSemantics {},

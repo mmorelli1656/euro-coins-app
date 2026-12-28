@@ -112,4 +112,52 @@ class SearchTest : WithTexts(Texts.ITALIAN) {
         assertTrue(rows("francia serie 2").all { it.paese == "Francia" && it.seriesNumber == 2 })
         assertEquals(0, rows("serie 99999999999").size)
     }
+
+    private fun foundCoins(query: String, among: List<Coin> = coins) =
+        findCoins(among, searchQuery(query, withSeries = false)) { DescriptionIndexes.ofCoins(coins) }
+
+    private fun foundRows(query: String) = findRows(rows, searchQuery(query)) { DescriptionIndexes.ofRegular(series) }
+
+    @Test
+    fun whatIsOnACoinIsFoundAfterItsTitles() {
+        val horses = foundCoins("cavallo")
+        assertEquals(listOf("Slovacchia" to 2023), horses.named.map { it.paese to it.anno })
+        assertEquals(6, horses.described.size)
+        assertTrue(horses.described.any { it.paese == "Croazia" && it.anno == 2025 })
+        // Anche con le parole dell'altra lingua, e insieme al paese e all'anno.
+        assertTrue(foundCoins("horse").described.any { it.paese == "Croazia" && it.anno == 2025 })
+        assertEquals(listOf("Italia"), foundCoins("cavallo italia 2024").all.map { it.paese })
+        // Dentro un elenco si cerca solo lì.
+        assertEquals(1, foundCoins("cavallo", coins.filter { it.paese == "Italia" }).all.size)
+    }
+
+    @Test
+    fun namedResultsDoNotChange() {
+        for (query in listOf("italia 2014", "bandiera", "1 cent", "")) {
+            assertEquals(query, coins(query), foundCoins(query).named)
+        }
+        for (query in listOf("aquila", "italia", "2 euro", "serie 2")) assertEquals(query, rows(query), foundRows(query).named)
+    }
+
+    @Test
+    fun countriesYearsAndCommonWordsAreNotLookedForInDescriptions() {
+        val quiet = listOf("italia", "2015", "di", "moneta", "stelle", "zecca")
+        for (query in quiet) assertEquals(query, emptyList<Coin>(), foundCoins(query).described)
+        for (query in listOf("italia", "2 euro", "moneta", "stelle")) {
+            assertEquals(query, emptyList<DenominationRow>(), foundRows(query).described)
+        }
+        assertEquals(2, foundCoins("italia 2014").all.size)
+        // Le parole vaghe accanto a una buona non impediscono di trovarla; una che non esiste sì.
+        assertEquals(foundCoins("cavallo").described, foundCoins("moneta con cavallo").described)
+        assertEquals(0, foundCoins("cavallo xyzxyz").all.size)
+    }
+
+    @Test
+    fun aRegularCoinIsFoundByWhatIsOnIt() {
+        assertEquals(setOf("Andorra", "Germania"), foundRows("aquila").all.map { it.paese }.toSet())
+        assertEquals("5 cent", foundRows("colosseo").all.single().denomination.image.taglio)
+        assertEquals(8, foundRows("arpa").all.size)
+        assertEquals(2, foundRows("aquila germania").all.size)
+        assertEquals(listOf("1 euro"), foundRows("aquila germania 1 euro").all.map { it.denomination.image.taglio })
+    }
 }

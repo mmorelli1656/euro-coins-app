@@ -40,6 +40,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import com.michele.eurocoins.data.hasUnsavedChanges
+import com.michele.eurocoins.data.coins
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -92,7 +95,7 @@ internal data class DraftKey(val year: Int, val variety: String, val mint: Strin
  *   (apri, spunta, Save); più anni si spuntano uno per uno senza toccare niente due volte. Se
  *   qualcosa è già in collezione si apre sulla prima voce posseduta.
  * - **Bozza per anno + Save**: cambiare anno non perde le spunte e i prezzi inseriti, "Save" scrive
- *   tutti gli anni insieme, chiudere senza salvare non cambia nulla (come [CollectionSheet]). Gli
+ *   tutti gli anni insieme, chiudere senza salvare non cambia nulla (come [CollectionSheet]; se si perde qualcosa lo chiede). Gli
  *   anni con almeno una finitura in bozza hanno un puntino verde sul chip ([YearStrip]).
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,7 +120,15 @@ fun RegularCollectionSheet(
     val stateKey = "${series.stableKey}|${denomination.taglio}"
     // La finitura (di un anno e di una zecca) di cui è aperta la pagina delle monete, al posto delle card.
     var openCoins by remember(stateKey) { mutableStateOf<DraftKey?>(null) }
-    val sheet = rememberAppSheet(onDismiss, mayHide = { openCoins == null })
+    // Dati scritti e non salvati: chiudendo senza "Save" si chiede conferma ([LeaveConfirmDialog]).
+    var unsaved by remember(stateKey) { mutableStateOf(false) }
+    var confirmLeave by remember(stateKey) { mutableStateOf(false) }
+    val sheet = rememberAppSheet(onDismiss, mayHide = {
+        val free = openCoins == null && !unsaved
+        // Trascinato giù o toccato fuori: torna su e chiede.
+        if (openCoins == null && unsaved) confirmLeave = true
+        free
+    })
     val currentItems = sheet.whileOpen(savedItems)
     val access = LocalProAccess.current
     // Le lettere di zecca del paese (oggi la Germania): senza, nessuna riga Mint e il pannello è quello di sempre.
@@ -258,7 +269,26 @@ fun RegularCollectionSheet(
 
     if (showVarietyInfo) EfsInfoDialog(taglio = denomination.taglio, onDismiss = { showVarietyInfo = false })
 
-    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, sheet = sheet, onDismiss = onDismiss) {
+    val nowUnsaved = hasUnsavedChanges(
+        saved = items.associate { DraftKey(it.anno, it.variety, it.mint, it.quality) to it.coins() },
+        draft = checked.filterValues { it }.keys.associateWith { (coins[it] ?: OneBlankCoin).toCoins() },
+        savedNotes = savedNotes,
+        // La nota di un anno senza finiture non si salverebbe: tolta l'ultima, conta già quella.
+        notes = notes.filterKeys { it in withData },
+        coinOf = { YearOption(it.year, it.variety) },
+    )
+    SideEffect { unsaved = nowUnsaved }
+    if (confirmLeave) {
+        LeaveConfirmDialog(onLeave = { confirmLeave = false; sheet.close() }, onStay = { confirmLeave = false })
+    }
+
+    CollectionBottomSheet(
+        pageOpen = openCoins != null,
+        onClosePage = { openCoins = null },
+        onLeave = { if (unsaved) confirmLeave = true else sheet.close() },
+        sheet = sheet,
+        onDismiss = onDismiss,
+    ) {
         val page = openCoins
         if (page != null) {
             val drafts = coins[page] ?: OneBlankCoin

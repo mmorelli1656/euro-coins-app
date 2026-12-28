@@ -56,7 +56,9 @@ import com.michele.eurocoins.ui.detail.sansTitleMedium
 @Composable
 internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
     val locked = LocalLockedStats.current
-    StatCard(StatsCard.DUPLICATES.title, StatsCard.DUPLICATES.icon) {
+    // Si apre toccandola ovunque: la card dice una cosa sola, e il titolo sembrava rotto (2026-12-28).
+    val open = if (duplicates.isEmpty || locked) null else onOpen
+    StatCard(StatsCard.DUPLICATES.title, StatsCard.DUPLICATES.icon, onClick = open) {
         if (duplicates.isEmpty) {
             Hint(str(R.string.no_duplicates))
             return@StatCard
@@ -65,10 +67,7 @@ internal fun DuplicatesCard(duplicates: Duplicates, onOpen: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 2.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .clickable(enabled = !locked, role = Role.Button, onClick = onOpen)
-                .padding(vertical = 4.dp),
+                .padding(top = 6.dp),
         ) {
             Text(
                 text = duplicates.spare.toString(),

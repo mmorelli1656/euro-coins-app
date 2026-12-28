@@ -44,6 +44,24 @@ fun RemoveConfirmDialog(message: String, onConfirm: () -> Unit, onDismiss: () ->
     )
 }
 
+/**
+ * Uscendo da un pannello con dati scritti e non salvati ("indietro", trascinando, toccando fuori): si resta o si buttano. "Cancel"
+ * non lo chiede, dice già che si rinuncia. Quando serve lo decide `hasUnsavedChanges`.
+ */
+@Composable
+fun LeaveConfirmDialog(onLeave: () -> Unit, onStay: () -> Unit) {
+    AlertDialog(
+        containerColor = MaterialTheme.colorScheme.surface,
+        onDismissRequest = onStay,
+        title = { DialogTitle(str(R.string.leave_question)) },
+        text = { Text(str(R.string.leave_message)) },
+        confirmButton = {
+            TextButton(onClick = onLeave) { Text(str(R.string.leave), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = { TextButton(onClick = onStay) { Text(str(R.string.stay)) } },
+    )
+}
+
 /** Quante annate elencare nel testo prima di abbreviare con "…" (con 12 annate il testo sarebbe un muro). */
 private const val MAX_LISTED_YEARS = 6
 

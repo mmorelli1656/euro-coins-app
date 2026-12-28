@@ -1,5 +1,9 @@
 package com.michele.eurocoins.ui.regular
 
+import kotlinx.coroutines.flow.first
+import com.michele.eurocoins.data.findCoins
+import com.michele.eurocoins.data.findRows
+import com.michele.eurocoins.data.DescriptionIndexes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.searchShortcuts
 import com.michele.eurocoins.data.searchQuery
@@ -87,12 +91,16 @@ data class RegularIssuesUiState(
     val all: List<DenominationRow> = emptyList(),
     /** Tutti i paesi, in ordine di nome e senza filtro: per le scorciatoie della ricerca. */
     val countryKeys: List<String> = emptyList(),
+    /** Il catalogo intero, per le parole delle descrizioni. */
+    val series: List<RegularIssueSeries> = emptyList(),
 )
 
 /** Le righe trovate dalla ricerca [query], con il filtro e l'ordine della scheda All. */
 data class RegularFoundState(
     val query: String = "",
     val rows: List<DenominationRow> = emptyList(),
+    /** Quante delle ultime [rows] sono state trovate solo nella descrizione del taglio. */
+    val described: Int = 0,
     val extras: SearchExtras = SearchExtras(),
 )
 
@@ -131,6 +139,11 @@ class RegularIssuesViewModel(
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initialState())
 
+    init {
+        // Come nelle commemorative: la prima ricerca non deve aspettare le parole delle descrizioni.
+        viewModelScope.launch(Dispatchers.Default) { DescriptionIndexes.ofRegular(repository.series.first()) }
+    }
+
     val query: StateFlow<String> = savedState.getStateFlow(KEY_SEARCH, startQuery)
 
     fun onQueryChange(value: String) {
@@ -146,12 +159,14 @@ class RegularIssuesViewModel(
         if (text.isBlank() || !state.loaded) return RegularFoundState()
         val wanted = searchQuery(text)
         val elsewhere = searchQuery(text, withSeries = false)
+        val found = findRows(state.all, wanted) { DescriptionIndexes.ofRegular(state.series) }
         return RegularFoundState(
             query = text,
-            rows = state.all.filter { it.matchesAllQuery(wanted) },
+            rows = found.all,
+            described = found.described.size,
             extras = SearchExtras(
                 shortcuts = searchShortcuts(wanted, countries = state.countryKeys, tagli = REGULAR_DENOMINATIONS),
-                otherCount = coins.count { it.matchesQuery(elsewhere) },
+                otherCount = findCoins(coins, elsewhere) { DescriptionIndexes.ofCoins(coins) }.all.size,
             ),
         )
     }
@@ -200,6 +215,7 @@ class RegularIssuesViewModel(
             countries = countries,
             denominations = denominations,
             all = all,
+            series = series,
             countryKeys = series.distinctBy { it.paese }.sortedBy { it.displayCountry() }.map { it.paese },
         )
     }
