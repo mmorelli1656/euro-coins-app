@@ -99,6 +99,7 @@ internal fun RegularCoinRow(
     }
 }
 
+/** La foto di un taglio nella misura delle liste. */
 @Composable
 private fun DenominationThumbnail(image: RegularIssueImage) {
     if (image.urlImmagineFonte == null) {

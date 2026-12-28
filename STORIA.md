@@ -1670,9 +1670,64 @@ catalogo completo.
   al 100% con una moneta per taglio anche se mancano gli altri anni. Senza mockup: componente
   esistente nella stessa posizione di `CardFooter` in `BrowseScreen.kt`. `RegularProgressTest`.
 - **`RegularIssueCountryScreen`**: con più di una serie per il paese (Belgio
-  3, Monaco 3, Città del Vaticano 6...) il titolo in cima è una **scheda che apre la scelta della
-  serie** (`SeriesPicker.kt`) — con una sola serie restano titolo e periodo, senza niente da toccare.
-  - **Scelta della serie (2026-12-26, approvata dopo cinque mockup)**: al posto della riga di
+  3, Monaco 3, Città del Vaticano 6...) si apre su **una scheda per serie**, che porta alle sue monete — con una
+  sola serie si va dritti alle monete.
+  - **Vetrina delle serie (2026-12-28, dopo altri tre giri di mockup; al posto delle schede larghe della voce sotto)**: provate sul
+    telefono, le schede larghe non convincevano ("le serie sono troppo in alto e ci sono schermate, vedi San Marino, in cui
+    sembra essere il testo il protagonista"). La pagina di mezzo con le descrizioni va bene, ma le protagoniste devono
+    essere le monete. Ora è **una scheda verde come quelle della Home** (`SeriesShowcase`; forma, colori e ombra in comune in
+    `CoinTile.kt`) con il 2 euro di ogni serie, "Series 4", periodo e "3 / 8". Due serie affiancate, tre due sopra e una sotto al
+    centro, sei in due file da tre; sui tablet tutte in fila. La scheda prende l'altezza che i testi lasciano libera
+    (`ShowcaseStack`), con le monete al centro: niente vuoto in fondo. Conta l'altezza dei testi chiusi, così aprendone uno le
+    monete non si spostano. Niente luce dietro le monete, che in Home c'è: qui finirebbe dietro ai testi.
+    **Anello attorno alla moneta** (parere chiesto dal proprietario): è il solo segno a colpo d'occhio di quanto è completa una
+    serie, e in Home e nei widget quell'onda vuol dire già "quante ne hai"; liscio sarebbe sembrato una cornice. Da fermo **non si
+    muove** (`CoinProgressRing`, stesso disegno di `CollectionProgressRing`): sei onde che scorrono attorno alle foto porterebbero
+    l'occhio via dalle monete. Attorno alle monete piccole (Vaticano) è più sottile, in proporzione. A 0 solo la traccia, a 8 su 8 liscio.
+    **16 onde** (`CoinWave`, scelta del proprietario tra cinque versioni animate): con onde della misura della Home, su un anello
+    fino a due volte e mezzo più grande, ce ne stavano 32 e sembrava "troppo fitta". Il numero ora è fisso, uguale a ogni misura, e sono
+    due onde per moneta: il tratto finisce sempre a un'onda intera. Scartate 20 (ancora zigrinata), 12 come in Home (un tappo di
+    bottiglia), 8 (un cerchio storto).
+    **Animazione** (idea del proprietario): all'apertura della pagina gli anelli salgono insieme da zero in 1,6 secondi (0,9 e 1,3 erano troppo veloci per il proprietario), con
+    l'onda che scorre un giro e si ferma dov'era partita. Il valore mostrato resta con la pagina (`rememberSaveable`), quindi
+    tornando da una serie si muove solo la differenza (1 secondo), e se non è cambiato niente sta tutto fermo. I numeri non contano.
+    **Descrizioni in secondo piano**: `NotesCard(compact = true)`, 2 righe grigie e la freccia accanto al titolo; si tocca tutta la card.
+    **Foto**: quasi tutte da 540 px; le più piccole (Monaco 3 e Paesi Bassi 2, 245-270 px) a questa misura reggono. Senza foto, l'euro
+    d'oro al centro (il segnaposto delle liste ha una misura fissa e finiva nell'angolo).
+    **Scartati** in questo giro: schede grandi neutre con quattro monete finte e schede centrate con il testo dietro una riga ("tutte
+    terribili"); arrivo diretto alle monete con lo swipe, una moneta gigante per serie e la linea del tempo ("non mi piace").
+  - **Scelta della serie a schede larghe (2026-12-28, dopo quattro giri di mockup; schede tolte lo stesso giorno, il resto vale ancora)**: la scheda in alto con il pannello
+    dal basso (voce più sotto), usandola, era "estremamente innaturale" e inaspettata (proprietario).
+    Ora la pagina del paese ha una scheda larga per serie (foto del 2 euro, "Series 4", periodo, la barra "3 / 8
+    collected" delle schede dei paesi) e sotto le descrizioni; il tocco apre le 8 monete, la pagina di sempre.
+    È il percorso di Countries, Years e Values: schede, poi righe. Dai paesi alla serie 1 c'è un tocco in più (2
+    invece di 1), a ogni altra serie uno in meno (2 invece di 3).
+    **Schede larghe e non a due colonne**: con 2 serie (Lussemburgo) metà schermo restava vuoto e con 3
+    c'era un buco. Le descrizioni sono salite nella pagina del paese per lo stesso motivo, e così un testo comune
+    (Belgio 1–3) si legge una volta sola (`seriesWithDistinctTexts`); quello di una serie sola dice quale
+    ("About series 6"). Arrivando a una serie da una medaglia o da un obiettivo la descrizione non c'è.
+    **Swipe tra le serie**: `StackedPager`, lo stesso del dettaglio di una moneta, quindi stesso suggerimento le prime
+    volte e stessa pillola "4 / 6". "Indietro" torna da dove si è arrivati: la pagina del paese, o Statistics.
+    La rotta è sempre `regular-issues/{paese}?series=N`; senza `series` si vedono le schede. Il ViewModel tiene tutte le
+    serie del paese, quella guardata la sa solo il pager; il pager nasce a dati letti, o dopo la chiusura
+    dell'app in sottofondo perderebbe la pagina.
+    **Scartati**: serie che si aprono sul posto, tutte chiuse o con la prima aperta (questa spinge le altre fuori
+    schermo), e tutte aperte in fila (48 righe per il Vaticano): "non mi fanno impazzire"; album con le 8 monete in
+    griglia: ha senso ma non è coerente con il resto dell'app, dove le monete stanno sempre in righe. Una barra
+    con i soli numeri 1–6 è stata nominata, non disegnata: è la pillola unica già scartata.
+  - **Fonte del testo con il link (2026-12-28)**: era una riga a sinistra senza link; ora è nel formato comune
+    (`SourceCredits`), e la nota nostra sul Belgio sta nella riga sotto. I nomi diversi erano giusti: il testo inglese è
+    della Commissione europea, quello italiano della BCE, che ha una pagina per paese
+    (`/euro/coins/html/be.it.html`; codici non ISO: Estonia `et`, Slovenia `sl`, Monaco `mo`). San Marino
+    in italiano è tradotto da noi dalla Commissione. Per CFN, BCL e Monaco Tribune il link va alla pagina inglese. Verifica
+    del 2026-12-28: le 25 pagine della Commissione contengono ogni frase dei testi inglesi; quelle della BCE i
+    testi italiani, tranne poche frasi che la pipeline riunisce da più tagli. La Commissione risponde 429 se si va
+    veloci: 4 secondi tra una pagina e l'altra. `SeriesTextSourceTest`.
+    **Tutte in fondo** (stesso giorno, idea del proprietario): con due descrizioni la fonte della prima
+    stava in mezzo e spezzava le schede. Ora chiudono la pagina, come nel dettaglio di una moneta, e se sono più di una
+    l'etichetta dice di quali serie parlano ("Series 1–5: ECB", "Series 6: Vatican City State (CFN)"): Vaticano,
+    Lussemburgo e Monaco. San Marino ha due testi dalla stessa pagina: una voce sola (`seriesTextCredits`).
+  - **Scelta della serie, versione precedente (2026-12-26, dopo cinque mockup; tolta il 2026-12-28)**: al posto della riga di
     `FilterChip` ("Series 2 · 2022"), che con 6 serie scorreva fuori schermo. Scheda con "Series 4",
     il periodo sotto e a destra una pillola menta "4 of 6" con il simbolo a due punte (`UnfoldMore`);
     si tocca tutta, e per TalkBack è un solo pulsante ("Series 4, 2014 – 2016, 4 of 6, Choose
@@ -1720,8 +1775,8 @@ catalogo completo.
     richiesta senza mockup (componente invariato). Costo noto: sta a ~650 dp dal titolo, sotto
     la piega. È `NotesCard` di Commemorative tale e
     quale (4 righe + "Show more", giustificato, animazione a mano — nessun disegno nuovo,
-    per questo senza mockup), come ABOUT THIS COIN nel dettaglio taglio. **La fonte ("Series
-    text: European Commission") sta FUORI dalla card**, sempre visibile anche a card chiusa:
+    per questo senza mockup), come ABOUT THIS COIN nel dettaglio taglio. **La fonte
+    sta FUORI dalla card**, sempre visibile anche a card chiusa:
     l'attribuzione non deve dipendere da un tocco. La pagina è una `Column` con
     `verticalScroll`, non più una `LazyColumn`: `NotesCard` scorre la pagina per centrarsi in
     espansione e vuole uno `ScrollState`; i tagli sono al massimo 8, la lista lazy non

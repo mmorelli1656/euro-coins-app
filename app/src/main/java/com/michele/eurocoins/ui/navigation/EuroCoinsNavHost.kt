@@ -82,7 +82,7 @@ private const val ROUTE_DETAIL = "detail/{coinId}"
 private const val ROUTE_REGULAR_ISSUES = "regular-issues"
 // `owned` (facoltativo): si apre sulla scheda All già su "Owned" (da Statistics, "Your collection").
 private const val ROUTE_REGULAR_ISSUES_PATTERN = "regular-issues?owned={owned}"
-// `series` (facoltativo, 1-based): la schermata si apre già su quella serie.
+// `series` (facoltativo, 1-based): le monete di quella serie; senza, un paese con più serie mostra le schede tra cui scegliere.
 private const val ROUTE_REGULAR_ISSUE_COUNTRY = "regular-issues/{paese}?series={series}"
 private const val ROUTE_REGULAR_DENOMINATION = "regular-issues/{paese}/{ordine}/{taglio}"
 // Un taglio in tutti i paesi (elenco), non il dettaglio di un taglio di una serie.
@@ -425,30 +425,31 @@ fun EuroCoinsNavHost(
             route = ROUTE_REGULAR_ISSUE_COUNTRY,
             arguments = listOf(
                 navArgument(ARG_PAESE) { type = NavType.StringType },
-                navArgument(ARG_SERIES) { type = NavType.IntType; defaultValue = 1 },
+                navArgument(ARG_SERIES) { type = NavType.IntType; defaultValue = 0 },
             ),
         ) { backStackEntry ->
             val paese = backStackEntry.arguments?.getString(ARG_PAESE) ?: return@composable
-            val seriesNumber = backStackEntry.arguments?.getInt(ARG_SERIES) ?: 1
+            val seriesNumber = backStackEntry.arguments?.getInt(ARG_SERIES)?.takeIf { it > 0 }
             val viewModel: RegularIssueCountryViewModel = viewModel(
-                key = "regular-issue-country-$paese-$seriesNumber",
+                key = "regular-issue-country-$paese",
                 factory = viewModelFactory {
-                    initializer { RegularIssueCountryViewModel(regularIssueRepository, paese, startIndex = seriesNumber - 1) }
+                    initializer { RegularIssueCountryViewModel(regularIssueRepository, paese) }
                 },
             )
             RegularIssueCountryScreen(
                 viewModel = viewModel,
-                onDenominationClick = { series, taglio ->
+                seriesNumber = seriesNumber,
+                onSeriesClick = { number -> navController.navigate("regular-issues/${Uri.encode(paese)}?$ARG_SERIES=$number") },
+                onDenominationClick = { shown, taglio ->
+                    val ordine = shown.series.ordineCronologico
                     // Gli 8 tagli della serie guardata, nell'ordine della schermata. Niente scorrimento al ritorno: la
                     // schermata del paese non è una lista lazy e mantiene da sola la posizione.
                     regularPagerSession.open(
-                        pages = viewModel.uiState.value.denominations.map {
-                            RegularPageKey(paese, series.ordineCronologico, it.image.taglio)
-                        },
+                        pages = shown.denominations.map { RegularPageKey(paese, ordine, it.image.taglio) },
                         onShown = {},
                     )
                     navController.navigate(
-                        "regular-issues/${Uri.encode(paese)}/${series.ordineCronologico}/${Uri.encode(taglio)}",
+                        "regular-issues/${Uri.encode(paese)}/$ordine/${Uri.encode(taglio)}",
                     )
                 },
                 onBack = back(backStackEntry),

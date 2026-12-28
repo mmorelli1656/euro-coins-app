@@ -36,4 +36,30 @@ class RingGeometryTest {
         assertTrue(shape.trackStartDeg > 0f)
         assertTrue(shape.trackStartDeg + shape.trackSweepDeg < 270f)
     }
+
+    @Test
+    fun `in Home e nei widget le onde restano 12`() {
+        assertEquals(12, ringShape(0.5f, 64f, 1f).waves)
+        assertEquals(12, ringShape(0.5f, 300f, 300f / 64f).waves)
+    }
+
+    @Test
+    fun `attorno alle monete ci sono 16 onde e il tratto finisce a un'onda intera`() {
+        for (diameter in listOf(100f, 135f, 163f)) for (owned in 1..7) {
+            val shape = ringShape(owned / 8f, diameter, 0.8f, wave = CoinWave)
+            assertEquals(16, shape.waves)
+            var last = 0f
+            shape.forEachWavePoint(0f, 0f, wavePhase = 0f) { x, y, _ -> last = hypot(x, y) }
+            assertEquals(shape.radius, last, 0.01f)
+        }
+    }
+
+    @Test
+    fun `anche agitata l'onda delle monete resta nel riquadro e non tocca la foto`() {
+        val shape = ringShape(0.5f, 106f, 0.7f, agitation = 1f, wave = CoinWave)
+        val halfStroke = RING_STROKE_DP * 0.7f / 2f
+        assertTrue(shape.radius + shape.amplitude + halfStroke <= 53f + 0.001f)
+        // La moneta è l'80% dell'anello (SeriesShowcase).
+        assertTrue(shape.radius - shape.amplitude - halfStroke > 53f * 0.8f)
+    }
 }

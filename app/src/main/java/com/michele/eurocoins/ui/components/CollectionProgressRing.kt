@@ -1,5 +1,7 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -17,9 +19,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -28,6 +34,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.SpanStyle
@@ -151,35 +158,71 @@ private fun WavyRing(
     val path = remember { Path() }
 
     Canvas(modifier = modifier) {
-        val stroke = Stroke(width = RING_STROKE_DP.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
-        val center = Offset(size.width / 2f, size.height / 2f)
         val fraction = if (progress.total == 0) 0f else (animation.shownOwned / progress.total).coerceIn(0f, 1f)
         val shape = ringShape(fraction, min(size.width, size.height), density, animation.agitation)
-        val radius = shape.radius
+        drawRing(shape, unit = density, wavePhase = 2f * PI.toFloat() * phase.value, path, color, trackColor)
+    }
+}
 
-        when (shape.kind) {
-            // 0%: solo la traccia, un cerchio intero.
-            RingKind.EMPTY -> drawCircle(color = trackColor, radius = radius, center = center, style = Stroke(width = stroke.width))
-            // 100%: cerchio pieno, liscio.
-            RingKind.FULL -> drawCircle(color = color, radius = radius, center = center, style = Stroke(width = stroke.width))
-            RingKind.PARTIAL -> {
-                if (shape.trackSweepDeg > 0f) {
-                    drawArc(
-                        color = trackColor,
-                        startAngle = shape.trackStartDeg,
-                        sweepAngle = shape.trackSweepDeg,
-                        useCenter = false,
-                        topLeft = Offset(center.x - radius, center.y - radius),
-                        size = Size(radius * 2f, radius * 2f),
-                        style = stroke,
-                    )
-                }
-                path.reset()
-                shape.forEachWavePoint(center.x, center.y, wavePhase = 2f * PI.toFloat() * phase.value) { x, y, first ->
-                    if (first) path.moveTo(x, y) else path.lineTo(x, y)
-                }
-                drawPath(path = path, color = color, style = stroke)
+/**
+ * L'anello ondulato attorno a una moneta (vetrina delle serie), senza percentuale. Quando la pagina si apre sale da zero al
+ * suo valore, con l'onda che scorre, e poi **si ferma**: più anelli sempre in movimento porterebbero l'occhio via dalle foto.
+ * Tornando da una serie si muove solo la differenza, se c'è. [weight] assottiglia tratto e onda attorno alle monete più piccole.
+ */
+@Composable
+internal fun CoinProgressRing(progress: Progress, color: Color, trackColor: Color, weight: Float, modifier: Modifier = Modifier) {
+    // Il valore già mostrato: resta con la pagina anche mentre si guarda una serie. 0 = pagina appena aperta.
+    var shown by rememberSaveable { mutableIntStateOf(0) }
+    val from = remember(progress.owned) { shown }
+    // Da 0 a 1 durante il riempimento; 1 = fermo.
+    val fill = remember(progress.owned) { Animatable(if (from == progress.owned) 1f else 0f) }
+    LaunchedEffect(fill) {
+        shown = progress.owned
+        fill.animateTo(1f, tween(if (from == 0) COIN_RING_OPEN_MS else COIN_RING_UPDATE_MS, COIN_RING_DELAY_MS, FastOutSlowInEasing))
+    }
+    val path = remember { Path() }
+    Canvas(modifier = modifier) {
+        val done = fill.value
+        val fraction = if (progress.total == 0) 0f else (from + (progress.owned - from) * done) / progress.total
+        val unit = density * weight
+        // Più agitata a metà del riempimento; la fase fa un giro intero, quindi l'onda si ferma dov'era partita.
+        val shape = ringShape(fraction, min(size.width, size.height), unit, agitation = 4f * done * (1f - done), wave = CoinWave)
+        drawRing(shape, unit, wavePhase = 2f * PI.toFloat() * done, path, color, trackColor)
+    }
+}
+
+/** Riempimento all'apertura della pagina e per una differenza; parte quando la dissolvenza tra le pagine è quasi finita. */
+private const val COIN_RING_OPEN_MS = 1600
+private const val COIN_RING_UPDATE_MS = 1000
+private const val COIN_RING_DELAY_MS = 200
+
+/** Disegna [shape] al centro. [unit] = pixel per un dp dell'anello, lo stesso passato a [ringShape]; [path] si riusa. */
+private fun DrawScope.drawRing(shape: RingShape, unit: Float, wavePhase: Float, path: Path, color: Color, trackColor: Color) {
+    val stroke = Stroke(width = RING_STROKE_DP * unit, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val center = Offset(size.width / 2f, size.height / 2f)
+    val radius = shape.radius
+    when (shape.kind) {
+        // 0%: solo la traccia, un cerchio intero.
+        RingKind.EMPTY -> drawCircle(color = trackColor, radius = radius, center = center, style = Stroke(width = stroke.width))
+        // 100%: cerchio pieno, liscio.
+        RingKind.FULL -> drawCircle(color = color, radius = radius, center = center, style = Stroke(width = stroke.width))
+        RingKind.PARTIAL -> {
+            if (shape.trackSweepDeg > 0f) {
+                drawArc(
+                    color = trackColor,
+                    startAngle = shape.trackStartDeg,
+                    sweepAngle = shape.trackSweepDeg,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = Size(radius * 2f, radius * 2f),
+                    style = stroke,
+                )
             }
+            path.reset()
+            shape.forEachWavePoint(center.x, center.y, wavePhase) { x, y, first ->
+                if (first) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            drawPath(path = path, color = color, style = stroke)
         }
     }
 }

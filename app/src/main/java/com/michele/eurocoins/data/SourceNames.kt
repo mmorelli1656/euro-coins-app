@@ -1,6 +1,7 @@
 package com.michele.eurocoins.data
 
 import com.michele.eurocoins.R
+import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
 import java.util.Locale
 
@@ -21,9 +22,60 @@ fun displaySourceName(fonte: String): String = when (fonte.lowercase(Locale.ENGL
     else -> fonte.uppercase(Locale.ENGLISH)
 }
 
-/** Fonte del testo introduttivo della serie, mostrato nella schermata del paese: una traduzione viene dalla BCE o, se l'abbiamo fatta noi, ha la fonte dell'originale. */
-fun RegularIssueSeries.displayTextSource(): String =
-    displaySourceName(CoinTexts.of(this)?.source?.takeIf { it == "ecb" } ?: fonteDati)
+/**
+ * Fonte del testo introduttivo della serie, mostrato nella schermata del paese: in inglese quasi sempre la Commissione europea,
+ * tradotto quasi sempre la BCE, che ha le sue pagine in ogni lingua. Una traduzione fatta da noi ha la fonte dell'originale.
+ */
+private val RegularIssueSeries.textSource: String get() = CoinTexts.of(this)?.source?.takeIf { it == "ecb" } ?: fonteDati
+
+fun RegularIssueSeries.displayTextSource(): String = displaySourceName(textSource)
+
+/**
+ * La pagina da cui viene davvero il testo mostrato, null se non la conosciamo (mai un indirizzo indovinato). Verificate tutte il
+ * 2026-12-28: si aprono, parlano di quel paese e contengono il nostro testo. BCL, CFN e Monaco Tribune hanno solo l'inglese.
+ */
+fun RegularIssueSeries.textSourceUrl(): String? = when (textSource) {
+    "ecb" -> COUNTRY_PAGES[paese]?.let { "https://www.ecb.europa.eu/euro/coins/html/${it.ecb}.${Texts.language.value}.html" }
+    "ec_national_sides" -> COUNTRY_PAGES[paese]?.let {
+        "https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/euro-coins/national-sides-euro-coins/${it.ec}_en"
+    }
+    "vaticanstate_cfn" -> "https://www.cfn.va/en/numismatics/1170-euro-coin-set-bu-2026.html"
+    "bcl" -> "https://www.bcl.lu/en/Banknotes-and-Coins/billets_pieces/car_pieces/nouvelles-faces/index.html"
+    "monaco_tribune" -> "https://www.monaco-tribune.com/en/2025/10/new-coins-for-the-20th-anniversary-of-prince-albert-iis-reign/"
+    else -> null
+}
+
+/** Come si chiama la pagina di un paese sul sito della BCE ([ecb]) e della Commissione europea ([ec]). */
+private class CountryPage(val ecb: String, val ec: String)
+
+/** I codici BCE non sono sempre quelli ISO: Estonia "et", Slovenia "sl", Monaco "mo", Grecia "gr". */
+private val COUNTRY_PAGES = mapOf(
+    "Andorra" to CountryPage("ad", "andorra"),
+    "Austria" to CountryPage("at", "austria"),
+    "Belgio" to CountryPage("be", "belgium"),
+    "Bulgaria" to CountryPage("bg", "bulgaria"),
+    "Cipro" to CountryPage("cy", "cyprus"),
+    "Città del Vaticano" to CountryPage("va", "vatican-city"),
+    "Croazia" to CountryPage("hr", "croatia"),
+    "Estonia" to CountryPage("et", "estonia"),
+    "Finlandia" to CountryPage("fi", "finland"),
+    "Francia" to CountryPage("fr", "france"),
+    "Germania" to CountryPage("de", "germany"),
+    "Grecia" to CountryPage("gr", "greece"),
+    "Irlanda" to CountryPage("ie", "ireland"),
+    "Italia" to CountryPage("it", "italy"),
+    "Lettonia" to CountryPage("lv", "latvia"),
+    "Lituania" to CountryPage("lt", "lithuania"),
+    "Lussemburgo" to CountryPage("lu", "luxembourg"),
+    "Malta" to CountryPage("mt", "malta"),
+    "Monaco" to CountryPage("mo", "monaco"),
+    "Paesi Bassi" to CountryPage("nl", "netherlands"),
+    "Portogallo" to CountryPage("pt", "portugal"),
+    "San Marino" to CountryPage("sm", "san-marino"),
+    "Slovacchia" to CountryPage("sk", "slovakia"),
+    "Slovenia" to CountryPage("sl", "slovenia"),
+    "Spagna" to CountryPage("es", "spain"),
+)
 
 /** Una foto dal sito del CFN, l'ufficio numismatico vaticano: dove la BCE non ha ancora la sua (eccezione del 2026-12-26). */
 fun isCfnPhoto(url: String?): Boolean = url?.startsWith("https://www.cfn.va/") == true

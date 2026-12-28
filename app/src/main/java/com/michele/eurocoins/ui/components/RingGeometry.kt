@@ -14,12 +14,21 @@ import kotlin.math.sin
 internal const val RING_SIZE_DP = 64f
 internal const val RING_STROKE_DP = 4f
 
-/** Ampiezza dell'onda a riposo e al picco di velocità del riempimento (vedi `ProgressAnimation.agitation`). */
-internal const val RING_AMPLITUDE_REST_DP = 1.3f
-internal const val RING_AMPLITUDE_MAX_DP = 1.9f
+/**
+ * L'onda del tratto: ampiezza a riposo ([restDp]) e al picco di velocità del riempimento ([maxDp], vedi
+ * `ProgressAnimation.agitation`), e quante onde ci sono in un giro ([count]).
+ */
+internal class RingWave(val restDp: Float, val maxDp: Float, val count: Int)
 
-/** Lunghezza d'onda lungo la circonferenza: il numero di onde si arrotonda a un intero, così il giro si chiude. */
-private const val RING_WAVELENGTH_DP = 15f
+/** Home e widget. */
+internal val HomeWave = RingWave(restDp = 1.3f, maxDp = 1.9f, count = 12)
+
+/**
+ * Attorno alle monete della vetrina delle serie, dove l'anello è fino a due volte e mezzo quello della Home: con onde della
+ * stessa misura ce ne stavano 32 e sembrava troppo fitto (2026-12-28). Due onde per ognuna delle 8 monete, quindi il tratto
+ * finisce sempre a un'onda intera; 12 come in Home ricordava un tappo di bottiglia, 8 un cerchio storto.
+ */
+internal val CoinWave = RingWave(restDp = 2.4f, maxDp = 3.2f, count = 16)
 
 /** Spazio tra la fine del tratto fatto e l'inizio della traccia (oltre ai cappucci tondi). */
 private const val RING_GAP_DP = 4f
@@ -31,8 +40,8 @@ private const val RING_STEP_DP = 1.5f
 internal const val RING_START_DEG = -90f
 
 /** Raggio medio dell'anello in un quadrato di lato [diameter]; [unit] = pixel per un dp dell'anello da [RING_SIZE_DP]. */
-internal fun ringRadius(diameter: Float, unit: Float): Float =
-    diameter / 2f - RING_STROKE_DP * unit / 2f - RING_AMPLITUDE_MAX_DP * unit
+internal fun ringRadius(diameter: Float, unit: Float, wave: RingWave = HomeWave): Float =
+    diameter / 2f - RING_STROKE_DP * unit / 2f - wave.maxDp * unit
 
 /**
  * Cosa disegnare per una frazione [fraction] di monete possedute. [EMPTY]: solo la traccia, un cerchio intero.
@@ -69,8 +78,8 @@ internal class RingShape(
  * La forma dell'anello in un quadrato di lato [diameter]. L'ampiezza si spegne vicino a 0% e a 100% (come
  * nell'indicatore di Material). [agitation] (0..1) la porta verso il massimo mentre il valore sale.
  */
-internal fun ringShape(fraction: Float, diameter: Float, unit: Float, agitation: Float = 0f): RingShape {
-    val radius = ringRadius(diameter, unit)
+internal fun ringShape(fraction: Float, diameter: Float, unit: Float, agitation: Float = 0f, wave: RingWave = HomeWave): RingShape {
+    val radius = ringRadius(diameter, unit, wave)
     if (fraction <= 0.0005f) return RingShape(RingKind.EMPTY, radius)
     if (fraction >= 1f - 0.0005f) return RingShape(RingKind.FULL, radius)
 
@@ -81,8 +90,8 @@ internal fun ringShape(fraction: Float, diameter: Float, unit: Float, agitation:
     val trackSweepRad = 2f * PI.toFloat() - sweepRad - 2f * gapRad
 
     // Ampiezza: riposo → massimo con l'agitazione del riempimento, spenta vicino agli estremi.
-    val restPx = RING_AMPLITUDE_REST_DP * unit
-    val maxPx = RING_AMPLITUDE_MAX_DP * unit
+    val restPx = wave.restDp * unit
+    val maxPx = wave.maxDp * unit
     val edgeFade = min(1f, fraction / 0.1f) * min(1f, (1f - fraction) / 0.05f)
     return RingShape(
         kind = RingKind.PARTIAL,
@@ -91,7 +100,7 @@ internal fun ringShape(fraction: Float, diameter: Float, unit: Float, agitation:
         trackSweepDeg = if (trackSweepRad > 0f) Math.toDegrees(trackSweepRad.toDouble()).toFloat() else 0f,
         sweepRad = sweepRad,
         amplitude = (restPx + (maxPx - restPx) * agitation) * edgeFade,
-        waves = max(6, (2f * PI.toFloat() * radius / (RING_WAVELENGTH_DP * unit)).roundToInt()),
+        waves = wave.count,
         steps = max(8, (sweepRad * radius / (RING_STEP_DP * unit)).roundToInt()),
     )
 }
