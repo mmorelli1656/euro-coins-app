@@ -311,7 +311,7 @@ private fun CoinHero(coin: Coin, photoSize: Dp) {
     }
 }
 
-private val DetailCardShape = RoundedCornerShape(14.dp)
+internal val DetailCardShape = RoundedCornerShape(14.dp)
 
 /**
  * Superficie delle card del dettaglio: colore del tema, bordo da 1 dp, angoli 16 dp.
