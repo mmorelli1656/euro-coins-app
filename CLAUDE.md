@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (529 al 2026-12-27). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (534 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -91,6 +91,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Foto dall'emittente nazionale solo per il Vaticano** (dal CFN, 2026-12-26: 6 commemorative e la serie 6), solo la foto e mai
   la tiratura annunciata; se la BCE pubblica la sua, vince la BCE. La fonte della foto si ricava dall'indirizzo (`isCfnPhoto`),
   mai da `fonteDati`, che è nella chiave. Ritaglio proprio: `PaperPhotoFrame`. STORIA.md § Foto del Vaticano dal CFN.
+- **Foto del Lussemburgo 2026** (2026-12-28): otto monete in UNA foto BCL da 6 MB; ogni taglio ha l'indirizzo con il suo riquadro (`#xywh=`), il file
+  si scarica una volta e `cutCoins` le taglia tutte. L'asset ha ancora i vecchi disegni: li sostituisce `withUsableImages` in lettura. STORIA.md § Foto del Lussemburgo.
 - **Chiavi congelate**: se una moneta già pubblicata cambia fonte o titolo si aggiunge una riga a `FROZEN_COIN_KEYS`
   (`data/FrozenCoinKeys.kt`) e tiene la prima chiave: niente migrazioni, backup vecchi e nuovi compatibili. Mai togliere
   righe. `PublishedCoinKeysTest` controlla `published_coin_keys.txt`: le chiavi nuove si aggiungono lì a ogni .aab.
@@ -111,7 +113,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   (`photos`, `LargePhotoStore`: intera, senza ritagli né nitidezza, qualità 85, lato massimo 1080). L'originale si butta appena fatte
   (dal 2026-12-26): i ritagli si applicano leggendo la foto grande, che `DownloadQueue` serve al posto della rete.
   Cambiato il modo di preparare le miniature si alza `THUMBNAILS_VERSION` (si rifanno da sole, senza rete);
-  **`LARGE_PHOTOS_VERSION` solo se indispensabile: ogni telefono riscarica 159 MB**. Tutte le foto (909) si scaricano in anticipo ad
+  **`LARGE_PHOTOS_VERSION` solo se indispensabile: ogni telefono riscarica 159 MB**. Tutte le foto (914) si scaricano in anticipo ad
   app aperta, **solo con rete non a consumo e mai con i dati mobili** (`PhotoDownloader`; gli errori si contano per sito, fuori
   dalla BCE una foto alla volta). Stato del segnaposto: `painter.state.collectAsState()`, MAI `.value`.
 - **Testi italiani delle monete**: `assets/texts_it.json` (`CoinTexts`), dalle pagine italiane della BCE; tradotti da noi solo

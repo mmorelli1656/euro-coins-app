@@ -35,8 +35,8 @@ class RegularIssueRepository(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /**
-     * Tutte le serie, senza i microstati quando l'utente li ha nascosti dalle Impostazioni, e senza le
-     * immagini che non vanno mostrate ([withUsableImages]): applicato in lettura e non al seeding perché
+     * Tutte le serie, senza i microstati quando l'utente li ha nascosti dalle Impostazioni, e con le
+     * foto del Lussemburgo 2026 al posto dei vecchi disegni ([withUsableImages]): applicato in lettura e non al seeding perché
      * l'asset non cambia, quindi non ripopolerebbe un database già seminato.
      */
     val series: SharedFlow<List<RegularIssueSeries>> = combine(dao.observeAll(), hideMicrostates, CoinTexts.ready) { all, hide, _ ->
@@ -66,9 +66,12 @@ class RegularIssueRepository(
      */
     val ownedCount: Flow<Int> = collectionItems.map { items -> items.map { it.seriesKey to it.taglio }.toSet().size }
 
-    /** Tutte le serie (anche i microstati nascosti) e la collezione letti ora, per l'export CSV: vedi `CoinRepository.exportSnapshot`. */
+    /**
+     * Tutte le serie (anche i microstati nascosti) e la collezione letti ora, per l'export CSV e per la pulizia delle
+     * foto (che cancella quelle non elencate qui: gli indirizzi devono essere quelli di [series]). Vedi `CoinRepository.exportSnapshot`.
+     */
     suspend fun exportSnapshot(): Pair<List<RegularIssueSeries>, List<RegularCollectionItem>> =
-        dao.observeAll().first() to collectionDao.getAll()
+        dao.observeAll().first().map { it.withUsableImages() } to collectionDao.getAll()
 
     /** Le note lette ora dal database, per l'export CSV. */
     suspend fun exportNotes(): List<RegularCollectionNote> = collectionDao.getAllNotes()

@@ -20,6 +20,7 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.size.Precision
 import coil3.toBitmap
+import coil3.toUri
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -33,11 +34,12 @@ import kotlinx.coroutines.flow.update
 import okio.FileSystem
 import okio.Path.Companion.toOkioPath
 import java.io.File
+import java.io.IOException
 
 /** Quante foto scaricare insieme dallo stesso sito. Con 10 non si guadagna niente (provato sul telefono il 2026-12-26). */
 private const val PARALLEL_DOWNLOADS = 5
 
-/** Dai siti che non sono la BCE (BCL, CFN: 12 foto in tutto) una alla volta: sono piccoli e non c'è fretta. */
+/** Dai siti che non sono la BCE (BCL, CFN: una decina di file in tutto) uno alla volta: sono siti piccoli e non c'è fretta. */
 private const val PARALLEL_DOWNLOADS_ELSEWHERE = 1
 
 /** Segna le richieste di [PhotoDownloader]: nessuno le sta aspettando, le altre passano davanti. */
@@ -89,7 +91,7 @@ class CoinPhotos(private val context: Context) {
         .build()
 
     /** L'originale di [url] è ancora nella cache di Coil. */
-    fun hasOriginal(url: String): Boolean = imageLoader.diskCache.holds(url)
+    fun hasOriginal(url: String): Boolean = imageLoader.diskCache.holds(fileUrlOf(url))
 
     /**
      * Fa la foto grande dall'originale già scaricato e poi lo toglie. Mai dalla rete. Falso se non è riuscita: se il disco non
@@ -105,7 +107,8 @@ class CoinPhotos(private val context: Context) {
                 .inBackground(true)
                 .build()
             when (val original = imageLoader.execute(request)) {
-                is SuccessResult -> if (!large.write(url, original.image.toBitmap())) return false
+                // Una moneta tagliata da una foto di gruppo ([cutCoins]) a questo punto è già salvata.
+                is SuccessResult -> if (large.find(url) == null && !large.write(url, original.image.toBitmap())) return false
                 is ErrorResult -> {
                     imageLoader.diskCache?.remove(url)
                     return false
@@ -145,7 +148,8 @@ class CoinPhotos(private val context: Context) {
  *   anche la connessione, e rifarla costa più della foto. Lo scaricamento in anticipo invece si interrompe sempre: un
  *   passaggio ai dati mobili non deve lasciargli finire niente.
  *
- * Una foto già salvata in [large] non arriva mai alla rete, e nemmeno alla cache di Coil.
+ * Una foto già salvata in [large] non arriva mai alla rete, e nemmeno alla cache di Coil. Le monete che stanno in una sola foto
+ * di gruppo ([boxOf]) aspettano tutte lo stesso file: la prima lo scarica e le taglia tutte, le altre trovano la loro pronta.
  */
 private class DownloadQueue(private val network: Fetcher.Factory<Uri>, private val large: LargePhotoStore) : Fetcher.Factory<Uri> {
     private val locks = KeyedLocks()
@@ -153,24 +157,40 @@ private class DownloadQueue(private val network: Fetcher.Factory<Uri>, private v
     private val otherSlots = Semaphore(PARALLEL_DOWNLOADS_ELSEWHERE)
 
     override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? {
-        val fetcher = network.create(data, options, imageLoader) ?: return null
         val url = data.toString()
+        val inGroup = boxOf(url) != null
+        val fileUrl = if (inGroup) fileUrlOf(url) else url
+        val fetcher = network.create(if (inGroup) fileUrl.toUri() else data, options, imageLoader) ?: return null
         val background = options.extras[BackgroundPhoto] == true
         val slots = if (siteOf(url) == ECB_SITE) ecbSlots else otherSlots
         return Fetcher {
             large.find(url)?.let { return@Fetcher it.asFetchResult() }
             // Già sul telefono: niente fila, nemmeno dietro a chi legge la stessa foto (all'avvio la Home perdeva 30 ms).
-            if (imageLoader.diskCache.holds(url)) return@Fetcher fetcher.fetch()
-            locks.withLock(url) {
-                val saved = large.find(url)
-                when {
-                    saved != null -> saved.asFetchResult()
-                    imageLoader.diskCache.holds(url) -> fetcher.fetch()
+            if (!inGroup && imageLoader.diskCache.holds(url)) return@Fetcher fetcher.fetch()
+            locks.withLock(fileUrl) {
+                large.find(url)?.let { return@withLock it.asFetchResult() }
+                val file = when {
+                    imageLoader.diskCache.holds(fileUrl) -> fetcher.fetch()
                     background -> slots.withPermit { fetcher.fetch() }
                     else -> slots.withPermit { fetchToTheEnd(fetcher) }
                 }
+                if (inGroup) cutFrom(file, url, fileUrl, imageLoader.diskCache) else file
             }
         }
+    }
+
+    /** Salvate le monete, la foto di gruppo si butta; resta solo se il disco non scrive, o se non è più quella di prima. */
+    private fun cutFrom(downloaded: FetchResult?, url: String, fileUrl: String, cache: DiskCache?): FetchResult {
+        val source = (downloaded as? SourceFetchResult)?.source ?: throw IOException("Foto di gruppo non scaricata")
+        val coins = coinsInSameFile(url)
+        try {
+            source.use { cutCoins(it.file().toFile(), coins, large) }
+        } catch (e: IOException) {
+            cache?.remove(fileUrl) // rovinata: la prossima volta si riscarica
+            throw e
+        }
+        if (coins.all { large.find(it) != null }) cache?.remove(fileUrl)
+        return large.find(url)?.asFetchResult() ?: throw IOException("Moneta non salvata")
     }
 
     private fun File.asFetchResult() = SourceFetchResult(ImageSource(toOkioPath(), FileSystem.SYSTEM), "image/webp", DataSource.DISK)
