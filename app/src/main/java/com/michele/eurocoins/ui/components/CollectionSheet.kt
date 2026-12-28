@@ -346,7 +346,7 @@ fun CollectionSheet(
  * Con più monete ([needsPage]) prezzo e data lasciano il posto al totale e a una freccia: la spunta resta sulla casella e il
  * resto della card apre la pagina delle monete.
  *
- * Riga a altezza fissa ([CardHeight]; sugli schermi più piccoli la finitura spuntata ha una seconda riga): cambia solo il colore di fondo (lilla
+ * Riga a altezza fissa ([rememberFinishCardHeight]; sugli schermi più piccoli la finitura spuntata ha una seconda riga): cambia solo il colore di fondo (lilla
  * se spuntata) e l'attivazione del campo prezzo, mai le dimensioni. L'intera
  * card è `toggleable` DOPO il `clip`, così un unico ripple segue gli angoli da
  * 16 dp; il campo prezzo, quando è attivo, gestisce i propri tocchi (focus e
@@ -388,6 +388,7 @@ private fun SizedFinishCard(
     val noFinish = quality == CoinQuality.NO_FINISH
     val many = checked && !noFinish && coins.needsPage
     val date = coins.first().date
+    val cardHeight = rememberFinishCardHeight()
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     // Quanto spazio serve al nome più lungo ("Standard"), uguale per tutte le finiture così le card restano pari.
@@ -497,7 +498,7 @@ private fun SizedFinishCard(
     }
     val card = Modifier
         .fillMaxWidth()
-        .then(if (stacked) Modifier.heightIn(min = CardHeight) else Modifier.height(CardHeight))
+        .then(if (stacked) Modifier.heightIn(min = cardHeight) else Modifier.height(cardHeight))
         .clip(shape)
         .background(colors.surface)
         .border(2.5.dp, borderColor, shape)
@@ -509,7 +510,7 @@ private fun SizedFinishCard(
     val gap = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp)
     if (stacked) {
         Column(modifier = card) {
-            nameAndNote(Modifier.fillMaxWidth().height(CardHeight - 16.dp))
+            nameAndNote(Modifier.fillMaxWidth().height(cardHeight - 16.dp))
             if (checked) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap, content = controls)
             }
@@ -544,6 +545,16 @@ private fun nameRoom(card: Dp, isPro: Boolean, snug: Boolean, price: Dp): Dp {
     val margins = (if (snug) 10.dp else 12.dp) * 2 + if (isPro) 0.dp else 4.dp
     val checkbox = 24.dp + 8.dp
     return card - margins - checkbox - FinishControlSize * circles - price - gap * (circles + 1)
+}
+
+/**
+ * Altezza di ogni card, uguale per tutte: [CardHeight], o quanto serve alle due righe di testo se i caratteri di sistema sono
+ * grandi (a 1.3 il sottotitolo usciva tagliato a metà, a 2.0 spariva).
+ */
+@Composable
+private fun rememberFinishCardHeight(): Dp {
+    val typography = MaterialTheme.typography
+    return with(LocalDensity.current) { maxOf(CardHeight, typography.bodyLarge.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() + 20.dp) }
 }
 
 @Composable

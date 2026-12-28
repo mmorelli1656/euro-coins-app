@@ -5,14 +5,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -28,8 +22,8 @@ import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.SpentTarget
 import com.michele.eurocoins.data.goalRows
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.LocalProAccess
-import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
  * Statistics (Pro): la propria collezione in numeri, a un tocco dalla Home. Fino al 2026-12-26 era la terza scheda di
@@ -75,13 +69,7 @@ fun StatisticsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(str(R.string.pro_statistics)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
-                },
-            )
+            AppTopBar(str(R.string.pro_statistics), onBack = onBack)
         },
     ) { padding ->
         if (pro.isPro) {

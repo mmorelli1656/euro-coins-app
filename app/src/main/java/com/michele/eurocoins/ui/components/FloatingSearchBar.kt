@@ -262,6 +262,8 @@ fun FloatingSearchBar(
                         modifier = Modifier
                             .fillMaxWidth()
                             .focusRequester(focusRequester)
+                            // Il testo grigio sta fuori dal campo: vuoto, TalkBack diceva solo "casella di modifica".
+                            .semantics { if (field.text.isEmpty()) contentDescription = placeholder }
                             .onFocusChanged { if (it.isFocused) barState.show() },
                     )
                 }

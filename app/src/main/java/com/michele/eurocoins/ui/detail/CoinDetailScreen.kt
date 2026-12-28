@@ -1,13 +1,16 @@
 package com.michele.eurocoins.ui.detail
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.rememberTextMeasurer
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.inCardOrder
 import com.michele.eurocoins.data.quickTapFor
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.ExpandArrow
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.displayNotes
@@ -48,7 +51,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
@@ -56,7 +58,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
@@ -65,8 +66,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
-import androidx.compose.material3.TopAppBar
-import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -167,14 +166,9 @@ fun CoinDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(currentCoin?.let { "${it.displayCountry()} · ${it.anno}" } ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = currentCoin?.let { "${it.displayCountry()} · ${it.anno}" } ?: "",
+                onBack = onBack,
                 actions = {
                     if (coinIds.size > 1) PagePositionPill("${pageIn(coinIds, pagerState.currentPage) + 1} / ${coinIds.size}")
                 },
@@ -355,7 +349,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontFamily = FontFamily.Default),
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
+        modifier = modifier.semantics { heading() },
     )
 }
 
@@ -750,11 +744,11 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
             )
             Button(
                 onClick = if (simpleMode) onQuickToggle else onEdit,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(str(R.string.add_to_collection))
+                Text(str(R.string.add_to_collection), textAlign = TextAlign.Center)
             }
         }
         return

@@ -5,6 +5,7 @@ import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.EmptyState
 import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
@@ -28,14 +29,8 @@ import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,7 +48,6 @@ import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
-import com.michele.eurocoins.ui.theme.appBarColors
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -83,15 +77,7 @@ fun RegularDenominationListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(taglio) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(taglio, onBack = onBack)
         },
     ) { padding ->
         val barState = rememberFloatingBarState()

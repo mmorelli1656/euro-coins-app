@@ -95,7 +95,7 @@ internal fun RegularCoinRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        CollectionControl(owned = owned, onClick = onEditCollection)
+        CollectionControl(owned = owned, coinName = "$title, $status", onClick = onEditCollection)
     }
 }
 

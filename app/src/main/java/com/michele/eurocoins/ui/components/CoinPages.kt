@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
@@ -312,12 +312,12 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (withDate) 58.dp else 44.dp)
+            .heightIn(min = if (withDate) 58.dp else 44.dp)
             .clip(shape)
             .background(colors.surface)
             .border(2.dp, if (dark) PriceFieldDark else PriceFieldLight, shape)
             .clickable(enabled = hasList, role = Role.Button, onClickLabel = str(R.string.see_the_coins)) { open = true }
-            .padding(start = 18.dp, end = if (hasList) 10.dp else 18.dp),
+            .padding(start = 18.dp, end = if (hasList) 10.dp else 18.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

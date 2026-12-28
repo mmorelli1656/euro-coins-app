@@ -2,6 +2,7 @@ package com.michele.eurocoins.ui.insights
 
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import com.michele.eurocoins.ui.components.ShrinkingText
@@ -102,7 +103,7 @@ internal fun CoinsTab() {
 /** Titolo di una card: 20 sp Bold nel colore del testo. */
 @Composable
 internal fun InsightsTitle(text: String) {
-    Text(text = text, style = sansTitleMedium().copy(fontSize = 20.sp, fontWeight = FontWeight.Bold))
+    Text(text = text, style = sansTitleMedium().copy(fontSize = 20.sp, fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
 }
 
 @Composable

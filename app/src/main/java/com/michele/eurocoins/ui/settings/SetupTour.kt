@@ -1,8 +1,6 @@
 package com.michele.eurocoins.ui.settings
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +30,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
@@ -81,6 +80,7 @@ internal fun headerSpotFor(spot: TourSpot): TourSpot = if (spot == TourSpot.LIT)
  * esce dal percorso per sbaglio aprendo un'altra riga). La struttura non cambia tra i tre stati: il contenuto non
  * perde il proprio stato quando si passa da un passo all'altro. L'assorbimento è un `clickable` e non un
  * `pointerInput` che consuma il tocco: quest'ultimo impedirebbe di far scorrere la pagina partendo da lì.
+ * Per TalkBack una zona attenuata non c'è: era un riquadro senza nome sopra righe che non rispondono.
  */
 @Composable
 internal fun TourSpotBox(spot: TourSpot, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -90,6 +90,7 @@ internal fun TourSpotBox(spot: TourSpot, modifier: Modifier = Modifier, content:
     Box(
         modifier = modifier
             .alpha(dimAlpha)
+            .then(if (spot == TourSpot.DIM) Modifier.clearAndSetSemantics {} else Modifier)
             .drawBehind {
                 if (frame <= 0f) return@drawBehind
                 val grow = 4.dp.toPx()

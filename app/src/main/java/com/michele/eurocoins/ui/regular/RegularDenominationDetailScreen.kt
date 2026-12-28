@@ -10,6 +10,7 @@ import com.michele.eurocoins.data.quickTapForRegular
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.NoteLine
 import com.michele.eurocoins.ui.components.CollectionEntryRow
@@ -52,19 +53,16 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -158,7 +156,6 @@ import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.appBarColors
 import java.text.NumberFormat
 
 /**
@@ -217,19 +214,10 @@ fun RegularDenominationDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = {
-                    Text(
-                        currentState.series?.let { str(R.string.country_series, currentState.countryName, currentState.seriesNumber) }
-                            ?: currentState.countryName,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = currentState.series?.let { str(R.string.country_series, currentState.countryName, currentState.seriesNumber) }
+                    ?: currentState.countryName,
+                onBack = onBack,
                 actions = {
                     if (pages.size > 1) PagePositionPill("${pageIn(pages, pagerState.currentPage) + 1} / ${pages.size}")
                 },
@@ -838,11 +826,11 @@ private fun RegularCollectionCard(
             )
             Button(
                 onClick = { if (simpleMode) onQuickToggle() else onEdit(null) },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(str(R.string.add_to_collection))
+                Text(str(R.string.add_to_collection), textAlign = TextAlign.Center)
             }
         }
         return

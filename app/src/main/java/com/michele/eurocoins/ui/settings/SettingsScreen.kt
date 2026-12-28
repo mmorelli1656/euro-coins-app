@@ -3,6 +3,7 @@ package com.michele.eurocoins.ui.settings
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.ui.text.style.TextAlign
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.OpensOutside
 import com.michele.eurocoins.ui.components.openWebPage
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -42,20 +43,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -103,7 +101,6 @@ import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.text.AppLanguage
 import com.michele.eurocoins.ui.theme.ThemeMode
-import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
  * Impostazioni: un'unica schermata per account e backup, catalogo, aspetto e reset. Raggiunta
@@ -162,13 +159,7 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(str(R.string.settings)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
-                },
-            )
+            AppTopBar(str(R.string.settings), onBack = onBack)
         },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize().padding(padding)) {

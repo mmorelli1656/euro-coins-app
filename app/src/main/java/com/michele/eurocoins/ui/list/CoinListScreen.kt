@@ -2,6 +2,7 @@ package com.michele.eurocoins.ui.list
 
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.DuplicateBadge
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.ui.components.ListCount
@@ -32,19 +33,15 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Public
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 
-import androidx.compose.material3.TopAppBar
-import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -102,15 +99,7 @@ fun CoinListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(state.title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(state.title, onBack = onBack)
         },
     ) { padding ->
         val barState = rememberFloatingBarState()
@@ -334,7 +323,7 @@ private fun CoinRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        CollectionControl(owned = owned, onClick = onEditCollection)
+        CollectionControl(owned = owned, coinName = "${coin.displayCountry()} ${coin.anno}, ${coin.displayTema()}", onClick = onEditCollection)
     }
 }
 
