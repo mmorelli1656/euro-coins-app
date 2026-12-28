@@ -1,13 +1,10 @@
 package com.michele.eurocoins.data
 
 import com.michele.eurocoins.text.WithTexts
-import com.michele.eurocoins.ui.regular.matchesDenomination
 import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RegularDenominationRowsTest : WithTexts() {
@@ -55,16 +52,5 @@ class RegularDenominationRowsTest : WithTexts() {
         assertEquals(Progress(1, 41), perDenomination["2 euro"])
         assertEquals(Progress(0, 41), perDenomination["5 cent"])
         assertEquals(all.regularProgress(collection).owned, perDenomination.values.sumOf { it.owned })
-    }
-
-    @Test
-    fun denominationSearchIgnoresCaseAndSpaces() {
-        assertTrue(matchesDenomination("2 euro", "euro"))
-        assertTrue(matchesDenomination("2 euro", "2 EURO"))
-        assertTrue(matchesDenomination("2 euro", "2euro"))
-        assertTrue(matchesDenomination("50 cent", "cent"))
-        assertTrue(matchesDenomination("50 cent", "  "))
-        assertFalse(matchesDenomination("50 cent", "euro"))
-        assertFalse(matchesDenomination("1 euro", "2"))
     }
 }

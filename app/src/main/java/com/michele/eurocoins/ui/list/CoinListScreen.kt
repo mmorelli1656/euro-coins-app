@@ -120,7 +120,7 @@ fun CoinListScreen(
             CoinListSearchBar(
                 viewModel = viewModel,
                 placeholder = when (filter) {
-                    CoinFilter.All -> str(R.string.search_theme_country_year)
+                    CoinFilter.All -> str(R.string.find_a_coin)
                     is CoinFilter.Year -> str(R.string.search_theme_country)
                     is CoinFilter.Country -> str(R.string.search_theme_year)
                 },
@@ -144,8 +144,12 @@ fun CoinListContent(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     headerNote: String? = null,
-    /** Cambia = la lista riparte dall'inizio (es. "Search all coins" verso una scheda All già scorsa). */
+    /** Cambia = la lista riparte dall'inizio (una lettera in più nella ricerca del catalogo). */
     scrollResetKey: Any = Unit,
+    /** Tra il conteggio e le monete: le pagine nominate dalla ricerca. */
+    aboveCoins: @Composable () -> Unit = {},
+    /** Dopo l'ultima moneta, o sotto il messaggio se non ce n'è: l'altro catalogo. */
+    belowCoins: @Composable () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsState()
     val quickAdd = LocalQuickAdd.current
@@ -183,7 +187,7 @@ fun CoinListContent(
         )
     }
 
-    val filtering = state.query.isNotBlank() || state.options.isActive
+    val removeFilter = { viewModel.onOptionsChange(state.options.withoutFilter()) }
     // Stato nuovo a ogni cambio d'ordinamento: con le chiavi stabili la lista
     // altrimenti "segue" la moneta ancorata nella nuova sequenza e salta.
     val listState = key(state.options.orderKey, scrollResetKey) { rememberLazyListState() }
@@ -212,7 +216,8 @@ fun CoinListContent(
     ) {
         item {
             Column {
-                ListCount(state.coins.size, filtering)
+                ListCount(state.coins.size, searching = state.query.isNotBlank(), filter = state.options.activeFilter, onRemoveFilter = removeFilter)
+                aboveCoins()
                 headerNote?.let { InfoNote(it, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) }
             }
         }
@@ -221,9 +226,7 @@ fun CoinListContent(
             item {
                 EmptyState(
                     title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
-                    onClearFilters = if (state.options.ownership == OwnershipFilter.ALL) null else {
-                        { viewModel.onOptionsChange(state.options.copy(ownership = OwnershipFilter.ALL, qualities = emptySet())) }
-                    },
+                    onClearFilters = if (state.options.activeFilter == null) null else removeFilter,
                     hint = str(R.string.coins_hint),
                 )
             }
@@ -245,6 +248,7 @@ fun CoinListContent(
                 },
             )
         }
+        item(key = "below") { belowCoins() }
     }
 }
 

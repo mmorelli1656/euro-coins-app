@@ -1,6 +1,14 @@
 package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.data.YearOption
+import com.michele.eurocoins.data.searchShortcuts
+import com.michele.eurocoins.data.searchQuery
+import com.michele.eurocoins.data.matchesQuery
+import com.michele.eurocoins.data.CoinRepository
+import com.michele.eurocoins.data.Coin
+import com.michele.eurocoins.ui.browse.KEY_SEARCH
+import com.michele.eurocoins.ui.components.SearchExtras
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.michele.eurocoins.data.CoinQuality
@@ -14,7 +22,6 @@ import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.allDenominationRows
-import com.michele.eurocoins.data.countryMatches
 import com.michele.eurocoins.data.denominationProgress
 import com.michele.eurocoins.data.denominationRows
 import com.michele.eurocoins.data.displayCountry
@@ -50,28 +57,23 @@ data class RegularIssueCountryCardData(
 /** [taglio] è la chiave ("2 euro") usata per navigare e da mostrare; [progress] sulle righe di tutti i paesi. */
 data class DenominationCardData(val taglio: String, val progress: Progress)
 
-/** Query, ordine e filtro delle tre schede; ognuna ha i suoi, così cambiando scheda non si perdono. */
+/** Ordine e filtro delle tre schede; ognuna ha i suoi, così cambiando scheda non si perdono. */
 data class RegularGridPrefs(
     /** true = A → Z (default); false = Z → A. */
     val countriesAscending: Boolean = true,
     /** true = dal più grande (2 euro → 1 cent, default); false = dal più piccolo. */
     val denominationsLargestFirst: Boolean = true,
-    val countriesQuery: String = "",
-    val denominationsQuery: String = "",
     val countriesCompletion: CompletionFilter = CompletionFilter.ALL,
     val denominationsCompletion: CompletionFilter = CompletionFilter.ALL,
     val allOrder: RegularAllOrder = RegularAllOrder(),
-    val allQuery: String = "",
     val allOwnership: OwnershipFilter = OwnershipFilter.ALL,
     /** Vuoto = nessun vincolo; altrimenti la riga deve avere almeno un'annata in una di queste qualità. */
     val allQualities: Set<CoinQuality> = emptySet(),
 ) {
-    val countriesFilterActive: Boolean
-        get() = !countriesAscending || countriesCompletion != CompletionFilter.ALL
-    val denominationsFilterActive: Boolean
-        get() = !denominationsLargestFirst || denominationsCompletion != CompletionFilter.ALL
-    val allFilterActive: Boolean
-        get() = allOrder != RegularAllOrder() || allOwnership != OwnershipFilter.ALL || allQualities.isNotEmpty()
+    /** Le pillole dei filtri accesi. */
+    val countriesFilter: String? get() = countriesCompletion.activeLabel
+    val denominationsFilter: String? get() = denominationsCompletion.activeLabel
+    val allFilter: String? get() = allOwnership.activeLabel
 }
 
 data class RegularIssuesUiState(
@@ -81,8 +83,17 @@ data class RegularIssuesUiState(
     val loaded: Boolean = false,
     val countries: List<RegularIssueCountryCardData> = emptyList(),
     val denominations: List<DenominationCardData> = emptyList(),
-    /** Righe della scheda All dopo ricerca e filtro (una per serie e taglio). */
+    /** Righe della scheda All dopo il filtro (una per serie e taglio). */
     val all: List<DenominationRow> = emptyList(),
+    /** Tutti i paesi, in ordine di nome e senza filtro: per le scorciatoie della ricerca. */
+    val countryKeys: List<String> = emptyList(),
+)
+
+/** Le righe trovate dalla ricerca [query], con il filtro e l'ordine della scheda All. */
+data class RegularFoundState(
+    val query: String = "",
+    val rows: List<DenominationRow> = emptyList(),
+    val extras: SearchExtras = SearchExtras(),
 )
 
 /**
@@ -93,6 +104,12 @@ data class RegularIssuesUiState(
  */
 class RegularIssuesViewModel(
     private val repository: RegularIssueRepository,
+    /** Solo per contare cosa la ricerca troverebbe nell'altro catalogo. */
+    private val commemorative: CoinRepository,
+    /** La ricerca scritta sta qui: Android può chiudere l'app in sottofondo, e riaprendola si ritrovano i risultati. */
+    private val savedState: SavedStateHandle,
+    /** Aperto dalle Commemorative con una ricerca già scritta. */
+    startQuery: String = "",
     /** Scheda che si apre per prima, scelta in Impostazioni: letta una volta alla creazione, come in `BrowseViewModel`. */
     initialMode: RegularBrowseMode = RegularBrowseMode.COUNTRIES,
     /** Si apre sulla scheda All già su "Owned" (da Statistics, "Your collection": tocco su Regular Issues). */
@@ -113,6 +130,31 @@ class RegularIssuesViewModel(
         // Raggruppamenti e progressi su ~330 righe: fuori dal thread principale.
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initialState())
+
+    val query: StateFlow<String> = savedState.getStateFlow(KEY_SEARCH, startQuery)
+
+    fun onQueryChange(value: String) {
+        savedState[KEY_SEARCH] = value
+    }
+
+    val found: StateFlow<RegularFoundState> = combine(uiState, commemorative.coins, query, ::search)
+        .flowOn(Dispatchers.Default)
+        // Aperta con la ricerca già scritta: i risultati ci sono dal primo fotogramma, senza passare dalle schede.
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), commemorative.coinsNow?.let { search(uiState.value, it, query.value) } ?: RegularFoundState())
+
+    private fun search(state: RegularIssuesUiState, coins: List<Coin>, text: String): RegularFoundState {
+        if (text.isBlank() || !state.loaded) return RegularFoundState()
+        val wanted = searchQuery(text)
+        val elsewhere = searchQuery(text, withSeries = false)
+        return RegularFoundState(
+            query = text,
+            rows = state.all.filter { it.matchesAllQuery(wanted) },
+            extras = SearchExtras(
+                shortcuts = searchShortcuts(wanted, countries = state.countryKeys, tagli = REGULAR_DENOMINATIONS),
+                otherCount = coins.count { it.matchesQuery(elsewhere) },
+            ),
+        )
+    }
 
     private fun initialState(): RegularIssuesUiState {
         val series = repository.seriesNow
@@ -142,18 +184,15 @@ class RegularIssuesViewModel(
                 )
             }
             .filter { it.progress.matches(p.countriesCompletion) }
-            .filter { p.countriesQuery.isBlank() || countryMatches(it.paese, p.countriesQuery) }
             .let { list -> if (p.countriesAscending) list.sortedBy { it.name } else list.sortedByDescending { it.name } }
         val rows = denominationRows(series, collection)
         val denominations = REGULAR_DENOMINATIONS
             .map { DenominationCardData(it, rows[it].orEmpty().denominationProgress()) }
             .filter { it.progress.matches(p.denominationsCompletion) }
-            .filter { matchesDenomination(it.taglio, p.denominationsQuery) }
             .let { list -> if (p.denominationsLargestFirst) list.asReversed() else list }
         val all = allDenominationRows(rows, p.allOrder)
             .filter { p.allOwnership == OwnershipFilter.ALL || (p.allOwnership == OwnershipFilter.OWNED) == it.owned }
             .filter { it.ownsAnyQuality(p.allQualities) }
-            .filter { it.matchesAllQuery(p.allQuery) }
         return RegularIssuesUiState(
             mode = currentMode,
             prefs = p,
@@ -161,13 +200,9 @@ class RegularIssuesViewModel(
             countries = countries,
             denominations = denominations,
             all = all,
+            countryKeys = series.distinctBy { it.paese }.sortedBy { it.displayCountry() }.map { it.paese },
         )
     }
-
-    /** Query attuali delle due griglie, lette subito (uiState arriva con qualche fotogramma di ritardo). */
-    val countriesQueryNow: String get() = prefs.value.countriesQuery
-    val denominationsQueryNow: String get() = prefs.value.denominationsQuery
-    val allQueryNow: String get() = prefs.value.allQuery
 
     fun onModeChange(newMode: RegularBrowseMode) {
         mode.value = newMode
@@ -175,13 +210,11 @@ class RegularIssuesViewModel(
 
     fun setCountriesAscending(value: Boolean) = prefs.update { it.copy(countriesAscending = value) }
     fun setDenominationsLargestFirst(value: Boolean) = prefs.update { it.copy(denominationsLargestFirst = value) }
-    fun setCountriesQuery(value: String) = prefs.update { it.copy(countriesQuery = value) }
-    fun setDenominationsQuery(value: String) = prefs.update { it.copy(denominationsQuery = value) }
     fun setCountriesCompletion(value: CompletionFilter) = prefs.update { it.copy(countriesCompletion = value) }
     fun setDenominationsCompletion(value: CompletionFilter) = prefs.update { it.copy(denominationsCompletion = value) }
 
-    fun resetCountries() = prefs.update { it.copy(countriesAscending = true, countriesCompletion = CompletionFilter.ALL) }
-    fun resetDenominations() = prefs.update { it.copy(denominationsLargestFirst = true, denominationsCompletion = CompletionFilter.ALL) }
+    fun resetCountriesOrder() = setCountriesAscending(true)
+    fun resetDenominationsOrder() = setDenominationsLargestFirst(true)
 
     private val _scrollTo = MutableStateFlow<RegularPageKey?>(null)
 
@@ -196,7 +229,6 @@ class RegularIssuesViewModel(
         _scrollTo.value = null
     }
 
-    fun setAllQuery(value: String) = prefs.update { it.copy(allQuery = value) }
     fun setAllGroup(value: RegularAllGroup) = prefs.update { it.copy(allOrder = it.allOrder.copy(group = value)) }
     fun setAllCountryAscending(value: Boolean) = prefs.update { it.copy(allOrder = it.allOrder.copy(countryAscending = value)) }
     fun setAllLargestFirst(value: Boolean) = prefs.update { it.copy(allOrder = it.allOrder.copy(largestFirst = value)) }
@@ -208,9 +240,7 @@ class RegularIssuesViewModel(
     fun toggleAllQuality(value: CoinQuality) = prefs.update {
         it.copy(allQualities = if (value in it.allQualities) it.allQualities - value else it.allQualities + value)
     }
-    fun resetAll() = prefs.update {
-        it.copy(allOrder = RegularAllOrder(), allOwnership = OwnershipFilter.ALL, allQualities = emptySet())
-    }
+    fun resetAllOrder() = prefs.update { it.copy(allOrder = RegularAllOrder()) }
 
     /** Tocco con Quick add sulla casella di una riga di All: aggiunge la voce senza anno o la toglie. */
     fun onQuickToggle(row: DenominationRow) {
@@ -232,10 +262,4 @@ class RegularIssuesViewModel(
             repository.saveCollection(series.stableKey, row.denomination.image.taglio, series.paese, emptyList(), window = row.denomination, editableMints = null)
         }
     }
-}
-
-/** "euro", "2 euro", "2euro", "cent", "5 centesimi" trovano il taglio senza badare a maiuscole e spazi. */
-internal fun matchesDenomination(taglio: String, query: String): Boolean {
-    val q = query.trim().replace(" ", "").replace(Regex("centesim[io]", RegexOption.IGNORE_CASE), "cent")
-    return q.isEmpty() || taglio.replace(" ", "").contains(q, ignoreCase = true)
 }

@@ -227,8 +227,9 @@
     <string name="total">Total</string>
 
     <!-- FilterSheet -->
-    <string name="filter_and_sort">Filter &amp; sort</string>
     <string name="reset">Reset</string>
+    <string name="remove_filter">Remove filter</string>
+    <string name="find_a_coin">Find a coin…</string>
     <string name="reset_filters">Clear filters</string>
 
     <!-- FloatingSearchBar -->
@@ -462,14 +463,6 @@
     <string name="years">Years</string>
     <string name="countries">Countries</string>
     <string name="tab_all">All</string>
-    <string name="no_years_match">No years match “%1$s”</string>
-    <string name="no_countries_match">No countries match “%1$s”</string>
-    <string name="years_hint">Years can be filtered by number only.</string>
-    <string name="countries_hint">Countries can be filtered by name only.</string>
-    <string name="search_all_for">Search all coins for “%1$s”</string>
-    <string name="filter_by_year">Filter by year…</string>
-    <string name="filter_by_country">Filter by country…</string>
-    <string name="search_theme_country_year">Theme, country, year…</string>
     <string name="sort_by_year">Sort by year</string>
     <string name="oldest_first">Oldest first</string>
     <string name="newest_first">Newest first</string>
@@ -497,7 +490,6 @@
     <string name="sort_first_by">Sort first by</string>
     <string name="country_order">Country order</string>
     <string name="year_order">Year order</string>
-    <string name="filter_header">Filter</string>
     <string name="sort_by">Sort by</string>
     <string name="owned_quality">Owned finish</string>
 
@@ -537,11 +529,7 @@
     <string name="coins_hint">Search by theme, country or year.</string>
     <string name="change_filters_hint">Try changing the filters.</string>
     <string name="no_values_filter">No values match this filter</string>
-    <string name="no_values_match">No values match “%1$s”</string>
-    <string name="values_hint">Values can be filtered by name, like “2 euro” or “cent”.</string>
     <string name="all_hint">Search by country, value like “2 euro”, series or year.</string>
-    <string name="filter_by_value">Filter by value…</string>
-    <string name="search_country_value_series">Country, value, series…</string>
     <string name="sort_by_value">Sort by value</string>
     <string name="largest_first">Largest first</string>
     <string name="smallest_first">Smallest first</string>

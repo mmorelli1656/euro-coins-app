@@ -1,6 +1,8 @@
 package com.michele.eurocoins.ui.regular
 
 import androidx.annotation.StringRes
+import com.michele.eurocoins.data.matchesAllQuery
+import com.michele.eurocoins.data.searchQuery
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.YearOption
@@ -11,9 +13,7 @@ import com.michele.eurocoins.data.RegularCollectionEntry
 import com.michele.eurocoins.data.RegularCollectionItem
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.RegularIssueSeries
-import com.michele.eurocoins.data.countryMatches
 import com.michele.eurocoins.data.ownsAnyQuality
-import com.michele.eurocoins.data.seriesSearchNames
 import com.michele.eurocoins.data.denominationRows
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.text.str
@@ -35,6 +35,9 @@ enum class OwnershipFilter(@param:StringRes private val labelRes: Int) {
     ;
 
     val label: String get() = str(labelRes)
+
+    /** Il testo della pillola, `null` se non filtra niente. */
+    val activeLabel: String? get() = if (this == ALL) null else label
 }
 
 /** Cosa tenere dell'elenco di un taglio: possesso e, con "Owned", le finiture. Come nella scheda All ([RegularGridPrefs]). */
@@ -62,7 +65,7 @@ data class RegularDenominationListUiState(
     /** Tutte le righe del taglio, prima di ricerca e filtro. */
     val total: Int = 0,
 ) {
-    val filterActive: Boolean get() = ownership != OwnershipFilter.ALL
+    val filterActive: Boolean get() = ownership.activeLabel != null
 }
 
 /**
@@ -106,7 +109,7 @@ class RegularDenominationListViewModel(
         f: DenominationListFilter,
     ): RegularDenominationListUiState {
         val all = denominationRows(series, collection)[taglio].orEmpty()
-        val needle = q.trim()
+        val wanted = searchQuery(q)
         return RegularDenominationListUiState(
             loading = false,
             query = q,
@@ -115,7 +118,7 @@ class RegularDenominationListViewModel(
             total = all.size,
             rows = all
                 .filter { f.matches(it) }
-                .filter { needle.isEmpty() || it.matches(needle) },
+                .filter { it.matchesAllQuery(wanted, inTaglioList = true) },
         )
     }
 
@@ -160,8 +163,3 @@ class RegularDenominationListViewModel(
         }
     }
 }
-
-/** Paese ("france"), serie ("series 2", "2") o periodo ("2022") della riga. */
-private fun DenominationRow.matches(needle: String): Boolean =
-    countryMatches(paese, needle) ||
-        seriesSearchNames().any { it.contains(needle, ignoreCase = true) }
