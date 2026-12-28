@@ -3545,6 +3545,25 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   le foto BCE hanno sfondo bianco puro) su fondo grigio-verde, 12 dp tra l'una e
   l'altra; scartate le card grigio-verdi (`surfaceVariant`): il contrasto card/fondo
   scendeva. Il paese non c'è (è nell'header).
+  - **La collezione subito sotto la foto (2026-12-28, ramo `claude/coin-page-225d3a`; vale più di ciò che segue)**, uguale in
+    commemorative e ordinarie. "Aggiungi alla collezione", l'azione più importante, stava dopo tirature e dettagli, fuori dallo
+    schermo. Ordine nuovo: foto e titolo, collezione, tirature e dettagli, "Su questa moneta", fonti (`CollectionBlock.kt`).
+    **Moneta che manca**: solo il pulsante pieno, senza card, titolo né "Non ancora in collezione". **Moneta posseduta**: card
+    con bordo verde, "In collezione" e "Modifica" sulla prima riga (in Simple mode "Rimuovi"; con dettagli chiede conferma come
+    prima), poi anni, zecche, voci e nota; le voci sono separate da un filetto e non hanno più il loro riquadro (due bordi verdi
+    uno dentro l'altro). Segnata solo con il tocco, la card è alta come il pulsante e la pagina non si sposta. A TalkBack l'azione dice
+    "Modifica collezione" / "Rimuovi dalla collezione". Tolta la pillola "Posseduta" dalla foto (`HeroOwnedBadge`): copriva
+    l'angolo e lo stato ora è scritto subito sotto.
+    **Misura della foto** (`heroPhotoSize`, con test): intera, e si stringe solo di quanto serve per far vedere quella riga senza
+    scorrere, mai sotto 180 dp; se non bastano resta intera e si scorre. Conta solo schermo e titolo, mai la collezione né la foto che
+    arriva, quindi non cambia davanti agli occhi. La pagina aspetta anche le voci di collezione (`items` null finché non sono
+    lette), o "Aggiungi" lampeggerebbe su una moneta posseduta.
+    **Scartati** dal proprietario o nei mockup: pulsante nell'angolo della foto (copre la moneta), pulsante fisso in basso (toglie
+    spazio e resta fermo mentre la moneta cambia), tirature a righe con FDC e FS per intero e zecca e autore in riga ("Lascia le
+    sigle": quel pannello resta com'è). **Provato sul telefono** con la copia (debug): chiaro e scuro, italiano e inglese, titolo di 5
+    righe, zecche tedesche, tre anni, doppioni con nota, aggiunta dal pannello, Simple mode con e senza dettagli, caratteri 1.3 e 2.0,
+    schermo 360x640 dp (lì, con caratteri 1.3 e titolo lungo, la foto scende a circa 220 dp e le vicine restano intere). Non provati: TalkBack
+    acceso (solo l'albero di accessibilità), fluidità su una release, Grecia "2002 EFS", oltre 8 anni.
   - **Hero**: foto a tutta larghezza della card (padding 12 dp) e titolo sempre
     intero sotto (`titleMedium` Bold, centrato, 2-3 righe). Scartati: titolo con
     ellissi + espansione con freccia (complessità inutile) e titolo fuori dalla card.
