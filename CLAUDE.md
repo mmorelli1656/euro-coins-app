@@ -316,8 +316,6 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
   "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
   confermati, né l'aggiornamento da una versione con i vecchi disegni). Mancano per tutto la release R8 finale, TalkBack e le animazioni di sistema spente.
-- **Pronto, non ancora unito a `main`** (2026-12-28): ramo `claude/final-fixes-f5bed3`, ultimi ritocchi dopo la valutazione, ricerca nelle descrizioni e lista
-  delle mancanti (STORIA.md § Ultimi ritocchi prima della versione 6). Non provati: invio vero della lista, TalkBack.
 - **Copia "Euro Coins TEST"**: `applicationId` `com.michele.eurocoins.prova`, costruita nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato,
   con un commit "SOLO PROVA" da non unire mai): si aggiorna unendo lì `main`. Resta sul telefono fino alla versione 6, poi si toglie.
 - **Poi**: la prossima versione (manifest qui sopra, § Rilascio). Prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
@@ -327,8 +325,9 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 - **Obiettivo prima di pubblicare** (proprietario, 2026-12-28): almeno 8 per estetica e funzioni, estetica superiore alle altre app. Valutazione di quel giorno,
   da una chat che non sapeva cosa era cambiato: generale 8,3 (prima 7,4), estetica 9, **funzioni 7,5**, rispetto allo store 8,3. Tra le app per l'euro nessuna
   sembra batterla in estetica (le altre giudicate solo dalle immagini).
-- **Da provare per la versione 6**: TalkBack, widget, Grecia 2002 EFS, monete con più di 8 anni, ripristino vero, aggiornamento dalla versione 5 di Play.
-  La release con R8 si apre, scorre e cerca senza scatti (misurato il 2026-12-28).
+- **Da provare per la versione 6**: TalkBack, widget, Grecia 2002 EFS, monete con più di 8 anni, ripristino vero, aggiornamento dalla versione 5 di Play,
+  invio vero della lista delle mancanti, avviso "Uscire senza salvare?" nelle ordinarie (tocco fuori e trascinamento), riga con più monete senza prezzo nel
+  dettaglio. La release con R8 si apre, scorre e cerca senza scatti (misurato il 2026-12-28). Il codice per la 6 è tutto in `main`.
 - **Doppioni, numero compreso, solo nel Pro** (proprietario, 2026-12-28): l'app è senza pubblicità e vive del Pro. Non riproporre di renderli gratis.
 - **Rimandata dal proprietario (2026-12-28), non bocciata**: vista a foto degli elenchi (tre monete per riga). La nuova ricerca copre quasi tutto, e due
   aspetti per lo stesso elenco cambiavano lo stile dell'app. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono né
