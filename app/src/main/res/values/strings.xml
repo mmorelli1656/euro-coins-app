@@ -239,7 +239,10 @@
     <string name="mint_letter">Mint %1$s</string>
     <string name="mint_owned">owned</string>
     <string name="mint_not_owned">not owned</string>
-    <string name="mints_owned_of">%1$s of %2$s mints</string>
+    <plurals name="mints_owned_of">
+        <item quantity="one">%1$s of %2$s mints</item>
+        <item quantity="other">%1$s of %2$s mints</item>
+    </plurals>
 
     <!-- MintStrip -->
     <string name="no_mint">No mint</string>

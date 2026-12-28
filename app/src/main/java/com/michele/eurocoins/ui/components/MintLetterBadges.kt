@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.mintLetterCity
+import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 
 /**
@@ -64,7 +65,7 @@ fun MintLetterBadges(
             }
         }
         Text(
-            text = str(R.string.mints_owned_of, count, letters.size),
+            text = plural(R.plurals.mints_owned_of, count, count, letters.size),
             style = MaterialTheme.typography.bodySmall,
             color = colors.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp),

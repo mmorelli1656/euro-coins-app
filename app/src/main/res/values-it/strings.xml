@@ -239,7 +239,10 @@
     <string name="mint_letter">Zecca %1$s</string>
     <string name="mint_owned">posseduta</string>
     <string name="mint_not_owned">non posseduta</string>
-    <string name="mints_owned_of">%1$s zecche su %2$s</string>
+    <plurals name="mints_owned_of">
+        <item quantity="one">%1$s zecca su %2$s</item>
+        <item quantity="other">%1$s zecche su %2$s</item>
+    </plurals>
 
     <!-- MintStrip -->
     <string name="no_mint">Nessuna</string>
