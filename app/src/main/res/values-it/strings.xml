@@ -378,6 +378,8 @@
     <string name="home_regular_stats">**%1$s** monete · **%2$s** paesi · **%3$s** serie</string>
     <string name="commemorative">Commemorative</string>
     <string name="regular_issues">Emissioni ordinarie</string>
+    <string name="commemorative_explained">Monete da 2\u00A0euro con disegni speciali</string>
+    <string name="regular_issues_explained">Monete normali, da 1\u00A0cent a 2\u00A0euro</string>
     <!-- Dove lo spazio è poco: widget, selettore e righe di Statistiche. -->
     <string name="regular_issues_short">Ordinarie</string>
 
@@ -708,8 +710,6 @@
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colori</string>
-    <string name="skip">Salta</string>
-    <string name="next">Avanti</string>
     <string name="reset_question">Azzerare la collezione?</string>
     <string name="reset_text">La collezione verrà rimossa da questo telefono.</string>
     <string name="reset_removes">Verranno rimosse</string>
@@ -720,8 +720,8 @@
     <string name="debug_only">Solo per le prove</string>
     <string name="pro_source">Origine del Pro</string>
     <string name="pro_source_text">Play usa l’acquisto vero. Non c’è nella versione finale.</string>
-    <string name="replay_tour">Rivedi la guida iniziale</string>
-    <string name="replay_tour_text">Mostra di nuovo il benvenuto.</string>
+    <string name="replay_welcome">Rivedi il benvenuto</string>
+    <string name="replay_welcome_text">Mostra di nuovo il benvenuto.</string>
     <string name="see_included">Vedi cosa comprende</string>
     <string name="pro_more">Statistiche e altro</string>
     <string name="active">Attivo</string>
@@ -760,16 +760,17 @@
         <item quantity="other">Salvate %1$s voci.</item>
     </plurals>
 
-    <!-- SetupTour -->
-    <string name="tour_step">%1$s di %2$s</string>
-    <string name="welcome">Ti diamo il benvenuto</string>
-    <string name="welcome_text">Due impostazioni veloci e puoi iniziare la collezione.</string>
-    <string name="later">Più tardi</string>
-    <string name="set_up">Inizia</string>
-    <string name="tour_simple_on">Modalità semplice accesa: un tocco segna la moneta come posseduta.</string>
-    <string name="tour_simple_off">Modalità semplice spenta: il tocco apre finitura, anno, prezzo e data.</string>
-    <string name="tour_account">Accedi per salvare la collezione e ritrovarla su un telefono nuovo.</string>
-    <string name="tour_hint">Puoi cambiarla quando vuoi nelle Impostazioni.</string>
+    <!-- WelcomeSheet -->
+    <string name="welcome">Le tue monete in euro</string>
+    <string name="welcome_text">Segna quelle che hai e scopri quali ti mancano.</string>
+    <string name="welcome_question">Cosa vuoi segnare?</string>
+    <string name="welcome_simple">Solo le monete che ho</string>
+    <string name="welcome_simple_text">Basta un tocco</string>
+    <string name="welcome_details">Anche i dettagli</string>
+    <string name="welcome_details_text">Per esempio anno, prezzo e data</string>
+    <string name="welcome_note">Puoi cambiare nelle Impostazioni.</string>
+    <string name="welcome_start">Inizia</string>
+    <string name="welcome_restore">Hai già un backup? **Ripristina**</string>
 
     <!-- WidgetConfigActivity -->
 

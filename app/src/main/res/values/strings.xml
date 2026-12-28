@@ -378,6 +378,8 @@
     <string name="home_regular_stats">**%1$s** coins · **%2$s** countries · **%3$s** series</string>
     <string name="commemorative">Commemorative</string>
     <string name="regular_issues">Regular Issues</string>
+    <string name="commemorative_explained">2 euro coins with special designs</string>
+    <string name="regular_issues_explained">Everyday coins, 1\u00A0cent to 2\u00A0euro</string>
     <string name="regular_issues_short">Regular Issues</string>
 
     <!-- MintLetters -->
@@ -707,8 +709,6 @@
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colors</string>
-    <string name="skip">Skip</string>
-    <string name="next">Next</string>
     <string name="reset_question">Reset collection?</string>
     <string name="reset_text">This removes your collection from this phone.</string>
     <string name="reset_removes">This removes</string>
@@ -719,8 +719,8 @@
     <string name="debug_only">Debug only</string>
     <string name="pro_source">Pro source</string>
     <string name="pro_source_text">Play uses the real purchase. Not in release.</string>
-    <string name="replay_tour">Replay setup tour</string>
-    <string name="replay_tour_text">Shows the welcome sheet again.</string>
+    <string name="replay_welcome">Replay the welcome</string>
+    <string name="replay_welcome_text">Shows the welcome sheet again.</string>
     <string name="see_included">See what\'s included</string>
     <string name="pro_more">Statistics and more</string>
     <string name="active">Active</string>
@@ -759,16 +759,17 @@
         <item quantity="other">Saved %1$s entries.</item>
     </plurals>
 
-    <!-- SetupTour -->
-    <string name="tour_step">%1$s of %2$s</string>
-    <string name="welcome">Welcome to Euro Coins</string>
-    <string name="welcome_text">Two quick settings and you\'re ready to start your collection.</string>
-    <string name="later">Later</string>
-    <string name="set_up">Set up</string>
-    <string name="tour_simple_on">Simple mode is on: one tap marks a coin as owned.</string>
-    <string name="tour_simple_off">Simple mode is off: tapping a coin opens finish, year, price and date.</string>
-    <string name="tour_account">Sign in to back up your collection and restore it on a new phone.</string>
-    <string name="tour_hint">You can change this any time in Settings.</string>
+    <!-- WelcomeSheet -->
+    <string name="welcome">Your euro coins</string>
+    <string name="welcome_text">Mark the ones you have and see what\'s missing.</string>
+    <string name="welcome_question">What do you want to track?</string>
+    <string name="welcome_simple">Just the coins I have</string>
+    <string name="welcome_simple_text">One tap is enough</string>
+    <string name="welcome_details">Details too</string>
+    <string name="welcome_details_text">Such as year, price and date</string>
+    <string name="welcome_note">You can change this in Settings.</string>
+    <string name="welcome_start">Start</string>
+    <string name="welcome_restore">Already have a backup? **Restore**</string>
 
     <!-- WidgetConfigActivity -->
 

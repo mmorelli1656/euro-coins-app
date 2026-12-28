@@ -883,7 +883,44 @@ comparire né sparire monete; barre, filtri, Home, backup e Reset sono identici 
 - **Non fatto**: pulsante "Remove" o conferma per le voci semplici, feedback aptico (valutato e lasciato fuori), un
   modo di convertire le voci senza anno in un anno vero in blocco.
 
-### Primo avvio (2026-10-19, unito a `main` e pubblicato il 2026-10-22; non ancora in un .aab)
+### Primo avvio (2026-12-28, ramo `claude/first-run-f0f0c7`)
+
+La revisione del 2026-12-28: "chi non sa nulla non capisce in un minuto a cosa serve". Il benvenuto parlava di "due impostazioni
+veloci" senza nominare le monete e chiedeva subito l'accesso a Google, quando non c'era ancora niente da salvare; poi la Home
+mostrava due zeri. Mockup approvato dal proprietario ("Sì, va bene").
+
+- **Una sola scheda** (`WelcomeSheet`): due monete segnate e un posto vuoto (disegni, non foto), "Le tue monete in euro / Segna quelle
+  che hai e scopri quali ti mancano.", una domanda e "Inizia". Con i caratteri da 1,5 in su le monete spariscono e la scheda scorre.
+- **La domanda è "Cosa vuoi segnare?"** perché è l'unica che cambia ogni tocco dopo: solo le monete (Simple mode) o anche i dettagli. Non dice
+  "Modalità semplice", che chi è nuovo non conosce. La prima risposta è già segnata: per chi installa da zero la Simple mode parte accesa.
+- **Il valore di base di `quick_add` resta spento.** Si accende solo chiudendo il benvenuto (`finishWelcome`): cambiando il valore di base si
+  accenderebbe anche a chi aggiorna senza averla mai toccata.
+- **Chiudere la scheda in qualunque modo vale "Inizia"**: si salva la scelta che si vede. "Hai già un backup? Ripristina" porta alle Impostazioni,
+  dove account e ripristino stanno in cima, e NON tocca `quick_add`: chi torna con una collezione piena di dettagli non deve trovarsi la Simple mode.
+- **App chiusa con la scheda aperta**: non si è salvato niente, alla prossima apertura il benvenuto ricompare da capo. È già il valore
+  `PENDING` di prima; nessuno stato a metà.
+- **Chi aggiorna non lo vede** (`resolveWelcome`, `WelcomeTest`): la chiave resta `setup_tour`, il nome del vecchio percorso. La versione 5 la metteva a
+  DONE al primo tocco, quindi anche chi ha lasciato il percorso a metà non rivede niente. Lo rivede solo chi, con la versione 5, ha chiuso
+  l'app senza mai rispondere alla scheda: non aveva ancora iniziato.
+- **Tolto il percorso di due passi** nelle Impostazioni (schede dei passi, zone attenuate, `settings?tour=true`): il primo passo era Google e il
+  secondo è diventato la domanda. Si perde solo il vedere dov'è l'interruttore, e lo dice la nota "Puoi cambiare nelle Impostazioni.".
+- **Google e backup**: basta il promemoria a 20 monete, più la riga per chi cambia telefono.
+- **Scartati**: una pagina verde intera senza domanda (chi è nuovo finiva davanti a Standard, FDC e FS alla prima moneta); la domanda al primo "+"
+  (interrompe). Per rivederlo: Impostazioni → Developer → "Rivedi il benvenuto" (solo build di sviluppo).
+
+**Home vuota** (stesso giorno): finché una scheda non ha monete, al posto di "616 monete · 24 paesi · 2004–2026" dice cosa sono ("Monete da 2 euro
+con disegni speciali", "Monete normali, da 1 cent a 2 euro"). Ogni scheda decide per sé (`isEmptyCollection`), solo a dati arrivati. Conteggio e
+anello a 0% restano. Una riga ne sostituisce un'altra: alla prima moneta la pagina non si sposta. Scartati: una riga in più (allunga le schede) e la
+spiegazione al posto di "0 su 616".
+Con i caratteri a 2.0 il titolo "Commemorative" si spezzava ("Commemorativ-e"): i titoli delle due schede ora sono `ShrinkingText`.
+
+**Provato sul telefono** (debug, due copie a parte): installazione da zero e aggiornamento con una collezione (impostazioni e monete come prima); "Inizia",
+scheda trascinata giù, tocco fuori, "indietro", "Ripristina" fino alle Impostazioni, app chiusa con la scheda aperta; prima moneta (nessuna
+riga si sposta con i caratteri normali); chiaro, scuro, italiano, inglese; caratteri a 1.3 e 2.0 su 360 dp, 320 dp a 1.0 e la Home a
+2.0; nessun lampo della spiegazione all'apertura per chi ha monete (video, fotogramma per fotogramma). **Non provati**: la release con R8, TalkBack
+acceso (letto solo l'albero: le due risposte sono un gruppo a scelta singola), un ripristino vero dopo "Ripristina", un aggiornamento dalla versione 5 vera.
+
+### Primo avvio con il percorso guidato (2026-10-19, tolto il 2026-12-28)
 
 Un utente nuovo vede la Home come sempre e, sopra, una scheda dal basso "Welcome to Euro Coins" ("Two quick settings and
 you're ready to start your collection.", **Set up** / **Later**). "Set up" porta alle Impostazioni (`settings?tour=true`)
@@ -1204,7 +1241,7 @@ in una pagina con interruttori verdi e selettori menta il verde deve restare a c
 - **Catalogs**: il sottotitolo dice cosa c'è dentro o, se qualcosa è nascosto, quello (`catalogsHiddenNote`).
 - **Sottopagina Catalogs**: stesso stile. La nota lunga delle zecche è una frase, "Record the mint and see mintages for each";
   da Free al posto dell'interruttore spento c'è la pillola "Pro" con il lucchetto, la stessa del CSV, e la riga apre il Pro.
-- **Percorso guidato**: evidenzia SOLO la riga di Simple mode, non tutta la card: Catalogs e CSV sono attenuate e non si toccano,
+- **Percorso guidato** (tolto il 2026-12-28): evidenziava SOLO la riga di Simple mode, non tutta la card: Catalogs e CSV sono attenuate e non si toccano,
   o porterebbero fuori dal percorso. Per questo la card non ritaglia il contenuto (la cornice esce di 4 dp) e lo fa ogni riga.
 - **Scartati**: la nota con la "i" sotto Simple mode, "Danger zone" (la conferma protegge già), la sezione Catalogs con una riga sola.
 

@@ -83,6 +83,7 @@ import com.michele.eurocoins.ui.components.coinTileColor
 import com.michele.eurocoins.ui.components.onCoinTileColor
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.settings.WelcomeSheet
 
 /**
@@ -102,14 +103,16 @@ fun HomeScreen(
     onStatisticsClick: () -> Unit,
     onSettingsClick: () -> Unit,
     showWelcome: Boolean,
-    onSetUp: () -> Unit,
-    onLater: () -> Unit,
+    /** La risposta già segnata nel benvenuto. */
+    welcomeSimple: Boolean,
+    onWelcomeDone: (simple: Boolean) -> Unit,
+    onWelcomeRestore: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsState()
     val showBackupReminder by viewModel.showBackupReminder.collectAsState()
 
     // Primo avvio: scheda di benvenuto (è una finestra a sé, la posizione nella composizione non conta).
-    if (showWelcome) WelcomeSheet(onSetUp = onSetUp, onLater = onLater)
+    if (showWelcome) WelcomeSheet(initialSimple = welcomeSimple, onDone = onWelcomeDone, onRestore = onWelcomeRestore)
 
     // Animazione della barra: onda + conteggio da 0 solo al primo avvio del processo
     // (lastShownOwned del ViewModel ancora nullo); tornando da un'altra schermata o se il
@@ -361,6 +364,22 @@ private fun RegularIssuesStatsLine(color: Color, coins: String, countries: Strin
 }
 
 /**
+ * Vero solo a dati arrivati ([Progress.total] a zero = il database non ha ancora risposto): chi ha monete non deve vedere
+ * passare la spiegazione all'apertura.
+ */
+internal val Progress.isEmptyCollection: Boolean get() = total > 0 && owned == 0
+
+/**
+ * Cosa sono le monete della scheda, al posto della riga di dati finché non se ne ha una (2026-12-28): a chi è nuovo
+ * "Commemorative" ed "Emissioni ordinarie" non dicono niente. Ogni scheda decide per sé, e una riga ne sostituisce
+ * un'altra dello stesso stile: alla prima moneta la pagina non si sposta.
+ */
+@Composable
+private fun ExplanationLine(color: Color, text: String) {
+    Text(text = text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), color = color, maxLines = 2)
+}
+
+/**
  * Luce morbida dietro le monete (2026-12-25, scelta del proprietario su mockup): un'ellisse bianca tenue, larga il 62% e
  * alta il 58% della scheda, centrata sulla fascia e sfumata a zero. Stacca le monete dal verde, soprattutto quelle color
  * rame. Il raggio verticale non supera mai il centro della fascia: la luce non tocca né il bordo in alto né i testi
@@ -424,11 +443,8 @@ private fun CardContent(
                 // la colonna destra è dell'anello, e la scheda si tocca comunque per intero.
                 // Fraunces (headlineMedium, 26 sp) dal 2026-12-23: in sans la scritta "Euro Coins" era l'unica in serif della
                 // Home e il titolo cambiava font aprendo la scheda.
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = titleColor,
-                )
+                // Una riga che si stringe (2026-12-28): con i caratteri a 2.0 andava a capo a metà parola, "Commemorativ-e".
+                ShrinkingText(title, style = MaterialTheme.typography.headlineMedium.copy(color = titleColor))
                 stats()
             }
             Box(
@@ -495,8 +511,12 @@ private fun CommemorativeCard(
             title = str(R.string.commemorative),
             titleColor = onFill,
             stats = {
-                val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
-                StatsLine(onFill, "${state.progress.total}", "${state.countries}", range)
+                if (state.progress.isEmptyCollection) {
+                    ExplanationLine(onFill, str(R.string.commemorative_explained))
+                } else {
+                    val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
+                    StatsLine(onFill, "${state.progress.total}", "${state.countries}", range)
+                }
             },
             footer = {
                 CollectionProgressRing(
@@ -568,6 +588,7 @@ private fun RegularIssuesCard(
     coinRoom: CoinRoom,
     modifier: Modifier = Modifier,
 ) {
+    val regularProgress = Progress(owned = state.regularIssueOwnedCount, total = state.regularIssueCoinsCount)
     // Stesso trattamento pieno di CommemorativeCard: le due schede attive hanno pari peso, non
     // più una attiva e una "coming soon" tratteggiata.
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -603,11 +624,15 @@ private fun RegularIssuesCard(
             title = str(R.string.regular_issues),
             titleColor = onFill,
             stats = {
-                RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")
+                if (regularProgress.isEmptyCollection) {
+                    ExplanationLine(onFill, str(R.string.regular_issues_explained))
+                } else {
+                    RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")
+                }
             },
             footer = {
                 CollectionProgressRing(
-                    progress = Progress(owned = state.regularIssueOwnedCount, total = state.regularIssueCoinsCount),
+                    progress = regularProgress,
                     animation = progressAnimation,
                     color = VerdigrisDark, // tratto menta (restyling A, 2026-12-19)
                     trackColor = onFill.copy(alpha = 0.22f),

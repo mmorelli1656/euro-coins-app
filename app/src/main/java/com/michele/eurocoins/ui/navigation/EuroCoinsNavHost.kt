@@ -37,7 +37,7 @@ import com.michele.eurocoins.data.backup.GoogleAccountManager
 import com.michele.eurocoins.data.pro.ProBilling
 import com.michele.eurocoins.ui.settings.CatalogSettingsScreen
 import com.michele.eurocoins.ui.settings.SettingsScreen
-import com.michele.eurocoins.ui.settings.SetupTour
+import com.michele.eurocoins.ui.settings.Welcome
 import com.michele.eurocoins.ui.settings.SettingsViewModel
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.backup.BackupViewModel
@@ -92,7 +92,6 @@ private const val ROUTE_REGULAR_ISSUE_COUNTRY = "regular-issues/{paese}?series={
 private const val ROUTE_REGULAR_DENOMINATION = "regular-issues/{paese}/{ordine}/{taglio}"
 // Un taglio in tutti i paesi (elenco), non il dettaglio di un taglio di una serie.
 private const val ROUTE_REGULAR_DENOMINATION_LIST = "regular-denominations/{taglio}?missing={missing}"
-private const val ARG_TOUR = "tour"
 private const val ARG_KIND = "kind"
 private const val ARG_VALUE = "value"
 private const val ARG_MISSING = "missing"
@@ -201,7 +200,7 @@ fun EuroCoinsNavHost(
                     initializer { HomeViewModel(repository, regularIssueRepository, userSettings, backupService, accountManager.isConfigured) }
                 },
             )
-            val tour by userSettings.setupTour.collectAsState()
+            val welcome by userSettings.welcome.collectAsState()
             HomeScreen(
                 viewModel = viewModel,
                 onCommemorativeClick = { navController.navigate(ROUTE_BROWSE) },
@@ -209,19 +208,17 @@ fun EuroCoinsNavHost(
                 onInsightsClick = { navController.navigate(ROUTE_INSIGHTS) },
                 onStatisticsClick = { navController.navigate(ROUTE_STATISTICS) },
                 onSettingsClick = { navController.navigate(ROUTE_SETTINGS) },
-                showWelcome = tour == SetupTour.PENDING,
-                onSetUp = {
-                    userSettings.finishSetupTour()
-                    navController.navigate("$ROUTE_SETTINGS?$ARG_TOUR=true")
+                showWelcome = welcome == Welcome.PENDING,
+                welcomeSimple = userSettings.welcomeSimple,
+                onWelcomeDone = { simple -> userSettings.finishWelcome(simple) },
+                // Account e backup stanno in cima alle Impostazioni: nessun percorso guidato.
+                onWelcomeRestore = {
+                    userSettings.finishWelcome(simple = null)
+                    navController.navigate(ROUTE_SETTINGS)
                 },
-                onLater = userSettings::finishSetupTour,
             )
         }
-        composable(
-            route = "$ROUTE_SETTINGS?$ARG_TOUR={$ARG_TOUR}",
-            arguments = listOf(navArgument(ARG_TOUR) { type = NavType.BoolType; defaultValue = false }),
-        ) { backStackEntry ->
-            val tour = backStackEntry.arguments?.getBoolean(ARG_TOUR) ?: false
+        composable(ROUTE_SETTINGS) { backStackEntry ->
             val backupViewModel: BackupViewModel = viewModel(
                 factory = viewModelFactory { initializer { BackupViewModel(backupService, accountManager, autoBackup) } },
             )
@@ -232,7 +229,6 @@ fun EuroCoinsNavHost(
                 settingsViewModel = settingsViewModel,
                 backupViewModel = backupViewModel,
                 billing = billing,
-                tour = tour,
                 onCatalogsClick = { navController.navigate(ROUTE_SETTINGS_CATALOGS) },
                 onLicensesClick = { navController.navigate(ROUTE_LICENSES) },
                 onBack = back(backStackEntry),

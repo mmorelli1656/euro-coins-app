@@ -69,8 +69,8 @@ class SettingsViewModel(
     fun setThemeMode(mode: ThemeMode) = themePreference.set(mode)
     fun setLanguage(language: AppLanguage) = languagePreference.set(language)
 
-    /** Sezione Developer (solo debug): il percorso di primo avvio ricompare sulla Home. */
-    fun restartSetupTour() = settings.restartSetupTour()
+    /** Sezione Developer (solo debug): il benvenuto del primo avvio ricompare sulla Home. */
+    fun restartWelcome() = settings.restartWelcome()
 
     /**
      * Svuota entrambe le collezioni: commemorative e Regular Issues. Il backup su Drive resta com'è, e resta al sicuro: il

@@ -58,8 +58,7 @@ internal fun SectionHeader(title: String, first: Boolean = false) {
 }
 
 /**
- * La card di un gruppo. Non ritaglia il contenuto: la cornice del percorso guidato attorno a UNA riga ([TourSpotBox]) esce
- * di 4 dp, e l'onda del tocco la ritaglia ogni riga da sé.
+ * La card di un gruppo. Non ritaglia il contenuto: l'onda del tocco la ritaglia ogni riga da sé.
  */
 @Composable
 internal fun SettingsGroup(content: @Composable ColumnScope.() -> Unit) {

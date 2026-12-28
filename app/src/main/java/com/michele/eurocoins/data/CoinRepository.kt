@@ -174,7 +174,7 @@ class CoinRepository(
 
     companion object {
         private const val ASSET_FILE_NAME = "coins.json"
-        // internal: UserSettings legge se l'hash c'è già per riconoscere un'installazione esistente (SetupTour).
+        // internal: UserSettings legge se l'hash c'è già per riconoscere un'installazione esistente (Welcome).
         internal const val PREFS_NAME = "dataset"
         internal const val KEY_ASSET_HASH = "coins_asset_sha256"
 
