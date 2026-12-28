@@ -368,7 +368,9 @@ private fun YearTitle(year: Int) {
         val widest = measurer.measure(WIDEST_YEAR, style, maxLines = 1).size.width
         val room = with(LocalDensity.current) { (maxWidth - JOINT_BADGE_ROOM).toPx() }
         val scale = (room / widest).coerceAtMost(1f)
-        Text(year.toString(), style = style.copy(fontSize = style.fontSize * scale, lineHeight = style.lineHeight * scale), maxLines = 1, softWrap = false)
+        // In pixel: da Android 14 i caratteri ingranditi non crescono tutti uguali, e un numero più piccolo di sp cresce di più.
+        val size = with(LocalDensity.current) { (style.fontSize.toPx() * scale).toSp() }
+        Text(year.toString(), style = if (scale < 1f) style.copy(fontSize = size, lineHeight = size * 1.3f) else style, maxLines = 1, softWrap = false)
     }
 }
 

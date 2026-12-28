@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.components
 
+import com.michele.eurocoins.data.totalCents
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -562,7 +563,8 @@ private fun SizedFinishCard(
             nameAndNote(Modifier.weight(1f))
             if (many) {
                 CopiesTag(coins.size)
-                PriceText(coins.toCoins())
+                // Senza prezzi niente trattino: accanto a "×2" sembrava un pulsante per toglierne una.
+                coins.toCoins().let { if (it.totalCents() != null) PriceText(it) }
                 OpensArrow()
             } else {
                 controls()
@@ -595,8 +597,12 @@ private fun nameRoom(card: Dp, isPro: Boolean, snug: Boolean, price: Dp): Dp {
  */
 @Composable
 private fun rememberFinishCardHeight(): Dp {
+    val measurer = rememberTextMeasurer()
     val typography = MaterialTheme.typography
-    return with(LocalDensity.current) { maxOf(CardHeight, typography.bodyLarge.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() + 20.dp) }
+    // Righe misurate, non `lineHeight.toDp()`: da Android 14 con i caratteri al massimo una riga è più alta di così, e per pochi
+    // pixel mancanti "Circolante" usciva minuscolo (2026-12-28).
+    val text = measurer.measure("0", typography.bodyLarge).size.height + measurer.measure("0", typography.bodySmall).size.height
+    return with(LocalDensity.current) { maxOf(CardHeight, text.toDp() + 20.dp) }
 }
 
 @Composable

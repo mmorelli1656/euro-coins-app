@@ -310,7 +310,8 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
             if (withDate && coins.size == 1) PurchaseDateLine(item.purchasedOn)
         }
         // "No finish" non ha prezzo (il pannello non lo chiede): niente trattino, che direbbe "manca".
-        if (!noFinish) PriceText(coins)
+        // Nemmeno con più monete senza prezzi: accanto a "×2" sembrava un "meno".
+        if (!noFinish && (coins.size == 1 || coins.totalCents() != null)) PriceText(coins)
         if (hasList) OpensArrow()
     }
 }
