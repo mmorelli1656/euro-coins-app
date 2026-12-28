@@ -229,6 +229,7 @@
     <!-- FilterSheet -->
     <string name="filter_and_sort">Filtra e ordina</string>
     <string name="reset">Azzera</string>
+    <string name="reset_filters">Togli i filtri</string>
 
     <!-- FloatingSearchBar -->
     <string name="clear_search">Cancella la ricerca</string>
@@ -264,7 +265,6 @@
     <string name="pro_mint_title">Segna la zecca</string>
     <string name="pro_mint_text">Segna da quale zecca tedesca viene ogni moneta, con il suo prezzo e la sua data. Fa parte di Euro Coins Pro.</string>
     <string name="pro_csv_title">Esporta in CSV</string>
-    <string name="pro_csv_text">Tutta la collezione in un file, per Excel, Fogli Google o Numbers. Fa parte di Euro Coins Pro.</string>
     <string name="pro_copies_title">Doppioni e note</string>
     <string name="pro_copies_text">Conta i doppioni e scrivi una nota su ogni moneta. Fa parte di Euro Coins Pro.</string>
     <string name="go_pro">Passa a Pro</string>
@@ -530,7 +530,9 @@
     <!-- RegularIssuesScreen -->
     <string name="values">Tagli</string>
     <string name="series_count">%1$s serie</string>
+    <string name="no_years_filter">Nessun anno con questo filtro</string>
     <string name="no_countries_filter">Nessun paese con questo filtro</string>
+    <string name="change_filters_hint">Prova a cambiare i filtri.</string>
     <string name="no_values_filter">Nessun taglio con questo filtro</string>
     <string name="no_values_match">Nessun taglio per “%1$s”</string>
     <string name="values_hint">I tagli si filtrano per valore, come “2 euro” o “cent”.</string>

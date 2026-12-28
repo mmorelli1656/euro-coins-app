@@ -20,7 +20,6 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.data.collectionCsvFileName
-import com.michele.eurocoins.ui.components.CsvExportProPrompt
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.data.pro.note
 import androidx.compose.ui.semantics.Role
@@ -138,7 +137,7 @@ fun SettingsScreen(
     // Export CSV (Pro): il file lo sceglie l'utente con il "Salva con nome" di sistema, nessun permesso di archiviazione.
     val context = LocalContext.current
     val exportMessage by settingsViewModel.exportMessage.collectAsState()
-    var csvProPrompt by remember { mutableStateOf(false) }
+    val onGoPro = LocalProAccess.current.onGoPro
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) settingsViewModel.exportCsv(context.contentResolver, uri)
     }
@@ -227,7 +226,7 @@ fun SettingsScreen(
                             announceSubtitle = true,
                             onClick = {
                                 when {
-                                    !isPro -> csvProPrompt = true
+                                    !isPro -> onGoPro()
                                     owned.total == 0 -> settingsViewModel.showExportMessage(
                                         ExportMessage(str(R.string.add_coins_first), isError = false),
                                     )
@@ -350,10 +349,6 @@ fun SettingsScreen(
             )
         }
         }
-    }
-
-    if (csvProPrompt) {
-        CsvExportProPrompt(onDismiss = { csvProPrompt = false }, onGoPro = LocalProAccess.current.onGoPro)
     }
 
     if (confirmReset) {
