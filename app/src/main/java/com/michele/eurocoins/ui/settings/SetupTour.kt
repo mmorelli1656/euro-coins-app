@@ -16,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +33,8 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppSheet
+import com.michele.eurocoins.ui.components.rememberAppSheet
 
 /**
  * Primo avvio: la scheda di benvenuto sulla Home e il breve percorso nelle Impostazioni che evidenzia prima
@@ -170,10 +171,8 @@ internal fun SetupTourCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onLater,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    val sheet = rememberAppSheet(onLater)
+    AppSheet(onDismiss = onLater, state = sheet) {
         Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
             Text(str(R.string.welcome), style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Default))
             Spacer(Modifier.height(6.dp))
@@ -188,8 +187,8 @@ fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onLater) { Text(str(R.string.later)) }
-                Button(onClick = onSetUp) { Text(str(R.string.set_up)) }
+                TextButton(onClick = { sheet.close() }) { Text(str(R.string.later)) }
+                Button(onClick = { sheet.close(then = onSetUp) }) { Text(str(R.string.set_up)) }
             }
         }
     }

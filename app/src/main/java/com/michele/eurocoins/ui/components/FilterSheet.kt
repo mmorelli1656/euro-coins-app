@@ -21,10 +21,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,9 +49,10 @@ fun FilterSheet(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    val sheet = rememberAppSheet(onDismiss)
+    AppSheet(
+        onDismiss = onDismiss,
+        state = sheet,
         // Superficie rialzata (2026-12-19, restyling A): non più il fondo dello schermo; i chip non scelti sono pieni
         // di un grigio tenue, senza contorno. Il pannello della collezione resta sul fondo: le sue card sono bianche.
         containerColor = MaterialTheme.colorScheme.surface,
@@ -69,7 +68,7 @@ fun FilterSheet(
         ) {
             FilterTitle(onReset)
             content()
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
+            Button(onClick = { sheet.close() }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
         }
     }
 }

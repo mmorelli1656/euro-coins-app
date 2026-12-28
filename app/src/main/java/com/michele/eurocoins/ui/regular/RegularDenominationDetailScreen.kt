@@ -10,6 +10,7 @@ import com.michele.eurocoins.data.quickTapForRegular
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppSheet
 import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.NoteLine
@@ -59,11 +60,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
@@ -258,10 +257,9 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
             series = series,
             seriesNumber = state.seriesNumber,
             denomination = image,
-            currentItems = state.items,
+            savedItems = state.items,
             onSave = { entries, editableMints, notes ->
                 viewModel.onSaveCollection(entries, editableMints, notes)
-                showSheet = false
             },
             onDismiss = { showSheet = false },
             initialYear = sheetYear,
@@ -501,11 +499,7 @@ private fun RegularMintageHistorySheet(
         MintLettersProPrompt(onDismiss = { showProPrompt = false }, onGoPro = access.onGoPro)
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
+    AppSheet(onDismiss = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -593,9 +587,6 @@ private fun RegularMintageHistorySheet(
                     }
                 } else {
                     MintLetterMatrix(table = matrix, paese = paese, quality = letterQuality, onQuality = { letterQuality = it })
-                }
-                TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
-                    Text(str(R.string.close))
                 }
             }
         }

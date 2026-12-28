@@ -2,6 +2,7 @@ package com.michele.eurocoins.ui.insights
 
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.ui.semantics.Role
+import com.michele.eurocoins.ui.components.AppSheet
 import com.michele.eurocoins.ui.components.TapSignSize
 import com.michele.eurocoins.ui.components.OpensArrow
 import androidx.compose.foundation.Canvas
@@ -28,10 +29,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -68,6 +67,7 @@ import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.data.goalOptions
 import com.michele.eurocoins.data.flagEmojiForCountry
 import com.michele.eurocoins.data.suggestedGoal
+import com.michele.eurocoins.ui.components.rememberAppSheet
 
 /** Gli obiettivi personali visti dalla card: le righe di oggi e cosa fare quando si aggiunge o si toglie (vuoti da Free). */
 internal class GoalsUi(
@@ -213,11 +213,10 @@ private fun GoalKind.title(): String = when (this) {
 private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: () -> Unit) {
     var kindName by rememberSaveable { mutableStateOf(GoalKind.COUNTRY.name) }
     val kind = GoalKind.entries.firstOrNull { it.name == kindName } ?: GoalKind.COUNTRY
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    val sheet = rememberAppSheet(onDismiss)
+    // Scelto un traguardo sparisce dalle scelte: non mentre il pannello scende.
+    val goals = sheet.whileOpen(ui.goals)
+    AppSheet(onDismiss = onDismiss, state = sheet) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(
                 text = str(R.string.new_milestone),
@@ -238,12 +237,12 @@ private fun NewMilestoneSheet(stats: CollectionStats, ui: GoalsUi, onDismiss: ()
             Hint(str(R.string.goal_only_possible), Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 4.dp))
             // Altezza FISSA: cambiando tipo il pannello non deve ridimensionarsi (gli elenchi hanno lunghezze diverse; con solo un minimo il tipo Coins, di sei righe, restava più basso).
             Column(modifier = Modifier.height(440.dp).verticalScroll(rememberScrollState())) {
-                val options = goalOptions(kind, stats, ui.goals)
+                val options = goalOptions(kind, stats, goals)
                 if (options.isEmpty()) Hint(str(R.string.goal_nothing_left), Modifier.padding(vertical = 16.dp))
                 options.forEachIndexed { index, option ->
                     OptionRow(kind, option, pile = pileSize(index)) {
-                        ui.onAdd(Goal(kind, option.key))
-                        onDismiss()
+                        if (!sheet.closing) ui.onAdd(Goal(kind, option.key))
+                        sheet.close()
                     }
                 }
                 Box(modifier = Modifier.padding(bottom = 16.dp))

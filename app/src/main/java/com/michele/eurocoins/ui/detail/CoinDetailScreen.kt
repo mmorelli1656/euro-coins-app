@@ -203,10 +203,9 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
     if (showSheet) {
         CollectionSheet(
             coin = currentCoin,
-            currentItems = items,
+            savedItems = items,
             onSave = { entries, editableMints, note ->
                 viewModel.onSaveCollection(entries, editableMints, note)
-                showSheet = false
             },
             onDismiss = { showSheet = false },
         )

@@ -235,10 +235,9 @@ private fun SeriesPage(
             series = target.series,
             seriesNumber = current.number,
             denomination = target.image,
-            currentItems = target.items,
+            savedItems = target.items,
             onSave = { entries, editableMints, newNotes ->
                 viewModel.onSaveCollection(target.denomination, entries, editableMints, newNotes)
-                editing = null
             },
             onDismiss = { editing = null },
         )

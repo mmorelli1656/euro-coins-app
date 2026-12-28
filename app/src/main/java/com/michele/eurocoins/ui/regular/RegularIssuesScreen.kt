@@ -408,10 +408,9 @@ fun RegularIssuesScreen(
             series = current.denomination.series,
             seriesNumber = current.seriesNumber,
             denomination = current.denomination.image,
-            currentItems = current.items,
+            savedItems = current.items,
             onSave = { entries, editableMints, newNotes ->
                 viewModel.onSaveCollection(current, entries, editableMints, newNotes)
-                editing = null
             },
             onDismiss = { editing = null },
         )

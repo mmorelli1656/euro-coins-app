@@ -18,10 +18,8 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -45,6 +43,7 @@ import com.michele.eurocoins.data.displayTema
 import com.michele.eurocoins.data.mintLetterCity
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppSheet
 import com.michele.eurocoins.ui.components.LocalMintLetters
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalShowMints
@@ -100,11 +99,7 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
     fun total(quality: CoinQuality): Long? =
         shares.mapNotNull { it.mintageFor(quality) }.takeIf { it.isNotEmpty() }?.sum()
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    AppSheet(onDismiss = onDismiss) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -165,9 +160,6 @@ private fun CoinMintLettersSheet(coin: Coin, shares: List<MintLetterShare>, onDi
                     values = CoinQuality.FINISHES.map { format(total(it)) },
                     bold = true,
                 )
-            }
-            TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
-                Text(str(R.string.close))
             }
         }
     }

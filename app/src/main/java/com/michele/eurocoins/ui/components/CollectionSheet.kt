@@ -122,7 +122,7 @@ private val PriceFieldHeight = 40.dp
 @Composable
 fun CollectionSheet(
     coin: Coin,
-    currentItems: List<CollectionItem>,
+    savedItems: List<CollectionItem>,
     /**
      * Cosa salvare: le finiture spuntate per (zecca, finitura) e le zecche che il pannello può cambiare (`null` =
      * tutte). Senza Pro il pannello vede e cambia solo "No mint": le voci con zecca non entrano nella bozza e il
@@ -132,6 +132,10 @@ fun CollectionSheet(
     onSave: (Map<MintFinish, FinishEntry>, Set<String>?, note: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // La finitura di cui è aperta la pagina delle monete, al posto delle card.
+    var openCoins by remember(coin.stableKey) { mutableStateOf<MintFinish?>(null) }
+    val sheet = rememberAppSheet(onDismiss, mayHide = { openCoins == null })
+    val currentItems = sheet.whileOpen(savedItems)
     val access = LocalProAccess.current
     // Le lettere di zecca del paese (oggi la Germania): senza, nessuna riga Mint e il pannello è quello di sempre.
     val showMints = LocalShowMints.current
@@ -166,9 +170,7 @@ fun CollectionSheet(
             }
         }
     }
-    // La finitura di cui è aperta la pagina delle monete, al posto delle card.
-    var openCoins by remember(coin.stableKey) { mutableStateOf<MintFinish?>(null) }
-    val savedNote = LocalCollectionNotes.current.forCoin(coin.stableKey).orEmpty()
+    val savedNote = sheet.whileOpen(LocalCollectionNotes.current.forCoin(coin.stableKey).orEmpty())
     var note by remember(coin.stableKey) { mutableStateOf(savedNote) }
     var showExtrasPrompt by remember { mutableStateOf(false) }
     var confirmLost by remember(coin.stableKey) { mutableStateOf(false) }
@@ -201,19 +203,23 @@ fun CollectionSheet(
                 copies = items.map { it.copies },
                 notes = items.coinNotes() + if (savedNote.isNotEmpty() && !hiddenRemain) 1 else 0,
             ),
-            onConfirm = { confirmRemove = false; onSave(emptyMap(), editableMints, null) },
+            onConfirm = { confirmRemove = false; onSave(emptyMap(), editableMints, null); sheet.close() },
             onDismiss = { confirmRemove = false },
         )
     }
 
-    fun save() = onSave(
-        checked.filterValues { it }.keys.associateWith { key ->
-            val saved = (coins[key] ?: OneBlankCoin).toCoins()
-            FinishEntry(saved[0].priceCents, saved[0].purchasedOn, saved[0].note, saved.drop(1))
-        },
-        editableMints,
-        if (access.isPro) note else null,
-    )
+    fun save() {
+        if (sheet.closing) return
+        onSave(
+            checked.filterValues { it }.keys.associateWith { key ->
+                val saved = (coins[key] ?: OneBlankCoin).toCoins()
+                FinishEntry(saved[0].priceCents, saved[0].purchasedOn, saved[0].note, saved.drop(1))
+            },
+            editableMints,
+            if (access.isPro) note else null,
+        )
+        sheet.close()
+    }
 
     // Finiture tolte che hanno un prezzo, una data, una nota o più monete: "Save" li cancellerebbe, quindi prima lo si dice.
     val lost = items.filter { checked[MintFinish(it.mint, it.quality)] != true && it.hasCoinDetails }
@@ -230,7 +236,7 @@ fun CollectionSheet(
         )
     }
 
-    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, onDismiss = onDismiss) {
+    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, sheet = sheet, onDismiss = onDismiss) {
         val page = openCoins
         if (page != null) {
             val drafts = coins[page] ?: OneBlankCoin
@@ -320,7 +326,7 @@ fun CollectionSheet(
                     RemoveButton(onClick = { confirmRemove = true })
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
+                TextButton(onClick = { sheet.close() }) { Text(str(R.string.cancel)) }
                 Button(
                     // Spento finché non c'è nulla da salvare: moneta non ancora in collezione e nessuna finitura
                     // spuntata. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.

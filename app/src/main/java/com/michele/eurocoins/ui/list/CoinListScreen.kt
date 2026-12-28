@@ -154,10 +154,9 @@ fun CoinListContent(
     editing?.let { coin ->
         CollectionSheet(
             coin = coin,
-            currentItems = state.collection[coin.stableKey].orEmpty(),
+            savedItems = state.collection[coin.stableKey].orEmpty(),
             onSave = { entries, editableMints, note ->
                 viewModel.onSaveCollection(coin, entries, editableMints, note)
-                editing = null
             },
             onDismiss = { editing = null },
         )
