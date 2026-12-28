@@ -3467,6 +3467,8 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   (`ActiveFilterPill`) nella riga del conteggio; nelle griglie ha una riga sua, solo con un filtro acceso.
   Scartati: All / Owned / Missing in vista sotto le schede ("non mi convince far uscire un filtro dalla schermata di filtri") e
   il nome del filtro sul pulsante.
+  Scartati anche un filtro per le emissioni comuni e trovarle scrivendo "comune" (proprietario, 2026-12-28): sono 85 monete in 5
+  emissioni, e in Years hanno già la loro card con l'avanzamento.
   Trappola: accendendo un filtro la griglia restava agganciata alla prima card e la pillola finiva nascosta sopra. Rifare solo lo
   stato di scorrimento non basta, `CardGrid` rifà la griglia intera.
 - **Rifiniture dopo il giro in tema chiaro e scuro**: (a) il segnaposto del dettaglio senza
