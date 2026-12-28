@@ -88,11 +88,9 @@
     <!-- RegularIssueText -->
     <string name="series_title">Serie %1$s</string>
     <string name="belgium_series_note">Quelle del 2008 hanno un ritratto del re diverso; dal 2009 torna quello di prima. Per questo alcuni contano quattro serie.</string>
-    <string name="series_position">%1$s di %2$s</string>
-    <string name="choose_series">Scegli la serie</string>
-    <string name="series_no_coins">Nessuna moneta</string>
     <string name="series_open">%1$s – oggi</string>
     <string name="about_series">Su questa serie</string>
+    <string name="about_series_one">Sulla serie %1$s</string>
     <string name="about_series_range">Sulle serie %1$s–%2$s</string>
     <string name="about_series_list">Sulle serie %1$s</string>
 
@@ -522,8 +520,7 @@
     <string name="search_country_series_year">Paese, serie, anno…</string>
 
     <!-- RegularIssueCountryScreen -->
-    <string name="series_text">Testo della serie: %1$s</string>
-    <string name="series_text_noted">Testo della serie: %1$s, con una nostra nota sul 2008</string>
+    <string name="series_own_note">Con una nostra nota sul 2008</string>
     <string name="not_owned">Non posseduta</string>
     <plurals name="years_owned">
         <item quantity="one">%1$s anno posseduto</item>

@@ -75,11 +75,11 @@ class SeriesTextLabelTest : WithTexts() {
     }
 
     @Test
-    fun ownTextKeepsTheSingularLabel() {
-        assertEquals("About this series", label("Città del Vaticano", 6))
-        assertEquals("About this series", label("Monaco", 3))
-        assertEquals("About this series", label("Lussemburgo", 2))
-        assertEquals("About this series", label("San Marino", 1))
+    fun ownTextNamesItsSeries() {
+        assertEquals("About series 6", label("Città del Vaticano", 6))
+        assertEquals("About series 3", label("Monaco", 3))
+        assertEquals("About series 2", label("Lussemburgo", 2))
+        assertEquals("About series 1", label("San Marino", 1))
         assertEquals("About this series", label("Austria", 1)) // una sola serie
     }
 

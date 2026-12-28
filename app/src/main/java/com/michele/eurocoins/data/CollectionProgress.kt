@@ -35,7 +35,7 @@ fun List<RegularIssueSeries>.regularProgress(collection: List<RegularCollectionI
 }
 
 /**
- * Monete possedute in ciascuna serie di UN paese (nell'ordine della lista), per il pannello di scelta della serie: le
+ * Monete possedute in ciascuna serie di UN paese (nell'ordine della lista), per la scheda di ogni serie: le
  * caselle che si trovano spuntate aprendo quella serie, con lo stesso conto di [regularProgress] (di cui la somma è il
  * totale della card del paese). Una stessa moneta invariata può contare in più serie, una per finestra di anni.
  */

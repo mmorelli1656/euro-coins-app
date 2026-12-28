@@ -111,21 +111,28 @@ fun seriesPeriod(allForCountry: List<RegularIssueSeries>, series: RegularIssueSe
 }
 
 /**
- * Etichetta della card della descrizione: "About this series" se il testo è solo di [series],
- * "About series 1–3" se lo stesso testo compare identico su più serie dello stesso paese (Belgio,
+ * Etichetta della card della descrizione: "About this series" se il paese ha una serie sola, "About series 6" se il testo è
+ * solo di [series] tra tante (la card sta nella pagina del paese, dove "this" non direbbe quale), "About series 1–3" se lo stesso testo compare identico su più serie dello stesso paese (Belgio,
  * Francia, Spagna, Paesi Bassi, Vaticano 1-5, Monaco 1-2: la Commissione europea pubblica UN testo
- * per paese e la pipeline lo copia su ogni serie). Senza questo, passando da una serie all'altra la
- * stessa descrizione sembra un errore; con l'etichetta dice invece da sé di essere comune. I numeri
+ * per paese e la pipeline lo copia su ogni serie). Così il testo dice da sé di essere comune. I numeri
  * sono le posizioni (1-based) nella lista del paese, come nei titoli.
  */
 fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssueSeries): String {
     val ordered = allForCountry.sortedBy { it.ordineCronologico }
     val text = series.displayDescription()
     val numbers = ordered.mapIndexedNotNull { index, s -> (index + 1).takeIf { s.displayDescription() == text } }
-    if (numbers.size < 2) return str(R.string.about_series)
+    if (ordered.size < 2) return str(R.string.about_series)
+    if (numbers.size < 2) return str(R.string.about_series_one, ordered.indexOf(series) + 1)
     val consecutive = numbers.zipWithNext().all { (a, b) -> b == a + 1 }
     return if (consecutive) str(R.string.about_series_range, numbers.first(), numbers.last()) else str(R.string.about_series_list, numbers.joinToString(", "))
 }
+
+/**
+ * Le serie di cui mostrare la descrizione nella pagina del paese, una per ogni testo diverso (oggi al massimo due per paese): un
+ * testo comune a più serie compare una volta sola, con l'etichetta di [seriesTextLabel].
+ */
+fun seriesWithDistinctTexts(allForCountry: List<RegularIssueSeries>): List<RegularIssueSeries> =
+    allForCountry.sortedBy { it.ordineCronologico }.filter { it.displayDescription().isNotBlank() }.distinctBy { it.displayDescription() }
 
 /**
  * A-capo e righe vuote tra paragrafi: 163 testi dei tagli su 295 (BCE) sono scritti a paragrafi
