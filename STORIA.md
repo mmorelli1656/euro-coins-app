@@ -3208,7 +3208,8 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     **Un orologio per scheda, non uno per card** (`BarTab`): chi entra scorrendo è già piena. **Cambiando scheda** (swipe o
     selettore) ogni scheda sale la prima volta che diventa quella scelta; poi è già ferma. Le schede solo attraversate non
     partono. **Tornando da un elenco** si muove solo la differenza (`BarMemory`, 1 s). Salendo al 100% lo spazio si chiude a poco a poco (`completing`): prima l'ultimo pezzo compariva di
-    colpo. Durante il movimento si ridisegna
+    colpo. **Il pallino in fondo** (menta, largo quanto il tratto) è tornato su richiesta del proprietario: lo aveva la barra
+    di Material e segna dove si arriva. Durante il movimento si ridisegna
     soltanto; da ferma zero fotogrammi (misurato sul telefono con `dumpsys gfxinfo`).
   - **Anche gli anelli della Home si fermano (2026-12-28)**: l'onda scorreva senza fine. Un movimento che non finisce
     sembra un caricamento, porta l'occhio via dalle monete e consuma. Ora scorre quando si arriva sulla Home e quando il

@@ -271,4 +271,6 @@ private fun DrawScope.drawWaveBar(shape: WaveBarShape, wavePhase: Float, path: P
             drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
+    // Il pallino in fondo segna l'arrivo (lo aveva la barra di Material): al 100% il tratto pieno lo copre.
+    if (shape.kind != RingKind.FULL) drawCircle(color, radius = width / 2f, center = Offset(size.width - shape.start, y))
 }
