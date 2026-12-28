@@ -211,7 +211,8 @@ private fun WelcomeCoins() {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
         OwnedCoin(ring = SilverMetal, centre = GoldMetal, motif = TREE)
         OwnedCoin(ring = GoldMetal, centre = SilverMetal, motif = TEMPLE)
-        val line = MaterialTheme.colorScheme.outline
+        // Più chiaro del bordo delle scelte: al buio il posto vuoto quasi spariva, ed è metà del messaggio.
+        val line = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
         Canvas(Modifier.size(WelcomeCoinSize)) {
             val unit = size.minDimension / 100f
             fun dashes(on: Float, off: Float) = PathEffect.dashPathEffect(floatArrayOf(on * unit, off * unit))

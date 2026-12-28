@@ -378,8 +378,8 @@
     <string name="home_regular_stats">**%1$s** monete · **%2$s** paesi · **%3$s** serie</string>
     <string name="commemorative">Commemorative</string>
     <string name="regular_issues">Emissioni ordinarie</string>
-    <string name="commemorative_explained">Monete da 2 euro con disegni speciali</string>
-    <string name="regular_issues_explained">Monete normali, da 1 cent a 2 euro</string>
+    <string name="commemorative_explained">Monete da 2\u00A0euro con disegni speciali</string>
+    <string name="regular_issues_explained">Monete normali, da 1\u00A0cent a 2\u00A0euro</string>
     <!-- Dove lo spazio è poco: widget, selettore e righe di Statistiche. -->
     <string name="regular_issues_short">Ordinarie</string>
 

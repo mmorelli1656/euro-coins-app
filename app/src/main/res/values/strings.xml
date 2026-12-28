@@ -379,7 +379,7 @@
     <string name="commemorative">Commemorative</string>
     <string name="regular_issues">Regular Issues</string>
     <string name="commemorative_explained">2 euro coins with special designs</string>
-    <string name="regular_issues_explained">Everyday coins, 1 cent to 2 euro</string>
+    <string name="regular_issues_explained">Everyday coins, 1\u00A0cent to 2\u00A0euro</string>
     <string name="regular_issues_short">Regular Issues</string>
 
     <!-- MintLetters -->

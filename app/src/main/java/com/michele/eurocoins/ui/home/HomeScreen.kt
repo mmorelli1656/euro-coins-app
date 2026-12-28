@@ -83,6 +83,7 @@ import com.michele.eurocoins.ui.components.coinTileColor
 import com.michele.eurocoins.ui.components.onCoinTileColor
 import com.michele.eurocoins.ui.components.ProgressAnimation
 import com.michele.eurocoins.ui.components.rememberProgressAnimation
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.settings.WelcomeSheet
 
 /**
@@ -442,11 +443,8 @@ private fun CardContent(
                 // la colonna destra è dell'anello, e la scheda si tocca comunque per intero.
                 // Fraunces (headlineMedium, 26 sp) dal 2026-12-23: in sans la scritta "Euro Coins" era l'unica in serif della
                 // Home e il titolo cambiava font aprendo la scheda.
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = titleColor,
-                )
+                // Una riga che si stringe (2026-12-28): con i caratteri a 2.0 andava a capo a metà parola, "Commemorativ-e".
+                ShrinkingText(title, style = MaterialTheme.typography.headlineMedium.copy(color = titleColor))
                 stats()
             }
             Box(
