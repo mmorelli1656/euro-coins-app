@@ -758,6 +758,8 @@ giorno: vedi la sezione sopra.
 - **Pannello**: un tondo da 40 dp "×1" tra il nome della finitura e il calendario, grigio con una copia e menta da due in su;
   il tocco apre un riquadro con − N + e "Price is for one coin" (`CopiesButton`, `ui/components/CopiesAndNotes.kt`). Scartata
   l'**opzione B**, contatori sempre in vista sotto le finiture: allungava il pannello a tutti per una cosa che usano in pochi.
+  Dal 2026-12-28 il "×1" ha il contorno verde del calendario vuoto: grigio, nessuno capiva che si tocca. Con più monete senza prezzi il "—" non
+  c'è più, nel pannello e nel dettaglio: accanto a "×2" sembrava un pulsante per toglierne una.
   Spuntando una finitura vera al posto di "No finish" il numero passa a quella (`copiesWhenTicked`): sono le stesse monete.
 - **Prezzo**: uno per finitura e vale per UNA moneta. In Expenses totale, media e colonne per anno moltiplicano per le copie;
   il podio "Most expensive" no.
@@ -3494,6 +3496,19 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     schermo tengono lo scorrimento in un `SaveableStateHolder`; la barra è UNA per schede e risultati, o il campo perderebbe
     il cursore alla prima lettera.
   - La ricerca sta nel `SavedStateHandle`: resta se Android chiude l'app in sottofondo.
+  - **Anche nelle descrizioni** (2026-12-28, dopo mockup; `data/DescriptionSearch.kt`): "cavallo" trovava una moneta sola, ma altre sei ce l'hanno
+    disegnato sopra. I risultati di sempre restano identici e per primi; sotto, dopo il titoletto "Nella descrizione · N"
+    (`DescribedHeader`), quelli che hanno la parola solo lì. Vale da ogni scheda, nei due cataloghi e dentro un elenco aperto.
+    Regola: nelle descrizioni contano le parole da 4 lettere in su; i numeri e i nomi dei paesi si cercano solo in titolo, paese e anno
+    ("italia 2014" resta di 2 monete); le parole comuni ("stelle" sta in 545 monete su 616) non si pretendono e non trovano niente. Comune = in
+    più di un testo su 10, contando una volta il testo uguale delle emissioni comuni; nelle ordinarie su 5, perché un soggetto vale spesso per otto
+    tagli. Nelle ordinarie solo il testo del singolo taglio, mai quello della serie: li farebbe uscire tutti e otto. Inglese e italiano insieme.
+    `DescriptionIndexes` prepara le parole in sottofondo quando si apre un catalogo. Con il titoletto in mezzo la posizione di una riga la dà
+    `listIndexOf`; l'elenco del dettaglio a pagine invece è uno solo.
+- **Lista delle mancanti** (2026-12-28, dopo mockup, **gratis** per scelta del proprietario; `data/MissingList.kt`): con il filtro Mancanti, "Condividi"
+  a destra del conteggio apre il pannello di Android con un testo semplice. Contiene le monete che si vedono, filtro e ricerca compresi (la ricerca è
+  scritta nella seconda riga). Commemorative per anno o per paese come l'elenco; ordinarie sempre per paese, una riga per serie con i tagli in fila.
+  Mai tagliata: chi la riceve crederebbe che le altre non manchino; intera sta sotto i 60.000 caratteri. Il file CSV resta nel Pro.
   - **Indietro** (gesto, tasto, freccia in alto): tastiera, poi ricerca, poi pagina. Non un `BackHandler` nella pagina: tra due
     gestori accesi risponde l'ultimo registrato, e l'ordine cambia tornando dallo sfondo. `BackDragHandler` resta l'unico e
     chiede alla pagina mostrata (`InterceptBack`). Provato sul telefono anche dopo lo sfondo.
@@ -3872,6 +3887,21 @@ che serve sapere dopo.
   il tema dell'app diverso da quello del telefono; al primissimo, subito dopo l'installazione, un quarto di secondo quasi bianco (251,253,251: non è un
   colore dell'app) che non si è più ripetuto in sette avvii. Causa non trovata.
 - **TalkBack**: il controllo di ogni riga dice anche di quale moneta è; le zone spente del percorso guidato per TalkBack non esistono.
+
+### Ultimi ritocchi prima della versione 6 (2026-12-28, ramo `claude/final-fixes-f5bed3`)
+
+Dalla valutazione finale (8,3). Ricerca nelle descrizioni e lista delle mancanti: § Decisioni di prodotto; "×1": § Doppioni e note.
+
+- **Dati scritti e persi**: un gesto "indietro", un tocco fuori o un trascinamento chiudevano il pannello della collezione buttando prezzi e note.
+  Ora chiede "Uscire senza salvare?" (`hasUnsavedChanges`, `LeaveConfirmDialog`), solo se c'è qualcosa da perdere: una sola spunta nuova, senza altro,
+  non chiede niente. "Annulla" non chiede mai: chi lo tocca ha già deciso.
+- **Vaticano**: la BCE scrive "Attualmente circolano cinque serie", l'app ne mostra sei. La frase si toglie in lettura (`displayDescription`), l'asset resta.
+- **Caratteri al massimo**: da Android 14 l'ingrandimento non è uguale per tutte le misure, un numero piccolo di sp cresce di più. Perciò mai calcolare
+  altezze con `lineHeight.toDp()` né ridurre un carattere moltiplicando gli sp: si misura il testo, o si passa dai pixel. Per questo "Circolante" usciva
+  minuscolo e l'anno toccava la pillola "Comune".
+- **Card Doppioni**: tutta toccabile, prima solo la riga.
+- **Velocità della ricerca**: stessa prova sulle due release (due parole scritte e cancellate, tre giri): fotogrammi in ritardo dallo 0,8 al 7% con le
+  descrizioni, dal 3,5 al 14% nella versione prima. I giri variano molto tra loro: dice solo che non rallenta, non che sia più veloce.
 
 ## Lavori finiti fino alla versione 5 (archivio, 2026-12-27)
 
