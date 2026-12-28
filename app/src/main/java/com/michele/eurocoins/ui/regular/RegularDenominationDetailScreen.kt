@@ -1,10 +1,20 @@
 package com.michele.eurocoins.ui.regular
 
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinTexts
+import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.RegularIssueSeries
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.inRegularCardOrder
+import com.michele.eurocoins.data.quickTapForRegular
+import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppSheet
+import com.michele.eurocoins.ui.components.AppTopBar
+import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.NoteLine
 import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
@@ -46,27 +56,26 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.rememberPagerState
+import com.michele.eurocoins.ui.components.RemoveConfirmDialog
+import com.michele.eurocoins.ui.components.SimpleDetailsFooter
+import com.michele.eurocoins.ui.components.regularRemovalMessage
 import com.michele.eurocoins.ui.detail.PagePositionPill
 import com.michele.eurocoins.ui.detail.StackedPager
+import com.michele.eurocoins.ui.theme.Motion
 import kotlinx.coroutines.flow.drop
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -110,9 +119,7 @@ import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLetterBadges
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.isOnlyNoFinishRegular
-import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
 import com.michele.eurocoins.ui.components.SimpleOwnedContent
 import com.michele.eurocoins.ui.detail.OwnedCollectionFrame
 import com.michele.eurocoins.data.mintLettersFor
@@ -151,7 +158,6 @@ import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.theme.InkLight
-import com.michele.eurocoins.ui.theme.appBarColors
 import java.text.NumberFormat
 
 /**
@@ -210,19 +216,10 @@ fun RegularDenominationDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = {
-                    Text(
-                        currentState.series?.let { str(R.string.country_series, currentState.countryName, currentState.seriesNumber) }
-                            ?: currentState.countryName,
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = currentState.series?.let { str(R.string.country_series, currentState.countryName, currentState.seriesNumber) }
+                    ?: currentState.countryName,
+                onBack = onBack,
                 actions = {
                     if (pages.size > 1) PagePositionPill("${pageIn(pages, pagerState.currentPage) + 1} / ${pages.size}")
                 },
@@ -231,7 +228,7 @@ fun RegularDenominationDetailScreen(
     ) { padding ->
         StackedPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             key = { pages[it].id },
         ) { page ->
             RegularDenominationDetailPage(viewModelFor(pages[page]))
@@ -247,6 +244,7 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
     // Anno scelto nella card COLLECTION quando si apre "Edit collection": il pannello si apre su quello.
     var sheetYear by remember { mutableStateOf<YearOption?>(null) }
     var showMintageHistory by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var viewport by remember { mutableStateOf<Rect?>(null) }
 
@@ -262,13 +260,30 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
             series = series,
             seriesNumber = state.seriesNumber,
             denomination = image,
-            currentItems = state.items,
+            savedItems = state.items,
             onSave = { entries, editableMints, notes ->
                 viewModel.onSaveCollection(entries, editableMints, notes)
-                showSheet = false
             },
             onDismiss = { showSheet = false },
             initialYear = sheetYear,
+        )
+    }
+    val notes = LocalCollectionNotes.current.forItems(state.items)
+    if (removing) {
+        RemoveConfirmDialog(
+            message = regularRemovalMessage(
+                denomination = image.taglio,
+                where = "${state.countryName} · ${seriesTitle(state.seriesNumber)}",
+                years = state.items.map { YearOption(it.anno, it.variety) },
+                mints = state.items.map { it.mint },
+                copies = state.items.map { it.copies },
+                notes = notes.size + state.items.coinNotes(),
+            ),
+            onConfirm = {
+                viewModel.onRemoveAll()
+                removing = false
+            },
+            onDismiss = { removing = false },
         )
     }
     if (showMintageHistory) {
@@ -284,7 +299,8 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
         modifier = Modifier
             .fillMaxSize()
             .onGloballyPositioned { viewport = it.boundsInWindow() }
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .navigationBarsPadding(),
     ) {
         Column(
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -299,6 +315,10 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
                     showSheet = true
                 },
                 onQuickToggle = viewModel::onQuickToggle,
+                onSimpleRemove = {
+                    if (quickTapForRegular(state.items, hasNote = notes.isNotEmpty()) == QuickTap.CONFIRM_REMOVE) removing = true
+                    else viewModel.onQuickToggle()
+                },
             )
             image.displayCoinDescription(series)?.let { NotesCard(it, scrollState, { viewport }) }
             DenominationCreditFooter(series, image)
@@ -483,11 +503,7 @@ private fun RegularMintageHistorySheet(
         MintLettersProPrompt(onDismiss = { showProPrompt = false }, onGoPro = access.onGoPro)
     }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
+    AppSheet(onDismiss = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -575,9 +591,6 @@ private fun RegularMintageHistorySheet(
                     }
                 } else {
                     MintLetterMatrix(table = matrix, paese = paese, quality = letterQuality, onQuality = { letterQuality = it })
-                }
-                TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End).padding(top = 8.dp)) {
-                    Text(str(R.string.close))
                 }
             }
         }
@@ -792,6 +805,7 @@ private fun RegularCollectionCard(
     items: List<RegularCollectionItem>,
     onEdit: (YearOption?) -> Unit,
     onQuickToggle: () -> Unit,
+    onSimpleRemove: () -> Unit,
 ) {
     // Simple mode: come nel dettaglio delle commemorative (CollectionCard), il pannello non si apre mai.
     val simpleMode = LocalQuickAdd.current
@@ -807,11 +821,11 @@ private fun RegularCollectionCard(
             )
             Button(
                 onClick = { if (simpleMode) onQuickToggle() else onEdit(null) },
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(str(R.string.add_to_collection))
+                Text(str(R.string.add_to_collection), textAlign = TextAlign.Center)
             }
         }
         return
@@ -905,12 +919,12 @@ private fun RegularCollectionCard(
             )
         }
         Column(
-            modifier = Modifier.padding(top = 12.dp).animateContentSize(),
+            modifier = Modifier.padding(top = 12.dp).animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard)),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             items
                 .filter { !showYears || YearOption(it.anno, it.variety) == current }
-                .sortedWith(compareBy({ it.quality.ordinal }, { it.anno }, { it.variety }, { it.mint }))
+                .inRegularCardOrder()
                 .forEach { item ->
                     CollectionEntryRow(
                         // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
@@ -928,8 +942,8 @@ private fun RegularCollectionCard(
         // La nota dell'anno scelto: ogni anno è una moneta diversa.
         notes[current]?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
         if (simpleMode) {
-            // Simple mode: i dettagli (anni compresi) si leggono e si sfogliano, ma non si modificano.
-            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+            // Gli anni si leggono e si sfogliano; il pulsante li toglie tutti, come la casella dell'elenco.
+            SimpleDetailsFooter(onRemove = onSimpleRemove)
         } else {
             TextButton(
                 onClick = { onEdit(current) },

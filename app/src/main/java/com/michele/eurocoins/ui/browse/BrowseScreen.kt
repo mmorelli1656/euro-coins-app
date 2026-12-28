@@ -3,7 +3,6 @@ package com.michele.eurocoins.ui.browse
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,28 +18,23 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.theme.appBarColors
+import com.michele.eurocoins.ui.components.AppTopBar
+import com.michele.eurocoins.ui.components.EmptyState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.Button
 import androidx.compose.runtime.key
 import androidx.compose.runtime.collectAsState
@@ -71,6 +65,7 @@ import com.michele.eurocoins.ui.components.rememberTabPagerState
 import com.michele.eurocoins.ui.list.CoinListContent
 import com.michele.eurocoins.ui.list.CoinListSearchBar
 import com.michele.eurocoins.ui.list.CoinListViewModel
+import com.michele.eurocoins.ui.theme.Motion
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -115,15 +110,7 @@ fun BrowseScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(str(R.string.commemorative)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(str(R.string.commemorative), onBack = onBack)
         },
     ) { padding ->
         // Una barra per scheda: cambiando scheda lo stato riparte "visibile".
@@ -175,9 +162,11 @@ fun BrowseScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.years.isEmpty() && state.prefs.yearsQuery.isNotBlank()) {
+                            if (state.loaded && state.years.isEmpty()) {
                                 NoMatchState(
                                     noMatch = R.string.no_years_match,
+                                    noMatchFilter = R.string.no_years_filter,
+                                    onClearFilters = if (state.prefs.yearsCompletion == CompletionFilter.ALL) null else ({ viewModel.setYearsCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.years_hint),
                                     query = state.prefs.yearsQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.yearsQuery.trim()) },
@@ -203,9 +192,11 @@ fun BrowseScreen(
                                     }
                                 }
                             }
-                            if (state.loaded && state.countries.isEmpty() && state.prefs.countriesQuery.isNotBlank()) {
+                            if (state.loaded && state.countries.isEmpty()) {
                                 NoMatchState(
                                     noMatch = R.string.no_countries_match,
+                                    noMatchFilter = R.string.no_countries_filter,
+                                    onClearFilters = if (state.prefs.countriesCompletion == CompletionFilter.ALL) null else ({ viewModel.setCountriesCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                     onSearchAll = { searchAllCoins(state.prefs.countriesQuery.trim()) },
@@ -313,7 +304,7 @@ internal fun CardGrid(
     val gridState = key(resetScrollKey) { rememberLazyGridState() }
     // Alla prima apertura i dati arrivano qualche fotogramma dopo la schermata: senza questo la griglia
     // vuota lascia il posto alle card di colpo. Il fade parte dall'arrivo dei dati (vedi BrowseUiState.loaded).
-    val alpha by animateFloatAsState(if (loaded) 1f else 0f, tween(220), label = "gridFade")
+    val alpha by animateFloatAsState(if (loaded) 1f else 0f, tween(Motion.NORMAL), label = "gridFade")
     LazyVerticalGrid(
         state = gridState,
         columns = GridCells.Fixed(2),
@@ -349,9 +340,9 @@ internal fun BrowseCard(
     }
 }
 
-/** Pillola "Joint": segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
+/** Pillola "Joint", una sola per tutta l'app (anche in Statistics): segnala le card degli anni con un'emissione commemorativa congiunta (per intero, "Joint issue", dove c'è spazio). */
 @Composable
-private fun CommonIssueBadge() {
+internal fun CommonIssueBadge() {
     // Decorazione: non segue la dimensione del carattere di sistema, altrimenti a font grandi cresce
     // e copre l'anno della card (non c'è spazio in quell'angolo).
     val density = LocalDensity.current
@@ -379,20 +370,21 @@ internal fun CardFooter(progress: Progress, bars: BarTab, key: String) {
 }
 
 /**
- * Nessuna card corrisponde alla ricerca di una griglia: spiega cosa si può filtrare lì e porta
- * alla scheda All (dove si cerca per tema, paese e anno) con il testo già scritto.
+ * Nessuna card di una griglia corrisponde. Con una ricerca porta anche alla scheda All (dove si cerca per tema, paese e anno)
+ * con il testo già scritto; con il solo filtro non c'è niente da cercare altrove.
  */
 @Composable
-private fun NoMatchState(@StringRes noMatch: Int, hint: String, query: String, onSearchAll: () -> Unit) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(str(noMatch, query), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        Button(onClick = onSearchAll, modifier = Modifier.padding(top = 8.dp)) {
-            Text(str(R.string.search_all_for, query), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-    }
+private fun NoMatchState(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, onClearFilters: (() -> Unit)?, hint: String, query: String, onSearchAll: () -> Unit) {
+    EmptyState(
+        title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query),
+        onClearFilters = onClearFilters,
+        hint = hint,
+        action = if (query.isEmpty()) null else {
+            {
+                Button(onClick = onSearchAll, modifier = Modifier.padding(top = 8.dp)) {
+                    Text(str(R.string.search_all_for, query), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        },
+    )
 }

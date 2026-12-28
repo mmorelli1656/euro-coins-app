@@ -5,6 +5,9 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
+import com.michele.eurocoins.ui.components.EmptyState
+import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.ui.components.ModeSelector
@@ -13,7 +16,6 @@ import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.quickTapForRegular
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,15 +32,10 @@ import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,7 +45,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.CoinQuality
@@ -73,7 +69,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
 import com.michele.eurocoins.ui.components.rememberTabPagerState
-import com.michele.eurocoins.ui.theme.appBarColors
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -116,15 +111,7 @@ fun RegularIssuesScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(str(R.string.regular_issues)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(str(R.string.regular_issues), onBack = onBack)
         },
     ) { padding ->
         // Una barra per scheda: cambiando scheda lo stato riparte "visibile".
@@ -185,6 +172,7 @@ fun RegularIssuesScreen(
                             if (state.loaded && state.countries.isEmpty()) {
                                 NoMatch(
                                     noMatch = R.string.no_countries_match, noMatchFilter = R.string.no_countries_filter,
+                                    onClearFilters = if (state.prefs.countriesCompletion == CompletionFilter.ALL) null else ({ viewModel.setCountriesCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.countries_hint),
                                     query = state.prefs.countriesQuery.trim(),
                                 )
@@ -213,6 +201,7 @@ fun RegularIssuesScreen(
                             if (state.loaded && state.denominations.isEmpty()) {
                                 NoMatch(
                                     noMatch = R.string.no_values_match, noMatchFilter = R.string.no_values_filter,
+                                    onClearFilters = if (state.prefs.denominationsCompletion == CompletionFilter.ALL) null else ({ viewModel.setDenominationsCompletion(CompletionFilter.ALL) }),
                                     hint = str(R.string.values_hint),
                                     query = state.prefs.denominationsQuery.trim(),
                                 )
@@ -224,7 +213,8 @@ fun RegularIssuesScreen(
                             key(state.prefs.allOrder) {
                                 val listState = rememberLazyListState()
                                 val thumbnailUrls = remember(state.all) { state.all.map { it.denomination.image.urlImmagineFonte } }
-                                PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR)
+                                // Indice 0 della lista è il conteggio: la riga i è l'elemento i + 1.
+                                PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR, firstIndex = 1)
                                 val scrollTarget by viewModel.scrollTo.collectAsState()
                                 val highlight = rememberReturnHighlight<RegularPageKey>()
                                 ScrollToRequestedItem(
@@ -236,7 +226,7 @@ fun RegularIssuesScreen(
                                         state.all.indexOfFirst {
                                             it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine &&
                                                 it.denomination.image.taglio == key.taglio
-                                        }
+                                        }.let { if (it < 0) -1 else it + 1 }
                                     },
                                     highlight = highlight,
                                     onHandled = viewModel::consumeScrollTo,
@@ -244,8 +234,13 @@ fun RegularIssuesScreen(
                                 LazyColumn(
                                     state = listState,
                                     modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-                                    contentPadding = PaddingValues(top = 4.dp, bottom = floatingBarClearance()),
+                                    contentPadding = PaddingValues(bottom = floatingBarClearance()),
                                 ) {
+                                    if (state.loaded) {
+                                        item(key = "count") {
+                                            ListCount(state.all.size, filtering = state.prefs.allQuery.isNotBlank() || state.prefs.allOwnership != OwnershipFilter.ALL)
+                                        }
+                                    }
                                     items(state.all, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}|${it.denomination.image.taglio}" }) { row ->
                                         // Come CoinRow: riga piccola "Paese · …" in verde sopra, il taglio come titolo. La serie
                                         // serve: lo stesso 5 cent francese compare in tre serie con la stessa foto.
@@ -273,6 +268,7 @@ fun RegularIssuesScreen(
                             if (state.loaded && state.all.isEmpty()) {
                                 NoMatch(
                                     noMatch = R.string.no_coins_match, noMatchFilter = R.string.no_coins_filter,
+                                    onClearFilters = if (state.prefs.allOwnership == OwnershipFilter.ALL) null else ({ viewModel.setAllOwnership(OwnershipFilter.ALL) }),
                                     hint = str(R.string.all_hint),
                                     query = state.prefs.allQuery.trim(),
                                 )
@@ -412,10 +408,9 @@ fun RegularIssuesScreen(
             series = current.denomination.series,
             seriesNumber = current.seriesNumber,
             denomination = current.denomination.image,
-            currentItems = current.items,
+            savedItems = current.items,
             onSave = { entries, editableMints, newNotes ->
                 viewModel.onSaveCollection(current, entries, editableMints, newNotes)
-                editing = null
             },
             onDismiss = { editing = null },
         )
@@ -445,22 +440,6 @@ fun RegularIssuesScreen(
  * pulsante "Search all" sulle griglie: l'avviso resta semplice, la scheda All si sceglie dal selettore.
  */
 @Composable
-private fun NoMatch(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, hint: String, query: String) {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Text(
-            if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query),
-            style = MaterialTheme.typography.titleMedium,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            hint,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
+private fun NoMatch(@StringRes noMatch: Int, @StringRes noMatchFilter: Int, onClearFilters: (() -> Unit)?, hint: String, query: String) {
+    EmptyState(title = if (query.isEmpty()) str(noMatchFilter) else str(noMatch, query), onClearFilters = onClearFilters, hint = hint)
 }

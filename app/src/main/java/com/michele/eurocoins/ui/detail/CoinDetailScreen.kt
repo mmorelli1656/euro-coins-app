@@ -1,8 +1,17 @@
 package com.michele.eurocoins.ui.detail
 
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.michele.eurocoins.data.MintFinish
+import com.michele.eurocoins.data.QuickTap
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.inCardOrder
+import com.michele.eurocoins.data.quickTapFor
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.ExpandArrow
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.displayNotes
@@ -20,6 +29,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.layout
+import com.michele.eurocoins.ui.components.RemoveConfirmDialog
+import com.michele.eurocoins.ui.components.SimpleDetailsFooter
+import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.border
@@ -40,7 +52,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
@@ -48,7 +59,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
@@ -57,8 +67,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.drop
-import androidx.compose.material3.TopAppBar
-import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
@@ -110,9 +118,7 @@ import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.isOnlyNoFinish
-import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
 import com.michele.eurocoins.ui.components.SimpleOwnedContent
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.designerCredit
@@ -161,14 +167,9 @@ fun CoinDetailScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(currentCoin?.let { "${it.displayCountry()} · ${it.anno}" } ?: "") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = currentCoin?.let { "${it.displayCountry()} · ${it.anno}" } ?: "",
+                onBack = onBack,
                 actions = {
                     if (coinIds.size > 1) PagePositionPill("${pageIn(coinIds, pagerState.currentPage) + 1} / ${coinIds.size}")
                 },
@@ -177,7 +178,7 @@ fun CoinDetailScreen(
     ) { padding ->
         StackedPager(
             state = pagerState,
-            modifier = Modifier.fillMaxSize().padding(padding),
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             key = { coinIds[it] },
         ) { page ->
             CoinDetailPage(viewModelFor(coinIds[page]))
@@ -191,6 +192,7 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
     val coin by viewModel.coin.collectAsState()
     val items by viewModel.items.collectAsState()
     var showSheet by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var viewport by remember { mutableStateOf<Rect?>(null) }
 
@@ -202,19 +204,35 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
     if (showSheet) {
         CollectionSheet(
             coin = currentCoin,
-            currentItems = items,
+            savedItems = items,
             onSave = { entries, editableMints, note ->
                 viewModel.onSaveCollection(entries, editableMints, note)
-                showSheet = false
             },
             onDismiss = { showSheet = false },
+        )
+    }
+    val note = LocalCollectionNotes.current.forCoin(currentCoin.stableKey)
+    if (removing) {
+        RemoveConfirmDialog(
+            message = commemorativeRemovalMessageFor(
+                currentCoin.displayTema(),
+                items.map { MintFinish(it.mint, it.quality) },
+                copies = items.map { it.copies },
+                notes = items.coinNotes() + if (note != null) 1 else 0,
+            ),
+            onConfirm = {
+                viewModel.onRemoveAll()
+                removing = false
+            },
+            onDismiss = { removing = false },
         )
     }
     Column(
         modifier = Modifier
             .fillMaxSize()
             .onGloballyPositioned { viewport = it.boundsInWindow() }
-            .verticalScroll(scrollState),
+            .verticalScroll(scrollState)
+            .navigationBarsPadding(),
     ) {
         // Hero card bianca (foto + titolo), poi tre card con la stessa etichetta maiuscola
         // (MINTAGES, COLLECTION, ABOUT THIS COIN) e i crediti in una riga in fondo.
@@ -227,10 +245,14 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
             MintageCard(currentCoin)
             CollectionCard(
                 items = items,
-                note = LocalCollectionNotes.current.forCoin(currentCoin.stableKey),
+                note = note,
                 paese = currentCoin.paese,
                 onEdit = { showSheet = true },
                 onQuickToggle = viewModel::onQuickToggle,
+                // Come la casella dell'elenco: una voce semplice si toglie subito, una con dettagli chiede conferma.
+                onSimpleRemove = {
+                    if (quickTapFor(items, hasNote = note != null) == QuickTap.CONFIRM_REMOVE) removing = true else viewModel.onQuickToggle()
+                },
             )
             currentCoin.displayNotes()?.let { NotesCard(it, scrollState, viewport = { viewport }) }
             ImageCreditFooter(currentCoin)
@@ -328,7 +350,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp, fontFamily = FontFamily.Default),
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurface,
-        modifier = modifier,
+        modifier = modifier.semantics { heading() },
     )
 }
 
@@ -383,9 +405,9 @@ fun NotesCard(
     val spec = tween<Float>(NotesExpandMillis, easing = FastOutSlowInEasing)
 
     // In espansione, a ogni fotogramma: porta il centro della card verso il centro della zona
-    // visibile (se la card è più alta della zona, il bordo superiore resta a filo con la zona).
-    LaunchedEffect(expanded) {
-        if (!expanded) return@LaunchedEffect
+    // visibile (se la card è più alta della zona, il bordo superiore resta a filo con la zona). Solo al tocco: legato allo
+    // stato ripartiva anche tornando sulla pagina con la card già aperta, e la pagina scorreva da sola.
+    suspend fun keepCentered() {
         val start = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
@@ -400,6 +422,7 @@ fun NotesCard(
 
     fun toggle() {
         if (animating) return
+        if (!expanded) scope.launch { keepCentered() }
         scope.launch {
             animating = true
             if (!expanded) {
@@ -706,7 +729,7 @@ fun FooterLine(text: String) {
  * Lo stesso pannello dell'elenco si apre da entrambi i pulsanti.
  */
 @Composable
-private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit) {
+private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit, onSimpleRemove: () -> Unit) {
     // Simple mode: il pannello non si apre mai. "Add to collection" aggiunge "No finish", una moneta segnata solo così
     // dice "In your collection", una con dettagli li mostra in sola lettura (vedi più sotto).
     val simpleMode = LocalQuickAdd.current
@@ -722,11 +745,11 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
             )
             Button(
                 onClick = if (simpleMode) onQuickToggle else onEdit,
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(48.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
             ) {
                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(str(R.string.add_to_collection))
+                Text(str(R.string.add_to_collection), textAlign = TextAlign.Center)
             }
         }
         return
@@ -766,8 +789,8 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
             modifier = Modifier.padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Una riga per finitura e per zecca: la voce senza zecca per prima, poi per lettera.
-            items.sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal })).forEach { item ->
+            // Una riga per finitura e per zecca.
+            items.inCardOrder().forEach { item ->
                 CollectionEntryRow(
                     label = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
                     quality = item.quality,
@@ -778,8 +801,7 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
         }
         note?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
         if (simpleMode) {
-            // Simple mode: i dettagli si leggono ma non si modificano (mockup approvato), e la nota dice come farlo.
-            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+            SimpleDetailsFooter(onRemove = onSimpleRemove)
         } else {
             TextButton(
                 onClick = onEdit,

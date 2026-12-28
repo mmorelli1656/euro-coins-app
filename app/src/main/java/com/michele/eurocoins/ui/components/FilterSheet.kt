@@ -1,8 +1,8 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -19,21 +19,24 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 
 /**
  * Pannello dal basso del pulsante FILTER. Le scelte si applicano subito (si
@@ -48,28 +51,54 @@ fun FilterSheet(
     onDismiss: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    val sheet = rememberAppSheet(onDismiss)
+    AppSheet(
+        onDismiss = onDismiss,
+        state = sheet,
         // Superficie rialzata (2026-12-19, restyling A): non più il fondo dello schermo; i chip non scelti sono pieni
         // di un grigio tenue, senza contorno. Il pannello della collezione resta sul fondo: le sue card sono bianche.
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
             modifier = Modifier
-                .animateContentSize()
+                .animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 16.dp)
                 .navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
-            Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                Text(str(R.string.filter_and_sort), style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default))
-                TextButton(onClick = onReset, modifier = Modifier.align(Alignment.CenterEnd)) { Text(str(R.string.reset)) }
-            }
+            FilterTitle(onReset)
             content()
-            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
+            Button(onClick = { sheet.close() }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
+        }
+    }
+}
+
+/**
+ * Titolo al centro e "Clear filters" a destra. Se al centro i due si toccherebbero, il titolo si sposta quanto basta verso
+ * sinistra, e se non ci sta nemmeno così si rimpicciolisce: uno sopra l'altro non finiscono mai.
+ */
+@Composable
+private fun FilterTitle(onReset: () -> Unit) {
+    Layout(
+        content = {
+            ShrinkingText(
+                text = str(R.string.filter_and_sort),
+                style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, color = MaterialTheme.colorScheme.onSurface),
+                modifier = Modifier.semantics { heading() },
+            )
+            TextButton(onClick = onReset) { Text(str(R.string.reset_filters)) }
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) { (title, reset), constraints ->
+        val width = constraints.maxWidth
+        val button = reset.measure(constraints.copy(minWidth = 0, maxWidth = width * 3 / 5, minHeight = 0))
+        val text = title.measure(constraints.copy(minWidth = 0, maxWidth = width - button.width, minHeight = 0))
+        val height = maxOf(button.height, text.height)
+        layout(width, height) {
+            text.placeRelative(minOf((width - text.width) / 2, width - button.width - text.width), (height - text.height) / 2)
+            button.placeRelative(width - button.width, (height - button.height) / 2)
         }
     }
 }
@@ -115,7 +144,18 @@ private fun RowScope.EqualChip(selected: Boolean, text: String, onClick: () -> U
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(text, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth()) },
+        label = {
+            // Una parola sola non va mai a capo ("Mancan-ti" con i caratteri grandi): si rimpicciolisce. Due parole sì.
+            if (' ' in text) {
+                Text(text, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
+            } else {
+                ShrinkingText(
+                    text = text,
+                    style = LocalTextStyle.current.copy(color = LocalContentColor.current, textAlign = TextAlign.Center),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
         modifier = Modifier.weight(1f).fillMaxHeight(),
         // Senza contorno (restyling A, 2026-12-19): il chip non scelto è pieno di un grigio tenue sul pannello
         // rialzato, quello scelto resta menta.

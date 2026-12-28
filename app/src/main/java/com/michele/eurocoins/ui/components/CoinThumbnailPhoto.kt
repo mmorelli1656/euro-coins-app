@@ -23,9 +23,10 @@ import coil3.compose.SubcomposeAsyncImageContent
 import coil3.decode.DataSource
 import coil3.memory.MemoryCache
 import com.michele.eurocoins.photos.CoinThumbnail
+import com.michele.eurocoins.ui.theme.Motion
 
 /** Dissolvenza di una foto che arriva dalla rete o dal disco: abbastanza corta da non sembrare un'attesa. */
-const val PHOTO_FADE_MS = 120
+const val PHOTO_FADE_MS = Motion.SHORT
 
 /**
  * La foto di una moneta in un cerchio piccolo (elenchi, podio, doppioni), con nitidezza, contrasto e anello. Il

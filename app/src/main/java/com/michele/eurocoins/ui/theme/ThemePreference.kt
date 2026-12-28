@@ -1,6 +1,8 @@
 package com.michele.eurocoins.ui.theme
 
+import android.app.UiModeManager
 import android.content.Context
+import android.os.Build
 import androidx.annotation.StringRes
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
@@ -24,7 +26,8 @@ enum class ThemeMode(@param:StringRes private val labelRes: Int) {
  * opzione, senza riavviare l'activity.
  */
 class ThemePreference(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    private val appContext = context.applicationContext
+    private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     private val _mode = MutableStateFlow(load())
 
     val mode: StateFlow<ThemeMode> = _mode.asStateFlow()
@@ -32,6 +35,22 @@ class ThemePreference(context: Context) {
     fun set(mode: ThemeMode) {
         prefs.edit().putString(KEY_MODE, mode.name).apply()
         _mode.value = mode
+        tellSystem()
+    }
+
+    /**
+     * Da Android 12 il telefono disegna da solo la schermata di avvio, prima dell'app: gli si dice il tema scelto qui, o con
+     * "Dark" su un telefono chiaro ogni apertura cominciava con un lampo bianco. Il sistema lo ricorda da un avvio all'altro.
+     */
+    fun tellSystem() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        appContext.getSystemService(UiModeManager::class.java)?.setApplicationNightMode(
+            when (_mode.value) {
+                ThemeMode.SYSTEM -> UiModeManager.MODE_NIGHT_AUTO // per una singola app vuol dire "come il telefono"
+                ThemeMode.LIGHT -> UiModeManager.MODE_NIGHT_NO
+                ThemeMode.DARK -> UiModeManager.MODE_NIGHT_YES
+            },
+        )
     }
 
     // Valore sconosciuto o assente (prima installazione, enum rinominato): torna a "System".

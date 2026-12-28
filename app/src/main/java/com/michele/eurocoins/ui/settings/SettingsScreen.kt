@@ -3,6 +3,7 @@ package com.michele.eurocoins.ui.settings
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.ui.text.style.TextAlign
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.OpensOutside
 import com.michele.eurocoins.ui.components.openWebPage
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,7 +21,6 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.data.collectionCsvFileName
-import com.michele.eurocoins.ui.components.CsvExportProPrompt
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.data.pro.note
 import androidx.compose.ui.semantics.Role
@@ -43,20 +43,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -104,7 +101,6 @@ import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.text.AppLanguage
 import com.michele.eurocoins.ui.theme.ThemeMode
-import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
  * Impostazioni: un'unica schermata per account e backup, catalogo, aspetto e reset. Raggiunta
@@ -138,7 +134,7 @@ fun SettingsScreen(
     // Export CSV (Pro): il file lo sceglie l'utente con il "Salva con nome" di sistema, nessun permesso di archiviazione.
     val context = LocalContext.current
     val exportMessage by settingsViewModel.exportMessage.collectAsState()
-    var csvProPrompt by remember { mutableStateOf(false) }
+    val onGoPro = LocalProAccess.current.onGoPro
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
         if (uri != null) settingsViewModel.exportCsv(context.contentResolver, uri)
     }
@@ -163,16 +159,10 @@ fun SettingsScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(str(R.string.settings)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
-                },
-            )
+            AppTopBar(str(R.string.settings), onBack = onBack)
         },
     ) { padding ->
-        Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+        Box(modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -227,7 +217,7 @@ fun SettingsScreen(
                             announceSubtitle = true,
                             onClick = {
                                 when {
-                                    !isPro -> csvProPrompt = true
+                                    !isPro -> onGoPro()
                                     owned.total == 0 -> settingsViewModel.showExportMessage(
                                         ExportMessage(str(R.string.add_coins_first), isError = false),
                                     )
@@ -325,6 +315,7 @@ fun SettingsScreen(
             Spacer(Modifier.height(24.dp))
             // Spazio sotto l'ultima riga: la scheda del passo copre il fondo e la sezione evidenziata deve poter salire.
             if (touring) Spacer(Modifier.height(TourCardClearance))
+            Spacer(Modifier.height(padding.calculateBottomPadding()))
         }
 
         when (tourStep) {
@@ -350,10 +341,6 @@ fun SettingsScreen(
             )
         }
         }
-    }
-
-    if (csvProPrompt) {
-        CsvExportProPrompt(onDismiss = { csvProPrompt = false }, onGoPro = LocalProAccess.current.onGoPro)
     }
 
     if (confirmReset) {

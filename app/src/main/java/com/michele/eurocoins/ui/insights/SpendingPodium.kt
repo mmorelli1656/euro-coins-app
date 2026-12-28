@@ -23,9 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,6 +48,7 @@ import com.michele.eurocoins.photos.CoinThumbnail
 import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppSheet
 import com.michele.eurocoins.ui.components.CoinThumbnailPhoto
 
 /** Con meno di tre voci con prezzo il podio non si fa: le righe stanno già tutte nella card. */
@@ -273,11 +272,7 @@ private fun SpentPlaceholder(withEuro: Boolean) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MostExpensiveSheet(ranking: List<SpentItem>, onOpen: (SpentTarget) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    AppSheet(onDismiss = onDismiss) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
             Text(
                 text = str(R.string.most_expensive),

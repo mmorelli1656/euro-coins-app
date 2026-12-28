@@ -229,6 +229,7 @@
     <!-- FilterSheet -->
     <string name="filter_and_sort">Filter &amp; sort</string>
     <string name="reset">Reset</string>
+    <string name="reset_filters">Clear filters</string>
 
     <!-- FloatingSearchBar -->
     <string name="clear_search">Clear search</string>
@@ -238,7 +239,10 @@
     <string name="mint_letter">Mint %1$s</string>
     <string name="mint_owned">owned</string>
     <string name="mint_not_owned">not owned</string>
-    <string name="mints_owned_of">%1$s of %2$s mints</string>
+    <plurals name="mints_owned_of">
+        <item quantity="one">%1$s of %2$s mints</item>
+        <item quantity="other">%1$s of %2$s mints</item>
+    </plurals>
 
     <!-- MintStrip -->
     <string name="no_mint">No mint</string>
@@ -264,7 +268,6 @@
     <string name="pro_mint_title">Record the mint</string>
     <string name="pro_mint_text">Keep track of which German mint each of your coins comes from, with its own price and date. Part of Euro Coins Pro.</string>
     <string name="pro_csv_title">Export to CSV</string>
-    <string name="pro_csv_text">Your whole collection in one file, for Excel, Google Sheets or Numbers. Part of Euro Coins Pro.</string>
     <string name="pro_copies_title">Copies and notes</string>
     <string name="pro_copies_text">Count your duplicates and write a note on each coin. Part of Euro Coins Pro.</string>
     <string name="go_pro">Go Pro</string>
@@ -496,7 +499,7 @@
     <string name="year_order">Year order</string>
     <string name="filter_header">Filter</string>
     <string name="sort_by">Sort by</string>
-    <string name="owned_quality">Owned quality</string>
+    <string name="owned_quality">Owned finish</string>
 
     <!-- CoinListScreen -->
     <string name="search_theme_country">Theme or country…</string>
@@ -529,10 +532,13 @@
     <!-- RegularIssuesScreen -->
     <string name="values">Values</string>
     <string name="series_count">%1$s series</string>
+    <string name="no_years_filter">No years match this filter</string>
     <string name="no_countries_filter">No countries match this filter</string>
-    <string name="no_values_filter">No denominations match this filter</string>
-    <string name="no_values_match">No denominations match “%1$s”</string>
-    <string name="values_hint">Denominations can be filtered by value, like “2 euro” or “cent”.</string>
+    <string name="coins_hint">Search by theme, country or year.</string>
+    <string name="change_filters_hint">Try changing the filters.</string>
+    <string name="no_values_filter">No values match this filter</string>
+    <string name="no_values_match">No values match “%1$s”</string>
+    <string name="values_hint">Values can be filtered by name, like “2 euro” or “cent”.</string>
     <string name="all_hint">Search by country, value like “2 euro”, series or year.</string>
     <string name="filter_by_value">Filter by value…</string>
     <string name="search_country_value_series">Country, value, series…</string>
@@ -664,8 +670,8 @@
     <string name="most_expensive">Most expensive</string>
     <string name="see_all_count">See all %1$s</string>
     <plurals name="ranking_items">
-        <item quantity="one">%1$s items with a price, highest first</item>
-        <item quantity="other">%1$s items with a price, highest first</item>
+        <item quantity="one">%1$s coin with a price</item>
+        <item quantity="other">%1$s coins with a price, highest first</item>
     </plurals>
 
     <!-- StatisticsScreen -->
@@ -684,11 +690,11 @@
     <string name="finishes_note">A coin can have more than one finish.</string>
     <string name="finish_share">%1$s%% of your %2$s</string>
     <string name="none_yet">None yet</string>
-    <string name="based_on_some">Based on %1$s of %2$s items with a price.</string>
-    <string name="based_on_all">All items have a price (%1$s).</string>
+    <string name="based_on_some">Based on %1$s of %2$s coins with a price.</string>
+    <string name="based_on_all">All coins have a price (%1$s).</string>
     <string name="total_spent">Total spent</string>
-    <string name="average_item">Average per item</string>
-    <string name="per_year">Per year, from %1$s items with a price and a date.</string>
+    <string name="average_item">Average per coin</string>
+    <string name="per_year">Per year, from %1$s coins with a price and a date.</string>
 
     <!-- CatalogSettingsScreen -->
     <string name="catalogs_row">Microstates, start tab, mints</string>
@@ -740,8 +746,8 @@
     <string name="filter_on">Filters on</string>
     <string name="reset_collection">Reset collection</string>
     <plurals name="reset_count">
-        <item quantity="one">Removes %1$s coin from this device</item>
-        <item quantity="other">Removes %1$s coins from this device</item>
+        <item quantity="one">Removes %1$s coin from this phone</item>
+        <item quantity="other">Removes %1$s coins from this phone</item>
     </plurals>
     <string name="collection_empty_now">Collection is currently empty</string>
     <string name="reset_signed_out">You\'re not signed in, so there\'s no backup to restore from.</string>

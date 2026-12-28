@@ -40,24 +40,25 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** Durata del riempimento al primo avvio. */
-private const val INTRO_DURATION_MS = 1100
+private const val INTRO_DURATION_MS = Motion.STORY_OPEN
 
 /**
  * Attesa prima di far partire l'animazione del primo avvio, contata da quando i dati sono
  * pronti: l'animazione di apertura dell'app (e la splash) dura ancora qualche centinaio di
- * millisecondi e ne copriva l'inizio, che quindi non si vedeva. Vale solo per il primo avvio:
- * gli aggiornamenti a schermata già mostrata partono subito.
+ * millisecondi e ne copriva l'inizio, che quindi non si vedeva. Vale solo per il primo avvio: gli
+ * aggiornamenti aspettano [Motion.STORY_DELAY], perché quasi sempre arrivano tornando alla Home.
  */
 private const val INTRO_START_DELAY_MS = 450L
 
 /** Durata quando il conteggio cambia a schermata già mostrata: solo la differenza. */
-private const val UPDATE_DURATION_MS = 600
+private const val UPDATE_DURATION_MS = Motion.STORY_UPDATE
 
 /**
  * Curva "Emphasized" di Material 3 (cubic-bezier 0.2, 0, 0, 1), usata solo per il pulse finale del
@@ -107,10 +108,11 @@ fun rememberProgressAnimation(
         if (!ready) return@LaunchedEffect
         val isIntro = playIntro && lastShown == null
         if (isIntro || ownedAnim.value.roundToInt() != owned) {
-            // Solo al primo avvio: lascia finire l'animazione di apertura dell'app prima di partire.
+            // Al primo avvio lascia finire l'animazione di apertura dell'app; al ritorno da un'altra pagina la dissolvenza, o
+            // il numero cambiava mentre la Home era ancora trasparente.
             // Se l'utente esce durante l'attesa il LaunchedEffect viene annullato prima di
             // onShown: al ritorno l'intro riparte, come deve.
-            if (isIntro) delay(INTRO_START_DELAY_MS)
+            delay(if (isIntro) INTRO_START_DELAY_MS else Motion.STORY_DELAY.toLong())
             val durationMs = if (isIntro) INTRO_DURATION_MS else UPDATE_DURATION_MS
             val delta = abs(owned - ownedAnim.value)
             // Velocità di picco attesa (monete al secondo): serve a normalizzare l'agitazione, così
@@ -150,10 +152,10 @@ class ProgressAnimation internal constructor(
 
 /** Salita delle barre all'apertura di una scheda, e movimento della sola differenza tornando indietro. */
 private const val BAR_OPEN_MS = 2000
-private const val BAR_UPDATE_MS = 1200
+private const val BAR_UPDATE_MS = Motion.STORY_UPDATE
 
 /** Attesa prima di muoversi: lascia finire la dissolvenza tra le pagine e la comparsa della griglia. */
-private const val BAR_DELAY_MS = 200
+private const val BAR_DELAY_MS = Motion.STORY_DELAY
 
 /** Giri dell'onda durante il movimento: interi, così si ferma nella stessa forma di una barra ferma. */
 private const val BAR_WAVE_TURNS = 1

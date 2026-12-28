@@ -10,6 +10,7 @@ import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.FinishEntry
 import com.michele.eurocoins.data.MintFinish
 import com.michele.eurocoins.data.displayCountry
+import com.michele.eurocoins.data.flagEmojiForCountry
 import com.michele.eurocoins.data.matchesQuery
 import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.text.str
@@ -40,23 +41,12 @@ sealed interface CoinFilter {
 class CoinListViewModel(
     private val repository: CoinRepository,
     private val filter: CoinFilter,
-    /** La lista parte già filtrata su "Missing" (da Statistics, "By country": tocco su un paese = cosa manca). */
-    startMissing: Boolean = false,
-    /** La lista parte già su "Owned" in questa finitura (da Statistics, "By finish": tocco su Standard / BU / Proof). */
-    startQuality: CoinQuality? = null,
-    /** La lista parte già su "Owned", in qualunque finitura (da Statistics, "Your collection": tocco su Commemorative). */
-    startOwned: Boolean = false,
+    /** Il filtro con cui la lista si apre (da Statistics), vedi [startOptions]. */
+    start: CoinListOptions = CoinListOptions(),
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
-    private val options = MutableStateFlow(
-        when {
-            startQuality != null -> CoinListOptions(ownership = OwnershipFilter.OWNED, qualities = setOf(startQuality))
-            startOwned -> CoinListOptions(ownership = OwnershipFilter.OWNED)
-            startMissing -> CoinListOptions(ownership = OwnershipFilter.MISSING)
-            else -> CoinListOptions()
-        },
-    )
+    private val options = MutableStateFlow(start)
 
     val sortChoices: List<CoinSort> = filter.sortChoices()
     val defaultSort: CoinSort = filter.defaultSort()
@@ -126,7 +116,7 @@ class CoinListViewModel(
             title = when (filter) {
                 CoinFilter.All -> str(R.string.all_coins)
                 is CoinFilter.Year -> if (filter.commonOnly) "${filter.year} · ${str(R.string.joint_issue)}" else filter.year.toString()
-                is CoinFilter.Country -> scoped.firstOrNull()?.displayCountry().orEmpty()
+                is CoinFilter.Country -> scoped.firstOrNull()?.let { "${flagEmojiForCountry(it.paese)} ${it.displayCountry()}" }.orEmpty()
             },
             query = q,
             options = opts,
@@ -195,6 +185,17 @@ internal fun sortAll(coins: List<Coin>, opts: CoinListOptions): List<Coin> {
         CoinGroup.YEAR -> coins.sortedWith(byYear.then(byCountry))
         CoinGroup.COUNTRY -> coins.sortedWith(byCountry.then(byYear))
     }
+}
+
+/**
+ * Il filtro di partenza di una lista aperta da Statistics: le monete possedute in una finitura ("By finish"), tutte quelle
+ * possedute ("Your collection") o quelle che mancano (un paese, un anno, una medaglia). Senza niente, l'elenco intero.
+ */
+internal fun startOptions(missing: Boolean = false, quality: CoinQuality? = null, owned: Boolean = false): CoinListOptions = when {
+    quality != null -> CoinListOptions(ownership = OwnershipFilter.OWNED, qualities = setOf(quality))
+    owned -> CoinListOptions(ownership = OwnershipFilter.OWNED)
+    missing -> CoinListOptions(ownership = OwnershipFilter.MISSING)
+    else -> CoinListOptions()
 }
 
 data class CoinListUiState(

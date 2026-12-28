@@ -38,10 +38,12 @@ import com.michele.eurocoins.text.str
  *   + e matita sono gli stessi glifi di "Add collection" / "Edit collection" della card COLLECTION. Lo stato
  *   "posseduta" non dipende dal solo colore: cambia anche il glifo (+ contro matita).
  *
+ * [coinName] è solo per TalkBack: senza, ogni controllo dell'elenco diceva la stessa cosa e non si capiva di quale moneta.
+ *
  * Area di tocco 44 dp, disegno 26 dp (casella) o 32 dp (pulsante).
  */
 @Composable
-fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
+fun CollectionControl(owned: Boolean, coinName: String, onClick: () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
     val quickAdd = LocalQuickAdd.current
     Box(
@@ -53,7 +55,7 @@ fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
                 if (quickAdd) {
                     Modifier
                         .toggleable(value = owned, role = Role.Checkbox, onValueChange = { onClick() })
-                        .semantics { contentDescription = str(R.string.my_collection) }
+                        .semantics { contentDescription = "${str(R.string.my_collection)}, $coinName" }
                 } else {
                     Modifier.clickable(role = Role.Button, onClick = onClick)
                 },
@@ -93,7 +95,7 @@ fun CollectionControl(owned: Boolean, onClick: () -> Unit) {
             ) {
                 Icon(
                     imageVector = if (owned) Icons.Filled.Edit else Icons.Filled.Add,
-                    contentDescription = if (owned) str(R.string.owned_tap_edit) else str(R.string.add_to_your_collection),
+                    contentDescription = "${if (owned) str(R.string.owned_tap_edit) else str(R.string.add_to_your_collection)}, $coinName",
                     tint = if (owned) MaterialTheme.colorScheme.onPrimary else primary,
                     modifier = Modifier.size(if (owned) 16.dp else 20.dp),
                 )

@@ -1,5 +1,8 @@
 <resources>
-    <style name="Theme.EuroCoins" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Il fondo della finestra è quello dell'app, chiaro o scuro (values-night): lo si vede prima del primo disegno. -->
+    <style name="Theme.EuroCoins" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/app_background</item>
+    </style>
     <!-- La schermata di un widget lascia vedere lo sfondo del telefono (non serve alcun permesso). -->
     <style name="Theme.EuroCoins.Widget">
         <item name="android:windowShowWallpaper">true</item>

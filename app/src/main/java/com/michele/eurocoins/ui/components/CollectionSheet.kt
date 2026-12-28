@@ -5,6 +5,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.animation.animateColorAsState
@@ -81,6 +83,7 @@ import com.michele.eurocoins.data.stableKey
 import com.michele.eurocoins.text.localDecimals
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
@@ -122,7 +125,7 @@ private val PriceFieldHeight = 40.dp
 @Composable
 fun CollectionSheet(
     coin: Coin,
-    currentItems: List<CollectionItem>,
+    savedItems: List<CollectionItem>,
     /**
      * Cosa salvare: le finiture spuntate per (zecca, finitura) e le zecche che il pannello può cambiare (`null` =
      * tutte). Senza Pro il pannello vede e cambia solo "No mint": le voci con zecca non entrano nella bozza e il
@@ -132,6 +135,10 @@ fun CollectionSheet(
     onSave: (Map<MintFinish, FinishEntry>, Set<String>?, note: String?) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    // La finitura di cui è aperta la pagina delle monete, al posto delle card.
+    var openCoins by remember(coin.stableKey) { mutableStateOf<MintFinish?>(null) }
+    val sheet = rememberAppSheet(onDismiss, mayHide = { openCoins == null })
+    val currentItems = sheet.whileOpen(savedItems)
     val access = LocalProAccess.current
     // Le lettere di zecca del paese (oggi la Germania): senza, nessuna riga Mint e il pannello è quello di sempre.
     val showMints = LocalShowMints.current
@@ -166,9 +173,7 @@ fun CollectionSheet(
             }
         }
     }
-    // La finitura di cui è aperta la pagina delle monete, al posto delle card.
-    var openCoins by remember(coin.stableKey) { mutableStateOf<MintFinish?>(null) }
-    val savedNote = LocalCollectionNotes.current.forCoin(coin.stableKey).orEmpty()
+    val savedNote = sheet.whileOpen(LocalCollectionNotes.current.forCoin(coin.stableKey).orEmpty())
     var note by remember(coin.stableKey) { mutableStateOf(savedNote) }
     var showExtrasPrompt by remember { mutableStateOf(false) }
     var confirmLost by remember(coin.stableKey) { mutableStateOf(false) }
@@ -201,21 +206,25 @@ fun CollectionSheet(
                 copies = items.map { it.copies },
                 notes = items.coinNotes() + if (savedNote.isNotEmpty() && !hiddenRemain) 1 else 0,
             ),
-            onConfirm = { confirmRemove = false; onSave(emptyMap(), editableMints, null) },
+            onConfirm = { confirmRemove = false; onSave(emptyMap(), editableMints, null); sheet.close() },
             onDismiss = { confirmRemove = false },
         )
     }
 
-    fun save() = onSave(
-        checked.filterValues { it }.keys.associateWith { key ->
-            val saved = (coins[key] ?: OneBlankCoin).toCoins()
-            FinishEntry(saved[0].priceCents, saved[0].purchasedOn, saved[0].note, saved.drop(1))
-        },
-        editableMints,
-        if (access.isPro) note else null,
-    )
+    fun save() {
+        if (sheet.closing) return
+        onSave(
+            checked.filterValues { it }.keys.associateWith { key ->
+                val saved = (coins[key] ?: OneBlankCoin).toCoins()
+                FinishEntry(saved[0].priceCents, saved[0].purchasedOn, saved[0].note, saved.drop(1))
+            },
+            editableMints,
+            if (access.isPro) note else null,
+        )
+        sheet.close()
+    }
 
-    // Finiture tolte che hanno i dati di più monete: "Save" li cancellerebbe, quindi prima lo si dice.
+    // Finiture tolte che hanno un prezzo, una data, una nota o più monete: "Save" li cancellerebbe, quindi prima lo si dice.
     val lost = items.filter { checked[MintFinish(it.mint, it.quality)] != true && it.hasCoinDetails }
     if (confirmLost) {
         RemoveConfirmDialog(
@@ -230,7 +239,7 @@ fun CollectionSheet(
         )
     }
 
-    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, onDismiss = onDismiss) {
+    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, sheet = sheet, onDismiss = onDismiss) {
         val page = openCoins
         if (page != null) {
             val drafts = coins[page] ?: OneBlankCoin
@@ -320,7 +329,7 @@ fun CollectionSheet(
                     RemoveButton(onClick = { confirmRemove = true })
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
+                TextButton(onClick = { sheet.close() }) { Text(str(R.string.cancel)) }
                 Button(
                     // Spento finché non c'è nulla da salvare: moneta non ancora in collezione e nessuna finitura
                     // spuntata. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.
@@ -336,7 +345,10 @@ fun CollectionSheet(
                             else -> save()
                         }
                     },
-                ) { Text(str(R.string.save)) }
+                ) {
+                    // Con i caratteri al massimo andava a capo ("Salv-a").
+                    ShrinkingText(str(R.string.save), LocalTextStyle.current.copy(color = LocalContentColor.current))
+                }
             }
         }
     }
@@ -346,7 +358,7 @@ fun CollectionSheet(
  * Con più monete ([needsPage]) prezzo e data lasciano il posto al totale e a una freccia: la spunta resta sulla casella e il
  * resto della card apre la pagina delle monete.
  *
- * Riga a altezza fissa ([CardHeight]; sugli schermi più piccoli la finitura spuntata ha una seconda riga): cambia solo il colore di fondo (lilla
+ * Riga a altezza fissa ([rememberFinishCardHeight]; sugli schermi più piccoli la finitura spuntata ha una seconda riga): cambia solo il colore di fondo (lilla
  * se spuntata) e l'attivazione del campo prezzo, mai le dimensioni. L'intera
  * card è `toggleable` DOPO il `clip`, così un unico ripple segue gli angoli da
  * 16 dp; il campo prezzo, quando è attivo, gestisce i propri tocchi (focus e
@@ -388,6 +400,7 @@ private fun SizedFinishCard(
     val noFinish = quality == CoinQuality.NO_FINISH
     val many = checked && !noFinish && coins.needsPage
     val date = coins.first().date
+    val cardHeight = rememberFinishCardHeight()
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(14.dp)
     // Quanto spazio serve al nome più lungo ("Standard"), uguale per tutte le finiture così le card restano pari.
@@ -411,7 +424,7 @@ private fun SizedFinishCard(
     // bordo sottile e sbiadito si vedeva poco.
     val borderColor by animateColorAsState(
         targetValue = if (checked) (if (colors.surface.luminance() < 0.5f) PriceFieldDark else PriceFieldLight) else Color.Transparent,
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(Motion.SHORT),
         label = "cardBorderColor",
     )
     val nameAndNote: @Composable (Modifier) -> Unit = { modifier ->
@@ -497,7 +510,7 @@ private fun SizedFinishCard(
     }
     val card = Modifier
         .fillMaxWidth()
-        .then(if (stacked) Modifier.heightIn(min = CardHeight) else Modifier.height(CardHeight))
+        .then(if (stacked) Modifier.heightIn(min = cardHeight) else Modifier.height(cardHeight))
         .clip(shape)
         .background(colors.surface)
         .border(2.5.dp, borderColor, shape)
@@ -509,7 +522,7 @@ private fun SizedFinishCard(
     val gap = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp)
     if (stacked) {
         Column(modifier = card) {
-            nameAndNote(Modifier.fillMaxWidth().height(CardHeight - 16.dp))
+            nameAndNote(Modifier.fillMaxWidth().height(cardHeight - 16.dp))
             if (checked) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = gap, content = controls)
             }
@@ -544,6 +557,16 @@ private fun nameRoom(card: Dp, isPro: Boolean, snug: Boolean, price: Dp): Dp {
     val margins = (if (snug) 10.dp else 12.dp) * 2 + if (isPro) 0.dp else 4.dp
     val checkbox = 24.dp + 8.dp
     return card - margins - checkbox - FinishControlSize * circles - price - gap * (circles + 1)
+}
+
+/**
+ * Altezza di ogni card, uguale per tutte: [CardHeight], o quanto serve alle due righe di testo se i caratteri di sistema sono
+ * grandi (a 1.3 il sottotitolo usciva tagliato a metà, a 2.0 spariva).
+ */
+@Composable
+private fun rememberFinishCardHeight(): Dp {
+    val typography = MaterialTheme.typography
+    return with(LocalDensity.current) { maxOf(CardHeight, typography.bodyLarge.lineHeight.toDp() + typography.bodySmall.lineHeight.toDp() + 20.dp) }
 }
 
 @Composable
@@ -623,7 +646,7 @@ fun PriceField(
             focused -> focusColor
             else -> fieldColor
         },
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(Motion.SHORT),
         label = "priceBorder",
     )
     val fillColor by animateColorAsState(
@@ -632,7 +655,7 @@ fun PriceField(
             focused -> colors.surface
             else -> idleFill
         },
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = tween(Motion.SHORT),
         label = "priceFill",
     )
     val textStyle = priceTextStyle()

@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.animation.animateContentSize
@@ -7,8 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import kotlinx.coroutines.flow.first
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.layout
@@ -99,7 +103,7 @@ fun RegularCollectionSheet(
     /** Posizione (1-based) della serie nella lista del paese: vedi `seriesTitle` in `RegularIssueText.kt`. */
     seriesNumber: Int,
     denomination: RegularIssueImage,
-    currentItems: List<RegularCollectionItem>,
+    savedItems: List<RegularCollectionItem>,
     /**
      * Cosa salvare e le zecche che il pannello può cambiare (`null` = tutte): come in [CollectionSheet], senza Pro
      * il pannello vede e cambia solo "No mint" e il salvataggio lascia intatte le voci con zecca. `notes`: la nota di ogni
@@ -110,6 +114,11 @@ fun RegularCollectionSheet(
     /** Anno su cui aprire il pannello (es. quello scelto nella card COLLECTION del dettaglio); null = il predefinito. */
     initialYear: YearOption? = null,
 ) {
+    val stateKey = "${series.stableKey}|${denomination.taglio}"
+    // La finitura (di un anno e di una zecca) di cui è aperta la pagina delle monete, al posto delle card.
+    var openCoins by remember(stateKey) { mutableStateOf<DraftKey?>(null) }
+    val sheet = rememberAppSheet(onDismiss, mayHide = { openCoins == null })
+    val currentItems = sheet.whileOpen(savedItems)
     val access = LocalProAccess.current
     // Le lettere di zecca del paese (oggi la Germania): senza, nessuna riga Mint e il pannello è quello di sempre.
     val showMints = LocalShowMints.current
@@ -120,7 +129,6 @@ fun RegularCollectionSheet(
     val editableMints: Set<String>? = if (canEditMints) null else setOf(NO_MINT)
     // Con Pro la bozza ha TUTTE le voci; senza, solo quelle senza zecca (le altre restano intatte al salvataggio).
     val items = if (canEditMints) currentItems else currentItems.filter { it.mint == NO_MINT }
-    val stateKey = "${series.stableKey}|${denomination.taglio}"
     var confirmRemove by remember(stateKey) { mutableStateOf(false) }
     val currentYear = remember { Year.now().value }
     // Gli anni da offrire e da cui aprire contano anche le voci con zecca che questo pannello non può cambiare.
@@ -162,11 +170,10 @@ fun RegularCollectionSheet(
             }
         }
     }
-    var openCoins by remember(stateKey) { mutableStateOf<DraftKey?>(null) }
-    val savedNotes = LocalCollectionNotes.current.forItems(currentItems)
+    val savedNotes = sheet.whileOpen(LocalCollectionNotes.current.forItems(currentItems))
     val notes = remember(stateKey) { mutableStateMapOf<YearOption, String>().apply { putAll(savedNotes) } }
     var showExtrasPrompt by remember { mutableStateOf(false) }
-    // Il salvataggio toglierebbe una nota (nessuna finitura rimasta in quell'anno) o i dati di più monete: si chiede conferma.
+    // Il salvataggio toglierebbe una nota (nessuna finitura rimasta in quell'anno) o i dati scritti di una finitura: si chiede conferma.
     var confirmLost by remember(stateKey) { mutableStateOf(false) }
     // Voci con zecca che questo pannello non vede (senza Pro): contano solo per i puntini.
     val hidden = if (canEditMints) emptyList() else currentItems.filter { it.mint != NO_MINT }
@@ -184,23 +191,27 @@ fun RegularCollectionSheet(
         CopiesAndNotesProPrompt(onDismiss = { showExtrasPrompt = false }, onGoPro = access.onGoPro)
     }
 
-    fun save() = onSave(
-        checked.filterValues { it }.keys.map { key ->
-            val saved = (coins[key] ?: OneBlankCoin).toCoins()
-            RegularCollectionEntry(
-                anno = key.year,
-                quality = key.quality,
-                priceCents = saved[0].priceCents,
-                variety = key.variety,
-                purchasedOn = saved[0].purchasedOn,
-                mint = key.mint,
-                coinNote = saved[0].note,
-                others = saved.drop(1),
-            )
-        },
-        editableMints,
-        if (access.isPro) notes.toMap() else emptyMap(),
-    )
+    fun save() {
+        if (sheet.closing) return
+        onSave(
+            checked.filterValues { it }.keys.map { key ->
+                val saved = (coins[key] ?: OneBlankCoin).toCoins()
+                RegularCollectionEntry(
+                    anno = key.year,
+                    quality = key.quality,
+                    priceCents = saved[0].priceCents,
+                    variety = key.variety,
+                    purchasedOn = saved[0].purchasedOn,
+                    mint = key.mint,
+                    coinNote = saved[0].note,
+                    others = saved.drop(1),
+                )
+            },
+            editableMints,
+            if (access.isPro) notes.toMap() else emptyMap(),
+        )
+        sheet.close()
+    }
 
     val lostYears = savedNotes.keys - withData
     val lostItems = items.filter { checked[DraftKey(it.anno, it.variety, it.mint, it.quality)] != true && it.hasCoinDetails }
@@ -240,14 +251,14 @@ fun RegularCollectionSheet(
                 copies = items.map { it.copies },
                 notes = savedNotes.keys.count { year -> hidden.none { YearOption(it.anno, it.variety) == year } } + items.coinNotes(),
             ),
-            onConfirm = { confirmRemove = false; onSave(emptyList(), editableMints, emptyMap()) },
+            onConfirm = { confirmRemove = false; onSave(emptyList(), editableMints, emptyMap()); sheet.close() },
             onDismiss = { confirmRemove = false },
         )
     }
 
     if (showVarietyInfo) EfsInfoDialog(taglio = denomination.taglio, onDismiss = { showVarietyInfo = false })
 
-    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, onDismiss = onDismiss) {
+    CollectionBottomSheet(pageOpen = openCoins != null, onClosePage = { openCoins = null }, sheet = sheet, onDismiss = onDismiss) {
         val page = openCoins
         if (page != null) {
             val drafts = coins[page] ?: OneBlankCoin
@@ -288,7 +299,7 @@ fun RegularCollectionSheet(
 
             // Solo con la varietà EFS scelta: la lettera da cercare su questo taglio, senza aprire niente. L'altezza
             // si anima, così passare da "2002" a "2002 EFS" non fa saltare le card sotto.
-            Box(Modifier.fillMaxWidth().animateContentSize()) {
+            Box(Modifier.fillMaxWidth().animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))) {
                 if (selected.variety.isNotEmpty()) {
                     EfsHint(taglio = denomination.taglio, onClick = { showVarietyInfo = true })
                 }
@@ -363,7 +374,7 @@ fun RegularCollectionSheet(
                     RemoveButton(onClick = { confirmRemove = true })
                     Spacer(Modifier.weight(1f))
                 }
-                TextButton(onClick = onDismiss) { Text(str(R.string.cancel)) }
+                TextButton(onClick = { sheet.close() }) { Text(str(R.string.cancel)) }
                 Button(
                     // Spento finché non c'è nulla da salvare: taglio non ancora in collezione e nessuna spunta in
                     // nessun anno. Con qualcosa di salvato resta acceso: tutto deselezionato + Save equivale a togliere.
@@ -373,7 +384,10 @@ fun RegularCollectionSheet(
                     onClick = {
                         if (lostYears.isEmpty() && lostItems.isEmpty()) save() else confirmLost = true
                     },
-                ) { Text(str(R.string.save)) }
+                ) {
+                    // Con i caratteri al massimo andava a capo ("Salv-a").
+                    ShrinkingText(str(R.string.save), LocalTextStyle.current.copy(color = LocalContentColor.current))
+                }
             }
         }
     }

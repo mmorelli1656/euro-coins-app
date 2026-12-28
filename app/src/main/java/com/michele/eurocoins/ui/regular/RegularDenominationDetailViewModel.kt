@@ -93,4 +93,13 @@ class RegularDenominationDetailViewModel(
         val denomination = state.denomination ?: return
         viewModelScope.launch { repository.quickToggle(denomination, state.items) }
     }
+
+    /** Simple mode, conferma di rimozione: toglie tutte le voci della riga, anche quelle con zecca (come dall'elenco). */
+    fun onRemoveAll() {
+        val denomination = uiState.value.denomination ?: return
+        val series = denomination.series
+        viewModelScope.launch {
+            repository.saveCollection(series.stableKey, taglio, series.paese, emptyList(), window = denomination, editableMints = null)
+        }
+    }
 }

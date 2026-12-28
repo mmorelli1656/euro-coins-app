@@ -74,17 +74,6 @@ fun MintRecordProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
     )
 }
 
-/** Invito al Pro per l'export CSV della collezione (Impostazioni, sezione Collection). */
-@Composable
-fun CsvExportProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {
-    ProFeaturePrompt(
-        title = str(R.string.pro_csv_title),
-        text = str(R.string.pro_csv_text),
-        onDismiss = onDismiss,
-        onGoPro = onGoPro,
-    )
-}
-
 /** Invito al Pro per le copie e le note, dalla riga in fondo al pannello della collezione. */
 @Composable
 fun CopiesAndNotesProPrompt(onDismiss: () -> Unit, onGoPro: () -> Unit) {

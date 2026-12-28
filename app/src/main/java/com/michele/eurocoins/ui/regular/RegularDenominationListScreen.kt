@@ -1,23 +1,25 @@
 package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.R
+import com.michele.eurocoins.data.CoinQuality
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
+import com.michele.eurocoins.ui.components.EmptyState
+import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.YearOption
+import com.michele.eurocoins.ui.components.MultiChoiceSection
 import com.michele.eurocoins.ui.components.regularRemovalMessage
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.quickTapForRegular
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -27,15 +29,8 @@ import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,8 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.data.DenominationRow
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.ui.components.ChoiceSection
@@ -55,7 +48,6 @@ import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
-import com.michele.eurocoins.ui.theme.appBarColors
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -85,15 +77,7 @@ fun RegularDenominationListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(taglio) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(taglio, onBack = onBack)
         },
     ) { padding ->
         val barState = rememberFloatingBarState()
@@ -105,7 +89,8 @@ fun RegularDenominationListScreen(
         ) {
             val listState = rememberLazyListState()
             val thumbnailUrls = remember(state.rows) { state.rows.map { it.denomination.image.urlImmagineFonte } }
-            PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR)
+            // Indice 0 della lista è il conteggio: la riga i è l'elemento i + 1.
+            PrefetchThumbnails(listState = listState, urls = thumbnailUrls, style = ThumbnailStyle.REGULAR, firstIndex = 1)
             val scrollTarget by viewModel.scrollTo.collectAsState()
             val highlight = rememberReturnHighlight<RegularPageKey>()
             ScrollToRequestedItem(
@@ -113,15 +98,18 @@ fun RegularDenominationListScreen(
                 listState = listState,
                 ready = state.rows.isNotEmpty(),
                 rowHeight = ListRowHeight,
-                indexOf = { key -> state.rows.indexOfFirst { it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine } },
+                indexOf = { key ->
+                    state.rows.indexOfFirst { it.paese == key.paese && it.viewedSeries.ordineCronologico == key.ordine }.let { if (it < 0) -1 else it + 1 }
+                },
                 highlight = highlight,
                 onHandled = viewModel::consumeScrollTo,
             )
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize().hazeSource(hazeState),
-                contentPadding = PaddingValues(top = 4.dp, bottom = floatingBarClearance()),
+                contentPadding = PaddingValues(bottom = floatingBarClearance()),
             ) {
+                if (!state.loading) item(key = "count") { ListCount(state.rows.size, filtering = state.query.isNotBlank() || state.filterActive) }
                 items(state.rows, key = { "${it.paese}|${it.viewedSeries.ordineCronologico}" }) { row ->
                     RegularCoinRow(
                         image = row.denomination.image,
@@ -143,23 +131,11 @@ fun RegularDenominationListScreen(
                 }
             }
             if (!state.loading && state.rows.isEmpty()) {
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
-                        style = MaterialTheme.typography.titleMedium,
-                        textAlign = TextAlign.Center,
-                    )
-                    Text(
-                        str(R.string.regular_list_hint),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                EmptyState(
+                    title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
+                    onClearFilters = if (state.filterActive) viewModel::resetFilters else null,
+                    hint = str(R.string.regular_list_hint),
+                )
             }
             FloatingSearchBar(
                 query = viewModel.queryNow,
@@ -183,6 +159,15 @@ fun RegularDenominationListScreen(
                 label = { it.label },
                 onSelect = viewModel::onOwnershipChange,
             )
+            if (state.ownership == OwnershipFilter.OWNED) {
+                MultiChoiceSection(
+                    title = str(R.string.owned_quality),
+                    options = CoinQuality.FINISHES,
+                    selected = state.qualities,
+                    label = { it.label },
+                    onToggle = viewModel::toggleQuality,
+                )
+            }
         }
     }
 
@@ -194,10 +179,9 @@ fun RegularDenominationListScreen(
             series = current.denomination.series,
             seriesNumber = current.seriesNumber,
             denomination = current.denomination.image,
-            currentItems = current.items,
+            savedItems = current.items,
             onSave = { entries, editableMints, newNotes ->
                 viewModel.onSaveCollection(current, entries, editableMints, newNotes)
-                editing = null
             },
             onDismiss = { editing = null },
         )

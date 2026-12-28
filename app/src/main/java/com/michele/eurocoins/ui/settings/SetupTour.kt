@@ -1,8 +1,6 @@
 package com.michele.eurocoins.ui.settings
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +16,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,9 +29,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppSheet
+import com.michele.eurocoins.ui.components.rememberAppSheet
 
 /**
  * Primo avvio: la scheda di benvenuto sulla Home e il breve percorso nelle Impostazioni che evidenzia prima
@@ -81,6 +81,7 @@ internal fun headerSpotFor(spot: TourSpot): TourSpot = if (spot == TourSpot.LIT)
  * esce dal percorso per sbaglio aprendo un'altra riga). La struttura non cambia tra i tre stati: il contenuto non
  * perde il proprio stato quando si passa da un passo all'altro. L'assorbimento è un `clickable` e non un
  * `pointerInput` che consuma il tocco: quest'ultimo impedirebbe di far scorrere la pagina partendo da lì.
+ * Per TalkBack una zona attenuata non c'è: era un riquadro senza nome sopra righe che non rispondono.
  */
 @Composable
 internal fun TourSpotBox(spot: TourSpot, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
@@ -90,6 +91,7 @@ internal fun TourSpotBox(spot: TourSpot, modifier: Modifier = Modifier, content:
     Box(
         modifier = modifier
             .alpha(dimAlpha)
+            .then(if (spot == TourSpot.DIM) Modifier.clearAndSetSemantics {} else Modifier)
             .drawBehind {
                 if (frame <= 0f) return@drawBehind
                 val grow = 4.dp.toPx()
@@ -169,10 +171,8 @@ internal fun SetupTourCard(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onLater,
-        containerColor = MaterialTheme.colorScheme.surface,
-    ) {
+    val sheet = rememberAppSheet(onLater)
+    AppSheet(onDismiss = onLater, state = sheet) {
         Column(modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 16.dp)) {
             Text(str(R.string.welcome), style = MaterialTheme.typography.titleLarge.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Default))
             Spacer(Modifier.height(6.dp))
@@ -187,8 +187,8 @@ fun WelcomeSheet(onSetUp: () -> Unit, onLater: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onLater) { Text(str(R.string.later)) }
-                Button(onClick = onSetUp) { Text(str(R.string.set_up)) }
+                TextButton(onClick = { sheet.close() }) { Text(str(R.string.later)) }
+                Button(onClick = { sheet.close(then = onSetUp) }) { Text(str(R.string.set_up)) }
             }
         }
     }

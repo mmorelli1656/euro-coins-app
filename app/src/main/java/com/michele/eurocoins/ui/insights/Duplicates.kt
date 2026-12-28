@@ -1,6 +1,8 @@
 package com.michele.eurocoins.ui.insights
 
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.OpensArrow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,15 +19,10 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,7 +47,6 @@ import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ListThumbnailSize
 import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.detail.sansTitleMedium
-import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
  * La card "Duplicates" di Statistics (Pro, 2026-12-25, mockup approvato): quante monete avanzano e il tocco che apre la
@@ -103,12 +99,9 @@ fun DuplicatesScreen(viewModel: StatisticsViewModel, onOpen: (SpentTarget) -> Un
     val duplicates = stats?.duplicates
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(str(R.string.duplicates)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
-                },
+            AppTopBar(
+                title = str(R.string.duplicates),
+                onBack = onBack,
                 actions = {
                     if (duplicates != null && !duplicates.isEmpty) {
                         Text(
@@ -143,7 +136,7 @@ private fun LazyListScope.section(title: String, rows: List<DuplicateItem>, isRe
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp),
+            modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp).semantics { heading() },
         )
     }
     items(rows) { DuplicateRow(it, isRegular, onOpen) }

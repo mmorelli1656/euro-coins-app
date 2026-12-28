@@ -43,6 +43,7 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -194,9 +195,9 @@ internal fun CoinProgressRing(progress: Progress, color: Color, trackColor: Colo
 }
 
 /** Riempimento all'apertura della pagina e per una differenza; parte quando la dissolvenza tra le pagine è quasi finita. */
-private const val COIN_RING_OPEN_MS = 1600
-private const val COIN_RING_UPDATE_MS = 1000
-private const val COIN_RING_DELAY_MS = 200
+private const val COIN_RING_OPEN_MS = Motion.STORY_OPEN
+private const val COIN_RING_UPDATE_MS = Motion.STORY_UPDATE
+private const val COIN_RING_DELAY_MS = Motion.STORY_DELAY
 
 /** Disegna [shape] al centro. [unit] = pixel per un dp dell'anello, lo stesso passato a [ringShape]; [path] si riusa. */
 private fun DrawScope.drawRing(shape: RingShape, unit: Float, wavePhase: Float, path: Path, color: Color, trackColor: Color) {

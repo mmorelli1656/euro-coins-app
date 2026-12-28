@@ -37,10 +37,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import com.michele.eurocoins.text.markedText
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.theme.appBarColors
+import com.michele.eurocoins.ui.components.AppTopBar
 import androidx.compose.runtime.Composable
 import com.michele.eurocoins.ui.theme.VerdigrisDark
 import androidx.compose.runtime.LaunchedEffect
@@ -164,9 +163,9 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(stringResource(R.string.app_name)) },
+            AppTopBar(
+                title = stringResource(R.string.app_name),
+                onBack = null,
                 actions = {
                     // Icone in cerchi tonali (restyling A, 2026-12-19): libere sulla barra sembravano decorazioni.
                     // Tutti uguali, anche Statistics (2026-12-26): la menta vuol dire "scelto".

@@ -1,11 +1,15 @@
 package com.michele.eurocoins.ui.list
 
+import androidx.compose.ui.layout.Layout
 import com.michele.eurocoins.R
-import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.DuplicateBadge
 import com.michele.eurocoins.data.duplicateCount
+import com.michele.eurocoins.ui.components.EmptyState
+import com.michele.eurocoins.ui.components.ListCount
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import com.michele.eurocoins.ui.components.RemoveConfirmDialog
 import com.michele.eurocoins.data.QuickTap
@@ -32,19 +36,15 @@ import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Public
 
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 
-import androidx.compose.material3.TopAppBar
-import com.michele.eurocoins.ui.theme.appBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,9 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,6 +84,7 @@ import com.michele.eurocoins.ui.components.returnHighlight
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
+import com.michele.eurocoins.ui.theme.Motion
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 
@@ -102,15 +101,7 @@ fun CoinListScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text(state.title) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
-            )
+            AppTopBar(state.title, onBack = onBack)
         },
     ) { padding ->
         val barState = rememberFloatingBarState()
@@ -165,10 +156,9 @@ fun CoinListContent(
     editing?.let { coin ->
         CollectionSheet(
             coin = coin,
-            currentItems = state.collection[coin.stableKey].orEmpty(),
+            savedItems = state.collection[coin.stableKey].orEmpty(),
             onSave = { entries, editableMints, note ->
                 viewModel.onSaveCollection(coin, entries, editableMints, note)
-                editing = null
             },
             onDismiss = { editing = null },
         )
@@ -214,7 +204,7 @@ fun CoinListContent(
     )
     // Alla prima apertura la lista arriva dopo la schermata (state.loading): senza il fade si vedeva
     // "0 coins" e poi le righe di colpo.
-    val alpha by animateFloatAsState(if (state.loading) 0f else 1f, tween(220), label = "listFade")
+    val alpha by animateFloatAsState(if (state.loading) 0f else 1f, tween(Motion.NORMAL), label = "listFade")
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }.hazeSource(hazeState),
@@ -222,23 +212,19 @@ fun CoinListContent(
     ) {
         item {
             Column {
-                Text(
-                    text = plural(if (filtering) R.plurals.coins_found else R.plurals.coins_count, state.coins.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
+                ListCount(state.coins.size, filtering)
                 headerNote?.let { InfoNote(it, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) }
             }
         }
         // Lista vuota: si dice perché, invece di una pagina bianca (come nelle Regular).
         if (!state.loading && state.coins.isEmpty()) {
             item {
-                Text(
-                    text = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
-                    style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Default),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 48.dp),
+                EmptyState(
+                    title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
+                    onClearFilters = if (state.options.ownership == OwnershipFilter.ALL) null else {
+                        { viewModel.onOptionsChange(state.options.copy(ownership = OwnershipFilter.ALL, qualities = emptySet())) }
+                    },
+                    hint = str(R.string.coins_hint),
                 )
             }
         }
@@ -272,6 +258,28 @@ private val IN_PROGRESS_NOTE: String get() = str(R.string.in_progress_note)
 
 /** Foto pubblicata dalla fonte (non placeholder e con URL): distinta dal caso "caricamento fallito a runtime". */
 private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
+
+/**
+ * Il titolo di una moneta: due righe da 14 sp o, se non bastano, tre più piccole (12 sp). In italiano un titolo su cinque
+ * finiva con i puntini, spesso proprio dove due monete diverse si distinguono. La card resta alta uguale.
+ * I puntini restano solo per i pochissimi che non stanno nemmeno così.
+ */
+@Composable
+private fun CoinTitle(text: String) {
+    val style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+    val overflows = remember { booleanArrayOf(false) }
+    Layout(
+        content = {
+            Text(text, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = { overflows[0] = it.isLineEllipsized(it.lineCount - 1) })
+            Text(text, style = style.copy(fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.1.sp), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        },
+    ) { (normal, small), constraints ->
+        // La misura piccola si calcola solo se serve; il testo non scelto non si disegna e TalkBack non lo legge.
+        val full = normal.measure(constraints)
+        val chosen = if (overflows[0]) small.measure(constraints) else full
+        layout(chosen.width, chosen.height) { chosen.placeRelative(0, 0) }
+    }
+}
 
 @Composable
 private fun CoinRow(
@@ -313,11 +321,13 @@ private fun CoinRow(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                // Una riga sola: a capo ruberebbe lo spazio del titolo. `weight` lascia il posto al mondo dell'emissione comune.
+                ShrinkingText(
                     text = "${coin.displayCountry()} · ${coin.anno}",
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary,
+                    ),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
                 if (coin.emissioneComune) {
                     Icon(
@@ -330,16 +340,9 @@ private fun CoinRow(
                     )
                 }
             }
-            Text(
-                text = coin.displayTema(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            CoinTitle(coin.displayTema())
         }
-        CollectionControl(owned = owned, onClick = onEditCollection)
+        CollectionControl(owned = owned, coinName = "${coin.displayCountry()} ${coin.anno}, ${coin.displayTema()}", onClick = onEditCollection)
     }
 }
 

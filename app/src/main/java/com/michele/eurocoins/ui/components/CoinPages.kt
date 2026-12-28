@@ -10,9 +10,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,19 +33,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.ModalBottomSheetProperties
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +67,6 @@ import com.michele.eurocoins.ui.theme.PriceFieldDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusDark
 import com.michele.eurocoins.ui.theme.PriceFieldFocusLight
 import com.michele.eurocoins.ui.theme.PriceFieldLight
-import kotlinx.coroutines.launch
 
 /*
  * Le singole monete di una finitura (Pro, 2026-12-25, mockup approvati): la pagina dentro il pannello, dove ognuna ha prezzo,
@@ -97,30 +91,19 @@ internal fun shortDate(epochDay: Long, tight: Boolean): String =
 /**
  * Il pannello dal basso della collezione, comune a commemorative e Regular. Con la pagina delle monete aperta ([pageOpen])
  * "indietro" torna alle finiture, e trascinare o toccare fuori non chiude niente: si perderebbero i dati appena scritti di
- * molte monete. "Indietro" si gestisce qui e non da Material, che chiuderebbe sempre tutto.
+ * molte monete ([sheet] va creato con `mayHide` falso finché la pagina è aperta). "Indietro" si gestisce qui e non da Material, che chiuderebbe sempre tutto.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun CollectionBottomSheet(
     pageOpen: Boolean,
     onClosePage: () -> Unit,
+    sheet: AppSheetState,
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val locked = rememberUpdatedState(pageOpen)
-    val mayChange = remember { { target: SheetValue -> target != SheetValue.Hidden || !locked.value } }
-    val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = mayChange)
-    val scope = rememberCoroutineScope()
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = state,
-        containerColor = MaterialTheme.colorScheme.background,
-        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = false),
-    ) {
-        BackHandler {
-            if (pageOpen) onClosePage()
-            else scope.launch { state.hide() }.invokeOnCompletion { if (!state.isVisible) onDismiss() }
-        }
+    AppSheet(onDismiss = onDismiss, state = sheet, containerColor = MaterialTheme.colorScheme.background, dismissOnBack = false) {
+        BackHandler { if (pageOpen) onClosePage() else sheet.close() }
         Column(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
@@ -240,12 +223,8 @@ private fun CoinCard(name: String, coin: CoinDraft, onChange: (CoinDraft) -> Uni
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CoinsReadSheet(title: String, coins: List<CoinCopy>, onDismiss: () -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.background,
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp)) {
+    AppSheet(onDismiss = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
             PageTitle(title, coins, modifier = Modifier.padding(bottom = 12.dp))
             CoinsList(coins)
         }
@@ -312,12 +291,12 @@ internal fun CollectionEntryRow(label: String, quality: CoinQuality, item: Owned
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(if (withDate) 58.dp else 44.dp)
+            .heightIn(min = if (withDate) 58.dp else 44.dp)
             .clip(shape)
             .background(colors.surface)
             .border(2.dp, if (dark) PriceFieldDark else PriceFieldLight, shape)
             .clickable(enabled = hasList, role = Role.Button, onClickLabel = str(R.string.see_the_coins)) { open = true }
-            .padding(start = 18.dp, end = if (hasList) 10.dp else 18.dp),
+            .padding(start = 18.dp, end = if (hasList) 10.dp else 18.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {

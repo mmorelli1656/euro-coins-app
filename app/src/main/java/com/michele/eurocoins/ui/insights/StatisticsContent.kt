@@ -1,11 +1,16 @@
 package com.michele.eurocoins.ui.insights
 
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import com.michele.eurocoins.text.formatWholeEuro
+import com.michele.eurocoins.ui.browse.CommonIssueBadge
 import com.michele.eurocoins.ui.components.ShrinkingText
 import androidx.compose.ui.semantics.Role
 import com.michele.eurocoins.ui.components.TapSignSize
@@ -15,6 +20,7 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.formatEuro
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.theme.Motion
 import com.michele.eurocoins.ui.theme.VerdigrisDark
 import com.michele.eurocoins.ui.theme.TileDark
 import com.michele.eurocoins.ui.theme.OnVerdigrisDark
@@ -27,7 +33,6 @@ import androidx.compose.material3.ButtonDefaults
 import android.os.Build
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -235,7 +240,7 @@ internal fun StatCard(title: String, icon: ImageVector? = null, content: @Compos
  * c'erano la sola prima card sfocata, poi una pila di tre card sotto l'invito: più vuota e meno onesta su cosa si sblocca.
  */
 @Composable
-internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modifier: Modifier = Modifier) {
+internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modifier: Modifier = Modifier, bottom: Dp = 0.dp) {
     Box(modifier = modifier) {
         Column(
             modifier = Modifier
@@ -262,6 +267,7 @@ internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modif
                     goals = GoalsUi.Empty,
                 )
             }
+            Spacer(Modifier.height(bottom))
         }
         InviteCard(onGoPro, Modifier.align(Alignment.Center).padding(horizontal = 32.dp))
     }
@@ -465,7 +471,7 @@ private fun ProgressCard(
     val sorted = items.sortedWith(closestFirst)
     // I tagli sono 8 e stanno tutti: "Show all" serve solo alle liste lunghe (paesi e anni).
     val isValues = regular && byOther
-    val shown = if (showAll || isValues) sorted else sorted.take(PROGRESS_SHOWN)
+    val shown = if (isValues) sorted else sorted.take(PROGRESS_SHOWN)
 
     StatCard(StatsCard.PROGRESS.title, StatsCard.PROGRESS.icon) {
         Hint(str(R.string.progress_hint), Modifier.padding(top = 4.dp))
@@ -485,8 +491,12 @@ private fun ProgressCard(
             onSelect = { byOther = it; showAll = false },
             modifier = Modifier.padding(top = 10.dp),
         )
-        Column(modifier = Modifier.animateContentSize().padding(top = 6.dp)) {
+        Column(modifier = Modifier.animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard)).padding(top = 6.dp)) {
             shown.forEach { ProgressRow(it) }
+        }
+        // Cambiando elenco si richiude senza movimento: le righe che sparirebbero sono già quelle dell'altro.
+        key(regular, byOther) {
+            Reveal(showAll && !isValues) { sorted.drop(PROGRESS_SHOWN).forEach { ProgressRow(it) } }
         }
         if (!isValues && sorted.size > PROGRESS_SHOWN) {
             // Si allarga qui sotto: la freccia in giù, a differenza di "See all" della spesa che apre un pannello.
@@ -533,7 +543,7 @@ private fun ProgressRow(item: ProgressItem) {
                     modifier = Modifier.padding(end = 8.dp),
                 ) {
                     Text(item.title, style = MaterialTheme.typography.bodyMedium)
-                    if (item.joint) CommonIssuePill()
+                    if (item.joint) CommonIssueBadge()
                 }
                 Hint(if (item.complete) str(R.string.progress_complete, p.owned, p.total) else str(R.string.progress_missing, p.owned, p.total, p.total - p.owned))
             }
@@ -541,19 +551,6 @@ private fun ProgressRow(item: ProgressItem) {
         }
         OpensArrow()
     }
-}
-
-/** Come la pillola di Browse > Years: l'anno con emissione comune ha una riga sua, e questa la distingue. */
-@Composable
-private fun CommonIssuePill() {
-    Text(
-        text = str(R.string.joint_issue),
-        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .border(1.dp, MaterialTheme.colorScheme.primary, RoundedCornerShape(50))
-            .padding(horizontal = 7.dp, vertical = 1.dp),
-    )
 }
 
 /** La moneta disegnata in scala reale (la stessa della scheda Values del catalogo Regular) nel suo riquadro. */

@@ -214,7 +214,7 @@ private fun BadgeCell(badge: Badge, selected: Boolean, reserveProgress: Boolean,
             Text(
                 text = if (badge.earned) " " else cellProgress(badge),
                 fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         }

@@ -2,6 +2,8 @@ package com.michele.eurocoins.ui.detail
 
 import android.provider.Settings
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.pow
 import kotlin.math.sin
 import androidx.compose.foundation.background
@@ -120,21 +122,26 @@ private fun SwipeHintEffect(state: PagerState) {
 private const val STACK_UNDER_SCALE = 0.94f
 private const val STACK_UNDER_ALPHA = 0.55f
 
-/** La pagina che esce (mockup D): inclinazione massima a uscita completa, alzata, ingrandimento, ombra e angoli mentre è trascinata. */
+/** La pagina che esce (mockup D): inclinazione massima a uscita completa, ingrandimento, ombra e angoli mentre è trascinata. */
 private const val STACK_TILT_DEGREES = 5f
-private const val STACK_LIFT_DP = 8f
 private const val STACK_LIFT_SCALE = 0.012f
 private const val STACK_SHADOW_DP = 12f
 private const val STACK_CORNER_DP = 22f
-/** Frazione di pagina dopo cui alzata e ombra sono al massimo (prima crescono in modo continuo da 0). */
+/** Frazione di pagina dopo cui ingrandimento e ombra sono al massimo (prima crescono in modo continuo da 0). */
 private const val STACK_LIFT_RAMP = 1f / 3f
+
+/** Di quanti pixel sale l'angolo più alto di una pagina che ruota di [tiltDegrees] attorno al centro del suo bordo in basso. */
+internal fun stackTopRise(width: Float, height: Float, tiltDegrees: Float, scale: Float): Float {
+    val angle = Math.toRadians(abs(tiltDegrees).toDouble())
+    return (scale * (height * cos(angle) + width / 2 * sin(angle)) - height).toFloat().coerceAtLeast(0f)
+}
 
 /**
  * Effetto "mazzo": la pagina che esce (indice più basso) scorre sopra, quella dopo resta FERMA al centro
  * sotto di lei, un po' più piccola e spenta, e cresce fino a scala e opacità piene man mano che la
  * prima la scopre. Vale in entrambe le direzioni: andando indietro la precedente rientra da sinistra
  * sopra la corrente, che si rimpicciolisce. La pagina in cima inoltre si inclina (5°, perno sul bordo in basso),
- * si alza e proietta ombra mentre è trascinata (variante D del mockup: con la sola traslazione "sembrava
+ * cresce appena e proietta ombra mentre è trascinata (variante D del mockup: con la sola traslazione "sembrava
  * ancora uno scorrimento laterale"). A riposo la pagina centrale è identica a prima (scala 1,
  * nessuna traslazione). `offset` = distanza della pagina dalla posizione corrente del pager, in pagine:
  * 0 al centro, negativo a sinistra, positivo a destra. Lo `zIndex` dà la precedenza alle pagine con
@@ -151,14 +158,17 @@ internal fun Modifier.stackedPage(state: PagerState, page: Int, fadeTo: Color): 
             scaleX = scale
             scaleY = scale
         } else {
-            // La pagina in cima, mentre la si trascina: ruota attorno al bordo in basso nel verso del dito, si
-            // alza un poco e ha ombra e angoli arrotondati. A riposo (offset 0) niente di tutto questo.
+            // La pagina in cima, mentre la si trascina: ruota attorno al bordo in basso nel verso del dito, cresce
+            // un poco e ha ombra e angoli arrotondati. A riposo (offset 0) niente di tutto questo.
             val lift = (-offset / STACK_LIFT_RAMP).coerceIn(0f, 1f)
             if (lift > 0f) {
                 transformOrigin = TransformOrigin(0.5f, 1f)
-                rotationZ = STACK_TILT_DEGREES * offset.coerceAtLeast(-1f)
-                translationY = -STACK_LIFT_DP.dp.toPx() * lift
+                val tilt = STACK_TILT_DEGREES * offset.coerceAtLeast(-1f)
                 val scale = 1f + STACK_LIFT_SCALE * lift
+                rotationZ = tilt
+                // Inclinandosi e crescendo, un angolo in alto finirebbe sotto la barra del titolo, che lo taglia: la pagina
+                // scende di quanto quell'angolo salirebbe, e resta a filo (prima si alzava pure di 8 dp).
+                translationY = stackTopRise(size.width, size.height, tilt, scale)
                 scaleX = scale
                 scaleY = scale
                 shadowElevation = STACK_SHADOW_DP.dp.toPx() * lift

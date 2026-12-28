@@ -13,15 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -55,6 +50,7 @@ import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.seriesWithDistinctTexts
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import com.michele.eurocoins.ui.components.LocalQuickAdd
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
@@ -66,7 +62,6 @@ import com.michele.eurocoins.ui.detail.SourceCredits
 import com.michele.eurocoins.ui.detail.SourceItem
 import com.michele.eurocoins.ui.detail.StackedPager
 import com.michele.eurocoins.ui.detail.pageIn
-import com.michele.eurocoins.ui.theme.appBarColors
 
 /**
  * Le serie divisionali (1 cent - 2 euro) di un paese. Un paese con più serie (8 su 25: Vaticano 6, Belgio 3...) si apre sulla
@@ -101,14 +96,9 @@ private fun CountryScaffold(
 ) {
     Scaffold(
         topBar = {
-            TopAppBar(
-                colors = appBarColors(),
-                title = { Text("${state.flag} ${state.countryName}".trim()) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back))
-                    }
-                },
+            AppTopBar(
+                title = "${state.flag} ${state.countryName}".trim(),
+                onBack = onBack,
                 actions = actions,
             )
         },
@@ -245,10 +235,9 @@ private fun SeriesPage(
             series = target.series,
             seriesNumber = current.number,
             denomination = target.image,
-            currentItems = target.items,
+            savedItems = target.items,
             onSave = { entries, editableMints, newNotes ->
                 viewModel.onSaveCollection(target.denomination, entries, editableMints, newNotes)
-                editing = null
             },
             onDismiss = { editing = null },
         )

@@ -3772,6 +3772,36 @@ Una chat ha riletto tutta l'app prima del .aab e il proprietario ha chiesto di c
 - **Noto**: se Android chiude l'app mentre si guarda una moneta, tornando indietro l'elenco riparte dall'inizio.
 - **Da provare dal vero**: l'account scelto per Drive e il blocco del backup (servono login veri), la tastiera su Android 8-10, TalkBack.
 
+### Correzioni prima della versione 6 (2026-12-28, ramo `claude/pre-v6-fixes-0a071c`)
+
+Dalle revisioni della versione 5 il proprietario ha approvato 25 correzioni. Il perché di ognuna è nel suo commit; qui solo ciò
+che serve sapere dopo.
+
+- **Conferma con "Salva"**: `hasCoinDetails` conta anche prezzo e data. Senza dati scritti a mano non si chiede niente.
+- **Filtri senza risultati**: `EmptyState`, uno per tutti e due i cataloghi. "Rimuovi i filtri" è una parola diversa da "Azzera", che nelle
+  Impostazioni cancella la collezione.
+- **Statistiche → catalogo**: `coins/all/all?…` non esiste più. Si apre `browse?owned=…|quality=…|missing=…` (`browseRoute`), cioè il catalogo
+  vero sulla scheda Tutte già filtrata. Un paese delle ordinarie apre sempre la sua vetrina.
+- **Pannelli** (`AppSheet`): "Salva" scrive e poi il pannello scende; `whileOpen` tiene fermo ciò che mostra, o con i dati nuovi
+  cambierebbero righe e pulsanti durante la discesa. Con la pagina delle monete aperta né il dito né un tocco fuori chiudono (`mayHide`).
+- **Tema all'avvio**: la prima schermata la disegna il sistema con il tema del TELEFONO. Con un tema scelto nell'app glielo si dice con
+  `UiModeManager.setApplicationNightMode` (Android 12+), che il sistema ricorda.
+- **Barra in alto**: Material 3 ne anima il colore con una molla; `key(background)` la rifà da capo al cambio di tema.
+- **Gesto "indietro"**: Navigation 2.8.9 fa scorrere sotto il dito le stesse transizioni del tocco. La nostra dissolvenza toglie la pagina
+  nel primo quarto, quindi a metà gesto lo schermo era quasi vuoto. `BackDragHandler` sta dopo il NavHost e risponde prima di lui: la pagina
+  si rimpicciolisce (8%) e la dissolvenza parte al rilascio. Scartato aggiornare la libreria.
+- **Card sfogliata**: `stackTopRise` calcola di quanto salirebbe l'angolo inclinato e abbassa la pagina di altrettanto. L'alzata di 8 dp
+  (`STACK_LIFT_DP`) non c'è più.
+- **Titoli lunghi negli elenchi** (dopo mockup): `CoinTitle`, due righe da 14 sp o tre da 12 se non bastano, card alta uguale. Scartati i
+  puntini e la card più alta. Bandiera nel titolo dell'elenco di un paese, pulsante "Rimuovi i filtri" negli elenchi vuoti (mai "Togli":
+  troppo colloquiale per il proprietario), pillola "Comune" piena e uguale anche in Statistics.
+- **Caratteri al massimo** (2.0): `ShrinkingText` si fermava a 9 sp, cioè 18 dp, e "Mancanti", "Nessuna" e "Salva" uscivano tagliati: ora scende
+  fino a 12 dp. Negli elenchi paese e anno stanno su una riga.
+- **Prove dei movimenti**: `screenrecord` e fotogrammi contati, sulla release. Il tema cambia in un fotogramma solo. Avvii a freddo puliti, anche con
+  il tema dell'app diverso da quello del telefono; al primissimo, subito dopo l'installazione, un quarto di secondo quasi bianco (251,253,251: non è un
+  colore dell'app) che non si è più ripetuto in sette avvii. Causa non trovata.
+- **TalkBack**: il controllo di ogni riga dice anche di quale moneta è; le zone spente del percorso guidato per TalkBack non esistono.
+
 ## Lavori finiti fino alla versione 5 (archivio, 2026-12-27)
 
 Righe tolte INTATTE da CLAUDE.md § Stato dei lavori il 2026-12-27, per alleggerire il file che ogni chat legge per intero. Sono una
