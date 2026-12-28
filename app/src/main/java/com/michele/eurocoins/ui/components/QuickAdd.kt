@@ -1,7 +1,7 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -39,9 +39,25 @@ fun SimpleOwnedContent(onRemove: () -> Unit) {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
     )
+    SimpleRemoveButton(onRemove)
+}
+
+/** Il pulsante a contorno che toglie la moneta in Simple mode, con o senza dettagli. */
+@Composable
+private fun SimpleRemoveButton(onRemove: () -> Unit) {
     OutlinedButton(
         onClick = onRemove,
         shape = RoundedCornerShape(50),
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp).height(48.dp),
-    ) { Text(str(R.string.remove_from_collection)) }
+        modifier = Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 10.dp).heightIn(min = 48.dp),
+    ) { Text(str(R.string.remove_from_collection), textAlign = TextAlign.Center) }
+}
+
+/**
+ * In fondo alla card COLLECTION di una moneta con dettagli, in Simple mode: si leggono e non si modificano, ma la moneta si
+ * può togliere anche da qui, come dalla casella dell'elenco (2026-12-28: prima bisognava tornare alla lista).
+ */
+@Composable
+fun SimpleDetailsFooter(onRemove: () -> Unit) {
+    InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp))
+    SimpleRemoveButton(onRemove)
 }

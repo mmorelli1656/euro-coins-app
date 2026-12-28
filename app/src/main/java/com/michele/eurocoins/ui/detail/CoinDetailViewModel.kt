@@ -57,6 +57,12 @@ class CoinDetailViewModel(
         val current = items.value
         viewModelScope.launch { repository.quickToggle(coin, current) }
     }
+
+    /** Simple mode, conferma di rimozione: toglie tutte le voci della moneta, anche quelle con zecca (come dall'elenco). */
+    fun onRemoveAll() {
+        val coin = _coin.value ?: return
+        viewModelScope.launch { repository.saveCollection(coin, emptyMap(), editableMints = null) }
+    }
 }
 
 /**

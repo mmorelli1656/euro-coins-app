@@ -13,3 +13,13 @@ const val NO_MINT = ""
  * la qualità). Ogni zecca è una moneta diversa, con prezzo e data propri.
  */
 data class MintFinish(val mint: String = NO_MINT, val quality: CoinQuality)
+
+/**
+ * L'ordine delle righe nella card Collection dei due dettagli, lo stesso del pannello: prima la finitura, poi (nelle Regular)
+ * l'anno, e in fondo la zecca, con la voce senza zecca ([NO_MINT], stringa vuota) davanti alle lettere.
+ */
+fun List<CollectionItem>.inCardOrder(): List<CollectionItem> = sortedWith(compareBy({ it.quality.ordinal }, { it.mint }))
+
+/** Come [inCardOrder] per le voci di una riga Regular. */
+fun List<RegularCollectionItem>.inRegularCardOrder(): List<RegularCollectionItem> =
+    sortedWith(compareBy({ it.quality.ordinal }, { it.anno }, { it.variety }, { it.mint }))

@@ -2,9 +2,15 @@ package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.CoinTexts
+import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.RegularIssueSeries
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.inRegularCardOrder
+import com.michele.eurocoins.data.quickTapForRegular
+import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.NoteLine
 import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
@@ -65,6 +71,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.foundation.pager.rememberPagerState
+import com.michele.eurocoins.ui.components.RemoveConfirmDialog
+import com.michele.eurocoins.ui.components.SimpleDetailsFooter
+import com.michele.eurocoins.ui.components.regularRemovalMessage
 import com.michele.eurocoins.ui.detail.PagePositionPill
 import com.michele.eurocoins.ui.detail.StackedPager
 import kotlinx.coroutines.flow.drop
@@ -110,9 +119,7 @@ import com.michele.eurocoins.ui.components.LocalShowMints
 import com.michele.eurocoins.ui.components.MintLetterBadges
 import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.isOnlyNoFinishRegular
-import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
 import com.michele.eurocoins.ui.components.SimpleOwnedContent
 import com.michele.eurocoins.ui.detail.OwnedCollectionFrame
 import com.michele.eurocoins.data.mintLettersFor
@@ -247,6 +254,7 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
     // Anno scelto nella card COLLECTION quando si apre "Edit collection": il pannello si apre su quello.
     var sheetYear by remember { mutableStateOf<YearOption?>(null) }
     var showMintageHistory by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var viewport by remember { mutableStateOf<Rect?>(null) }
 
@@ -269,6 +277,24 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
             },
             onDismiss = { showSheet = false },
             initialYear = sheetYear,
+        )
+    }
+    val notes = LocalCollectionNotes.current.forItems(state.items)
+    if (removing) {
+        RemoveConfirmDialog(
+            message = regularRemovalMessage(
+                denomination = image.taglio,
+                where = "${state.countryName} · ${seriesTitle(state.seriesNumber)}",
+                years = state.items.map { YearOption(it.anno, it.variety) },
+                mints = state.items.map { it.mint },
+                copies = state.items.map { it.copies },
+                notes = notes.size + state.items.coinNotes(),
+            ),
+            onConfirm = {
+                viewModel.onRemoveAll()
+                removing = false
+            },
+            onDismiss = { removing = false },
         )
     }
     if (showMintageHistory) {
@@ -299,6 +325,10 @@ private fun RegularDenominationDetailPage(viewModel: RegularDenominationDetailVi
                     showSheet = true
                 },
                 onQuickToggle = viewModel::onQuickToggle,
+                onSimpleRemove = {
+                    if (quickTapForRegular(state.items, hasNote = notes.isNotEmpty()) == QuickTap.CONFIRM_REMOVE) removing = true
+                    else viewModel.onQuickToggle()
+                },
             )
             image.displayCoinDescription(series)?.let { NotesCard(it, scrollState, { viewport }) }
             DenominationCreditFooter(series, image)
@@ -792,6 +822,7 @@ private fun RegularCollectionCard(
     items: List<RegularCollectionItem>,
     onEdit: (YearOption?) -> Unit,
     onQuickToggle: () -> Unit,
+    onSimpleRemove: () -> Unit,
 ) {
     // Simple mode: come nel dettaglio delle commemorative (CollectionCard), il pannello non si apre mai.
     val simpleMode = LocalQuickAdd.current
@@ -910,7 +941,7 @@ private fun RegularCollectionCard(
         ) {
             items
                 .filter { !showYears || YearOption(it.anno, it.variety) == current }
-                .sortedWith(compareBy({ it.quality.ordinal }, { it.anno }, { it.variety }, { it.mint }))
+                .inRegularCardOrder()
                 .forEach { item ->
                     CollectionEntryRow(
                         // L'anno è già nel chip scelto: nell'etichetta solo con un anno solo, dove i chip non ci sono.
@@ -928,8 +959,8 @@ private fun RegularCollectionCard(
         // La nota dell'anno scelto: ogni anno è una moneta diversa.
         notes[current]?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
         if (simpleMode) {
-            // Simple mode: i dettagli (anni compresi) si leggono e si sfogliano, ma non si modificano.
-            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+            // Gli anni si leggono e si sfogliano; il pulsante li toglie tutti, come la casella dell'elenco.
+            SimpleDetailsFooter(onRemove = onSimpleRemove)
         } else {
             TextButton(
                 onClick = { onEdit(current) },

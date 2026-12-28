@@ -3,6 +3,11 @@ package com.michele.eurocoins.ui.detail
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
+import com.michele.eurocoins.data.MintFinish
+import com.michele.eurocoins.data.QuickTap
+import com.michele.eurocoins.data.coinNotes
+import com.michele.eurocoins.data.inCardOrder
+import com.michele.eurocoins.data.quickTapFor
 import com.michele.eurocoins.ui.components.ExpandArrow
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.displayNotes
@@ -20,6 +25,9 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.layout.layout
+import com.michele.eurocoins.ui.components.RemoveConfirmDialog
+import com.michele.eurocoins.ui.components.SimpleDetailsFooter
+import com.michele.eurocoins.ui.components.commemorativeRemovalMessageFor
 import kotlin.math.roundToInt
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.border
@@ -110,9 +118,7 @@ import com.michele.eurocoins.data.NO_MINT
 import com.michele.eurocoins.data.mintLettersFor
 import com.michele.eurocoins.data.CollectionItem
 import com.michele.eurocoins.data.isOnlyNoFinish
-import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
 import com.michele.eurocoins.ui.components.SimpleOwnedContent
 import com.michele.eurocoins.data.displayCountry
 import com.michele.eurocoins.data.designerCredit
@@ -191,6 +197,7 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
     val coin by viewModel.coin.collectAsState()
     val items by viewModel.items.collectAsState()
     var showSheet by remember { mutableStateOf(false) }
+    var removing by remember { mutableStateOf(false) }
     val scrollState = rememberScrollState()
     var viewport by remember { mutableStateOf<Rect?>(null) }
 
@@ -210,6 +217,22 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
             onDismiss = { showSheet = false },
         )
     }
+    val note = LocalCollectionNotes.current.forCoin(currentCoin.stableKey)
+    if (removing) {
+        RemoveConfirmDialog(
+            message = commemorativeRemovalMessageFor(
+                currentCoin.displayTema(),
+                items.map { MintFinish(it.mint, it.quality) },
+                copies = items.map { it.copies },
+                notes = items.coinNotes() + if (note != null) 1 else 0,
+            ),
+            onConfirm = {
+                viewModel.onRemoveAll()
+                removing = false
+            },
+            onDismiss = { removing = false },
+        )
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -227,10 +250,14 @@ private fun CoinDetailPage(viewModel: CoinDetailViewModel) {
             MintageCard(currentCoin)
             CollectionCard(
                 items = items,
-                note = LocalCollectionNotes.current.forCoin(currentCoin.stableKey),
+                note = note,
                 paese = currentCoin.paese,
                 onEdit = { showSheet = true },
                 onQuickToggle = viewModel::onQuickToggle,
+                // Come la casella dell'elenco: una voce semplice si toglie subito, una con dettagli chiede conferma.
+                onSimpleRemove = {
+                    if (quickTapFor(items, hasNote = note != null) == QuickTap.CONFIRM_REMOVE) removing = true else viewModel.onQuickToggle()
+                },
             )
             currentCoin.displayNotes()?.let { NotesCard(it, scrollState, viewport = { viewport }) }
             ImageCreditFooter(currentCoin)
@@ -383,9 +410,9 @@ fun NotesCard(
     val spec = tween<Float>(NotesExpandMillis, easing = FastOutSlowInEasing)
 
     // In espansione, a ogni fotogramma: porta il centro della card verso il centro della zona
-    // visibile (se la card è più alta della zona, il bordo superiore resta a filo con la zona).
-    LaunchedEffect(expanded) {
-        if (!expanded) return@LaunchedEffect
+    // visibile (se la card è più alta della zona, il bordo superiore resta a filo con la zona). Solo al tocco: legato allo
+    // stato ripartiva anche tornando sulla pagina con la card già aperta, e la pagina scorreva da sola.
+    suspend fun keepCentered() {
         val start = withFrameNanos { it }
         while (true) {
             val now = withFrameNanos { it }
@@ -400,6 +427,7 @@ fun NotesCard(
 
     fun toggle() {
         if (animating) return
+        if (!expanded) scope.launch { keepCentered() }
         scope.launch {
             animating = true
             if (!expanded) {
@@ -706,7 +734,7 @@ fun FooterLine(text: String) {
  * Lo stesso pannello dell'elenco si apre da entrambi i pulsanti.
  */
 @Composable
-private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit) {
+private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: String, onEdit: () -> Unit, onQuickToggle: () -> Unit, onSimpleRemove: () -> Unit) {
     // Simple mode: il pannello non si apre mai. "Add to collection" aggiunge "No finish", una moneta segnata solo così
     // dice "In your collection", una con dettagli li mostra in sola lettura (vedi più sotto).
     val simpleMode = LocalQuickAdd.current
@@ -766,8 +794,8 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
             modifier = Modifier.padding(top = 12.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            // Una riga per finitura e per zecca: la voce senza zecca per prima, poi per lettera.
-            items.sortedWith(compareBy({ it.mint != NO_MINT }, { it.mint }, { it.quality.ordinal })).forEach { item ->
+            // Una riga per finitura e per zecca.
+            items.inCardOrder().forEach { item ->
                 CollectionEntryRow(
                     label = if (item.mint == NO_MINT) item.quality.label else "${item.quality.label} · ${item.mint}",
                     quality = item.quality,
@@ -778,8 +806,7 @@ private fun CollectionCard(items: List<CollectionItem>, note: String?, paese: St
         }
         note?.let { NoteLine(it, modifier = Modifier.padding(top = 12.dp)) }
         if (simpleMode) {
-            // Simple mode: i dettagli si leggono ma non si modificano (mockup approvato), e la nota dice come farlo.
-            InfoNote(SIMPLE_MODE_DETAILS_NOTE, modifier = Modifier.padding(top = 12.dp, bottom = 10.dp))
+            SimpleDetailsFooter(onRemove = onSimpleRemove)
         } else {
             TextButton(
                 onClick = onEdit,

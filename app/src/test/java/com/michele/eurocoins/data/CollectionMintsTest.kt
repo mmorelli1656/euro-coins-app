@@ -24,6 +24,30 @@ class CollectionMintsTest : WithTexts() {
             anno = 2006, paese = "Germania", tema = "Schleswig-Holstein", addedAt = addedAt,
         )
 
+    @Test
+    fun theCardListsTheFinishFirstAndThenTheMint() {
+        val items = listOf(
+            item(CoinQuality.STANDARD, "D"), item(CoinQuality.PROOF), item(CoinQuality.BU, "A"), item(CoinQuality.STANDARD, "A"), item(CoinQuality.STANDARD),
+        )
+        assertEquals(
+            listOf("STANDARD", "STANDARD A", "STANDARD D", "BU A", "PROOF"),
+            items.inCardOrder().map { "${it.quality} ${it.mint}".trim() },
+        )
+    }
+
+    @Test
+    fun theRegularCardFollowsTheSameOrderWithTheYearBeforeTheMint() {
+        fun regular(quality: CoinQuality, year: Int, mint: String) =
+            RegularCollectionItem(seriesKey = "s", taglio = "2 euro", anno = year, quality = quality, mint = mint, paese = "Germania", addedAt = 0L)
+        val items = listOf(
+            regular(CoinQuality.BU, 2004, ""), regular(CoinQuality.STANDARD, 2005, "A"), regular(CoinQuality.STANDARD, 2004, "F"), regular(CoinQuality.STANDARD, 2004, ""),
+        )
+        assertEquals(
+            listOf("STANDARD 2004", "STANDARD 2004 F", "STANDARD 2005 A", "BU 2004"),
+            items.inRegularCardOrder().map { "${it.quality} ${it.anno} ${it.mint}".trim() },
+        )
+    }
+
     private fun save(
         existing: List<CollectionItem>,
         entries: Map<MintFinish, FinishEntry>,
