@@ -179,6 +179,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
   di ricerca flottante che si nasconde scorrendo, liste che tornano sulla moneta guardata.
+- **Ricerca** (2026-12-28): trova sempre le monete, da ogni scheda e nei due cataloghi; dentro un elenco cerca solo lì. Regola in `Search.kt`; "indietro" la svuota con `InterceptBack`, mai un `BackHandler`.
+- **Ordina e Filtri** (2026-12-28): due cerchi uguali e due pannelli; il filtro acceso è una pillola con la X sopra l'elenco.
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Scelta della serie** (2026-12-28, "vetrina", `SeriesShowcase`): un paese con più serie si apre su una scheda verde come quelle della Home, con
