@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Il fondo dell'app, uguale a BackgroundLight e BackgroundDark in Color.kt. -->
+    <color name="app_background">#EEF1EC</color>
     <!-- Widget della schermata del telefono: il verde delle schede della Home (primary). Con il tema "System" decide il
          telefono (values-night); con Light o Dark forzati dall'app si usano le varianti _light e _dark. -->
     <color name="widget_fill_light">#2F6B57</color>

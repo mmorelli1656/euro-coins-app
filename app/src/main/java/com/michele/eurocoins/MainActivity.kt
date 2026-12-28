@@ -1,5 +1,7 @@
 package com.michele.eurocoins
 
+import android.graphics.drawable.ColorDrawable
+import androidx.compose.ui.graphics.toArgb
 import com.michele.eurocoins.ui.components.CollectionNotes
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import android.graphics.Color
@@ -29,6 +31,8 @@ import androidx.compose.ui.unit.Density
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.michele.eurocoins.ui.theme.BackgroundDark
+import com.michele.eurocoins.ui.theme.BackgroundLight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
@@ -90,6 +94,13 @@ class MainActivity : ComponentActivity() {
         }
 
         val app = application as EuroCoinsApplication
+        // Tema scelto nell'app: il fondo della finestra è suo da subito (prima di Android 12 il telefono non lo sa).
+        when (app.themePreference.mode.value) {
+            ThemeMode.SYSTEM -> Unit
+            ThemeMode.LIGHT -> window.setBackgroundDrawable(ColorDrawable(BackgroundLight.toArgb()))
+            ThemeMode.DARK -> window.setBackgroundDrawable(ColorDrawable(BackgroundDark.toArgb()))
+        }
+        app.themePreference.tellSystem()
         // Decodifica delle foto della Home già adesso, in parallelo alla prima composizione.
         preloadHomeShowcase(this, app.userSettings)
 

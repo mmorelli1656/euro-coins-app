@@ -8,8 +8,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -25,20 +27,23 @@ import com.michele.eurocoins.ui.theme.appBarColors
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppTopBar(title: String, onBack: (() -> Unit)?, actions: @Composable RowScope.() -> Unit = {}) {
-    TopAppBar(
-        colors = appBarColors(),
-        title = {
-            ShrinkingText(
-                text = title,
-                style = LocalTextStyle.current.copy(color = LocalContentColor.current),
-                modifier = Modifier.semantics { heading() },
-            )
-        },
-        navigationIcon = {
-            if (onBack != null) {
-                IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
-            }
-        },
-        actions = actions,
-    )
+    // Barra nuova a ogni cambio di tema: Material ne anima il colore con una molla, e restava indietro rispetto alla pagina.
+    key(MaterialTheme.colorScheme.background) {
+        TopAppBar(
+            colors = appBarColors(),
+            title = {
+                ShrinkingText(
+                    text = title,
+                    style = LocalTextStyle.current.copy(color = LocalContentColor.current),
+                    modifier = Modifier.semantics { heading() },
+                )
+            },
+            navigationIcon = {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = str(R.string.back)) }
+                }
+            },
+            actions = actions,
+        )
+    }
 }
