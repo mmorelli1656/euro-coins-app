@@ -50,14 +50,13 @@ import com.michele.eurocoins.data.SeriesPeriod
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.coinNotes
 import com.michele.eurocoins.data.displayDescription
-import com.michele.eurocoins.data.displayTextSource
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.data.hasOwnNote
 import com.michele.eurocoins.data.quickTapForRegular
+import com.michele.eurocoins.data.seriesTextCredits
 import com.michele.eurocoins.data.seriesTextLabel
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.seriesWithDistinctTexts
-import com.michele.eurocoins.data.textSourceUrl
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.CollectionProgressBar
@@ -123,7 +122,7 @@ private fun CountryScaffold(
     )
 }
 
-/** Una scheda larga per serie e, sotto, le descrizioni: ogni testo una volta sola, anche quando vale per più serie. */
+/** Una scheda larga per serie e, sotto, le descrizioni. */
 @Composable
 private fun SeriesCards(state: RegularIssueCountryUiState, padding: PaddingValues, onSeriesClick: (Int) -> Unit) {
     ScrollingPage(padding) { scrollState, viewport ->
@@ -133,12 +132,7 @@ private fun SeriesCards(state: RegularIssueCountryUiState, padding: PaddingValue
         ) {
             for (series in state.series) SeriesCard(series, onClick = { onSeriesClick(series.number) })
         }
-        val all = state.series.map { it.series }
-        for (series in seriesWithDistinctTexts(all)) {
-            key(series.ordineCronologico) {
-                SeriesAbout(series, seriesTextLabel(all, series), CARDS_MARGIN, scrollState, viewport)
-            }
-        }
+        SeriesTexts(state.series.map { it.series }, CARDS_MARGIN, scrollState, viewport)
     }
 }
 
@@ -258,9 +252,7 @@ private fun SeriesPage(
         }
         // La descrizione sta SOTTO i tagli: la lista (e le caselle della collezione) è ciò che si usa qui, il testo è
         // contesto da leggere una volta, come "About this coin" nel dettaglio.
-        if (showAbout && current.series.displayDescription().isNotBlank()) {
-            SeriesAbout(current.series, seriesTextLabel(listOf(current.series), current.series), ROWS_MARGIN, scrollState, viewport)
-        }
+        if (showAbout) SeriesTexts(listOf(current.series), ROWS_MARGIN, scrollState, viewport)
     }
 
     editing?.let { target ->
@@ -340,17 +332,27 @@ private fun SeriesTitle(number: Int, period: SeriesPeriod) {
 }
 
 /**
- * La descrizione della serie in una card espandibile (`NotesCard`, la stessa di "About this coin" nel dettaglio: 4 righe +
- * "Show more"). La fonte resta SEMPRE visibile sotto la card, anche chiusa, nel formato di tutti i crediti: centrata e con il
- * link alla pagina da cui viene il testo ([textSourceUrl]). Se dentro c'è una frase nostra ([hasOwnNote]) il credito lo dice.
+ * Le descrizioni delle serie di un paese ([all]), ogni testo una volta sola, ciascuna in una card espandibile (`NotesCard`, la
+ * stessa di "About this coin" nel dettaglio: 4 righe + "Show more"). Le fonti stanno tutte in fondo, SEMPRE visibili anche a
+ * card chiuse, nel formato di tutti i crediti: centrate e con il link alla pagina da cui viene il testo ([seriesTextCredits]). Se
+ * dentro c'è una frase nostra ([hasOwnNote]) lo si dice sotto. Senza descrizioni non compare niente.
  */
 @Composable
-private fun SeriesAbout(series: RegularIssueSeries, label: String, margin: Dp, scrollState: ScrollState, viewport: () -> Rect?) {
-    Column(modifier = Modifier.fillMaxWidth().padding(start = margin, end = margin, top = 12.dp)) {
-        NotesCard(series.displayDescription(), scrollState, viewport, label = label)
+private fun SeriesTexts(all: List<RegularIssueSeries>, margin: Dp, scrollState: ScrollState, viewport: () -> Rect?) {
+    val described = seriesWithDistinctTexts(all)
+    if (described.isEmpty()) return
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(start = margin, end = margin, top = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        for (series in described) {
+            key(series.ordineCronologico) {
+                NotesCard(series.displayDescription(), scrollState, viewport, label = seriesTextLabel(all, series))
+            }
+        }
         SourceCredits(
-            sources = listOf(SourceItem(str(R.string.credit_text_label), series.displayTextSource(), series.textSourceUrl())),
-            licenseLine = if (series.hasOwnNote) str(R.string.series_own_note) else null,
+            sources = seriesTextCredits(all).map { SourceItem(it.label, it.source, it.url) },
+            licenseLine = if (described.any { it.hasOwnNote }) str(R.string.series_own_note) else null,
         )
     }
 }

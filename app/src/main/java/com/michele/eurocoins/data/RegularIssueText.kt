@@ -119,13 +119,22 @@ fun seriesPeriod(allForCountry: List<RegularIssueSeries>, series: RegularIssueSe
  */
 fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssueSeries): String {
     val ordered = allForCountry.sortedBy { it.ordineCronologico }
-    val text = series.displayDescription()
-    val numbers = ordered.mapIndexedNotNull { index, s -> (index + 1).takeIf { s.displayDescription() == text } }
     if (ordered.size < 2) return str(R.string.about_series)
-    if (numbers.size < 2) return str(R.string.about_series_one, ordered.indexOf(series) + 1)
-    val consecutive = numbers.zipWithNext().all { (a, b) -> b == a + 1 }
-    return if (consecutive) str(R.string.about_series_range, numbers.first(), numbers.last()) else str(R.string.about_series_list, numbers.joinToString(", "))
+    val numbers = numbersSharingText(ordered, series)
+    return when {
+        numbers.size < 2 -> str(R.string.about_series_one, ordered.indexOf(series) + 1)
+        numbers.areConsecutive() -> str(R.string.about_series_range, numbers.first(), numbers.last())
+        else -> str(R.string.about_series_list, numbers.joinToString(", "))
+    }
 }
+
+/** Le posizioni (1-based) delle serie con lo stesso testo di [series]. */
+private fun numbersSharingText(ordered: List<RegularIssueSeries>, series: RegularIssueSeries): List<Int> {
+    val text = series.displayDescription()
+    return ordered.mapIndexedNotNull { index, s -> (index + 1).takeIf { s.displayDescription() == text } }
+}
+
+private fun List<Int>.areConsecutive(): Boolean = zipWithNext().all { (a, b) -> b == a + 1 }
 
 /**
  * Le serie di cui mostrare la descrizione nella pagina del paese, una per ogni testo diverso (oggi al massimo due per paese): un
@@ -133,6 +142,28 @@ fun seriesTextLabel(allForCountry: List<RegularIssueSeries>, series: RegularIssu
  */
 fun seriesWithDistinctTexts(allForCountry: List<RegularIssueSeries>): List<RegularIssueSeries> =
     allForCountry.sortedBy { it.ordineCronologico }.filter { it.displayDescription().isNotBlank() }.distinctBy { it.displayDescription() }
+
+/** La fonte di una o più descrizioni: [label] è "Text", o "Series 1–5" quando nella pagina ce n'è più di una; [url] null = senza link. */
+data class SeriesTextCredit(val label: String, val source: String, val url: String?)
+
+/**
+ * Le fonti delle descrizioni di un paese, da mettere tutte insieme in fondo alla pagina (richiesta del proprietario: in mezzo
+ * spezzavano le schede). Lì una fonte non sta più sotto il suo testo, quindi l'etichetta dice di quali serie parla. Due testi
+ * dalla stessa pagina (San Marino) sono una fonte sola.
+ */
+fun seriesTextCredits(allForCountry: List<RegularIssueSeries>): List<SeriesTextCredit> {
+    val ordered = allForCountry.sortedBy { it.ordineCronologico }
+    val bySource = seriesWithDistinctTexts(ordered).groupBy { it.displayTextSource() to it.textSourceUrl() }
+    return bySource.map { (source, series) ->
+        val numbers = series.flatMap { numbersSharingText(ordered, it) }.sorted()
+        val label = when {
+            bySource.size == 1 -> str(R.string.credit_text_label)
+            numbers.size > 1 && numbers.areConsecutive() -> str(R.string.series_title, "${numbers.first()}–${numbers.last()}")
+            else -> str(R.string.series_title, numbers.joinToString(", "))
+        }
+        SeriesTextCredit(label, source.first, source.second)
+    }
+}
 
 /**
  * A-capo e righe vuote tra paragrafi: 163 testi dei tagli su 295 (BCE) sono scritti a paragrafi

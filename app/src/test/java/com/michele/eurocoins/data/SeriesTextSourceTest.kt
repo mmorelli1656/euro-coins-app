@@ -100,6 +100,22 @@ class SeriesTextSourceTest : WithTexts() {
         assertEquals(listOf(1, 2), shown("San Marino"))
     }
 
+    /** Le fonti stanno tutte in fondo: con più di una, ognuna dice di quali serie parla. */
+    @Test
+    fun severalSourcesSayWhichSeriesTheyCover() {
+        fun credits(paese: String) = seriesTextCredits(series.filter { it.paese == paese }).map { "${it.label}: ${it.source}" }
+        assertEquals(listOf("Series 1–5: European Commission", "Series 6: Vatican City State (CFN)"), credits("Città del Vaticano"))
+        assertEquals(listOf("Text: European Commission"), credits("Belgio"))
+        // Due testi diversi dalla stessa pagina: una fonte sola.
+        assertEquals(listOf("Text: European Commission"), credits("San Marino"))
+        italian()
+        assertEquals(listOf("Serie 1–5: BCE", "Serie 6: Città del Vaticano (CFN)"), credits("Città del Vaticano"))
+        assertEquals(listOf("Serie 1: BCE", "Serie 2: BCL"), credits("Lussemburgo"))
+        assertEquals(listOf("Serie 1–2: BCE", "Serie 3: Monaco Tribune"), credits("Monaco"))
+        assertEquals(listOf("Testo: Commissione europea"), credits("San Marino"))
+        assertEquals(listOf("Testo: BCE"), credits("Austria"))
+    }
+
     private companion object {
         const val COMMISSION = "https://economy-finance.ec.europa.eu/euro/euro-coins-and-notes/euro-coins/national-sides-euro-coins"
 

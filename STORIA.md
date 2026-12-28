@@ -1699,6 +1699,10 @@ catalogo completo.
     del 2026-12-28: le 25 pagine della Commissione contengono ogni frase dei testi inglesi; quelle della BCE i
     testi italiani, tranne poche frasi che la pipeline riunisce da più tagli. La Commissione risponde 429 se si va
     veloci: 4 secondi tra una pagina e l'altra. `SeriesTextSourceTest`.
+    **Tutte in fondo** (stesso giorno, idea del proprietario): con due descrizioni la fonte della prima
+    stava in mezzo e spezzava le schede. Ora chiudono la pagina, come nel dettaglio di una moneta, e se sono più di una
+    l'etichetta dice di quali serie parlano ("Series 1–5: ECB", "Series 6: Vatican City State (CFN)"): Vaticano,
+    Lussemburgo e Monaco. San Marino ha due testi dalla stessa pagina: una voce sola (`seriesTextCredits`).
   - **Scelta della serie, versione precedente (2026-12-26, dopo cinque mockup; tolta il 2026-12-28)**: al posto della riga di
     `FilterChip` ("Series 2 · 2022"), che con 6 serie scorreva fuori schermo. Scheda con "Series 4",
     il periodo sotto e a destra una pillola menta "4 of 6" con il simbolo a due punte (`UnfoldMore`);
