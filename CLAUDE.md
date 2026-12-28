@@ -176,7 +176,10 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Belgio**: le serie restano 3; nella descrizione comune una frase NOSTRA sul 2008 (`belgium_series_note`), e il credito sotto lo dice ("with our note on 2008").
 - **Promemoria di backup** (2026-12-27, `BackupReminder`): riga bassa sopra le schede della Home da 20 monete diverse, se la collezione non è mai
   stata su Drive (`everSaved`: resta vero uscendo dall'account, lo toglie solo Azzera). La X lo chiude per sempre, "Salva" no.
-- **Primo avvio**: scheda di benvenuto e percorso guidato di due passi nelle Impostazioni (`setup_tour`).
+- **Primo avvio** (2026-12-28, `WelcomeSheet`): una scheda sola, cosa fa l'app e una domanda (solo le monete o anche i dettagli); niente Google.
+  Chi è nuovo parte con la Simple mode, accesa SOLO chiudendo il benvenuto: il valore di base di `quick_add` resta spento. "Ripristina" non lo tocca.
+  La chiave resta `setup_tour`, o chi aggiorna lo rivedrebbe.
+- **Home vuota** (2026-12-28): una scheda senza monete dice cosa sono al posto della riga dei numeri, che torna con la prima moneta.
 - **Pagina della moneta** (2026-12-28): la collezione sta subito sotto la foto (`CollectionBlock`): solo il pulsante se manca, card "In
   collezione" con "Modifica" o "Rimuovi" se c'è. Niente "Posseduta" sulla foto, che si stringe (`heroPhotoSize`, mai sotto 180 dp) solo per far vedere quella riga.
 - Dettaglio a pagine (`HorizontalPager` con animazione a "mazzo" e suggerimento di scorrimento al massimo 3 volte), barra
@@ -262,7 +265,8 @@ dal basso, le serie che si aprono sul posto o tutte in fila, l'album a griglia, 
 piccola, una moneta gigante per serie, la linea del tempo e l'arrivo diretto alle monete senza pagina di mezzo (2026-12-28); contatori delle copie sempre in vista sotto le finiture, filtro
 "Duplicates" nelle liste e condivisione dei doppioni; elenco delle singole monete nella card del dettaglio (2026-12-25); banner dell'invito bianco con ombra e velo (2026-12-25); un colore diverso per Regular Issues, il bordo semitrasparente
 sulle schede della Home e la riga di totali in fondo (2026-12-25); nella pagina della moneta il pulsante sulla foto o fisso in basso, e le
-tirature a righe con FDC e FS per intero (2026-12-28); nei widget la moneta del giorno con foto, il "+"
+tirature a righe con FDC e FS per intero (2026-12-28); accesso Google nel benvenuto, percorso guidato nelle Impostazioni e benvenuto a
+pagina intera (2026-12-28); nei widget la moneta del giorno con foto, il "+"
 (nemmeno come unico punto cliccabile), lo sfondo finto nella schermata di scelta e le animazioni (2026-12-26).
 
 ## Rilascio
@@ -301,7 +305,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 
 - **Rami**: tutto è unito a `main`, pushato fino a da46301 (2026-12-27); il resto (note e ritocchi per la versione 6) si pusha con quella
   versione. Le 25 correzioni prima della versione 6 sono unite dal 2026-12-28 (STORIA.md § Correzioni prima della versione 6), provate sul telefono con
-  la copia, anche in release. Non provati: percorso guidato, conferma di "Salva" nelle ordinarie, telefoni prima di Android 12, TalkBack acceso
+  la copia, anche in release. Non provati: conferma di "Salva" nelle ordinarie, telefoni prima di Android 12, TalkBack acceso
   (controllato solo l'albero di accessibilità), "1 zecca su 5".
 - **Già in `main` per la versione 6** (2026-12-28): ritocchi a Monete, Finiture e tirature per zecca; vetrina delle serie, fonti con il link e
   "Rimuovi" al posto di "Togli", Home col promemoria di backup, barre a onda e anelli della Home che si fermano (provati sul telefono con la copia); foto vere del Lussemburgo 2026 (scaricamento e ritaglio sul telefono non
