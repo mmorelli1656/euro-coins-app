@@ -85,7 +85,7 @@ private const val FAST_OUT_SLOW_IN_PEAK_SLOPE = 2.75f
  *
  * [agitation] (0..1) è la velocità istantanea del riempimento rapportata al suo picco: nulla a
  * barra ferma, massima nel punto più ripido della curva. L'anello ne ricava l'ampiezza dell'onda:
- * mentre sale è "agitata", quando si ferma torna alla micro-oscillazione a riposo, in
+ * mentre sale è "agitata", quando si ferma torna all'ampiezza a riposo, in
  * modo continuo perché la FastOutSlowIn ha derivata nulla all'inizio e alla fine (niente scatti).
  * Alla fine di ogni animazione un piccolo impulso ("pulse") tocca il numero. "Resume da RAM" non
  * ha bisogno di codice dedicato: finché il processo resta vivo l'Activity non viene distrutta.

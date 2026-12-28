@@ -1,12 +1,8 @@
 package com.michele.eurocoins.ui.components
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
@@ -57,8 +53,12 @@ private val RingSize = RING_SIZE_DP.dp
 /** Tetto al font di sistema per la percentuale dentro l'anello (lo stesso delle etichette delle medaglie). */
 private const val MAX_PERCENT_FONT_SCALE = 1.15f
 
-/** Un giro di fase dell'onda: stesso ritmo della vecchia barra "liquido". */
-private const val RING_WAVE_PERIOD_MS = 1800
+/** Per quanto l'onda della Home scorre, e quanti giri fa: interi, così si ferma nella stessa forma di partenza. */
+private const val RING_WAVE_RUN_MS = 2800
+private const val RING_WAVE_TURNS = 2
+
+/** Parte già in movimento e rallenta fino a velocità zero: mai uno stop di colpo. */
+private val RingSlowDown = Easing { t -> 1f - (1f - t) * (1f - t) }
 
 /**
  * Percentuale dentro l'anello, intera: "15%". Mai "100%" finché manca una moneta (99,6% → "99%") e mai "0%" se ce
@@ -82,7 +82,8 @@ internal fun ringPercentLabel(owned: Float, total: Int): String {
  * con la freccia, che stava sopra, è stato tolto: scelta del proprietario). Nella B l'anello stava a sinistra e la metà
  * destra della scheda restava vuota. Stesse
  * animazioni della barra "liquido" che sostituisce: riempimento e conteggio dal valore mostrato l'ultima volta,
- * impulso finale sul testo, onda che scorre sempre e si agita un po' mentre il valore sale.
+ * impulso finale sul testo, onda che si agita un po' mentre il valore sale. L'onda scorre quando si arriva sulla Home e
+ * quando il valore cambia, per meno di tre secondi, poi **si ferma**.
  */
 @Composable
 fun CollectionProgressRing(
@@ -149,12 +150,13 @@ private fun WavyRing(
     trackColor: Color,
     modifier: Modifier = Modifier,
 ) {
-    val phase = rememberInfiniteTransition(label = "ring_phase").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(RING_WAVE_PERIOD_MS, easing = LinearEasing), RepeatMode.Restart),
-        label = "ring_wave",
-    )
+    // In giri. Riparte quando l'anello torna sullo schermo (si arriva sulla Home) e quando il valore cambia; tornando dallo
+    // sfondo la schermata è rimasta com'era. Con le animazioni di sistema disattivate Compose salta subito alla fine.
+    val phase = remember { Animatable(0f) }
+    LaunchedEffect(progress) {
+        phase.snapTo(phase.value % 1f)
+        phase.animateTo(RING_WAVE_TURNS.toFloat(), tween(RING_WAVE_RUN_MS, easing = RingSlowDown))
+    }
     val path = remember { Path() }
 
     Canvas(modifier = modifier) {
