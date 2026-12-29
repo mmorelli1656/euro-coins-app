@@ -595,7 +595,7 @@ nella card COLLECTION), così c'è un solo modo di registrare.
 - **Tastiera nel pannello**: il contenuto usa
   `windowInsetsPadding(navigationBars.union(ime))` e non `navigationBarsPadding()` +
   `imePadding()` insieme, che contavano due volte la barra di navigazione (già inclusa
-  nell'altezza della tastiera). Non verificato con la tastiera aperta sul telefono.
+  nell'altezza della tastiera). Verificato con la tastiera aperta sul telefono il 2026-12-29 (§ Tastiera che si chiude con il pannello).
 - **Layout del pannello** (`CollectionSheet.kt`): titolo a max 2 righe,
   sottotitolo "Paese · Anno", fondo grigio-verde del tema. Una **card da 64 dp
   per finitura** (Standard "Circulation", BU "Uncirculated" (era "Brilliant Uncirculated", che con il tondo della data si troncava sulla finitura non spuntata), Proof
@@ -3922,6 +3922,26 @@ Sulla build di debug (serve il Pro): doppioni senza prezzo, avviso con la pagina
 Visto e lasciato così:
 - il bordo della barra di ricerca (quello che fa comparire la tastiera) è toccabile ma senza nome per l'accessibilità;
 - con una tastiera collegata, Tab nella pagina di una moneta può passare alla moneta vicina (e nella prova con TalkBack non si staccava dalla freccia).
+
+### Tastiera che si chiude con il pannello (2026-12-29, ramo `claude/sheet-keyboard-close-2ed1bf`)
+
+Segnalato dal proprietario sulla versione 6: scritto il prezzo e premuto "Salva", pannello e tastiera si accavallavano.
+
+- **Causa** (vista nei fotogrammi): nessuno mandava via la tastiera. Il pannello affondava dietro la tastiera ancora ferma, spariva, e solo allora la
+  tastiera scendeva da sola, circa 300 ms dopo.
+- **Perché non bastava chiudere la tastiera insieme**: Material 3 1.3.2 mette `imePadding` attorno a tutto il pannello. Con la tastiera che scende
+  cambiano a ogni fotogramma il punto d'arrivo e l'altezza del contenuto, e l'animazione del pannello riparte ogni volta (letto nel bytecode).
+- **Soluzione**, tutta in `AppSheet.kt`: il pannello riprende l'intera altezza dello schermo (`fullHeight`) e lo spazio della tastiera diventa un margine
+  in fondo al contenuto (`keyboardMargin`). Alla chiusura `SheetKeyboard.leave()` manda via la tastiera e tiene fermo quel margine: il punto d'arrivo non
+  si muove più e niente si riordina. Vale per ogni chiusura: pulsanti (`close`) e dito o tocco fuori (il permesso `confirmValueChange`).
+- **Dito che riprende il pannello**: appena torna su, il margine si richiude in `Motion.NORMAL` e la tastiera si riapre toccando un campo.
+- **Il cursore resta nel campo** se la tastiera è aperta: toglierlo la faceva passare dai numeri alle lettere, più alta, all'inizio della discesa. Si
+  toglie solo a tastiera già chiusa, per non farla riaprire quando si chiude una conferma.
+- **Scartati**: aspettare che la tastiera sia scesa prima di muovere il pannello (attesa percepibile) e ritocchi in ogni pannello.
+- **Prove** (telefono del proprietario, release con la chiave di debug, fotogrammi prima e dopo): commemorative e ordinarie; prezzo e nota; "Salva",
+  "Annulla", trascinamento, conferma di uscita, "Rimuovi"; "Fatto" della pagina delle monete; dito che riprende il pannello; apertura della tastiera;
+  "Salva", indietro e tocco fuori a tastiera chiusa; caratteri a 1.3. **Non provati**: tocco fuori con la tastiera aperta (il pannello riempie quasi tutto lo
+  schermo), tema chiaro, Android prima di 11, tastiere diverse da quella del proprietario.
 
 ## Lavori finiti fino alla versione 5 (archivio, 2026-12-27)
 
