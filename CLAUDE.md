@@ -232,6 +232,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   massimo un sottotitolo, che va anche su due o tre righe se accorciarlo toglie un'informazione; Reset in fondo, da solo.
 - **Pannelli dal basso** (2026-12-28): sempre `AppSheet`, mai `ModalBottomSheet` a mano. Un pulsante chiude con `sheet.close()`, che lo fa scivolare; si
   salva PRIMA, subito. Un pannello solo da leggere non ha "Chiudi".
+- **Tastiera nei pannelli** (2026-12-29): la gestisce solo `AppSheet` (`SheetKeyboard`): chiudendo, tastiera e pannello scendono insieme, con lo spazio della
+  tastiera tenuto fermo. Un pannello nuovo con un campo di testo non deve fare niente.
 - **Movimento** (2026-12-28): durate e curve solo da `Motion` (`ui/theme/Motion.kt`), mai numeri nuovi né molle. Fuori apposta: la dissolvenza tra le
   pagine e i 2000 ms delle barre a onda. Il gesto "indietro" tra le pagine lo gestisce `BackDragHandler`, non Navigation.
 - **Barra in alto**: sempre `AppTopBar`. **Nessun risultato** in un elenco: sempre `EmptyState`. Una schermata che scorre arriva fino al bordo in basso, con
@@ -313,7 +315,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 
 - **Rami**: tutto è unito a `main` e pushato con la versione 6 (2026-12-28). Racconto e prove: STORIA.md § Correzioni prima della versione 6, § Ultimi
   ritocchi prima della versione 6, § Versione 6: codice e ultime prove.
-- **Copia "Euro Coins TEST"** (`com.michele.eurocoins.prova`): tolta dal telefono il 2026-12-28. Per rifarla: worktree `.claude/worktrees/prova-telefono` (HEAD
+- **Copia "Euro Coins TEST"** (`com.michele.eurocoins.prova`): sul telefono dal 2026-12-29 con la correzione della tastiera e il Pro sempre acceso; il proprietario la tiene per vedere le correzioni, non toglierla senza il suo sì. Per rifarla: worktree `.claude/worktrees/prova-telefono` (HEAD
   staccato, con un commit "SOLO PROVA" da non unire mai), unendo lì `main`. Parte senza monete.
 - **Poi**, prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
   italiano, test chiuso con 12 tester, parere di un commercialista sulla vendita del Pro, permesso di Numista per i dati. **Tester**: il
