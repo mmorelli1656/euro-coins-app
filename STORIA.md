@@ -4100,8 +4100,8 @@ c'è ancora nessuna tiratura (Vaticano 2026). Scartato: togliere solo le zecche 
 Per le commemorative non c'è una tabella per anno, quindi niente da confrontare: l'Irlanda 2019 mostra ancora le tre di Numista.
 
 Cercando gli altri casi è uscito che quattro commemorative avevano la scheda Numista di un'altra moneta. Corrette Lussemburgo 2004 (aveva
-la 2 euro ordinaria: 35 milioni di pezzi invece di 2,4) e Lussemburgo 2020 "Prince Henri". Restano Lussemburgo 2012 e Andorra 2021,
-le cui schede giuste non sono in cache; il sito di Numista chiede un controllo anti-robot, che non si aggira.
+la 2 euro ordinaria: 35 milioni di pezzi invece di 2,4) e Lussemburgo 2020 "Prince Henri". Lette con l'API
+e corrette anche Lussemburgo 2012 "dynasty" (700.000 pezzi, non 1,2 milioni) e Andorra 2021 "seniors" (non esiste in FS).
 
 **La tastiera dopo una ricerca.** Toccando una moneta trovata la tastiera restava aperta sopra la pagina nuova per mezzo secondo: nessuno la
 chiudeva, spariva con la pagina vecchia alla fine della dissolvenza (510 ms). Ora la chiude `EuroCoinsNavHost` a ogni cambio di

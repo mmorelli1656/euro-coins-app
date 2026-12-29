@@ -168,7 +168,7 @@ class RegularIssuesAssetTest : WithTexts() {
     /** Due commemorative lussemburghesi avevano i dati Numista di un'altra moneta: 35 milioni di pezzi per il 2004. */
     @Test
     fun noTwoCommemorativesShareANumistaPage() {
-        val shared = commemoratives().filter { it.numistaId != null }.groupBy { it.numistaId }.filterValues { it.size > 1 } - KNOWN_SHARED
+        val shared = commemoratives().filter { it.numistaId != null }.groupBy { it.numistaId }.filterValues { it.size > 1 }
         assertTrue(shared.values.map { g -> g.map { "${it.paese} ${it.anno} ${it.tema}" } }.toString(), shared.isEmpty())
         assertTrue(commemoratives().none { it.numistaId == 144 })
     }
@@ -227,10 +227,5 @@ class RegularIssuesAssetTest : WithTexts() {
             .flatMap { it.zeccaFisicaRaw?.split("; ").orEmpty() }
             .map { it.trim() }.filter { it.isNotEmpty() && !isKnownMint(it) }.toSet()
         assertTrue("Zecche senza paese in MintNames.kt: $unknown", unknown.isEmpty())
-    }
-
-    private companion object {
-        /** Ancora da correggere, serve la scheda Numista della seconda moneta: Lussemburgo 2012 (N#29640) e Andorra 2021 (N#302815). */
-        val KNOWN_SHARED = setOf<Int?>(41672, 302814)
     }
 }

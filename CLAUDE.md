@@ -343,8 +343,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   microstati nascosti e rimostrati, la card Duplicates con doppioni veri, il "+" del suggerimento di Milestones, il grassetto nel sottotesto
   di Simple mode, i widget nelle due lingue, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non compare: in quel
   caso si toglie il link `miuiEditUri`).
-- **Dati da correggere**: due commemorative hanno i dati Numista di un'altra moneta dello stesso anno, Lussemburgo 2012 "dynasty" (giusta N#29640) e Andorra 2021
-  "seniors" (giusta N#302815): schede da leggere con l'API o a mano (`KNOWN_SHARED` nei test). Visti traducendo: sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
+- **Dati da correggere** (visti traducendo): sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
 - **Noto, non toccato**: le finestre di Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga: i numeri
   differiscono (286 e 290 per la stessa collezione) e non manca niente.
 - **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, le zecche corrette del 2026-12-29 e i testi italiani (`italian-texts`,
