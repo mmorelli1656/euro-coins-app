@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (584 al 2026-12-28). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (588 al 2026-12-29). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -96,6 +96,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Chiavi congelate**: se una moneta già pubblicata cambia fonte o titolo si aggiunge una riga a `FROZEN_COIN_KEYS`
   (`data/FrozenCoinKeys.kt`) e tiene la prima chiave: niente migrazioni, backup vecchi e nuovi compatibili. Mai togliere
   righe. `PublishedCoinKeysTest` controlla `published_coin_keys.txt`: le chiavi nuove si aggiungono lì a ogni .aab.
+- **Zecche di un taglio** (2026-12-29): i Dettagli dicono le stesse della tabella per anno (`RegularIssueImage.displayMint`), mai l'elenco grezzo di Numista (l'Irlanda ne
+  aveva sei, cinque senza riscontro); l'elenco resta solo dove per qualche anno non si sa (Lettonia). Finlandia: dal 2025 zecca olandese (Banca di Finlandia).
 - **Regular Issues**: `assets/regular_issues.json` da `scripts\export-regular-issues.ps1` (unisce tre file della pipeline;
   stampa un riepilogo da leggere). `-ExcludeNumista` = piano B senza dati Numista. Zecche tedesche:
   `assets/mint_letters.json` da `scripts\export-mint-letters.ps1` (asset opzionale).
@@ -197,6 +199,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   il 2 euro di ogni serie grande dentro un anello ondulato: le monete sono le protagoniste. L'anello ha **16 onde** (`CoinWave`; Home e widget 12),
   sale da zero all'apertura e poi **sta fermo**; tornando da una serie si muove solo la differenza. Il tocco apre le 8 monete. La scheda prende l'altezza che avanza; sotto, le descrizioni in secondo piano (2 righe grigie e freccia), ognuna una volta sola. Tra le serie anche uno
   swipe, con il pager e la pillola "4 / 6" del dettaglio. Con una serie sola si va dritti alle monete, con la descrizione in fondo.
+- **Paragrafi nelle descrizioni delle serie** (2026-12-29): gli a capo stanno in `SERIES_PARAGRAPH_STARTS`, scelti a mano (serie dopo, o altro gruppo di tagli);
+  le parole delle fonti non si toccano. Un testo nuovo lungo senza a capo fa fallire `SeriesParagraphsTest`.
 - **Fonti delle descrizioni delle serie** (2026-12-28): tutte insieme in fondo alla pagina, mai tra una descrizione e l'altra; se sono più di una dicono la
   serie ("Series 1–5: ECB"). `SourceCredits` con il link alla pagina di QUEL testo (`textSourceUrl`): Commissione in inglese, BCE in italiano, la fonte dell'originale se tradotto da noi. Mai un indirizzo indovinato; serie nuova = `SeriesTextSourceTest`.
 - **Solo in verticale** (2026-12-27; i tablet girano lo stesso): `MainActivity` non si ricrea se cambiano tema, caratteri o misura (`configChanges`).
@@ -315,7 +319,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 
 - **Rami**: tutto è unito a `main` e pushato con la versione 6 (2026-12-28). Racconto e prove: STORIA.md § Correzioni prima della versione 6, § Ultimi
   ritocchi prima della versione 6, § Versione 6: codice e ultime prove.
-- **Per la versione 7** (in `main`, solo sul computer, non pushato): la tastiera scende insieme al pannello; pallino solo sui filtri e "Reset" anche lì (2026-12-29). Il proprietario sta cercando altri difetti: si raccolgono qui.
+- **Per la versione 7** (in `main`, solo sul computer, non pushato): la tastiera scende insieme al pannello; pallino solo sui filtri e "Reset" anche lì (2026-12-29). Sul ramo
+  `claude/tre-correzioni`, da provare sul telefono e unire: tastiera chiusa subito a ogni cambio di pagina, paragrafi nelle descrizioni delle serie, zecche corrette. Il proprietario sta cercando altri difetti: si raccolgono qui.
 - **Copia "Euro Coins TEST"** (`com.michele.eurocoins.prova`): sul telefono dal 2026-12-29 con la correzione della tastiera e il Pro sempre acceso; il proprietario la tiene per vedere le correzioni, non toglierla senza il suo sì. Per rifarla: worktree `.claude/worktrees/prova-telefono` (HEAD
   staccato, con un commit "SOLO PROVA" da non unire mai), unendo lì `main`. Parte senza monete.
 - **Poi**, prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
@@ -338,10 +343,11 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
   microstati nascosti e rimostrati, la card Duplicates con doppioni veri, il "+" del suggerimento di Milestones, il grassetto nel sottotesto
   di Simple mode, i widget nelle due lingue, il tasto di modifica di HyperOS tenendo premuto (senza `miuiWidget` forse non compare: in quel
   caso si toglie il link `miuiEditUri`).
-- **Dati da correggere** (visti traducendo): sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
+- **Dati da correggere**: due commemorative hanno i dati Numista di un'altra moneta dello stesso anno, Lussemburgo 2012 "dynasty" (giusta N#29640) e Andorra 2021
+  "seniors" (giusta N#302815): schede da leggere con l'API o a mano (`KNOWN_SHARED` nei test). Visti traducendo: sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano.
 - **Noto, non toccato**: le finestre di Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga: i numeri
   differiscono (286 e 290 per la stessa collezione) e non manca niente.
-- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026 e i testi italiani (`italian-texts`,
+- **Pipeline**: il ramo locale `commemorative-2026` contiene i dati BCE 2026, le zecche corrette del 2026-12-29 e i testi italiani (`italian-texts`,
   unito lì il 2026-12-26), non unito a `main` né pushato: serve il sì. Finché
   non è unito, gli script dell'app vanno lanciati con quel ramo in checkout.
 - **Commemorative 2026 ancora da completare**: 10 senza tiratura (Croazia x2, Irlanda x2, Vaticano x2, San Marino x2,

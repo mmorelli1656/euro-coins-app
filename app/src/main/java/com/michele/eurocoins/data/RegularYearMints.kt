@@ -55,7 +55,7 @@ fun yearMintLabels(zecchePerAnno: List<RegularIssueYearMint>, years: Collection<
     return if (knownCountries.size > 1 || (hasUnknown && knownCountries.isNotEmpty())) labels else emptyMap()
 }
 
-private fun List<String>.toCountries(): List<String> =
+internal fun List<String>.toCountries(): List<String> =
     map { it.trim() }.filter { it.isNotEmpty() }.map(::mintCountry).distinct()
 
 /** Una parte di un anno diviso per zecca: il paese e le sue tirature per qualità. */

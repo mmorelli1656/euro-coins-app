@@ -40,7 +40,7 @@ import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.SeriesPeriod
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.coinNotes
-import com.michele.eurocoins.data.displayDescription
+import com.michele.eurocoins.data.displayParagraphs
 import com.michele.eurocoins.data.duplicateCount
 import com.michele.eurocoins.data.hasOwnNote
 import com.michele.eurocoins.data.quickTapForRegular
@@ -319,7 +319,7 @@ private fun SeriesTexts(all: List<RegularIssueSeries>, margin: Dp, scrollState: 
     ) {
         for (series in described) {
             key(series.ordineCronologico) {
-                NotesCard(series.displayDescription(), scrollState, viewport, label = seriesTextLabel(all, series), compact = compact)
+                NotesCard(series.displayParagraphs(), scrollState, viewport, label = seriesTextLabel(all, series), compact = compact)
             }
         }
         SourceCredits(

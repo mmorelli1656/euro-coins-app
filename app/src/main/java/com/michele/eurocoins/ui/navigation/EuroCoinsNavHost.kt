@@ -1,5 +1,8 @@
 package com.michele.eurocoins.ui.navigation
 
+import androidx.navigation.NavController
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import com.michele.eurocoins.ui.regular.pageKey
 import androidx.compose.ui.Modifier
@@ -153,6 +156,15 @@ fun EuroCoinsNavHost(
     // arriva alla schermata che sta sfumando, e senza il controllo chiudeva anche quella sotto (dalla Home: schermo vuoto).
     fun back(from: NavBackStackEntry): () -> Unit = {
         if (navController.currentBackStackEntry?.id == from.id) navController.popBackStack()
+    }
+
+    // Cambiando pagina la tastiera scende subito, insieme alla dissolvenza (2026-12-29). Senza, toccando una moneta trovata restava
+    // aperta sopra la pagina nuova finché quella vecchia, con il suo campo di ricerca, non era sparita del tutto: mezzo secondo.
+    val keyboard = LocalSoftwareKeyboardController.current
+    DisposableEffect(navController, keyboard) {
+        val onChange = NavController.OnDestinationChangedListener { _, _, _ -> keyboard?.hide() }
+        navController.addOnDestinationChangedListener(onChange)
+        onDispose { navController.removeOnDestinationChangedListener(onChange) }
     }
 
     // La stessa ricerca nell'altro catalogo. Se si è arrivati da lì con quel testo ([opened]) si torna indietro, senza aprirne un altro.
