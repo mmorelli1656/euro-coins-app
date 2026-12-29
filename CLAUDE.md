@@ -319,8 +319,8 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 
 - **Rami**: tutto è unito a `main` e pushato con la versione 6 (2026-12-28). Racconto e prove: STORIA.md § Correzioni prima della versione 6, § Ultimi
   ritocchi prima della versione 6, § Versione 6: codice e ultime prove.
-- **Per la versione 7** (in `main`, solo sul computer, non pushato): la tastiera scende insieme al pannello; pallino solo sui filtri e "Reset" anche lì (2026-12-29). Sul ramo
-  `claude/tre-correzioni`, da provare sul telefono e unire: tastiera chiusa subito a ogni cambio di pagina, paragrafi nelle descrizioni delle serie, zecche corrette. Il proprietario sta cercando altri difetti: si raccolgono qui.
+- **Per la versione 7** (in `main`, solo sul computer, non pushato): la tastiera scende insieme al pannello; pallino solo sui filtri e "Reset" anche lì (2026-12-29). Tastiera chiusa a ogni
+  cambio di pagina, paragrafi nelle serie, zecche corrette, quattro commemorative con i dati giusti, nomi interi nelle tirature della Grecia 2002. Il proprietario sta cercando altri difetti: si raccolgono qui.
 - **Copia "Euro Coins TEST"** (`com.michele.eurocoins.prova`): sul telefono dal 2026-12-29 con la correzione della tastiera e il Pro sempre acceso; il proprietario la tiene per vedere le correzioni, non toglierla senza il suo sì. Per rifarla: worktree `.claude/worktrees/prova-telefono` (HEAD
   staccato, con un commit "SOLO PROVA" da non unire mai), unendo lì `main`. Parte senza monete.
 - **Poi**, prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in
