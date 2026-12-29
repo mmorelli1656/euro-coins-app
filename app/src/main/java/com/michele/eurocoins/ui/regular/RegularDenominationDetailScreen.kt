@@ -11,6 +11,7 @@ import com.michele.eurocoins.data.quickTapForRegular
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.components.AppSheet
 import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.InfoNote
@@ -86,7 +87,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -534,7 +534,7 @@ private fun RegularMintageHistorySheet(
                 }
                 if (matrix == null) {
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                        MintageHeaderCell(str(R.string.year), modifier = Modifier.weight(0.6f), center = false)
+                        MintageHeaderCell(str(R.string.year), modifier = Modifier.weight(YEAR_COLUMN_WEIGHT), center = false)
                         CoinQuality.FINISHES.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -710,14 +710,10 @@ private fun MintageValuesRow(
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        ShrinkingText(
             text = label,
-            style = base,
-            color = color,
-            fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(0.6f).padding(start = if (small) 8.dp else 0.dp),
+            style = base.copy(color = color, fontWeight = if (small) FontWeight.Normal else FontWeight.SemiBold),
+            modifier = Modifier.weight(YEAR_COLUMN_WEIGHT).padding(start = if (small) 8.dp else 0.dp),
         )
         CoinQuality.FINISHES.forEach { quality ->
             Text(
@@ -952,7 +948,14 @@ private fun DenominationCreditFooter(series: RegularIssueSeries, image: RegularI
  * arriva ai miliardi (4.000.000.000 della Germania 2002, 13 caratteri); BU e Proof per anno
  * restano sotto il milione. Con tre colonne uguali la cifra andava a capo a metà.
  */
-private fun CoinQuality.columnWeight(): Float = if (this == CoinQuality.STANDARD) 1.5f else 1f
+private fun CoinQuality.columnWeight(): Float = when (this) {
+    CoinQuality.STANDARD -> 1.5f
+    CoinQuality.PROOF -> 0.9f
+    else -> 0.95f
+}
+
+// Largo quanto basta per "Finlandia" nelle righe divise per zecca (Grecia 2002): a 0.6 si leggeva "Finlan…".
+private const val YEAR_COLUMN_WEIGHT = 0.75f
 
 /**
  * Una riga della tabella a zecche affiancate (anche l'intestazione): anno, una cella per lettera e il totale, con
