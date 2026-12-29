@@ -51,7 +51,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 - Sempre `--offline` (cache Gradle; Material 3 fermo alla 1.3.2). Gli script di questo repo sono PowerShell. Python c'è solo
   tramite `uv` (3.12), e serve alla pipeline: `uv run --no-project --python 3.12 --with-requirements requirements.txt python …`.
-- Unit test JVM in `app/src/test` (588 al 2026-12-29). I test che leggono gli asset non si rilanciano da soli se cambia
+- Unit test JVM in `app/src/test` (589 al 2026-12-29). I test che leggono gli asset non si rilanciano da soli se cambia
   solo l'asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline** (`lint-gradle` non è in cache): `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` (`sdk.dir`, `google.webClientId`) dalla cartella principale; senza, il login
@@ -199,7 +199,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   il 2 euro di ogni serie grande dentro un anello ondulato: le monete sono le protagoniste. L'anello ha **16 onde** (`CoinWave`; Home e widget 12),
   sale da zero all'apertura e poi **sta fermo**; tornando da una serie si muove solo la differenza. Il tocco apre le 8 monete. La scheda prende l'altezza che avanza; sotto, le descrizioni in secondo piano (2 righe grigie e freccia), ognuna una volta sola. Tra le serie anche uno
   swipe, con il pager e la pillola "4 / 6" del dettaglio. Con una serie sola si va dritti alle monete, con la descrizione in fondo.
-- **Paragrafi nelle descrizioni delle serie** (2026-12-29): gli a capo stanno in `SERIES_PARAGRAPH_STARTS`, scelti a mano (serie dopo, o altro gruppo di tagli);
+- **Paragrafi nelle descrizioni delle serie** (2026-12-29): gli a capo stanno in `SERIES_PARAGRAPH_STARTS`, scelti a mano (serie dopo, o altro gruppo di tagli: euro, 50-20-10, 5-2-1);
   le parole delle fonti non si toccano. Un testo nuovo lungo senza a capo fa fallire `SeriesParagraphsTest`.
 - **Fonti delle descrizioni delle serie** (2026-12-28): tutte insieme in fondo alla pagina, mai tra una descrizione e l'altra; se sono più di una dicono la
   serie ("Series 1–5: ECB"). `SourceCredits` con il link alla pagina di QUEL testo (`textSourceUrl`): Commissione in inglese, BCE in italiano, la fonte dell'originale se tradotto da noi. Mai un indirizzo indovinato; serie nuova = `SeriesTextSourceTest`.

@@ -3,7 +3,9 @@ package com.michele.eurocoins.data
 /**
  * Dove le descrizioni delle serie vanno a capo (2026-12-29, richiesta del proprietario: "sembrano un muro di testo"). La
  * Commissione e la BCE le scrivono in un blocco solo, fino a 2.500 caratteri. Il paragrafo nuovo comincia dove il testo passa
- * alla serie dopo; se la serie è una, dove passa a un altro gruppo di tagli.
+ * alla serie dopo; se la serie è una, dove passa a un altro gruppo di tagli. I gruppi sono sempre gli stessi tre, e non si spezzano mai a
+ * metà: 2 e 1 euro, poi 50-20-10 cent, poi 5-2-1 cent. Uniche eccezioni Bulgaria e Croazia, dove 2 e 1 euro insieme sarebbero di nuovo un
+ * muro (fino a 970 caratteri): lì è un paragrafo per ogni disegno.
  *
  * Sono gli INIZI delle frasi, scelti a mano rileggendo ogni testo nelle due lingue: una regola automatica spezzava le serie di
  * Monaco a ogni taglio e lasciava insieme quelle francesi. Le parole delle fonti non si toccano, si aggiunge solo l'a capo.
@@ -17,10 +19,7 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
         "The 10, 20, and 50-cent coins depict",
         "The 1, 2 and 5-cent coins show Alpine",
         "La moneta da €2 reca il ritratto della pacifista",
-        "La moneta da €1 ritrae",
         "La moneta da 50 cent raffigura il Palazzo della Secessione",
-        "La moneta da 20 cent raffigura il Palazzo del Belvedere",
-        "Sulla moneta da 10 cent figura la Cattedrale",
         "Sulla moneta da 5 cent è raffigurata una rosa alpina",
     ),
     "Belgio" to listOf(
@@ -49,9 +48,7 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
         "Sulle monete da 1, 2 e 5 cent è raffigurato",
     ),
     "Finlandia" to listOf(
-        "The €1 coin depicts two",
         "The 1, 2, 5, 10, 20 and 50-cent coins",
-        "La moneta da €1 raffigura due cigni",
         "Le monete da 1, 2, 5, 10, 20 e 50 cent raffigurano",
     ),
     "Francia" to listOf(
@@ -74,13 +71,10 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
         "Sulle monete da 1, 2 e 5 cent è raffigurato",
     ),
     "Grecia" to listOf(
-        "The €1 coin reproduces",
         "The 10, 20 and 50-cent coins depict",
         "The 1, 2 and 5-cent coins feature",
         "Sulla moneta da €2 figura una scena",
         "La moneta da 50 cent reca",
-        "La moneta da 20 cent reca",
-        "La moneta da 10 cent reca",
         "Sulla moneta da 5 cent è raffigurata",
     ),
     "Italia" to listOf(
@@ -121,14 +115,15 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
     "Portogallo" to listOf(
         "Sulle monete da €1 e €2 figurano",
         "Le monete da 10, 20 e 50 cent recano",
+        "Le monete da 1, 2 e 5 cent recano il primo sigillo",
     ),
     "San Marino" to listOf(
         "50 euro cent = the portrait",
         "5 euro cent = Church",
         "Su tutte figurano l’anno 2017",
-        "The 20-cent coin shows Saint",
+        "The 50-cent coin features the three towers",
         "The 5-cent and 1-cent coins show",
-        "La moneta da 20 cent ritrae",
+        "Sulla moneta da 50 cent figurano le tre torri",
         "Le monete da 5 e 1 cent recano",
     ),
     "Slovacchia" to listOf(
@@ -137,11 +132,11 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
         "The 1-, 2- and 5-cent coins feature",
     ),
     "Slovenia" to listOf(
-        "The €1 coin features the bust",
         "The 10, 20 and 50-cent coins depict",
+        "The 1, 2 and 5-cent coins feature, respectively",
         "The Slovenian euro coins were also",
-        "La moneta da €1 reca il ritratto",
         "Sulla moneta da 50 cent figura",
+        "Sulla moneta da 5 cent è raffigurato un seminatore",
     ),
     "Spagna" to listOf(
         "Spain has updated the design",

@@ -357,12 +357,12 @@ fun sansTitleMedium(): TextStyle =
     MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Default)
 
 /**
- * I paragrafi di [note] con mezza riga di spazio tra l'uno e l'altro. Compose non ha uno spazio tra paragrafi: lo fa un paragrafo
+ * I paragrafi di [note] con un quarto di riga di spazio tra l'uno e l'altro. Compose non ha uno spazio tra paragrafi: lo fa un paragrafo
  * vuoto più basso, così il testo resta uno solo e la card lo misura e lo anima come prima. `Trim.None` è indispensabile: di base Compose
  * ritaglia la prima e l'ultima riga di ogni paragrafo, e uno di una riga sola perderebbe tutta la sua altezza.
  */
 private val ParagraphGap = ParagraphStyle(
-    lineHeight = 10.sp,
+    lineHeight = 6.sp,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
 )
 
