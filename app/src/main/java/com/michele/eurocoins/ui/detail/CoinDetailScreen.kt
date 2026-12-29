@@ -91,6 +91,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -354,13 +355,20 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun sansTitleMedium(): TextStyle =
     MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Default)
+
 /**
  * I paragrafi di [note] con mezza riga di spazio tra l'uno e l'altro. Compose non ha uno spazio tra paragrafi: lo fa un paragrafo
- * vuoto più basso, così il testo resta uno solo e la card lo misura e lo anima come prima.
+ * vuoto più basso, così il testo resta uno solo e la card lo misura e lo anima come prima. `Trim.None` è indispensabile: di base Compose
+ * ritaglia la prima e l'ultima riga di ogni paragrafo, e uno di una riga sola perderebbe tutta la sua altezza.
  */
+private val ParagraphGap = ParagraphStyle(
+    lineHeight = 10.sp,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+)
+
 private fun spacedParagraphs(note: String): AnnotatedString = buildAnnotatedString {
     note.split('\n').forEachIndexed { index, paragraph ->
-        if (index > 0) withStyle(ParagraphStyle(lineHeight = 10.sp)) { withStyle(SpanStyle(fontSize = 1.sp)) { append(" ") } }
+        if (index > 0) withStyle(ParagraphGap) { withStyle(SpanStyle(fontSize = 1.sp)) { append(" ") } }
         withStyle(ParagraphStyle()) { append(paragraph) }
     }
 }
