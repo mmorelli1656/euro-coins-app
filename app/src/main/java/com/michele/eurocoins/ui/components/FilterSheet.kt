@@ -1,6 +1,9 @@
 package com.michele.eurocoins.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import com.michele.eurocoins.data.CoinQuality
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.animation.core.tween
@@ -42,7 +45,7 @@ import com.michele.eurocoins.ui.theme.Motion
 /**
  * Il pannello del cerchio "Filters" (2026-12-28, prima filtri e ordine stavano insieme): cosa tenere della collezione. È una
  * scelta sola, quindi toccandola il pannello si chiude da sé. Con [keepOpenOn] ("Owned") resta aperto, perché sotto
- * compaiono le finiture, e si chiude con "Done". Niente "Clear filters": basta la prima voce.
+ * compaiono le finiture, e si chiude con "Done". "Reset" equivale alla prima voce: c'è perché lo si cerca, come in "Sort".
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,9 +62,17 @@ fun <T> CollectionFilterSheet(
     val sheet = rememberAppSheet(onDismiss)
     // Mentre scende resta com'era al tocco, o le finiture sparirebbero sotto gli occhi.
     val open = keepOpenOn != null && selected == keepOpenOn
+    val all = options.first()
     AppSheet(onDismiss = onDismiss, state = sheet) {
         SheetColumn {
-            SheetTitle(str(R.string.filter))
+            SheetTitle(
+                title = str(R.string.filter),
+                canReset = sheet.whileOpen(selected != all),
+                onReset = {
+                    onSelect(all)
+                    sheet.close()
+                },
+            )
             ChoiceSection(
                 title = str(R.string.collection),
                 options = options,
@@ -86,14 +97,17 @@ fun <T> CollectionFilterSheet(
     }
 }
 
-/** Il pannello del cerchio "Sort": solo le scelte di ordine, che si applicano subito. "Reset" non tocca i filtri. */
+/**
+ * Il pannello del cerchio "Sort": solo le scelte di ordine, che si applicano subito. "Reset" non tocca i filtri, e c'è solo con
+ * un ordine diverso da quello di partenza ([canReset]).
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SortSheet(onReset: () -> Unit, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+fun SortSheet(canReset: Boolean, onReset: () -> Unit, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     val sheet = rememberAppSheet(onDismiss)
     AppSheet(onDismiss = onDismiss, state = sheet) {
         SheetColumn {
-            SheetTitle(str(R.string.sort_header), onReset)
+            SheetTitle(str(R.string.sort_header), canReset, onReset)
             content()
             Button(onClick = { sheet.close() }, modifier = Modifier.fillMaxWidth()) { Text(str(R.string.done)) }
         }
@@ -115,11 +129,12 @@ private fun SheetColumn(content: @Composable ColumnScope.() -> Unit) {
 }
 
 /**
- * Titolo al centro e "Reset" a destra, se c'è. Se al centro i due si toccherebbero, il titolo si sposta quanto basta verso
+ * Titolo al centro e "Reset" a destra, solo se c'è qualcosa da rimettere com'era ([canReset]); il suo posto resta, o comparendo
+ * sposterebbe tutto il pannello. Se al centro i due si toccherebbero, il titolo si sposta quanto basta verso
  * sinistra, e se non ci sta nemmeno così si rimpicciolisce: uno sopra l'altro non finiscono mai.
  */
 @Composable
-private fun SheetTitle(title: String, onReset: (() -> Unit)? = null) {
+internal fun SheetTitle(title: String, canReset: Boolean, onReset: () -> Unit) {
     Layout(
         content = {
             ShrinkingText(
@@ -127,7 +142,14 @@ private fun SheetTitle(title: String, onReset: (() -> Unit)? = null) {
                 style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default, color = MaterialTheme.colorScheme.onSurface),
                 modifier = Modifier.semantics { heading() },
             )
-            if (onReset != null) TextButton(onClick = onReset) { Text(str(R.string.reset)) }
+            AnimatedVisibility(
+                visible = canReset,
+                enter = fadeIn(tween(Motion.SHORT, easing = Motion.Standard)),
+                exit = fadeOut(tween(Motion.SHORT, easing = Motion.Standard)),
+            ) {
+                // Mentre svanisce non si tocca più.
+                TextButton(onClick = { if (canReset) onReset() }) { Text(str(R.string.reset)) }
+            }
         },
         modifier = Modifier.fillMaxWidth(),
     ) { parts, constraints ->
@@ -135,13 +157,16 @@ private fun SheetTitle(title: String, onReset: (() -> Unit)? = null) {
         val button = parts.getOrNull(1)?.measure(constraints.copy(minWidth = 0, maxWidth = width * 3 / 5, minHeight = 0))
         val taken = button?.width ?: 0
         val text = parts[0].measure(constraints.copy(minWidth = 0, maxWidth = width - taken, minHeight = 0))
-        val height = maxOf(button?.height ?: 0, text.height)
+        val height = maxOf(ResetHeight.roundToPx(), button?.height ?: 0, text.height)
         layout(width, height) {
             text.placeRelative(minOf((width - text.width) / 2, width - taken - text.width), (height - text.height) / 2)
             button?.placeRelative(width - taken, (height - button.height) / 2)
         }
     }
 }
+
+/** L'altezza di un pulsante con lo spazio per il dito. */
+private val ResetHeight = 48.dp
 
 /** Titolo centrato + una riga di chip tutti della stessa larghezza (le sezioni hanno al massimo 3 opzioni). */
 @Composable

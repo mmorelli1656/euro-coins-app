@@ -272,11 +272,6 @@ fun RegularIssuesScreen(
                     RegularBrowseMode.ALL -> state.prefs.allFilter
                 } != null,
                 onFilterClick = { showFilters = true },
-                sortActive = when (scope) {
-                    RegularBrowseMode.COUNTRIES -> !state.prefs.countriesAscending
-                    RegularBrowseMode.DENOMINATIONS -> !state.prefs.denominationsLargestFirst
-                    RegularBrowseMode.ALL -> state.prefs.allOrder != RegularAllOrder()
-                },
                 onSortClick = { showSort = true },
                 hazeState = hazeState,
                 barState = barState,
@@ -306,7 +301,7 @@ fun RegularIssuesScreen(
     if (showSort) {
         val onDismiss = { showSort = false }
         when (scope) {
-            RegularBrowseMode.COUNTRIES -> SortSheet(onReset = viewModel::resetCountriesOrder, onDismiss = onDismiss) {
+            RegularBrowseMode.COUNTRIES -> SortSheet(canReset = !state.prefs.countriesAscending, onReset = viewModel::resetCountriesOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_name),
                     options = listOf(true, false),
@@ -315,7 +310,7 @@ fun RegularIssuesScreen(
                     onSelect = viewModel::setCountriesAscending,
                 )
             }
-            RegularBrowseMode.DENOMINATIONS -> SortSheet(onReset = viewModel::resetDenominationsOrder, onDismiss = onDismiss) {
+            RegularBrowseMode.DENOMINATIONS -> SortSheet(canReset = !state.prefs.denominationsLargestFirst, onReset = viewModel::resetDenominationsOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_value),
                     options = listOf(true, false),
@@ -324,7 +319,7 @@ fun RegularIssuesScreen(
                     onSelect = viewModel::setDenominationsLargestFirst,
                 )
             }
-            RegularBrowseMode.ALL -> SortSheet(onReset = viewModel::resetAllOrder, onDismiss = onDismiss) {
+            RegularBrowseMode.ALL -> SortSheet(canReset = state.prefs.allOrder != RegularAllOrder(), onReset = viewModel::resetAllOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_first_by),
                     options = RegularAllGroup.entries,

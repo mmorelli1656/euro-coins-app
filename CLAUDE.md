@@ -190,7 +190,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   ordinarie solo il testo del taglio (`DescriptionSearch.kt`).
 - **Lista delle mancanti** (2026-12-28, gratis): "Condividi" col filtro Mancanti; testo semplice, mai tagliato (`MissingList.kt`). Il CSV resta Pro.
 - **Uscire dal pannello della collezione** con dati non salvati chiede conferma (`hasUnsavedChanges`, 2026-12-28); "Annulla" no.
-- **Ordina e Filtri** (2026-12-28): due cerchi uguali e due pannelli; il filtro acceso è una pillola con la X sopra l'elenco.
+- **Ordina e Filtri** (2026-12-28): due cerchi uguali e due pannelli; il filtro acceso è una pillola con la X sopra l'elenco. Il pallino sta **solo sui filtri** (mancano delle monete), mai sull'ordine. "Reset" in tutti i pannelli (`SheetTitle`, anche "Personalizza"), solo se c'è qualcosa da rimettere com'era; "Azzera" resta la parola di chi cancella la collezione (2026-12-29).
 - **Swipe tra le schede** (2026-12-25): Commemorative, Regular Issues e Insights (History, Coins, Finishes) si cambiano anche con uno swipe
   (`ui/components/TabPager.kt`): la scheda la decide il pager, il ViewModel la ricorda e non la rimanda indietro.
 - **Scelta della serie** (2026-12-28, "vetrina", `SeriesShowcase`): un paese con più serie si apre su una scheda verde come quelle della Home, con
@@ -315,7 +315,7 @@ le regole nuove nelle sezioni qui sopra. Elenco dei lavori finiti: STORIA.md § 
 
 - **Rami**: tutto è unito a `main` e pushato con la versione 6 (2026-12-28). Racconto e prove: STORIA.md § Correzioni prima della versione 6, § Ultimi
   ritocchi prima della versione 6, § Versione 6: codice e ultime prove.
-- **Per la versione 7** (in `main`, solo sul computer, non pushato): la tastiera scende insieme al pannello (2026-12-29). Il proprietario sta cercando altri difetti: si raccolgono qui.
+- **Per la versione 7** (in `main`, solo sul computer, non pushato): la tastiera scende insieme al pannello; pallino solo sui filtri e "Reset" anche lì (2026-12-29). Il proprietario sta cercando altri difetti: si raccolgono qui.
 - **Copia "Euro Coins TEST"** (`com.michele.eurocoins.prova`): sul telefono dal 2026-12-29 con la correzione della tastiera e il Pro sempre acceso; il proprietario la tiene per vedere le correzioni, non toglierla senza il suo sì. Per rifarla: worktree `.claude/worktrees/prova-telefono` (HEAD
   staccato, con un commit "SOLO PROVA" da non unire mai), unendo lì `main`. Parte senza monete.
 - **Poi**, prima del lancio pubblico, solo se il proprietario lo chiede: scheda di Play in

@@ -717,6 +717,7 @@
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colors</string>
+    <string name="reset_confirm">Reset</string>
     <string name="reset_question">Reset collection?</string>
     <string name="reset_text">This removes your collection from this phone.</string>
     <string name="reset_removes">This removes</string>

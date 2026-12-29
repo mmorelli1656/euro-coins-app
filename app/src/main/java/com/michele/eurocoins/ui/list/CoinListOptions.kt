@@ -122,7 +122,6 @@ fun BoxScope.CoinListSearchBar(
         placeholder = placeholder,
         filterActive = state.options.activeFilter != null,
         onFilterClick = { showFilters = true },
-        sortActive = state.options.sorted,
         onSortClick = { showSort = true },
         hazeState = hazeState,
         barState = barState,
@@ -149,7 +148,7 @@ internal fun CoinListFilterSheet(viewModel: CoinListViewModel, options: CoinList
 
 @Composable
 internal fun CoinListSortSheet(viewModel: CoinListViewModel, options: CoinListOptions, onDismiss: () -> Unit) {
-    SortSheet(onReset = { viewModel.onOptionsChange(options.withoutOrder()) }, onDismiss = onDismiss) {
+    SortSheet(canReset = options.sorted, onReset = { viewModel.onOptionsChange(options.withoutOrder()) }, onDismiss = onDismiss) {
         if (viewModel.sortChoices.isEmpty()) {
             // "All": due assi (paese e anno), quindi tre scelte indipendenti invece di un solo ordine.
             ChoiceSection(

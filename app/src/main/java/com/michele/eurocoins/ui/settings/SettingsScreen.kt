@@ -299,7 +299,7 @@ fun SettingsScreen(
                 TextButton(onClick = {
                     confirmReset = false
                     settingsViewModel.resetCollection()
-                }) { Text(str(R.string.reset), color = MaterialTheme.colorScheme.error) }
+                }) { Text(str(R.string.reset_confirm), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { confirmReset = false }) { Text(str(R.string.cancel)) } },
         )
