@@ -3515,7 +3515,10 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
 - **Ordina e Filtri: due cerchi uguali** (2026-12-28; prima un pulsante "Filter" con dentro anche l'ordine). 48 dp, solo simbolo,
   pallino su quello non al predefinito. Pannello Filtri (`CollectionFilterSheet`): una scelta sola, si chiude da sé, tranne con
   "Owned" che mostra le finiture; niente azzeramento. Pannello Ordina (`SortSheet`): "Reset" non tocca i filtri. Nell'elenco di
-  un taglio c'è un ordine solo e il cerchio Ordina non c'è. Il filtro acceso è scritto in una pillola menta con la X
+  un taglio c'è un ordine solo e il cerchio Ordina non c'è. **Dal 2026-12-29** (proprietario) il pallino resta solo sui filtri:
+  avverte che mancano delle monete, mentre cambiando l'ordine non sparisce niente. I Filtri hanno "Reset" come Ordina: vale "Tutte" (toglie anche le
+  finiture) e chiude il pannello; in Ordina resta aperto. "Reset" compare solo se c'è qualcosa da rimettere com'era, anche in "Personalizza" (prima si
+  spegneva in grigio). In italiano era "Azzera", la parola che nelle Impostazioni cancella la collezione: lì resta (`reset_confirm`). Il filtro acceso è scritto in una pillola menta con la X
   (`ActiveFilterPill`) nella riga del conteggio; nelle griglie ha una riga sua, solo con un filtro acceso.
   Scartati: All / Owned / Missing in vista sotto le schede ("non mi convince far uscire un filtro dalla schermata di filtri") e
   il nome del filtro sul pulsante.

@@ -227,7 +227,7 @@
     <string name="total">Totale</string>
 
     <!-- FilterSheet -->
-    <string name="reset">Azzera</string>
+    <string name="reset">Reset</string>
     <string name="remove_filter">Rimuovi il filtro</string>
     <string name="find_a_coin">Cerca una moneta…</string>
     <string name="reset_filters">Rimuovi i filtri</string>
@@ -718,6 +718,7 @@
     <string name="language_italian">Italiano</string>
     <string name="language_english">English</string>
     <string name="colors">Colori</string>
+    <string name="reset_confirm">Azzera</string>
     <string name="reset_question">Azzerare la collezione?</string>
     <string name="reset_text">La collezione verrà rimossa da questo telefono.</string>
     <string name="reset_removes">Verranno rimosse</string>

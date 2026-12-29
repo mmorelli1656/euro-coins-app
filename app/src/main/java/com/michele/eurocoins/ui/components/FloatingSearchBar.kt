@@ -191,14 +191,15 @@ fun rememberSearchField(initial: String, onChange: (String) -> Unit): SearchFiel
 fun FloatingSearchBar(
     search: SearchFieldState,
     placeholder: String,
-    /** Un filtro di collezione acceso: il pallino sul cerchio. Quale, lo dice la pillola sopra l'elenco. */
+    /**
+     * Un filtro di collezione acceso: il pallino sul cerchio, perché mancano delle monete. Quale, lo dice la pillola sopra
+     * l'elenco. L'ordine non ha il pallino: cambiandolo non sparisce niente.
+     */
     filterActive: Boolean,
     onFilterClick: () -> Unit,
     hazeState: HazeState,
     barState: FloatingBarState,
     modifier: Modifier = Modifier,
-    /** Un ordine diverso dal predefinito. */
-    sortActive: Boolean = false,
     /** Null = qui non c'è niente da ordinare (l'elenco di un taglio) e il cerchio non si mostra. */
     onSortClick: (() -> Unit)? = null,
 ) {
@@ -322,7 +323,7 @@ fun FloatingSearchBar(
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 if (onSortClick != null) {
-                    BarButton(Icons.Filled.SwapVert, str(R.string.sort_header), active = sortActive, onClick = onSortClick)
+                    BarButton(Icons.Filled.SwapVert, str(R.string.sort_header), onClick = onSortClick)
                 }
                 BarButton(
                     Icons.Filled.FilterList,
@@ -335,9 +336,9 @@ fun FloatingSearchBar(
     }
 }
 
-/** Un cerchio della barra: solo il simbolo (il nome lo legge TalkBack), con il pallino se la scelta non è quella di partenza. */
+/** Un cerchio della barra: solo il simbolo (il nome lo legge TalkBack), con il pallino se [active]. */
 @Composable
-private fun BarButton(icon: ImageVector, name: String, active: Boolean, onClick: () -> Unit) {
+private fun BarButton(icon: ImageVector, name: String, active: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(BarButtonSize)

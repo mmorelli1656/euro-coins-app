@@ -1,7 +1,6 @@
 package com.michele.eurocoins.ui.insights
 
 import androidx.compose.material.icons.outlined.ContentCopy
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Menu
@@ -39,17 +37,14 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
@@ -58,6 +53,7 @@ import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.data.StatsLayout
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.AppSheet
+import com.michele.eurocoins.ui.components.SheetTitle
 import kotlin.math.roundToInt
 
 /** Il titolo e il simbolo di ogni card: una sola fonte, usata dalle card e da questo pannello, così non divergono. */
@@ -114,27 +110,7 @@ internal fun CustomizeSheet(layout: StatsLayout, onChange: (StatsLayout) -> Unit
 
     AppSheet(onDismiss = onDismiss) {
         Column(modifier = Modifier.padding(horizontal = 20.dp).navigationBarsPadding()) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Box(modifier = Modifier.weight(1f))
-                Text(
-                    text = str(R.string.customize),
-                    style = MaterialTheme.typography.titleLarge.copy(fontFamily = FontFamily.Default),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(2f),
-                )
-                val canReset = !working.isDefault
-                Text(
-                    text = str(R.string.reset),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = if (canReset) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                    textAlign = TextAlign.End,
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable(enabled = canReset, role = Role.Button) { apply(StatsLayout()) }
-                        .padding(vertical = 8.dp),
-                )
-            }
+            SheetTitle(str(R.string.customize), canReset = !working.isDefault, onReset = { apply(StatsLayout()) })
             Text(
                 text = str(R.string.customize_text),
                 style = MaterialTheme.typography.bodySmall,

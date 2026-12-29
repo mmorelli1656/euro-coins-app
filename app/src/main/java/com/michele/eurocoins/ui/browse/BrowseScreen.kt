@@ -246,11 +246,6 @@ fun BrowseScreen(
                     BrowseMode.ALL -> all.options.activeFilter
                 } != null,
                 onFilterClick = { showFilters = true },
-                sortActive = when (scope) {
-                    BrowseMode.YEARS -> state.prefs.yearsAscending
-                    BrowseMode.COUNTRIES -> !state.prefs.countriesAscending
-                    BrowseMode.ALL -> all.options.sorted
-                },
                 onSortClick = { showSort = true },
                 hazeState = hazeState,
                 barState = barState,
@@ -271,7 +266,7 @@ fun BrowseScreen(
     if (showSort) {
         val onDismiss = { showSort = false }
         when (scope) {
-            BrowseMode.YEARS -> SortSheet(onReset = viewModel::resetYearsOrder, onDismiss = onDismiss) {
+            BrowseMode.YEARS -> SortSheet(canReset = state.prefs.yearsAscending, onReset = viewModel::resetYearsOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_year),
                     options = listOf(false, true),
@@ -280,7 +275,7 @@ fun BrowseScreen(
                     onSelect = viewModel::setYearsAscending,
                 )
             }
-            BrowseMode.COUNTRIES -> SortSheet(onReset = viewModel::resetCountriesOrder, onDismiss = onDismiss) {
+            BrowseMode.COUNTRIES -> SortSheet(canReset = !state.prefs.countriesAscending, onReset = viewModel::resetCountriesOrder, onDismiss = onDismiss) {
                 ChoiceSection(
                     title = str(R.string.sort_by_name),
                     options = listOf(true, false),
