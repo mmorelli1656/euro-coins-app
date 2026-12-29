@@ -4108,7 +4108,8 @@ chiudeva, spariva con la pagina vecchia alla fine della dissolvenza (510 ms). Or
 pagina. Un punto solo, invece di un `hide()` in ogni riga di ogni elenco, che la prossima lista avrebbe dimenticato.
 
 **I testi delle serie.** Fino a 2.500 caratteri in un blocco solo. Ora vanno a capo dove comincia la serie dopo, o un altro gruppo di
-tagli se la serie è una (`SeriesParagraphs.kt`), con un quarto di riga di spazio (mezza sembrava troppo al proprietario). I gruppi sono sempre 2-1 euro, 50-20-10 e
+tagli se la serie è una (`SeriesParagraphs.kt`), con 2 punti di spazio in più di una riga normale (scelta del proprietario dal
+mockup: 9 e poi 5 erano troppi; a zero, se l'ultima riga è piena, l'a capo non si vede). I gruppi sono sempre 2-1 euro, 50-20-10 e
 5-2-1 cent: la prima versione spezzava l'Austria moneta per moneta e poi univa le ultime tre. Provata prima una regola automatica sulle parole: spezzava Monaco
 a ogni taglio e lasciava uniti i pezzi francesi. Chiusa, la card mostra il testo di seguito: una riga vuota tra le prime due o quattro
 sprecherebbe lo spazio.
