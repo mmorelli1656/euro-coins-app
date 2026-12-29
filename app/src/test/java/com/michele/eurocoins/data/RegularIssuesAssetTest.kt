@@ -5,6 +5,7 @@ import java.io.File
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
@@ -34,11 +35,29 @@ class RegularIssuesAssetTest : WithTexts() {
     fun everyTaglioHasATextExceptWhereNoSourceIsCurrentEnough() {
         val images = series.flatMap { it.immagini }
         assertEquals(311, images.size)
-        // Senza testo: solo la serie 2026 del Lussemburgo (fonte bcl, più recente della BCE), che
-        // non ripiega sul testo BCE perché descriverebbe la serie precedente.
-        val withoutText = series.filter { s -> s.immagini.any { it.descrizione == null } }
-        assertTrue(withoutText.all { it.fonteDati == "bcl" })
-        assertTrue(images.all { it.descrizioneFonte in listOf(null, "ecb", "numista") })
+        assertTrue(images.all { it.descrizioneFonte in listOf("ecb", "numista", "bcl") })
+        // Numista mette "(fr)", "(de)"... davanti ai testi non inglesi: sono da riscrivere in $ManualTexts dello script.
+        assertEquals(emptyList<String>(), images.mapNotNull { it.descrizione }.filter { Regex("^\\s*\\([a-z]{2}\\)").containsMatchIn(it) })
+    }
+
+    @Test
+    fun luxembourg2026HasOneTextPerDesignAndMonaco2025OnlyItsOwn() {
+        fun texts(paese: String, ordine: Int) = series.first { it.paese == paese && it.ordineCronologico == ordine }.immagini.groupBy({ it.descrizione!! }, { it.taglio })
+        assertEquals(
+            setOf(setOf("1 cent", "2 cent", "5 cent"), setOf("10 cent", "20 cent", "50 cent"), setOf("1 euro", "2 euro")),
+            texts("Lussemburgo", 2).values.map { it.toSet() }.toSet(),
+        )
+        assertTrue(texts("Monaco", 3).keys.none { "first series" in it || "Rainier" in it })
+    }
+
+    @Test
+    fun onlyCoinsStillInProductionKeepTheYearUnderASingleMintage() {
+        fun image(paese: String, ordine: Int) = series.first { it.paese == paese && it.ordineCronologico == ordine }.immagini.first { it.taglio == "1 euro" }
+        assertTrue(image("Lussemburgo", 2).isSingleYear(2026))
+        assertFalse(image("Lussemburgo", 2).isSingleYear(2027))
+        assertTrue(image("Città del Vaticano", 2).isSingleYear(2026))
+        assertFalse(image("Monaco", 3).isSingleYear(2026))
+        assertFalse(image("Lussemburgo", 1).isSingleYear(2026))
     }
 
     /**

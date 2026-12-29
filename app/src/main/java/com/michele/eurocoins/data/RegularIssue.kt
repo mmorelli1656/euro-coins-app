@@ -64,10 +64,10 @@ data class RegularIssueImage(
      */
     val tirature: List<RegularIssueMintage> = emptyList(),
     /**
-     * Descrizione del disegno nazionale di QUESTO taglio, verbatim e in inglese: da Numista dove
+     * Descrizione del disegno nazionale di QUESTO taglio, in inglese: da Numista dove
      * c'è il type ([descrizioneFonte] = "numista"), altrimenti dalla pagina BCE del taglio ("ecb",
-     * un unico testo per paese che a volte descrive più serie insieme). Null se nessuna fonte
-     * copre quella serie (Lussemburgo 2026 2 euro).
+     * un unico testo per paese che a volte descrive più serie insieme), o scritta a mano dalla
+     * pagina dell'emittente ("bcl" = Lussemburgo 2026). Null se nessuna fonte copre quella serie.
      */
     val descrizione: String? = null,
     val descrizioneFonte: String? = null,

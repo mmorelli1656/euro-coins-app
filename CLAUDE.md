@@ -58,7 +58,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 589 test JVM (2026-12-29). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
+- 592 test JVM (2026-12-29). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
 
@@ -192,7 +192,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 Solo ciò che è **aperto**.
 
 - **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002. Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
+  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo. Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la

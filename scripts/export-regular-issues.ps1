@@ -55,6 +55,21 @@ $StartOverrides = @{
 }
 # Serie la cui fonte è più recente della BCE: il testo BCE descriverebbe la serie PRECEDENTE.
 $NoEcbFallbackSources = @('bcl', 'vaticanstate_cfn')
+# Testi scritti a mano dalla pagina dell'emittente, dove Numista non ne ha uno usabile: vincono su Numista e BCE.
+# Lussemburgo 2026: Numista ha per tutti gli otto tagli la stessa frase in francese ("(fr) Portrait du Grand Duc..."),
+# ma i disegni sono tre. Fonte: BCL, "New national faces of Luxembourg euro coins". In italiano: manual_it.json.
+$Letz = "L$([char]0xCB)TZEBUERG"
+$BclUrl = 'https://www.bcl.lu/en/Banknotes-and-Coins/billets_pieces/car_pieces/nouvelles-faces/index.html'
+$ManualTexts = @(
+    @{ Serie = 'Lussemburgo|2'; Tagli = @('1 cent', '2 cent', '5 cent'); Fonte = 'bcl'; Url = $BclUrl
+        Testo = "On the left, a partial portrait of Grand Duke Guillaume in profile, facing left. In the centre, the name $Letz reads upwards; on the right, a stylised flag of Luxembourg with the year. The twelve stars of the European flag surround the design." }
+    @{ Serie = 'Lussemburgo|2'; Tagli = @('10 cent', '20 cent', '50 cent'); Fonte = 'bcl'; Url = $BclUrl
+        Testo = "On the right, the full portrait of Grand Duke Guillaume in profile, facing a stylised flag of Luxembourg. The name $Letz curves along the left side and the year is at the bottom right. The twelve stars of the European flag surround the design." }
+    @{ Serie = 'Lussemburgo|2'; Tagli = @('1 euro', '2 euro'); Fonte = 'bcl'; Url = $BclUrl
+        Testo = "On the right, the full portrait of Grand Duke Guillaume in profile, facing left. On the left, part of a stylised Luxembourg lion; between the two, the name $Letz and the year, both written vertically. The twelve stars of the European flag are on the outer ring." }
+)
+# La pagina BCE di Monaco racconta tutte e tre le serie: sulle monete della terza si tiene il testo da qui in poi.
+$EcbTextStart = @{ 'Monaco|3' = 'The third series' }
 $NegInf = -9999
 $PosInf = 9999
 
@@ -335,8 +350,16 @@ foreach ($s in $series) {
             $e = $ecb[$key]
             if ($e -and (Clean $e.descrizione_taglio)) {
                 $descrizione = Clean $e.descrizione_taglio; $descFonte = 'ecb'; $fonteUrl = [string]$e.url_fonte
+                $marker = $EcbTextStart["$($s.paese)|$($s.ordine_cronologico)"]
+                if ($marker) {
+                    $from = $descrizione.IndexOf($marker)
+                    if ($from -lt 0) { throw "EcbTextStart: '$marker' non c'e' piu' nel testo BCE di $key" }
+                    $descrizione = $descrizione.Substring($from)
+                }
             }
         }
+        $manual = $ManualTexts | Where-Object { $_.Serie -eq "$($s.paese)|$($s.ordine_cronologico)" -and $_.Tagli -contains $img.taglio } | Select-Object -First 1
+        if ($manual) { $descrizione = $manual.Testo; $descFonte = $manual.Fonte; $fonteUrl = $manual.Url }
 
         $yearRange = Get-YearRange $s.paese $img.taglio $s.ordine_cronologico
         $designer = if ($main) { Get-DesignerInfo $main } else { @{ name = $null; probable = $false } }

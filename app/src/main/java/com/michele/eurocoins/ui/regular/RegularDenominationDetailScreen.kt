@@ -137,6 +137,7 @@ import com.michele.eurocoins.data.yearMintLabels
 import com.michele.eurocoins.data.yearMintParts
 import com.michele.eurocoins.data.formatCardMintage
 import com.michele.eurocoins.data.groupMintagesByYear
+import com.michele.eurocoins.data.isSingleYear
 import com.michele.eurocoins.data.summarizeMintages
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import com.michele.eurocoins.ui.detail.DetailCard
@@ -151,6 +152,7 @@ import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.theme.InkLight
+import java.time.Year
 import java.text.NumberFormat
 
 /**
@@ -373,7 +375,7 @@ private fun DenominationHero(image: RegularIssueImage, photoSize: Dp) {
  * MINTAGES invece è dinamica su `image.tirature` (vedi il commento in
  * cima al file per il perché somma+sheet invece di un numero solo): ogni colonna mostra la somma
  * della qualità con una didascalia piccola sotto ("all years" con più annate complete, "N of M years" se mancano anni, l'anno stesso con
- * una sola, nulla se la qualità non ha alcun dato — coerente col trattino della card). "View by
+ * una sola, nulla se la moneta esiste in un anno solo o se la qualità non ha alcun dato — coerente col trattino della card). "View by
  * year" compare solo se ci sono almeno due anni distinti in totale: con un solo anno la somma
  * coincide già col dato di quell'anno, un pulsante per aprire una tabella da una riga sola
  * sarebbe solo attrito.
@@ -383,12 +385,13 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
     val distinctYears = remember(image) { image.tirature.map { it.anno }.distinct().size }
     // Compatta ("14.2 B", "10.1 M", "19.0 k") solo se "View by year" esiste: lì i numeri sono esatti (vedi formatCardMintage).
     val compact = distinctYears > 1
+    val singleYear = remember(image) { image.isSingleYear(Year.now().value) }
     DetailCard {
         SectionLabel(str(R.string.mintages))
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             CoinQuality.FINISHES.forEach { quality ->
-                val summary = remember(image, quality) { summarizeMintages(image.tirature, quality) }
+                val summary = remember(image, quality) { summarizeMintages(image.tirature, quality, singleYear) }
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     ValueLabel(
                         value = summary.total?.let { formatCardMintage(it, compact) } ?: NO_VALUE,

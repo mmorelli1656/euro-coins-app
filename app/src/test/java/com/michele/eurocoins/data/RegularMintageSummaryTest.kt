@@ -18,6 +18,12 @@ class RegularMintageSummaryTest : WithTexts() {
     }
 
     @Test
+    fun aCoinOfASingleYearHasNoCaption() {
+        val tirature = listOf(RegularIssueMintage(anno = 2026, quality = CoinQuality.STANDARD, tiratura = 1_000_000))
+        assertEquals(MintageSummary(1_000_000, null), summarizeMintages(tirature, CoinQuality.STANDARD, singleYearCoin = true))
+    }
+
+    @Test
     fun multipleYearsAreSummedWithAnAllYearsCaption() {
         val tirature = listOf(
             RegularIssueMintage(anno = 2002, quality = CoinQuality.STANDARD, tiratura = 1_200_000),
