@@ -2088,8 +2088,8 @@ catalogo completo.
     entrambe Roma, "FI"/"Fi" della Finlandia 2022 sono la stessa zecca, i gruppi di Malta e
     Slovenia 2007 senza zecca nota si ignorano: non direbbero niente. Lo script di export
     applica un filtro grossolano (riconosce solo le zecche tedesche) e scrive `per_zecca` solo
-    dove passa; l'app riapplica la regola completa con `MintNames.kt`. Nota sotto la tabella
-    sugli anni divisi: i BU senza lettera sono contati con la zecca nazionale e comprendono
+    dove passa; l'app riapplica la regola completa con `MintNames.kt`. (La nota sotto la tabella è stata
+    tolta il 2026-12-29: si capiva poco, il proprietario.) I BU senza lettera sono contati con la zecca nazionale e comprendono
     pezzi dei set (la pipeline segnala 5.000 BU "Dutch Mint - Set" per taglio in 2002).
   - **Buchi noti**: Bulgaria (nessun type Numista: tirature vuote, testo BCE; nel dettaglio sotto i tre trattini di MINTAGES compare la stessa `InfoNote` con "Mintage data isn't available yet.", per ogni taglio con `tirature` vuote), Francia 2022 2 euro
     (Lussemburgo 2026 2 euro ora presente, N#585823), Monaco serie 3 dei centesimi (Numista
