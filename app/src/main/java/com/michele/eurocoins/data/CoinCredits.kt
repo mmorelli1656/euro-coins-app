@@ -11,8 +11,28 @@ package com.michele.eurocoins.data
  */
 fun Coin.displayMint(): String? = formatMints(zeccaFisicaRaw)
 
-/** Stesso criterio di [Coin.displayMint], per la zecca di un taglio delle Regular Issues. */
-fun RegularIssueImage.displayMint(): String? = formatMints(zeccaFisicaRaw)
+/**
+ * Le zecche di un taglio delle Regular Issues: le STESSE della tabella "by year", mai un elenco diverso (2026-12-29).
+ *
+ * `zeccaFisicaRaw` viene da una sola scheda Numista e non dice quali anni: per l'Irlanda elencava sei zecche, cinque senza
+ * nessun riscontro (gli anni sono tutti irlandesi, decisione del proprietario), e per Grecia, Estonia, Lussemburgo e Slovenia
+ * ne mancava qualcuna che negli anni c'è. Quindi:
+ * - ogni anno ha la sua zecca: valgono solo quelle degli anni;
+ * - per qualche anno non si sa (Lettonia) o non c'è nessuna tiratura (Vaticano 2026): si tengono anche quelle dell'elenco,
+ *   che possono essere proprio degli anni mancanti.
+ *
+ * Una zecca solo probabile, che nemmeno l'elenco nomina, ha il "?" come nella tabella.
+ */
+fun RegularIssueImage.displayMint(): String? {
+    val listed = zeccaFisicaRaw.orEmpty().split("; ").toCountries()
+    val certain = zecchePerAnno.flatMap { it.zecche }.toCountries()
+    val probable = zecchePerAnno.flatMap { it.probabili }.toCountries()
+    val knownYears = zecchePerAnno.filter { it.zecche.isNotEmpty() || it.probabili.isNotEmpty() }.map { it.anno }.toSet()
+    val everyYearKnown = knownYears.isNotEmpty() && tirature.all { it.anno in knownYears }
+    val shown = (if (everyYearKnown) listed.filter { it in certain || it in probable } else listed) + certain
+    val doubtful = probable.filter { it !in shown }.map { "$it ?" }
+    return (shown + doubtful).distinct().takeIf { it.isNotEmpty() }?.joinToString(", ")
+}
 
 /** Designer del lato nazionale del taglio; l'incisore non si mostra (vedi [Coin.displayDesigner]). */
 fun RegularIssueImage.displayDesigner(): String? = disegnatoreRaw?.takeIf { it.isNotBlank() }

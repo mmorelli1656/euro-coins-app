@@ -140,6 +140,39 @@ class RegularIssuesAssetTest : WithTexts() {
         assertTrue(image("Germania", 1, "1 euro").zeccaFisicaRaw!!.contains("Berlin"))
     }
 
+    /** I Dettagli e la tabella "by year" devono dire le stesse zecche: l'Irlanda ne elencava sei, cinque mai viste negli anni. */
+    @Test
+    fun detailsNeverNameAMintThatTheYearsDoNotShow() {
+        assumeTrue(hasNumista)
+        for (s in series) for (image in s.immagini) {
+            val name = "${s.paese} ${s.ordineCronologico} ${image.taglio}"
+            val shown = image.displayMint()?.split(", ").orEmpty().map { it.removeSuffix(" ?") }
+            val inYears = image.zecchePerAnno.flatMap { it.zecche + it.probabili }.toCountries()
+            assertTrue("$name: negli anni ma non nei Dettagli ${inYears - shown.toSet()}", shown.containsAll(inYears))
+            val known = image.zecchePerAnno.map { it.anno }.toSet()
+            if (known.isNotEmpty() && image.tirature.all { it.anno in known }) assertEquals(name, inYears.toSet(), shown.toSet())
+        }
+        assertEquals("Ireland", image("Irlanda", 1, "2 euro").displayMint())
+        assertEquals("Greece, Finland", image("Grecia", 1, "1 euro").displayMint())
+        // Lettonia: per quasi tutti gli anni la zecca non è nota, quindi l'elenco resta intero.
+        assertEquals("Italy, Netherlands, Germany", image("Lettonia", 1, "2 euro").displayMint())
+        // Lussemburgo 2026: Utrecht i set, Parigi la circolazione. Finlandia: dal 2025 non conia più la zecca finlandese.
+        assertEquals("France, Netherlands", image("Lussemburgo", 2, "2 euro").displayMint())
+        assertEquals("Netherlands", labelsFor("Finlandia", 1, "2 euro").getValue(2025).text)
+    }
+
+    private fun commemoratives(): List<Coin> = Json { ignoreUnknownKeys = true }
+        .decodeFromString<List<CoinJson>>(File("src/main/assets/coins.json").readText())
+        .map { it.toEntity() }
+
+    /** Due commemorative lussemburghesi avevano i dati Numista di un'altra moneta: 35 milioni di pezzi per il 2004. */
+    @Test
+    fun noTwoCommemorativesShareANumistaPage() {
+        val shared = commemoratives().filter { it.numistaId != null }.groupBy { it.numistaId }.filterValues { it.size > 1 }
+        assertTrue(shared.values.map { g -> g.map { "${it.paese} ${it.anno} ${it.tema}" } }.toString(), shared.isEmpty())
+        assertTrue(commemoratives().none { it.numistaId == 144 })
+    }
+
     private fun labelsFor(paese: String, ordine: Int, taglio: String): Map<Int, YearMintLabel> {
         val image = image(paese, ordine, taglio)
         return yearMintLabels(image.zecchePerAnno, groupMintagesByYear(image.tirature).map { it.first })

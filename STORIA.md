@@ -2088,8 +2088,8 @@ catalogo completo.
     entrambe Roma, "FI"/"Fi" della Finlandia 2022 sono la stessa zecca, i gruppi di Malta e
     Slovenia 2007 senza zecca nota si ignorano: non direbbero niente. Lo script di export
     applica un filtro grossolano (riconosce solo le zecche tedesche) e scrive `per_zecca` solo
-    dove passa; l'app riapplica la regola completa con `MintNames.kt`. Nota sotto la tabella
-    sugli anni divisi: i BU senza lettera sono contati con la zecca nazionale e comprendono
+    dove passa; l'app riapplica la regola completa con `MintNames.kt`. (La nota sotto la tabella è stata
+    tolta il 2026-12-29: si capiva poco, il proprietario.) I BU senza lettera sono contati con la zecca nazionale e comprendono
     pezzi dei set (la pipeline segnala 5.000 BU "Dutch Mint - Set" per taglio in 2002).
   - **Buchi noti**: Bulgaria (nessun type Numista: tirature vuote, testo BCE; nel dettaglio sotto i tre trattini di MINTAGES compare la stessa `InfoNote` con "Mintage data isn't available yet.", per ogni taglio con `tirature` vuote), Francia 2022 2 euro
     (Lussemburgo 2026 2 euro ora presente, N#585823), Monaco serie 3 dei centesimi (Numista
@@ -4080,3 +4080,36 @@ Studio funziona; da terminale si può lanciare il jar del wrapper direttamente:
 ```bash
 java -Dorg.gradle.appname=gradlew -jar gradle/wrapper/gradle-wrapper.jar :app:assembleDebug
 ```
+
+## Tre difetti trovati dal proprietario (2026-12-29, per la versione 7)
+
+**Le zecche irlandesi.** Nei Dettagli di ogni moneta irlandese c'erano sei zecche (Austria, Irlanda, Finlandia, Francia, Paesi Bassi,
+Regno Unito) e nella tabella per anno nessuna. Le due informazioni venivano da posti diversi: i Dettagli da `zecca_fisica_raw`, l'elenco
+che Numista mette in cima alla scheda senza dire gli anni; gli anni da `zecche_per_anno`, lavoro della pipeline. Per l'Irlanda il
+proprietario aveva già deciso il 2026-10-04, dopo ricerca, che è tutto coniato in Irlanda: gli anni lo dicevano, i Dettagli no.
+
+Confrontati tutti i 311 tagli, i due posti non coincidevano in 7 paesi, in tre modi diversi:
+- zecche in più senza riscontro: Irlanda (tutti i tagli), Grecia 2 e 5 cent, Estonia 5 cent;
+- zecche mancanti nei Dettagli, perché lo script usa una sola scheda Numista per taglio: Grecia (Francia, Finlandia, Spagna nel
+  2002), Lussemburgo (Finlandia), Estonia 20 cent (Lituania), Slovenia;
+- anni sbagliati, corretti nella pipeline: la Finlandia dal 2025 fa coniare le monete alla zecca olandese (Banca di Finlandia e
+  ministero delle Finanze; la sigla "FI" sulla moneta ingannava la regola) e il Lussemburgo 2023 e 2026 conia anche a Parigi.
+
+Ora `RegularIssueImage.displayMint` parte dagli anni. L'elenco di Numista resta dove per qualche anno la zecca non si sa (Lettonia) o non
+c'è ancora nessuna tiratura (Vaticano 2026). Scartato: togliere solo le zecche irlandesi, che lasciava gli altri casi e i prossimi.
+Per le commemorative non c'è una tabella per anno, quindi niente da confrontare: l'Irlanda 2019 mostra ancora le tre di Numista.
+
+Cercando gli altri casi è uscito che quattro commemorative avevano la scheda Numista di un'altra moneta. Corrette Lussemburgo 2004 (aveva
+la 2 euro ordinaria: 35 milioni di pezzi invece di 2,4) e Lussemburgo 2020 "Prince Henri". Lette con l'API
+e corrette anche Lussemburgo 2012 "dynasty" (700.000 pezzi, non 1,2 milioni) e Andorra 2021 "seniors" (non esiste in FS).
+
+**La tastiera dopo una ricerca.** Toccando una moneta trovata la tastiera restava aperta sopra la pagina nuova per mezzo secondo: nessuno la
+chiudeva, spariva con la pagina vecchia alla fine della dissolvenza (510 ms). Ora la chiude `EuroCoinsNavHost` a ogni cambio di
+pagina. Un punto solo, invece di un `hide()` in ogni riga di ogni elenco, che la prossima lista avrebbe dimenticato.
+
+**I testi delle serie.** Fino a 2.500 caratteri in un blocco solo. Ora vanno a capo dove comincia la serie dopo, o un altro gruppo di
+tagli se la serie è una (`SeriesParagraphs.kt`), con 2 punti di spazio in più di una riga normale (scelta del proprietario dal
+mockup: 9 e poi 5 erano troppi; a zero, se l'ultima riga è piena, l'a capo non si vede). I gruppi sono sempre 2-1 euro, 50-20-10 e
+5-2-1 cent: la prima versione spezzava l'Austria moneta per moneta e poi univa le ultime tre. Provata prima una regola automatica sulle parole: spezzava Monaco
+a ogni taglio e lasciava uniti i pezzi francesi. Chiusa, la card mostra il testo di seguito: una riga vuota tra le prime due o quattro
+sprecherebbe lo spazio.

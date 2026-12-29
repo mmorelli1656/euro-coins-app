@@ -1,5 +1,6 @@
 package com.michele.eurocoins.ui.detail
 
+import androidx.compose.ui.text.ParagraphStyle
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.platform.LocalDensity
@@ -90,6 +91,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -353,6 +355,24 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun sansTitleMedium(): TextStyle =
     MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Default)
+
+/**
+ * I paragrafi di [note] con circa 2 sp di spazio in più di una riga normale tra l'uno e l'altro. Compose non ha uno spazio tra paragrafi: lo fa un paragrafo
+ * vuoto più basso, così il testo resta uno solo e la card lo misura e lo anima come prima. `Trim.None` è indispensabile: di base Compose
+ * ritaglia la prima e l'ultima riga di ogni paragrafo, e uno di una riga sola perderebbe tutta la sua altezza.
+ */
+private val ParagraphGap = ParagraphStyle(
+    lineHeight = 3.5.sp,
+    lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
+)
+
+private fun spacedParagraphs(note: String): AnnotatedString = buildAnnotatedString {
+    note.split('\n').forEachIndexed { index, paragraph ->
+        if (index > 0) withStyle(ParagraphGap) { withStyle(SpanStyle(fontSize = 1.sp)) { append(" ") } }
+        withStyle(ParagraphStyle()) { append(paragraph) }
+    }
+}
+
 /** Misure del testo delle note, scritte durante il layout (non sono stato osservabile). */
 private class NotesMetrics {
     var natural = 0 // altezza naturale del testo con le righe attuali
@@ -376,6 +396,9 @@ private class NotesMetrics {
  *
  * [compact] (vetrina delle serie, dove il testo sta in secondo piano): 2 righe in grigio, niente pulsante ma la freccia accanto
  * al titolo, e si tocca tutta la card.
+ *
+ * Un a capo dentro [note] comincia un paragrafo (le descrizioni delle serie). Da chiusa il testo scorre di seguito, o le poche
+ * righe in vista finirebbero su uno spazio vuoto.
  */
 @Composable
 fun NotesCard(
@@ -386,6 +409,8 @@ fun NotesCard(
     compact: Boolean = false,
 ) {
     val closedLines = if (compact) 2 else 4
+    val flat = remember(note) { AnnotatedString(note.replace('\n', ' ')) }
+    val paragraphs = remember(note) { spacedParagraphs(note) }
     var expanded by rememberSaveable(note) { mutableStateOf(false) }
     var showFull by remember(note) { mutableStateOf(expanded) }
     var animating by remember(note) { mutableStateOf(false) }
@@ -451,7 +476,7 @@ fun NotesCard(
             SectionLabel(label)
         }
         Text(
-            text = note,
+            text = if (showFull) paragraphs else flat,
             color = if (compact) MaterialTheme.colorScheme.onSurfaceVariant else Color.Unspecified,
             style = MaterialTheme.typography.bodyMedium.copy(
                 textAlign = TextAlign.Justify,
