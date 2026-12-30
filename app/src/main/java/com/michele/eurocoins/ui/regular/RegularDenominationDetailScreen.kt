@@ -130,6 +130,8 @@ import com.michele.eurocoins.data.creditUrl
 import com.michele.eurocoins.data.displayImageLicense
 import com.michele.eurocoins.data.displayMint
 import com.michele.eurocoins.data.displaySourceName
+import com.michele.eurocoins.data.mintageSourceUrl
+import com.michele.eurocoins.data.numistaCardOf
 import com.michele.eurocoins.data.YearMintLabel
 import com.michele.eurocoins.data.YearMintPart
 import com.michele.eurocoins.data.numistaUrl
@@ -137,6 +139,7 @@ import com.michele.eurocoins.data.yearMintLabels
 import com.michele.eurocoins.data.yearMintParts
 import com.michele.eurocoins.data.formatCardMintage
 import com.michele.eurocoins.data.groupMintagesByYear
+import com.michele.eurocoins.data.isSingleYear
 import com.michele.eurocoins.data.summarizeMintages
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import com.michele.eurocoins.ui.detail.DetailCard
@@ -151,6 +154,7 @@ import com.michele.eurocoins.ui.detail.SectionLabel
 import com.michele.eurocoins.ui.detail.ValueLabel
 import com.michele.eurocoins.ui.detail.sansTitleMedium
 import com.michele.eurocoins.ui.theme.InkLight
+import java.time.Year
 import java.text.NumberFormat
 
 /**
@@ -373,7 +377,7 @@ private fun DenominationHero(image: RegularIssueImage, photoSize: Dp) {
  * MINTAGES invece è dinamica su `image.tirature` (vedi il commento in
  * cima al file per il perché somma+sheet invece di un numero solo): ogni colonna mostra la somma
  * della qualità con una didascalia piccola sotto ("all years" con più annate complete, "N of M years" se mancano anni, l'anno stesso con
- * una sola, nulla se la qualità non ha alcun dato — coerente col trattino della card). "View by
+ * una sola, nulla se la moneta esiste in un anno solo o se la qualità non ha alcun dato — coerente col trattino della card). "View by
  * year" compare solo se ci sono almeno due anni distinti in totale: con un solo anno la somma
  * coincide già col dato di quell'anno, un pulsante per aprire una tabella da una riga sola
  * sarebbe solo attrito.
@@ -383,12 +387,13 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
     val distinctYears = remember(image) { image.tirature.map { it.anno }.distinct().size }
     // Compatta ("14.2 B", "10.1 M", "19.0 k") solo se "View by year" esiste: lì i numeri sono esatti (vedi formatCardMintage).
     val compact = distinctYears > 1
+    val singleYear = remember(image) { image.isSingleYear(Year.now().value) }
     DetailCard {
         SectionLabel(str(R.string.mintages))
         Spacer(Modifier.height(10.dp))
         Row(modifier = Modifier.fillMaxWidth()) {
             CoinQuality.FINISHES.forEach { quality ->
-                val summary = remember(image, quality) { summarizeMintages(image.tirature, quality) }
+                val summary = remember(image, quality) { summarizeMintages(image.tirature, quality, singleYear) }
                 Column(modifier = Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                     ValueLabel(
                         value = summary.total?.let { formatCardMintage(it, compact) } ?: NO_VALUE,
@@ -491,7 +496,9 @@ private fun RegularMintageHistorySheet(
     // "German mints" spento: nessuna tabella a zecche affiancate e nemmeno la riga che invita al Pro.
     val showMints = LocalShowMints.current
     val letterTable = remember(mintLetters, denomination, rows, letterQuality, showMints) {
-        if (showMints) mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.first }, letterQuality) else null
+        if (!showMints) return@remember null
+        val totals = rows.mapNotNull { (year, values) -> values[letterQuality]?.let { year to it } }.toMap()
+        mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.first }, letterQuality, totals)
     }
     val matrix = if (access.isPro) letterTable else null
     if (showProPrompt) {
@@ -909,7 +916,8 @@ private const val YearChipsCollapsed = 8
  * diverse (vedi `RegularIssueImage.fonteDati`): se coincidono (testo BCE di ripiego + immagine
  * BCE) una voce sola, altrimenti due. "Data: Numista N#…" con il link al type compare ogni volta
  * che esiste un type: copre testo, tirature, zecca, incisore e disegnatore, ed è il minimo che
- * chiedono i Termini API (§4) — non va tolto. Il testo introduttivo della serie (EC) non è in
+ * chiedono i Termini API (§4) — non va tolto. Dopo vengono le fonti ufficiali delle tirature corrette
+ * o aggiunte ("Mintages: Gazzetta Ufficiale"), una voce per ente, nello stesso stile. Il testo introduttivo della serie (EC) non è in
  * questa schermata: è accreditato dove compare, in `RegularIssueCountryScreen`.
  */
 @Composable
@@ -926,6 +934,11 @@ private fun DenominationCreditFooter(series: RegularIssueSeries, image: RegularI
             }
         }
         image.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
+        image.fontiTirature.forEach { source ->
+            val card = numistaCardOf(source)
+            if (card != null) add(SourceItem(str(R.string.data), "Numista N#$card", numistaUrl(card)))
+            else add(SourceItem(str(R.string.mintages), displaySourceName(source), mintageSourceUrl(source)))
+        }
     }
     // Un taglio senza immagine non ha licenza da mostrare.
     val license = if (image.licenzaImmagine.isBlank()) null else listOfNotNull(

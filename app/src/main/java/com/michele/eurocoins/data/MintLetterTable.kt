@@ -11,9 +11,11 @@ data class MintLetterYearRow(
     val anno: Int,
     /** Nello stesso ordine di [MintLetterTable.letters]; `null` = Numista non ha il dato per quella lettera e qualità. */
     val values: List<Long?>,
+    /** Il totale dell'anno, dove si conosce solo quello: i set tedeschi 2016-2020, che la fonte ufficiale non divide per zecca. */
+    val yearTotal: Long? = null,
 ) {
-    /** Somma delle lettere che hanno il dato; `null` se nessuna (mai 0: "non c'è il dato" non è "zero pezzi"). */
-    val total: Long? get() = values.filterNotNull().takeIf { it.isNotEmpty() }?.sum()
+    /** Somma delle lettere che hanno il dato, altrimenti [yearTotal]; `null` se manca tutto (mai 0: "non c'è il dato" non è "zero pezzi"). */
+    val total: Long? get() = values.filterNotNull().takeIf { it.isNotEmpty() }?.sum() ?: yearTotal
 }
 
 /** Le zecche di un taglio affiancate, una colonna per lettera, per UNA qualità (variante C del mockup, 2026-10-11). */
@@ -27,7 +29,8 @@ data class MintLetterTable(
  * in ordine): una colonna per lettera, i valori della [quality] scelta. Gli anni senza lettere nel dato (Numista
  * non li ha, o ha un solo totale) restano nella tabella con tutti i valori `null`: spariti, la tabella avrebbe
  * buchi tra gli anni che la tabella dei totali ha. `null` se in nessun anno ci sono lettere (tutti i paesi tranne
- * la Germania): allora non c'è nulla da affiancare e vale la tabella dei totali.
+ * la Germania): allora non c'è nulla da affiancare e vale la tabella dei totali. [totals]: il totale per anno della
+ * [quality], usato solo negli anni in cui nessuna lettera ha il dato.
  */
 fun mintLetterTable(
     source: MintLetters,
@@ -35,13 +38,14 @@ fun mintLetterTable(
     taglio: String,
     years: List<Int>,
     quality: CoinQuality,
+    totals: Map<Int, Long> = emptyMap(),
 ): MintLetterTable? {
     val perYear = years.associateWith { source.forCirculation(paese, taglio, it) }
     val letters = perYear.values.flatten().map { it.lettera }.distinct().sorted()
     if (letters.isEmpty()) return null
     val rows = years.map { year ->
         val byLetter = perYear.getValue(year).associateBy { it.lettera }
-        MintLetterYearRow(year, letters.map { byLetter[it]?.mintageFor(quality) })
+        MintLetterYearRow(year, letters.map { byLetter[it]?.mintageFor(quality) }, totals[year])
     }
     return MintLetterTable(letters, rows)
 }

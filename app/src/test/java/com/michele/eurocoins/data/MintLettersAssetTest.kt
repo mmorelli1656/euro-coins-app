@@ -10,7 +10,9 @@ import org.junit.Test
 /**
  * Controlla `assets/mint_letters.json` (prodotto da `scripts/export-mint-letters.ps1`) con le stesse
  * classi dell'app e lo incrocia con gli altri due asset: la somma delle lettere deve dare i totali
- * già mostrati, altrimenti l'app direbbe due numeri diversi per la stessa moneta.
+ * già mostrati, altrimenti l'app direbbe due numeri diversi per la stessa moneta. Nei set tedeschi 2016-2025 Numista
+ * scriveva il totale su ogni zecca: lì il totale è quello ufficiale, e le lettere ci sono solo dal 2021, quando la
+ * statistica ufficiale le dà una per una (2026-12-30).
  */
 class MintLettersAssetTest {
 
@@ -28,7 +30,8 @@ class MintLettersAssetTest {
     @Test
     fun everyGermanYearHasAllFiveLettersInOrder() {
         val raw = json.decodeFromString<MintLettersJson>(File("src/main/assets/mint_letters.json").readText())
-        assertEquals(191, raw.circolanti.size)
+        // Erano 191: in 6 (10 cent 2016, 50 cent 2016-2020) c'erano solo i set, con i numeri sbagliati.
+        assertEquals(185, raw.circolanti.size)
         assertEquals(35, raw.commemorative.size) // le 33 fino al 2025 più Adenauer e Bremen 2026
         assertTrue(raw.circolanti.all { it.paese == "Germania" && it.zecche.map { z -> z.lettera } == germanLetters })
         assertTrue(raw.commemorative.all { it.zecche.map { z -> z.lettera } == germanLetters })
@@ -74,18 +77,28 @@ class MintLettersAssetTest {
     fun circulationLettersAddUpToTheYearTotalsShownByTheRegularCatalog() {
         val images = series.first { it.paese == "Germania" }.immagini
         var checked = 0
+        val onlyTotal = mutableListOf<Pair<Int, CoinQuality>>()
         for (image in images) {
             for (year in image.tirature.map { it.anno }.distinct()) {
                 val shares = letters.forCirculation("Germania", image.taglio, year)
                 if (shares.isEmpty()) continue
                 for (quality in CoinQuality.values()) {
                     val shown = image.tirature.filter { it.anno == year && it.quality == quality }.sumOf { it.tiratura }
-                    val sum = shares.sumOf { it.mintageFor(quality) ?: 0L }
-                    assertEquals("${image.taglio} $year $quality", shown, sum)
+                    val known = shares.mapNotNull { it.mintageFor(quality) }
+                    if (known.isEmpty() && shown > 0) onlyTotal += year to quality
+                    else assertEquals("${image.taglio} $year $quality", shown, known.sum())
                 }
                 checked++
             }
         }
-        assertEquals(191, checked)
+        assertEquals(185, checked)
+        // Il totale senza lettere resta solo nei set 2016-2020, dove la statistica dà D, F, G e J insieme.
+        assertEquals((2016..2020).toSet(), onlyTotal.map { it.first }.toSet())
+        assertTrue(onlyTotal.none { it.second == CoinQuality.STANDARD })
+        val sets2025 = letters.forCirculation("Germania", "10 cent", 2025)
+        assertEquals(listOf<Long?>(9_600L, 8_100L, 8_100L, 8_100L, 8_100L), sets2025.map { it.bu })
+        assertEquals(listOf<Long?>(9_900L, 7_800L, 7_400L, 7_600L, 7_500L), sets2025.map { it.proof })
+        // Dove le lettere di Numista danno il totale ufficiale restano.
+        assertEquals(68_800L, letters.forCirculation("Germania", "1 cent", 2022).sumOf { it.proof ?: 0L })
     }
 }

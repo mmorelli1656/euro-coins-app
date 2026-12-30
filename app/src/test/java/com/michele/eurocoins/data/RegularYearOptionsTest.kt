@@ -67,6 +67,25 @@ class RegularYearOptionsTest : WithTexts() {
         assertEquals(1, list.count { it.year == 2003 })
     }
 
+    /** Gli anni non dipendono dalle tirature: Monaco 2025 si sceglie nella serie 3 (mai stato nella 2), e una voce vecchia nella 2 resta. */
+    @Test
+    fun monaco2025BelongsToTheThirdSeriesAndAnOldEntryIsKept() {
+        assertEquals((2006..2024).toList(), years("Monaco", 2, "1 cent").map { it.year })
+        assertEquals(listOf(2025, 2026), years("Monaco", 3, "1 cent").map { it.year })
+        assertEquals(YearOption(2025), years("Monaco", 2, "1 cent", owned = listOf(YearOption(2025))).last())
+        val item = RegularCollectionItem(
+            seriesKey = series("Monaco", 2).stableKey, taglio = "1 cent", anno = 2025, quality = CoinQuality.STANDARD,
+            priceCents = null, purchasedOn = null, paese = "Monaco", addedAt = 1L,
+        )
+        // Salvare un altro anno dal pannello della serie 2 non tocca quella voce.
+        val writes = planRegularSave(
+            seriesKey = item.seriesKey, viewedKey = item.seriesKey, taglio = "1 cent", paese = "Monaco",
+            entries = listOf(RegularCollectionEntry(anno = 2010, quality = CoinQuality.STANDARD, priceCents = null)),
+            atOrigin = listOf(item), atViewed = emptyList(), inWindow = { it in 2006..2024 }, editableMints = null, now = 2L,
+        )
+        assertEquals(setOf(2010, 2025), writes.single().items.map { it.anno }.toSet())
+    }
+
     @Test
     fun yearsAlreadyInTheCollectionNeverDisappear() {
         val legacy = YearOption(1995)

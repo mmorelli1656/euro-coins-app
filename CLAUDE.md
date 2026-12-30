@@ -58,7 +58,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 589 test JVM (2026-12-29). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
+- 598 test JVM (2026-12-30). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
 
@@ -83,6 +83,10 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   `scripts\export-mint-letters.ps1`; solo i designer con `scripts\merge-commemorative-designers.ps1`.
 - **Regular Issues**: `assets/regular_issues.json` da `scripts\export-regular-issues.ps1` (`-ExcludeNumista` = piano B senza Numista). Gli script leggono la
   CARTELLA della pipeline, qualunque ramo sia in checkout.
+- **Tirature delle serie, una regola sola**: la base è Numista; dove una fonte ufficiale (emittente, zecca, Gazzetta) dimostra che è sbagliato o
+  incompleto vince quella, una riga per numero con il suo documento (`official_mintages/registro-*.csv` della pipeline). Nel dubbio non si tocca. Foto e
+  commemorative restano della BCE. Mai sostituire Numista paese per paese. Giro: registro → `build_mintage_corrections.py` → i due export dell'app →
+  `compare_mintage_assets.py` (pipeline). Gli enti stanno in `fonti_tirature` e nei crediti ("Mintages: Gazzetta Ufficiale").
 - **Tirature 2026**: una moneta con la sola fonte nazionale ha "—", mai il numero annunciato. La nota "More coins…" resta finché l'anno non è completo.
 - **Una scheda Numista = una moneta** (lo controlla `RegularIssuesAssetTest`): gli abbinamenti sbagliati si fissano in `MANUAL_TYPE_OVERRIDES` della pipeline.
 - **Foto**: BCE; dall'emittente nazionale solo Vaticano (CFN) e Lussemburgo 2026 (BCL: otto monete in una foto, `cutCoins`). Se la BCE pubblica la
@@ -192,7 +196,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 Solo ciò che è **aperto**.
 
 - **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002. Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
+  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo. Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la

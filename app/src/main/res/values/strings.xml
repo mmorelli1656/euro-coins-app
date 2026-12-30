@@ -123,6 +123,8 @@
     <string name="source_vatican">Vatican City State (CFN)</string>
     <string name="source_national">National issuer</string>
     <string name="source_eurlex">EU Official Journal</string>
+    <string name="source_malta">Central Bank of Malta</string>
+    <string name="source_san_marino">San Marino (decrees)</string>
 
     <!-- AutoBackup -->
     <string name="error_drive_approval">Google Drive needs your approval again. Open Settings and tap Back up now.</string>
