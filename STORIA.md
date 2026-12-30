@@ -4150,3 +4150,5 @@ colonne: tra moneta barrata, croce, cerchio vuoto e zero ha scelto la moneta bar
 - **Fuori**: Malta 2009-2010 (15 righe del registro), che viene da Wikipedia.
 - **La riga dell'anno compare anche senza numeri** (`mintageYearRows`), ma riassunti, "N of M years" e anni della collezione leggono solo `tirature`. Un anno
   non coniato si può sempre aggiungere. L'etichetta "Mint · …" non si ripete dopo un anno non coniato.
+- **Legenda anche per il solo "—"** (2026-12-30, segnalato dal proprietario sull'1 euro tedesco): compariva solo con una moneta barrata, quindi sotto BU e Proof
+  il trattino restava muto. Ora "— No data" c'è in ogni tabella per anno con un "—" (297 monete su 311). Scartato: solo per la Germania, una regola in più.
