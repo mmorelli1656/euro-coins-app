@@ -53,6 +53,8 @@ data class RegularIssueImageJson(
     @SerialName("anno_fine") val annoFine: Int? = null,
     /** Fonti ufficiali delle tirature corrette o aggiunte, vedi RegularIssueImage.fontiTirature. */
     @SerialName("fonti_tirature") val fontiTirature: List<String> = emptyList(),
+    /** Anni non coniati secondo una fonte ufficiale, vedi RegularIssueImage.nonConiate. */
+    @SerialName("non_coniate") val nonConiate: List<RegularIssueNotStruck> = emptyList(),
 )
 
 @Serializable
@@ -92,6 +94,7 @@ fun RegularIssueSeriesJson.toEntity(): RegularIssueSeries = RegularIssueSeries(
             annoInizio = it.annoInizio,
             annoFine = it.annoFine,
             fontiTirature = it.fontiTirature,
+            nonConiate = it.nonConiate,
         )
     },
     possibileIncongruenza = possibileIncongruenza,

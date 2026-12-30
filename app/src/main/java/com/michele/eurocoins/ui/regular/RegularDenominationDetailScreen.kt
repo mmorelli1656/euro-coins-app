@@ -16,6 +16,7 @@ import com.michele.eurocoins.ui.components.AppSheet
 import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.InfoNote
 import com.michele.eurocoins.ui.components.NoteLine
+import com.michele.eurocoins.ui.components.NotStruckSign
 import com.michele.eurocoins.ui.components.CollectionEntryRow
 import com.michele.eurocoins.ui.components.LocalCollectionNotes
 import androidx.compose.foundation.background
@@ -138,8 +139,11 @@ import com.michele.eurocoins.data.numistaUrl
 import com.michele.eurocoins.data.yearMintLabels
 import com.michele.eurocoins.data.yearMintParts
 import com.michele.eurocoins.data.formatCardMintage
-import com.michele.eurocoins.data.groupMintagesByYear
+import com.michele.eurocoins.data.MintageLegend
+import com.michele.eurocoins.data.mintageLegend
+import com.michele.eurocoins.data.mintageYearRows
 import com.michele.eurocoins.data.isSingleYear
+import com.michele.eurocoins.data.MintageYearRow
 import com.michele.eurocoins.data.summarizeMintages
 import com.michele.eurocoins.ui.components.RegularCollectionSheet
 import com.michele.eurocoins.ui.detail.DetailCard
@@ -448,8 +452,8 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
  * colonne Standard/BU/Proof come nella card compatta ("—" dove quella qualità non ha un dato
  * quell'anno). Bottom sheet come `RegularCollectionSheet`, ma senza bozza/Save: qui non si scrive
  * nulla, solo si legge — vedi il commento in cima al file per il perché di uno sheet invece di un
- * pannello in pagina. Include solo gli anni con almeno un dato: non serve un range esplicito di
- * inizio/fine serie, una serie 2009-2015 semplicemente non ha righe fuori da quell'intervallo.
+ * pannello in pagina. Include gli anni con almeno un dato e quelli in cui una fonte ufficiale dice che
+ * non fu coniata (moneta barrata, [NotStruckSign]): non serve un range esplicito di inizio/fine serie.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -460,11 +464,11 @@ private fun RegularMintageHistorySheet(
     denomination: RegularIssueImage,
     onDismiss: () -> Unit,
 ) {
-    val rows = remember(denomination) { groupMintagesByYear(denomination.tirature) }
+    val rows = remember(denomination) { mintageYearRows(denomination) }
     // etichetta "Mint · …" a ogni cambio di zecca; mappa vuota (nessuna etichetta) per i tagli a
     // zecca unica o senza dati — vedi yearMintLabels
     val mintLabels = remember(denomination) {
-        yearMintLabels(denomination.zecchePerAnno, rows.map { it.first })
+        yearMintLabels(denomination.zecchePerAnno, rows.filter { it.values.isNotEmpty() }.map { it.year })
     }
     // anni divisi tra zecche di paesi diversi (oggi Grecia 2002): il totale resta nella riga
     // dell'anno, le parti sotto — vedi yearMintParts
@@ -474,16 +478,19 @@ private fun RegularMintageHistorySheet(
     val entries = remember(rows, mintLabels, parts) {
         buildList {
             var previous: YearMintLabel? = null
-            rows.forEach { (year, values) ->
+            rows.forEach { row ->
+                val year = row.year
                 val label = mintLabels[year]
                 if (label != null && label.sameAs != previous?.sameAs) add(YearTableEntry.Mint(year, label))
-                previous = label
-                add(YearTableEntry.Row(year, values))
+                // Un anno non coniato non ha zecca: il periodo continua dopo, senza ripetere l'etichetta.
+                if (row.values.isNotEmpty()) previous = label
+                add(YearTableEntry.Row(row))
                 parts[year]?.forEach { add(YearTableEntry.Part(year, it)) }
             }
         }
     }
     val hasProbable = mintLabels.values.any { it.level == MintLevel.PROBABLE }
+    val legend = remember(rows) { mintageLegend(rows) }
     val numberFormat = remember { NumberFormat.getIntegerInstance(Texts.locale) }
 
     // Zecche affiancate (Pro, oggi solo la Germania: variante C del mockup del 2026-10-11): una colonna per
@@ -497,8 +504,8 @@ private fun RegularMintageHistorySheet(
     val showMints = LocalShowMints.current
     val letterTable = remember(mintLetters, denomination, rows, letterQuality, showMints) {
         if (!showMints) return@remember null
-        val totals = rows.mapNotNull { (year, values) -> values[letterQuality]?.let { year to it } }.toMap()
-        mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.first }, letterQuality, totals)
+        val totals = rows.mapNotNull { row -> row.values[letterQuality]?.let { row.year to it } }.toMap()
+        mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.year }, letterQuality, totals, denomination.nonConiate)
     }
     val matrix = if (access.isPro) letterTable else null
     if (showProPrompt) {
@@ -551,8 +558,9 @@ private fun RegularMintageHistorySheet(
                                 is YearTableEntry.Mint -> MintPeriodLabel(entry.label)
                                 is YearTableEntry.Row -> {
                                     MintageValuesRow(
-                                        label = entry.year.toString(),
-                                        values = entry.values,
+                                        label = entry.row.year.toString(),
+                                        values = entry.row.values,
+                                        notStruck = entry.row.notStruck,
                                         numberFormat = numberFormat,
                                         modifier = Modifier.padding(vertical = 8.dp),
                                     )
@@ -575,6 +583,7 @@ private fun RegularMintageHistorySheet(
                             }
                         }
                     }
+                    legend?.let { MintageLegendLine(it) }
                     if (hasProbable) {
                         Text(
                             text = str(R.string.probable_note),
@@ -639,11 +648,11 @@ private fun MintLetterMatrix(
                         fontWeight = FontWeight.SemiBold,
                     )
                 },
-                cells = row.values.map { value -> { MatrixNumber(value, FontWeight.Normal) } },
+                cells = row.values.mapIndexed { i, value -> { MatrixNumber(value, FontWeight.Normal, table.letters[i] in row.notStruck) } },
                 // Il totale dell'anno è l'ultima colonna, su un velo chiaro (mockup del 2026-10-11, variante C):
                 // sotto l'anno "stonava" come elemento diverso dalla griglia. È la somma delle zecche che hanno
                 // il dato (i "—" accanto dicono quali): per questo non serve dire "N di 5".
-                total = { MatrixNumber(row.total, FontWeight.Medium) },
+                total = { MatrixNumber(row.total, FontWeight.Medium, table.noneStruck(row)) },
             )
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
         }
@@ -656,15 +665,26 @@ private fun MintLetterMatrix(
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
     )
-    // Sotto Standard il "—" non è un dato mancante: la lista degli ordini di conio del Ministero delle finanze
-    // (Bundesbank, 2025) non ha nessun ordine per quei tagli e anni, cioè non furono coniati per la circolazione
-    // (la Germania aveva scorte; in quegli anni solo set da collezione). Verificato su tutti i 62 anni vuoti.
-    if (quality == CoinQuality.STANDARD) {
+    // Sotto Standard gli anni vuoti hanno il simbolo: la Bundesbank non ha nessun ordine di conio per quei tagli e
+    // anni (la Germania aveva scorte; in quegli anni solo set da collezione).
+    table.legend?.let { MintageLegendLine(it) }
+}
+
+/** "⊘ Not struck · — No data" sotto la tabella: la seconda parte solo se nella tabella c'è anche un "—". */
+@Composable
+private fun MintageLegendLine(legend: MintageLegend) {
+    val style = MaterialTheme.typography.labelSmall
+    val color = MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        modifier = Modifier.padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        NotStruckSign(fontSize = style.fontSize, description = null)
         Text(
-            text = str(R.string.none_struck_note),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 2.dp),
+            text = str(R.string.not_struck) + if (legend.withNoData) " · $NO_VALUE " + str(R.string.no_data) else "",
+            style = style,
+            color = color,
         )
     }
 }
@@ -682,8 +702,8 @@ private sealed interface YearTableEntry {
         override val key get() = "m$year"
     }
 
-    class Row(val year: Int, val values: Map<CoinQuality, Long>) : YearTableEntry {
-        override val key get() = "y$year"
+    class Row(val row: MintageYearRow) : YearTableEntry {
+        override val key get() = "y${row.year}"
     }
 
     class Part(val year: Int, val part: YearMintPart) : YearTableEntry {
@@ -702,6 +722,7 @@ private fun MintageValuesRow(
     numberFormat: NumberFormat,
     modifier: Modifier = Modifier,
     small: Boolean = false,
+    notStruck: Set<CoinQuality> = emptySet(),
 ) {
     val base = if (small) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium
     val color = if (small) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
@@ -715,6 +736,10 @@ private fun MintageValuesRow(
             modifier = Modifier.weight(YEAR_COLUMN_WEIGHT).padding(start = if (small) 8.dp else 0.dp),
         )
         CoinQuality.FINISHES.forEach { quality ->
+            if (quality in notStruck) {
+                Box(Modifier.weight(quality.columnWeight()), contentAlignment = Alignment.Center) { NotStruckSign(fontSize = base.fontSize) }
+                return@forEach
+            }
             Text(
                 text = values[quality]?.let(numberFormat::format) ?: NO_VALUE,
                 style = base.copy(fontFeatureSettings = "tnum"),
@@ -1000,7 +1025,11 @@ private fun MatrixLine(
 }
 
 @Composable
-private fun MatrixNumber(value: Long?, weight: FontWeight) {
+private fun MatrixNumber(value: Long?, weight: FontWeight, notStruck: Boolean) {
+    if (notStruck) {
+        NotStruckSign(fontSize = MATRIX_NUMBER_SIZE)
+        return
+    }
     Text(
         text = value?.let(::formatCompactMintage) ?: NO_VALUE,
         style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum", fontSize = MATRIX_NUMBER_SIZE),

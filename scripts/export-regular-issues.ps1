@@ -10,6 +10,8 @@
       - ecb_national_sides_coin_descriptions.jsonl testo BCE per (paese, taglio): ripiego di Numista
       - regular_mintage_corrections.jsonl          tirature decise dal proprietario: vincono su Numista
                                                    (nella pipeline: scripts/build_mintage_corrections.py)
+      - regular_not_minted.jsonl                   monete non coniate secondo una fonte ufficiale (stesso script):
+                                                   campo non_coniate, mai un numero
 
     Numista non conosce le "serie" dell'UE: spezza i type anche per i cambi del lato comune europeo
     ("1st map"/"2nd map") e, per alcuni paesi, in modo più fine (Belgio). Si abbina quindi per ANNI:
@@ -202,23 +204,36 @@ function Get-YearRange([string]$paese, [string]$taglio, [int]$ordine) {
 
 # Tirature decise a mano: ogni riga va all'unica serie con quel numero (ordine dell'app o numero ufficiale: per Belgio,
 # Francia e Spagna sono diversi) che ha quel taglio in quell'anno. Zero o due serie = errore, mai una scelta a caso.
+function Get-HomeSeries($row) {
+    $homes = @($series | Where-Object {
+            $_.paese -eq $row.paese -and ($_.ordine_cronologico -eq $row.serie -or $_.numero_serie_ipotesi -eq $row.serie) -and
+            @($_.immagini | Where-Object { $_.taglio -eq $row.taglio }).Count -gt 0
+        } | Where-Object {
+            $r = Get-YearRange $row.paese $row.taglio $_.ordine_cronologico
+            $row.anno -ge $r[0] -and ($null -eq $r[1] -or $row.anno -le $r[1])
+        })
+    if ($homes.Count -ne 1) { throw "Riga senza una serie sola ($($homes.Count)): $($row.paese) $($row.serie) $($row.taglio) $($row.anno)" }
+    return $homes[0]
+}
 $corrections = @{}   # "paese|ordine|taglio" -> righe
 $moves = @{}         # "paese|taglio|anno" -> righe "sposta": il numero va tolto da dove Numista lo mette
 $correctionRows = if ($ExcludeNumista) { @() } else { @(Read-Jsonl 'regular_mintage_corrections.jsonl') }
 foreach ($c in $correctionRows) {
-    $homes = @($series | Where-Object {
-            $_.paese -eq $c.paese -and ($_.ordine_cronologico -eq $c.serie -or $_.numero_serie_ipotesi -eq $c.serie) -and
-            @($_.immagini | Where-Object { $_.taglio -eq $c.taglio }).Count -gt 0
-        } | Where-Object {
-            $r = Get-YearRange $c.paese $c.taglio $_.ordine_cronologico
-            $c.anno -ge $r[0] -and ($null -eq $r[1] -or $c.anno -le $r[1])
-        })
-    if ($homes.Count -ne 1) { throw "Correzione senza una serie sola ($($homes.Count)): $($c.paese) $($c.serie) $($c.taglio) $($c.anno)" }
-    $key = "$($c.paese)|$($homes[0].ordine_cronologico)|$($c.taglio)"
+    $key = "$($c.paese)|$((Get-HomeSeries $c).ordine_cronologico)|$($c.taglio)"
     if (-not $corrections.ContainsKey($key)) { $corrections[$key] = @() }
     $corrections[$key] += $c
     if ($c.decisione -eq 'sposta') { $moves["$($c.paese)|$($c.taglio)|$($c.anno)"] = @{ Row = $c; Target = $key; Removed = 0 } }
 }
+
+# Monete non coniate: qualita nulla = nessuna finitura, zecche = solo quelle (Germania).
+$notMinted = @{}     # "paese|ordine|taglio" -> righe
+$notMintedRows = if ($ExcludeNumista) { @() } else { @(Read-Jsonl 'regular_not_minted.jsonl') }
+foreach ($n in $notMintedRows) {
+    $key = "$($n.paese)|$((Get-HomeSeries $n).ordine_cronologico)|$($n.taglio)"
+    if (-not $notMinted.ContainsKey($key)) { $notMinted[$key] = @() }
+    $notMinted[$key] += $n
+}
+$notMintedWritten = 0
 
 # type -> serie assegnata, per (paese, taglio): chiave "paese|taglio" -> lista di {Type, Participant, Overlap}
 $assignments = @{}
@@ -356,6 +371,20 @@ foreach ($s in $series) {
         $mintageSources = @($mintageSources | Group-Object | Sort-Object @{ Expression = 'Count'; Descending = $true }, Name | ForEach-Object { $_.Name })
         $tirature = @($tirature | Sort-Object anno, @{ Expression = { $qualityOrder.IndexOf($_.quality) } })
 
+        # Un numero vince sempre: se la moneta "non coniata" ne ha uno il simbolo non si scrive, e il caso va guardato.
+        $nonConiate = @()
+        foreach ($n in @($notMinted[$imageKey] | Where-Object { $_ } | Sort-Object anno)) {
+            $entry = [ordered]@{ anno = [int]$n.anno }
+            if ($n.qualita) { $entry['quality'] = $n.qualita }
+            if ($n.zecche) { $entry['zecche'] = @($n.zecche) }
+            elseif (@($tirature | Where-Object { $_.anno -eq $n.anno -and (-not $n.qualita -or $_.quality -eq $n.qualita) }).Count -gt 0) {
+                Write-Warning "Non coniata secondo la fonte, ma un numero c'e': $imageKey $($n.anno) ($($n.fonte))"
+                continue
+            }
+            $nonConiate += [pscustomobject]$entry
+        }
+        $notMintedWritten += $nonConiate.Count
+
         # zecca per anno: solo per gli anni con una tiratura (sono quelli della tabella "by year"),
         # una voce per anno con le zecche certe (zecche_anno) e/o probabili (zecche_anno_probabili);
         # senza voce = zecca non nota. Campi vuoti omessi (il default dell'app è la lista vuota).
@@ -424,6 +453,7 @@ foreach ($s in $series) {
             anno_fine        = $yearRange[1]
         }
         if ($mintageSources.Count -gt 0) { $extra['fonti_tirature'] = $mintageSources }
+        if ($nonConiate.Count -gt 0) { $extra['non_coniate'] = $nonConiate }
         foreach ($name in $extra.Keys) {
             $img | Add-Member -NotePropertyName $name -NotePropertyValue $extra[$name] -Force
         }
@@ -441,7 +471,7 @@ foreach ($k in $moves.Keys) {
     if ($moves[$k].Removed -gt 1) { throw "Spostamento ambiguo: $k ha $($moves[$k].Removed) numeri uguali" }
     if ($moves[$k].Removed -eq 0) { Write-Warning "Spostamento: $k non c'e' piu' nella serie di partenza (Numista l'ha gia' sistemato?)" }
 }
-Write-Host "Tirature decise a mano: $($correctionRows.Count) numeri"
+Write-Host "Tirature decise a mano: $($correctionRows.Count) numeri; monete non coniate: $notMintedWritten di $($notMintedRows.Count)"
 
 # Testo condiviso tra i tagli con lo stesso disegno (vedi $SameDesign). Solo da testi Numista: il testo BCE è già
 # scritto per taglio ("The 5 cent coin features...") e non si copia.
