@@ -3122,6 +3122,17 @@ PDF della brochure le monete sono di 300-700 px); la pagina BCE il 2026-12-28 mo
   "\\?\<percorso assoluto>"`. Due rami con contenuto non in `main` sono conservati come tag SOLO LOCALI:
   `archive/closed-test-vc2` (pacchetto del test chiuso, versionCode 2) e `archive/main-pre-squash`.
 
+## Build e test più veloci (2026-12-30)
+
+Il proprietario: "ci metti troppo". Misurato, non indovinato (`--profile`, tempi negli XML dei test):
+
+- **Copia per il telefono, da 2 minuti a 30 secondi**: quasi tutto era R8, che serve solo al .aab. Nel worktree di prova è spento e la firma di debug la
+  mette Gradle. Il primo giro dopo un cambio di dipendenze resta di un paio di minuti. Scartata la copia come build di debug: animazioni a scatti.
+- **Suite intera, da 1-2 minuti a mezzo minuto**: `XmlTexts.english()` rileggeva tutto `strings.xml` a ogni parola cercata (da sola `SearchTest` prendeva 28-65
+  secondi). Ora una lettura per lingua. Era solo nei test: l'app usa le risorse Android.
+- **`org.gradle.caching`** per i worktree nuovi. Scartati i test in parallelo: restano 15 secondi di test veri, e il PC ha 3 GB liberi.
+- Il resto era il modo di lavorare (schermate guardate due volte, lingue e paesi in più): la regola è in CLAUDE.md § Come si lavora.
+
 ## Test
 
 Unit test JVM in `app/src/test` (`./gradlew.bat --offline :app:testDebugUnitTest`).
@@ -3150,7 +3161,7 @@ intervalli senza sovrapposizioni, Germania 4 miliardi, zecche come paese e dedup
 (Lussemburgo/Slovenia con etichette, Italia/Germania/Austria senza; Grecia 2002 divisa, solo quella).
 `RegularYearMintsTest` e
 `MintNamesTest` coprono `yearMintLabels()` e la mappa zecca → paese; `RegularVarietiesTest` la tabella EFS. `RegularSeriesDenominationsTest` (+ `RegularSeriesWindowTest`, nello stesso file) fissa gli 8 tagli di Francia serie 2/3 e Spagna serie 3, il Vaticano 2026 che non eredita ma ha le sue 8 righe, e le finestre senza sovrapposizioni (5 cent francese 1999-2021 / 2022-2023 / 2024-oggi); `SeriesPeriodTest` i periodi dei titoli; `RegularIssueTextTest` la frase tolta dalle descrizioni; `RegularIssueImagesTest` il segnaposto del Lussemburgo 1/2 euro (solo quelle due immagini cambiano nel catalogo); `RegularProgressTest` i conti 24/24/48 e il totale 328; `RegularDenominationRowsTest` le righe per taglio (41 ciascuno, ordine, finestre, ricerca); `SeriesTextLabelTest` (nello stesso file di `SeriesPeriodTest`) le etichette "ABOUT SERIES 1–3". Gli unit test che leggono gli
-asset non si rilanciano da soli se cambia l'asset: `:app:cleanTestDebugUnitTest`. Non ci sono test
+asset si rilanciano da soli se cambia l'asset (dal 2026-12-30, `inputs.dir` in `build.gradle.kts`). Non ci sono test
 di UI
 né di backup (serve un account Google reale). Il lint non gira offline
 (`lint-gradle` non è in cache): serve la rete.

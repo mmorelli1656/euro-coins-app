@@ -91,6 +91,12 @@ android {
     }
 }
 
+// I test leggono gli asset e gli strings.xml veri dal disco: se cambiano si rilanciano da soli, senza cleanTestDebugUnitTest.
+tasks.withType<Test>().configureEach {
+    inputs.dir("src/main/assets").withPropertyName("assetVeri").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir("src/main/res").withPropertyName("risorseVere").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)

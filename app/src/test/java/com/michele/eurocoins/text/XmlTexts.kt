@@ -2,6 +2,7 @@ package com.michele.eurocoins.text
 
 import com.michele.eurocoins.R
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
@@ -26,7 +27,7 @@ class XmlTexts(override val language: String) : TextSource {
     override fun plural(id: Int, count: Int): String =
         plurals.getValue(PLURAL_NAMES.getValue(id)).getValue(if (count == 1) "one" else "other")
 
-    override fun english(id: Int): String = XmlTexts(Texts.ENGLISH).string(id)
+    override fun english(id: Int): String = of(Texts.ENGLISH).string(id)
 
     private fun elements(tag: String): List<Element> {
         val folder = if (language == Texts.ENGLISH) "values" else "values-$language"
@@ -36,6 +37,11 @@ class XmlTexts(override val language: String) : TextSource {
     }
 
     companion object {
+        private val sources = ConcurrentHashMap<String, XmlTexts>()
+
+        /** Una sola lettura per lingua: rileggere l'XML a ogni [english] prendeva due terzi del tempo di tutti i test. */
+        fun of(language: String): XmlTexts = sources.getOrPut(language) { XmlTexts(language) }
+
         private val STRING_NAMES = namesOf(R.string::class.java)
         private val PLURAL_NAMES = namesOf(R.plurals::class.java)
 
@@ -61,6 +67,6 @@ class XmlTexts(override val language: String) : TextSource {
  */
 abstract class WithTexts(language: String = Texts.ENGLISH) {
     init {
-        Texts.install(XmlTexts(language))
+        Texts.install(XmlTexts.of(language))
     }
 }
