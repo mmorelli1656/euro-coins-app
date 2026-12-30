@@ -43,6 +43,14 @@ class MintLetterTableTest : WithTexts() {
     }
 
     @Test
+    fun theYearTotalIsShownOnlyWhereNoLetterHasTheData() {
+        val totals = mapOf(2004 to 1L, 2005 to 42_000L, 2006 to 1L)
+        val table = mintLetterTable(letters, "Germania", "1 cent", listOf(2004, 2005, 2006), CoinQuality.BU, totals)!!
+        assertEquals(listOf<Long?>(270_000L, 42_000L, 85_000L), table.rows.map { it.total })
+        assertEquals(listOf<Long?>(null, null), table.rows[1].values)
+    }
+
+    @Test
     fun theQualityPicksTheValues() {
         val bu = mintLetterTable(letters, "Germania", "1 cent", listOf(2004, 2006), CoinQuality.BU)!!
         assertEquals(listOf<Long?>(135_000L, 135_000L), bu.rows[0].values)

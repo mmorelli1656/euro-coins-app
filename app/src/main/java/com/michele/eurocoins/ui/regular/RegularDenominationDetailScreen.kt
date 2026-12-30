@@ -130,6 +130,8 @@ import com.michele.eurocoins.data.creditUrl
 import com.michele.eurocoins.data.displayImageLicense
 import com.michele.eurocoins.data.displayMint
 import com.michele.eurocoins.data.displaySourceName
+import com.michele.eurocoins.data.mintageSourceUrl
+import com.michele.eurocoins.data.numistaCardOf
 import com.michele.eurocoins.data.YearMintLabel
 import com.michele.eurocoins.data.YearMintPart
 import com.michele.eurocoins.data.numistaUrl
@@ -494,7 +496,9 @@ private fun RegularMintageHistorySheet(
     // "German mints" spento: nessuna tabella a zecche affiancate e nemmeno la riga che invita al Pro.
     val showMints = LocalShowMints.current
     val letterTable = remember(mintLetters, denomination, rows, letterQuality, showMints) {
-        if (showMints) mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.first }, letterQuality) else null
+        if (!showMints) return@remember null
+        val totals = rows.mapNotNull { (year, values) -> values[letterQuality]?.let { year to it } }.toMap()
+        mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.first }, letterQuality, totals)
     }
     val matrix = if (access.isPro) letterTable else null
     if (showProPrompt) {
@@ -912,7 +916,8 @@ private const val YearChipsCollapsed = 8
  * diverse (vedi `RegularIssueImage.fonteDati`): se coincidono (testo BCE di ripiego + immagine
  * BCE) una voce sola, altrimenti due. "Data: Numista N#…" con il link al type compare ogni volta
  * che esiste un type: copre testo, tirature, zecca, incisore e disegnatore, ed è il minimo che
- * chiedono i Termini API (§4) — non va tolto. Il testo introduttivo della serie (EC) non è in
+ * chiedono i Termini API (§4) — non va tolto. Dopo vengono le fonti ufficiali delle tirature corrette
+ * o aggiunte ("Mintages: Gazzetta Ufficiale"), una voce per ente, nello stesso stile. Il testo introduttivo della serie (EC) non è in
  * questa schermata: è accreditato dove compare, in `RegularIssueCountryScreen`.
  */
 @Composable
@@ -929,6 +934,11 @@ private fun DenominationCreditFooter(series: RegularIssueSeries, image: RegularI
             }
         }
         image.numistaId?.let { add(SourceItem(str(R.string.data), "Numista N#$it", numistaUrl(it))) }
+        image.fontiTirature.forEach { source ->
+            val card = numistaCardOf(source)
+            if (card != null) add(SourceItem(str(R.string.data), "Numista N#$card", numistaUrl(card)))
+            else add(SourceItem(str(R.string.mintages), displaySourceName(source), mintageSourceUrl(source)))
+        }
     }
     // Un taglio senza immagine non ha licenza da mostrare.
     val license = if (image.licenzaImmagine.isBlank()) null else listOfNotNull(

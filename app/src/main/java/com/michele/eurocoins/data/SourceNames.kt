@@ -19,6 +19,16 @@ fun displaySourceName(fonte: String): String = when (fonte.lowercase(Locale.ENGL
     // Commemorative 2026 che la BCE non ha ancora pubblicato: banca centrale/zecca/ministero del paese.
     "emittente_nazionale" -> str(R.string.source_national)
     "eurlex_notice" -> str(R.string.source_eurlex)
+    // Fonti ufficiali delle tirature: le sigle le scrive la pipeline (mintage_corrections.py), l'indirizzo sta in mintageSourceUrl.
+    "gazzetta_ufficiale" -> "Gazzetta Ufficiale"
+    "ipzs" -> "IPZS"
+    "muenze_deutschland" -> "Münze Deutschland"
+    "bundesbank" -> "Deutsche Bundesbank"
+    "latvijas_banka" -> "Latvijas Banka"
+    "central_bank_malta" -> str(R.string.source_malta)
+    "incm" -> "INCM"
+    "san_marino_decree" -> str(R.string.source_san_marino)
+    "dfn_san_marino" -> "DFN San Marino"
     else -> fonte.uppercase(Locale.ENGLISH)
 }
 
@@ -88,3 +98,24 @@ fun Coin.imageSource(): String = if (isCfnPhoto(urlImmagineFonte)) "vaticanstate
 
 /** Pagina del type Numista, per il link accanto al N#. */
 fun numistaUrl(numistaId: Int): String = "https://en.numista.com/$numistaId"
+
+/**
+ * Il sito di chi ha pubblicato una tiratura ([RegularIssueImage.fontiTirature]): la pagina generale, perché ogni anno ha il suo
+ * documento. I documenti, uno per numero, stanno nei registri della pipeline.
+ */
+fun mintageSourceUrl(source: String): String? = when (source) {
+    "gazzetta_ufficiale" -> "https://www.gazzettaufficiale.it/"
+    "ipzs" -> "https://www.ipzs.it/"
+    "muenze_deutschland" -> "https://muenze-deutschland.de/"
+    "bundesbank" -> "https://www.bundesbank.de/"
+    "vaticanstate_cfn" -> "https://www.cfn.va/en/"
+    "latvijas_banka" -> "https://www.bank.lv/en/"
+    "central_bank_malta" -> "https://www.centralbankmalta.org/"
+    "incm" -> "https://www.incm.pt/"
+    "san_marino_decree" -> "https://www.consigliograndeegenerale.sm/"
+    "dfn_san_marino" -> "https://www.dfn.sm/en/"
+    else -> null
+}
+
+/** Il numero di scheda di una fonte "numista:5028", null per le fonti ufficiali. */
+fun numistaCardOf(source: String): Int? = source.takeIf { it.startsWith("numista:") }?.removePrefix("numista:")?.toIntOrNull()

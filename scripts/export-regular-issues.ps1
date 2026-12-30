@@ -8,6 +8,8 @@
       - numista_divisional.jsonl                   un record per TYPE Numista (descrizione, incisore,
                                                    zecca, tirature per anno e qualità)
       - ecb_national_sides_coin_descriptions.jsonl testo BCE per (paese, taglio): ripiego di Numista
+      - regular_mintage_corrections.jsonl          tirature decise dal proprietario: vincono su Numista
+                                                   (nella pipeline: scripts/build_mintage_corrections.py)
 
     Numista non conosce le "serie" dell'UE: spezza i type anche per i cambi del lato comune europeo
     ("1st map"/"2nd map") e, per alcuni paesi, in modo più fine (Belgio). Si abbina quindi per ANNI:
@@ -198,6 +200,26 @@ function Get-YearRange([string]$paese, [string]$taglio, [int]$ordine) {
     return @($start, $end)
 }
 
+# Tirature decise a mano: ogni riga va all'unica serie con quel numero (ordine dell'app o numero ufficiale: per Belgio,
+# Francia e Spagna sono diversi) che ha quel taglio in quell'anno. Zero o due serie = errore, mai una scelta a caso.
+$corrections = @{}   # "paese|ordine|taglio" -> righe
+$moves = @{}         # "paese|taglio|anno" -> righe "sposta": il numero va tolto da dove Numista lo mette
+$correctionRows = if ($ExcludeNumista) { @() } else { @(Read-Jsonl 'regular_mintage_corrections.jsonl') }
+foreach ($c in $correctionRows) {
+    $homes = @($series | Where-Object {
+            $_.paese -eq $c.paese -and ($_.ordine_cronologico -eq $c.serie -or $_.numero_serie_ipotesi -eq $c.serie) -and
+            @($_.immagini | Where-Object { $_.taglio -eq $c.taglio }).Count -gt 0
+        } | Where-Object {
+            $r = Get-YearRange $c.paese $c.taglio $_.ordine_cronologico
+            $c.anno -ge $r[0] -and ($null -eq $r[1] -or $c.anno -le $r[1])
+        })
+    if ($homes.Count -ne 1) { throw "Correzione senza una serie sola ($($homes.Count)): $($c.paese) $($c.serie) $($c.taglio) $($c.anno)" }
+    $key = "$($c.paese)|$($homes[0].ordine_cronologico)|$($c.taglio)"
+    if (-not $corrections.ContainsKey($key)) { $corrections[$key] = @() }
+    $corrections[$key] += $c
+    if ($c.decisione -eq 'sposta') { $moves["$($c.paese)|$($c.taglio)|$($c.anno)"] = @{ Row = $c; Target = $key; Removed = 0 } }
+}
+
 # type -> serie assegnata, per (paese, taglio): chiave "paese|taglio" -> lista di {Type, Participant, Overlap}
 $assignments = @{}
 $unassigned = @()
@@ -308,6 +330,30 @@ foreach ($s in $series) {
                 }
             }
         }
+
+        # Correzioni: prima si tolgono i numeri spostati altrove, poi si scrivono quelli decisi.
+        $imageKey = "$($s.paese)|$($s.ordine_cronologico)|$($img.taglio)"
+        $tirature = @($tirature | Where-Object {
+                $move = $moves["$key|$($_.anno)"]
+                $away = $move -and $move.Target -ne $imageKey -and $_.tiratura -eq $move.Row.tiratura
+                if ($away) { $move.Removed++ }
+                -not $away
+            })
+        $mintageSources = @()
+        foreach ($c in @($corrections[$imageKey] | Where-Object { $_ })) {
+            $old = $tirature | Where-Object { $_.anno -eq $c.anno -and $_.quality -eq $c.qualita } | Select-Object -First 1
+            $expected = if ($c.decisione -eq 'correggi') { $c.numista } else { $null }
+            $was = if ($old) { $old.tiratura } else { $null }
+            if ($was -ne $expected -and $was -ne $c.tiratura) {
+                Write-Warning "Numista e' cambiata, correzione da rivedere: $imageKey $($c.anno) $($c.qualita) era '$expected', ora '$was', si scrive $($c.tiratura)"
+            }
+            if ($old) { $old.tiratura = [long]$c.tiratura }
+            else { $tirature += [pscustomobject][ordered]@{ anno = [int]$c.anno; quality = $c.qualita; tiratura = [long]$c.tiratura } }
+            # Senza type (Monaco 2025, centesimi) il numero Numista si accredita qui: nei crediti deve restare "Numista N#...".
+            if ($c.fonte_sigla) { $mintageSources += $c.fonte_sigla } elseif ($mine.Count -eq 0) { $mintageSources += "numista:$($c.numista_id)" }
+        }
+        # Dalla fonte che da' piu' numeri; a parita' l'ordine alfabetico, cosi' l'asset non cambia da una corsa all'altra.
+        $mintageSources = @($mintageSources | Group-Object | Sort-Object @{ Expression = 'Count'; Descending = $true }, Name | ForEach-Object { $_.Name })
         $tirature = @($tirature | Sort-Object anno, @{ Expression = { $qualityOrder.IndexOf($_.quality) } })
 
         # zecca per anno: solo per gli anni con una tiratura (sono quelli della tabella "by year"),
@@ -377,6 +423,7 @@ foreach ($s in $series) {
             anno_inizio      = $yearRange[0]
             anno_fine        = $yearRange[1]
         }
+        if ($mintageSources.Count -gt 0) { $extra['fonti_tirature'] = $mintageSources }
         foreach ($name in $extra.Keys) {
             $img | Add-Member -NotePropertyName $name -NotePropertyValue $extra[$name] -Force
         }
@@ -389,6 +436,12 @@ foreach ($s in $series) {
         }
     }
 }
+
+foreach ($k in $moves.Keys) {
+    if ($moves[$k].Removed -gt 1) { throw "Spostamento ambiguo: $k ha $($moves[$k].Removed) numeri uguali" }
+    if ($moves[$k].Removed -eq 0) { Write-Warning "Spostamento: $k non c'e' piu' nella serie di partenza (Numista l'ha gia' sistemato?)" }
+}
+Write-Host "Tirature decise a mano: $($correctionRows.Count) numeri"
 
 # Testo condiviso tra i tagli con lo stesso disegno (vedi $SameDesign). Solo da testi Numista: il testo BCE è già
 # scritto per taglio ("The 5 cent coin features...") e non si copia.

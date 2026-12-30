@@ -87,7 +87,64 @@ class RegularIssuesAssetTest : WithTexts() {
         val images = series.flatMap { it.immagini }
         // 0 dal dataset del 2026-10-04: il Lussemburgo 2026 2 euro ha ora il suo type (N#585823)
         assertEquals(0, images.count { it.descrizione == null })
-        assertTrue(images.all { it.numistaId != null || it.tirature.isEmpty() })
+        // Monaco 2025, centesimi: nessuna scheda della serie 3, ma il numero viene da Numista e la scheda è tra le fonti.
+        assertTrue(images.all { it.numistaId != null || it.tirature.isEmpty() || it.fontiTirature.any { s -> numistaCardOf(s) != null } })
+    }
+
+    /** Tirature corrette o aggiunte dai registri della pipeline (2026-12-30): qualche numero per paese, e chi li ha pubblicati. */
+    @Test
+    fun officialMintagesReplaceTheWrongOnes() {
+        assumeTrue(hasNumista)
+        fun mintage(image: RegularIssueImage, year: Int, quality: CoinQuality) =
+            image.tirature.singleOrNull { it.anno == year && it.quality == quality }?.tiratura
+        val germany = image("Germania", 1, "10 cent")
+        assertEquals(42_000L, mintage(germany, 2025, CoinQuality.BU))
+        assertEquals(40_200L, mintage(germany, 2025, CoinQuality.PROOF))
+        // 2026: la circolante sì, i set no (42.000 e 41.000 sono massimi annunciati).
+        assertEquals(10_350_000L, mintage(germany, 2026, CoinQuality.STANDARD))
+        assertEquals(null, mintage(germany, 2026, CoinQuality.BU))
+        assertEquals(listOf("muenze_deutschland", "bundesbank"), germany.fontiTirature)
+        assertEquals(40_000_000L, mintage(image("Italia", 1, "5 cent"), 2014, CoinQuality.STANDARD))
+        assertEquals(45_000L, mintage(image("Città del Vaticano", 5, "1 euro"), 2024, CoinQuality.BU))
+        assertEquals(setOf<Long?>(7_000L), REGULAR_DENOMINATIONS.map { mintage(image("Finlandia", 1, it), 2023, CoinQuality.BU) }.toSet())
+        // Dove tutto viene da Numista la lista è vuota.
+        assertTrue(image("Finlandia", 1, "1 cent").fontiTirature.isEmpty())
+    }
+
+    @Test
+    fun everyMintageSourceHasANameAndALink() {
+        val sources = series.flatMap { it.immagini }.flatMap { it.fontiTirature }.distinct()
+        assumeTrue(sources.isNotEmpty())
+        val official = sources.filter { numistaCardOf(it) == null }
+        assertTrue(official.size >= 9)
+        for (source in official) {
+            assertTrue(source, displaySourceName(source) != source.uppercase() || source in listOf("ipzs", "incm"))
+            assertTrue(source, mintageSourceUrl(source)!!.startsWith("https://"))
+        }
+        assertEquals(5028, numistaCardOf("numista:5028"))
+    }
+
+    /** Monaco 2025, centesimi: spostati dalla serie 2 alla 3. L'elenco degli anni della 2 finiva già al 2024. */
+    @Test
+    fun monaco2025CentsMovedToTheThirdSeries() {
+        assumeTrue(hasNumista)
+        for (taglio in listOf("1 cent", "2 cent", "5 cent", "10 cent", "20 cent", "50 cent")) {
+            val old = image("Monaco", 2, taglio)
+            assertEquals(2024, old.annoFine)
+            assertTrue(old.tirature.none { it.anno == 2025 } && old.zecchePerAnno.none { it.anno == 2025 })
+            val new = image("Monaco", 3, taglio)
+            assertEquals(listOf(RegularIssueMintage(2025, CoinQuality.BU, 7_000L)), new.tirature)
+        }
+    }
+
+    /** [RegularIssueImage] è salvata come JSON in Room: una riga scritta dalla versione di prima deve leggersi ancora. */
+    @Test
+    fun aRowSavedBeforeTheSourcesFieldStillOpens() {
+        val converters = RegularIssueConverters()
+        val image = image("Germania", 1, "10 cent")
+        val old = converters.immaginiToString(listOf(image)).replace(Regex(",\"fontiTirature\":\\[[^]]*]"), "")
+        assertFalse("fontiTirature" in old)
+        assertEquals(listOf(image.copy(fontiTirature = emptyList())), converters.immaginiFromString(old))
     }
 
     @Test
@@ -111,7 +168,7 @@ class RegularIssuesAssetTest : WithTexts() {
         assertTrue(text("Croazia", 1, "2 euro") != text("Croazia", 1, "50 cent"))
     }
 
-    /** Vaticano 2026 (Leone XIV): foto CFN, una per disegno. La tiratura "In sets" di Numista non si mostra, come sempre. */
+    /** Vaticano 2026 (Leone XIV): foto CFN, una per disegno. Tiratura: le due serie BU del CFN, 43.774 + 6.226. */
     @Test
     fun theVatican2026SeriesHasItsEightCoinsWithCfnPhotos() {
         val serie = series.single { it.paese == "Città del Vaticano" && it.ordineCronologico == 6 }
@@ -120,8 +177,9 @@ class RegularIssuesAssetTest : WithTexts() {
         assertTrue(serie.immagini.all { isCfnPhoto(it.urlImmagineFonte) && it.fonteDati == "vaticanstate_cfn" })
         val groups = serie.immagini.groupBy { it.urlImmagineFonte }.values.map { g -> g.map { it.taglio }.toSet() }.toSet()
         assertEquals(setOf(setOf("1 cent", "2 cent", "5 cent"), setOf("10 cent", "20 cent", "50 cent"), setOf("1 euro"), setOf("2 euro")), groups)
-        assertTrue(serie.immagini.all { it.annoInizio == 2026 && it.annoFine == null && it.tirature.isEmpty() })
+        assertTrue(serie.immagini.all { it.annoInizio == 2026 && it.annoFine == null })
         assumeTrue(hasNumista)
+        assertTrue(serie.immagini.all { it.tirature == listOf(RegularIssueMintage(2026, CoinQuality.BU, 50_000L)) })
         assertTrue(serie.immagini.all { it.numistaId != null && it.disegnatoreRaw == "Daniela Longo" && !it.disegnatoreProbabile })
         // Nessun'altra serie usa foto CFN: l'eccezione è solo questa.
         assertEquals(8, series.sumOf { s -> s.immagini.count { isCfnPhoto(it.urlImmagineFonte) } })

@@ -13,7 +13,10 @@
     Sorgenti:
       - circolanti: data/processed/numista_divisional.jsonl della pipeline, campo
         tirature_per_anno[].per_zecca (la pipeline lo scrive solo con >= 2 lettere distinte nell'anno e
-        ha già controllato che la somma per lettera coincida col totale dell'anno);
+        ha già controllato che la somma per lettera coincida col totale dell'anno). Dove il proprietario
+        ha corretto il totale (regular_mintage_corrections.jsonl) e le lettere non lo danno più, le
+        lettere di quella finitura si tolgono: Numista scriveva il totale su ogni zecca. L'app mostra
+        "—" per zecca e il totale giusto;
       - commemorative: data/raw/numista/issues_<id>.json, perché coins_with_mintages.jsonl somma le
         lettere in un solo numero. I numista_id sono quelli di app/src/main/assets/coins.json (il file
         che l'app usa davvero, con le correzioni a mano), non quelli della pipeline.
@@ -29,6 +32,8 @@
 #>
 param(
     [string]$PipelineDir = (Join-Path $PSScriptRoot '..\..\euro-coins-data-pipeline'),
+    # Le risposte grezze di Numista stanno fuori da git: con un worktree della pipeline sono nella cartella principale.
+    [string]$RawDir = (Join-Path $PipelineDir 'data\raw\numista'),
     [string]$CoinsJson = (Join-Path $PSScriptRoot '..\app\src\main\assets\coins.json'),
     [string]$Output = (Join-Path $PSScriptRoot '..\app\src\main\assets\mint_letters.json'),
     [string[]]$Countries = @('Germania')
@@ -36,7 +41,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $processed = Join-Path $PipelineDir 'data\processed'
-$rawNumista = Join-Path $PipelineDir 'data\raw\numista'
+$rawNumista = $RawDir
 
 # Le lettere ammesse per paese: una lettera fuori da qui è un errore del dato, non una zecca nuova.
 $Letters = @{ 'Germania' = @('A', 'D', 'F', 'G', 'J') }
@@ -109,6 +114,19 @@ foreach ($rec in (Get-Content (Join-Path $processed 'numista_divisional.jsonl') 
             }
         }
     }
+}
+$dropped = New-Object System.Collections.Generic.List[string]
+foreach ($c in (Get-Content (Join-Path $processed 'regular_mintage_corrections.jsonl') -Encoding UTF8 |
+        Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })) {
+    $e = $byKey["$($c.paese)|$($c.taglio)|$($c.anno)"]
+    if (-not $e) { continue }
+    $kind = $c.qualita.ToLowerInvariant()
+    $known = @($e.letters.Values | Where-Object { $null -ne $_[$kind] })
+    $sum = [long]0
+    foreach ($v in $known) { $sum += [long]$v[$kind] }
+    if ($known.Count -eq 0 -or $sum -eq $c.tiratura) { continue }
+    foreach ($v in $known) { $v[$kind] = $null }
+    $dropped.Add("$($c.taglio) $($c.anno) $($c.qualita)")
 }
 foreach ($k in ($byKey.Keys | Sort-Object)) {
     $e = $byKey[$k]
@@ -184,6 +202,7 @@ if ($withoutId.Count) { "  senza numista_id (nessun dato per lettera): $($withou
 if ($noLetters.Count) { "  anni con totale ma SENZA le lettere (una sola lettera nel dato): $($noLetters -join '; ')" }
 if ($noData.Count) { "  anni senza dati Numista: $($noData -join '; ')" }
 if ($emptyYears.Count) { "  anni con le lettere ma senza nessun numero (non esportati): $($emptyYears -join '; ')" }
+if ($dropped.Count) { "  lettere tolte perché non danno il totale corretto: $($dropped.Count) ($($dropped -join '; '))" }
 if ($unknownComments.Count) { "  commenti non classificati (finiti in 'altro'): $($unknownComments.Keys -join ' | ')" }
 if ($mismatches.Count) { "  DISACCORDI con coins.json:"; $mismatches | ForEach-Object { "    $_" } } else { "  somme per lettera = totali di coins.json: tutte coincidono" }
 if ($warnings.Count) { "  avvisi:"; $warnings | ForEach-Object { "    $_" } }

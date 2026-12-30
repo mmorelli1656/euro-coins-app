@@ -4113,3 +4113,20 @@ mockup: 9 e poi 5 erano troppi; a zero, se l'ultima riga è piena, l'a capo non 
 5-2-1 cent: la prima versione spezzava l'Austria moneta per moneta e poi univa le ultime tre. Provata prima una regola automatica sulle parole: spezzava Monaco
 a ogni taglio e lasciava uniti i pezzi francesi. Chiusa, la card mostra il testo di seguito: una riga vuota tra le prime due o quattro
 sprecherebbe lo spazio.
+
+## Tirature corrette con le fonti ufficiali (2026-12-30, ramo `claude/tirature-corrette`)
+
+Il proprietario ha approvato la regola (base Numista, vince il documento ufficiale dove dimostra un errore o riempie un vuoto) e "solo le correzioni e le
+aggiunte sicure". 570 numeri: 260 corretti, 304 aggiunti, 6 spostati. Copertura (taglio e anno, monete coniate): da 3844 a 3936 su 4027.
+
+- **Le correzioni non stanno nel file di Numista** ma in uno a parte della pipeline (`regular_mintage_corrections.jsonl`), che l'export unisce. Scartato: scriverle
+  nel JSONL di Numista. Uno scarico nuovo le avrebbe cancellate, e il numero originale non si sarebbe più letto.
+- **`fonti_tirature`** (campo nuovo, vuoto di base): gli enti dei numeri applicati. Nei crediti una voce per ente, "Mintages: Gazzetta Ufficiale", con il link al
+  sito dell'ente: ogni anno ha un documento suo, e un link per anno avrebbe riempito la pagina.
+- **Zecche tedesche (Pro)**: nei set 2016-2025 Numista scriveva il totale su ogni zecca. Le 87 finiture in cui le lettere non danno il totale ufficiale sono
+  tolte da `mint_letters.json`: la tabella mostra "—" per zecca e il totale giusto (`MintLetterYearRow.yearTotal`). Dal 2021 la statistica ufficiale ha
+  anche i numeri per zecca: si possono aggiungere, serve il sì del proprietario.
+- **Monaco 2025, centesimi**: i 7.000 pezzi stavano nella serie 2 come Standard, ora nella 3 come BU. Nessuna migrazione: gli anni del pannello non dipendono
+  dalle tirature, e la serie 2 si è sempre fermata al 2024 (da quando l'anno si sceglie, 2026-10-04). La serie 3 non ha una scheda Numista sua: il
+  credito arriva da `numista:5028` in `fonti_tirature`, perché `numista_id` ripetuto romperebbe "una scheda = una moneta".
+- **Non applicati**: set tedeschi 2026 (massimi annunciati) e "non coniata", che l'app non mostra.

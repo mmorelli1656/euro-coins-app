@@ -123,6 +123,8 @@
     <string name="source_vatican">Città del Vaticano (CFN)</string>
     <string name="source_national">Emittente nazionale</string>
     <string name="source_eurlex">Gazzetta ufficiale UE</string>
+    <string name="source_malta">Banca centrale di Malta</string>
+    <string name="source_san_marino">San Marino (decreti)</string>
 
     <!-- AutoBackup -->
     <string name="error_drive_approval">Google Drive chiede di nuovo il permesso. Apri Impostazioni e tocca Salva ora.</string>

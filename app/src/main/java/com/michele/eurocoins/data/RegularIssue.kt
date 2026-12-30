@@ -55,8 +55,8 @@ data class RegularIssueImage(
      */
     val fonteDati: String = "",
     /**
-     * Tirature per anno e qualità di QUESTO taglio in QUESTA serie (Numista, abbinate per anni:
-     * vedi `scripts/export-regular-issues.ps1`). Vuota dove Numista non ha il type (Bulgaria,
+     * Tirature per anno e qualità di QUESTO taglio in QUESTA serie (Numista, abbinate per anni, con le correzioni
+     * da fonti ufficiali di [fontiTirature]: vedi `scripts/export-regular-issues.ps1`). Vuota dove Numista non ha il type (Bulgaria,
      * Lussemburgo 2026 2 euro...): la card MINTAGES mostra "—". Default lista vuota, non null:
      * stesso motivo di [fonteDati] sopra, un campo nuovo su un blob JSON Room deve avere un
      * default o kotlinx.serialization crasha leggendo righe già salvate col JSON vecchio — vale
@@ -101,6 +101,12 @@ data class RegularIssueImage(
      */
     val annoInizio: Int? = null,
     val annoFine: Int? = null,
+    /**
+     * Le fonti ufficiali da cui vengono i numeri corretti o aggiunti a mano (sigle come "gazzetta_ufficiale", vedi
+     * [displaySourceName] e [mintageSourceUrl]), da quella che ne dà di più. Una scheda Numista ("numista:5028") c'è solo
+     * dove [numistaId] manca ma il numero viene da lì: il credito a Numista non può mancare. Vuota = tutto da Numista.
+     */
+    val fontiTirature: List<String> = emptyList(),
 )
 
 /**

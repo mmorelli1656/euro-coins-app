@@ -51,6 +51,8 @@ data class RegularIssueImageJson(
     /** Primo/ultimo anno del taglio nella serie (null = aperta), vedi RegularIssueImage.annoInizio. */
     @SerialName("anno_inizio") val annoInizio: Int? = null,
     @SerialName("anno_fine") val annoFine: Int? = null,
+    /** Fonti ufficiali delle tirature corrette o aggiunte, vedi RegularIssueImage.fontiTirature. */
+    @SerialName("fonti_tirature") val fontiTirature: List<String> = emptyList(),
 )
 
 @Serializable
@@ -89,6 +91,7 @@ fun RegularIssueSeriesJson.toEntity(): RegularIssueSeries = RegularIssueSeries(
             zecchePerAnno = it.zecchePerAnno,
             annoInizio = it.annoInizio,
             annoFine = it.annoFine,
+            fontiTirature = it.fontiTirature,
         )
     },
     possibileIncongruenza = possibileIncongruenza,
