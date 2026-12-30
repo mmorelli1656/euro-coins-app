@@ -191,12 +191,13 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   l'app manda fuori dati nuovi si aggiornano quella scheda E `docs/privacy/`, che si pubblica a ogni push di `main`. Le modifiche non sono inviate
   alla revisione. Produzione bloccata dal test chiuso (12 tester per 14 giorni): riprendere solo se lo chiede.
 
-## Stato dei lavori (al 2026-12-29)
+## Stato dei lavori (al 2026-12-30)
 
 Solo ciò che è **aperto**.
 
 - **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo. Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
+  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 570 tirature corrette o aggiunte con la fonte nei crediti
+  (STORIA.md; provate sul telefono in inglese, non in italiano né con caratteri grandi). Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la
@@ -208,6 +209,10 @@ Solo ciò che è **aperto**.
 - **Dati**: sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano. Commemorative 2026: 10 senza tiratura (Croazia x2, Irlanda x2,
   Vaticano x2, San Marino x2, Finlandia Pietilä, Portogallo Gulbenkian), 8 senza foto; quando la BCE aggiorna: NOTES.md della pipeline § "Commemorative
   2026", poi lo script dell'app e una chiave congelata per ognuna.
+- **Tirature ancora aperte**: Malta 2020-2026 (56 numeri pronti, la Banca centrale rifiuta l'accesso: serve una persona che apra le pagine); set tedeschi 2026
+  (solo il massimo: aspettare la statistica); Finlandia 20 cent BU 2022 e Vaticano 50 cent BU 2018 e 2020 da ricontrollare; "Non coniata" (189 casi con
+  la fonte) da mostrare solo dopo un mockup. `-ExcludeNumista` si ferma su Monaco 2 euro. Documento per il proprietario: `reports/tirature-euro.xlsx` della
+  pipeline, si rifà con `scripts/export_mintages_workbook.py`.
 - **Pipeline**: tutto sul ramo locale `commemorative-2026`, non unito né pushato (serve il sì): gli script dell'app vanno lanciati con quel ramo.
 - **Rimandata, non bocciata**: vista a foto degli elenchi. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono paese né anno.
 - **Noto, non toccato**: Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga (286 e 290): non manca niente.
