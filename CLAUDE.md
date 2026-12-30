@@ -83,6 +83,9 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   `scripts\export-mint-letters.ps1`; solo i designer con `scripts\merge-commemorative-designers.ps1`.
 - **Regular Issues**: `assets/regular_issues.json` da `scripts\export-regular-issues.ps1` (`-ExcludeNumista` = piano B senza Numista). Gli script leggono la
   CARTELLA della pipeline, qualunque ramo sia in checkout.
+- **Tirature delle serie, una regola sola**: la base è Numista; dove una fonte ufficiale (emittente, zecca, Gazzetta) dimostra che è sbagliato o
+  incompleto vince quella, una riga per numero con il suo documento (`official_mintages/*.csv` della pipeline). Nel dubbio non si tocca. Foto e
+  commemorative restano della BCE. Mai sostituire Numista paese per paese.
 - **Tirature 2026**: una moneta con la sola fonte nazionale ha "—", mai il numero annunciato. La nota "More coins…" resta finché l'anno non è completo.
 - **Una scheda Numista = una moneta** (lo controlla `RegularIssuesAssetTest`): gli abbinamenti sbagliati si fissano in `MANUAL_TYPE_OVERRIDES` della pipeline.
 - **Foto**: BCE; dall'emittente nazionale solo Vaticano (CFN) e Lussemburgo 2026 (BCL: otto monete in una foto, `cutCoins`). Se la BCE pubblica la
