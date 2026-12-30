@@ -658,9 +658,9 @@ private fun MintLetterMatrix(
         }
     }
     }
-    // Legenda: la lettera è sulla moneta, la città no.
+    // Legenda: la lettera è sulla moneta, la città no. Spazi che non vanno a capo: "J" non resta mai separata da "Amburgo".
     Text(
-        text = table.letters.joinToString(" · ") { letter -> mintLetterCity(paese, letter)?.let { "$letter $it" } ?: letter },
+        text = table.letters.joinToString(" · ") { letter -> mintLetterCity(paese, letter)?.let { "$letter $it".replace(' ', '\u00A0') } ?: letter },
         style = MaterialTheme.typography.labelSmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(top = 8.dp),
