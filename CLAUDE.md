@@ -198,7 +198,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 Solo ciò che è **aperto**.
 
 - **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti, moneta barrata per le non coniate (da guardare sul telefono)
+  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti, moneta barrata per le non coniate (vista sul telefono; da guardare solo la riga "J Amburgo" sotto le zecche tedesche)
   (STORIA.md; provate sul telefono in inglese, non in italiano né con caratteri grandi). Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
