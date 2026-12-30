@@ -68,9 +68,9 @@ class NotStruckTest : WithTexts() {
         assertEquals(setOf("A", "J"), ten.getValue(2004).notStruck)
         assertEquals(emptySet<String>(), ten.getValue(2026).notStruck)
         assertTrue(matrix("10 cent", BU).rows.all { it.notStruck.isEmpty() })
-        assertNull(matrix("10 cent", BU).legend)
+        assertEquals(MintageLegend(notStruck = false, noData = true), matrix("1 euro", BU).legend)
         assertTrue(matrix("1 euro", STANDARD).let { t -> t.noneStruck(t.rows.first { it.anno == 2010 }) && !t.noneStruck(t.rows.first { it.anno == 2005 }) })
-        assertEquals(MintageLegend(withNoData = false), matrix("1 euro", STANDARD).legend)
+        assertEquals(MintageLegend(notStruck = true, noData = false), matrix("1 euro", STANDARD).legend)
     }
 
     @Test
@@ -92,9 +92,10 @@ class NotStruckTest : WithTexts() {
         val all = CoinQuality.FINISHES.map { RegularIssueMintage(2010, it, 5) }
 
         assertEquals(setOf(BU, PROOF), rows(RegularIssueNotStruck(2010), numbers = all.take(1)).single().notStruck)
-        assertNull(mintageLegend(rows(numbers = all.take(1))))
-        assertEquals(MintageLegend(false), mintageLegend(rows(RegularIssueNotStruck(2011), numbers = all)))
-        assertEquals(MintageLegend(true), mintageLegend(rows(RegularIssueNotStruck(2011, STANDARD), numbers = all)))
+        assertNull(mintageLegend(rows(numbers = all)))
+        assertEquals(MintageLegend(false, true), mintageLegend(rows(numbers = all.take(1))))
+        assertEquals(MintageLegend(true, false), mintageLegend(rows(RegularIssueNotStruck(2011), numbers = all)))
+        assertEquals(MintageLegend(true, true), mintageLegend(rows(RegularIssueNotStruck(2011, STANDARD), numbers = all)))
         assertEquals(1, rows(RegularIssueNotStruck(2011, STANDARD, listOf("A")), numbers = all).size)
     }
 

@@ -30,10 +30,11 @@ data class MintLetterTable(
 
     val legend: MintageLegend?
         get() = MintageLegend(
-            rows.any { row ->
+            notStruck = rows.any { it.notStruck.isNotEmpty() },
+            noData = rows.any { row ->
                 (row.total == null && !noneStruck(row)) || letters.indices.any { row.values[it] == null && letters[it] !in row.notStruck }
             },
-        ).takeIf { rows.any { it.notStruck.isNotEmpty() } }
+        ).orNull()
 }
 
 /**

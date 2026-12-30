@@ -88,7 +88,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   commemorative restano della BCE. Mai sostituire Numista paese per paese. Giro: registro → `build_mintage_corrections.py` → i due export dell'app →
   `compare_mintage_assets.py` (pipeline). Gli enti stanno in `fonti_tirature` e nei crediti ("Mintages: Gazzetta Ufficiale").
 - **Moneta barrata = non coniata, "—" = dato assente** (`non_coniate`, `NotStruckSign`): il simbolo solo con una fonte ufficiale, solo nelle tabelle per
-  anno, mai nei conteggi; se c'è un numero vince il numero. Germania e Austria solo sotto Standard. Dato: `not_minted.py` della pipeline.
+  anno (sotto, la legenda spiega ogni segno presente, anche il solo "—"), mai nei conteggi; se c'è un numero vince il numero. Germania e Austria solo sotto Standard. Dato: `not_minted.py` della pipeline.
 - **Tirature 2026**: una moneta con la sola fonte nazionale ha "—", mai il numero annunciato. La nota "More coins…" resta finché l'anno non è completo.
 - **Una scheda Numista = una moneta** (lo controlla `RegularIssuesAssetTest`): gli abbinamenti sbagliati si fissano in `MANUAL_TYPE_OVERRIDES` della pipeline.
 - **Foto**: BCE; dall'emittente nazionale solo Vaticano (CFN) e Lussemburgo 2026 (BCL: otto monete in una foto, `cutCoins`). Se la BCE pubblica la

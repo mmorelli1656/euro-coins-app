@@ -670,7 +670,7 @@ private fun MintLetterMatrix(
     table.legend?.let { MintageLegendLine(it) }
 }
 
-/** "⊘ Not struck · — No data" sotto la tabella: la seconda parte solo se nella tabella c'è anche un "—". */
+/** "⊘ Not struck · — No data" sotto la tabella: ogni parte solo se nella tabella c'è quel segno (sotto BU tedesco resta "— No data"). */
 @Composable
 private fun MintageLegendLine(legend: MintageLegend) {
     val style = MaterialTheme.typography.labelSmall
@@ -680,9 +680,12 @@ private fun MintageLegendLine(legend: MintageLegend) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        NotStruckSign(fontSize = style.fontSize, description = null)
+        if (legend.notStruck) NotStruckSign(fontSize = style.fontSize, description = null)
         Text(
-            text = str(R.string.not_struck) + if (legend.withNoData) " · $NO_VALUE " + str(R.string.no_data) else "",
+            text = listOfNotNull(
+                str(R.string.not_struck).takeIf { legend.notStruck },
+                "$NO_VALUE ${str(R.string.no_data)}".takeIf { legend.noData },
+            ).joinToString(" · "),
             style = style,
             color = color,
         )

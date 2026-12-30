@@ -76,12 +76,16 @@ fun mintageYearRows(image: RegularIssueImage): List<MintageYearRow> {
     }
 }
 
-/** La legenda sotto la tabella: nulla senza simboli; [withNoData] = c'è anche un "—" da spiegare. */
-data class MintageLegend(val withNoData: Boolean)
+/** La legenda sotto la tabella: spiega solo i segni che ci sono, la moneta barrata ([notStruck]) e "—" ([noData]). */
+data class MintageLegend(val notStruck: Boolean, val noData: Boolean) {
+    /** Nulla se la tabella ha solo numeri. */
+    fun orNull(): MintageLegend? = takeIf { notStruck || noData }
+}
 
-fun mintageLegend(rows: List<MintageYearRow>): MintageLegend? =
-    MintageLegend(rows.any { row -> CoinQuality.FINISHES.any { it !in row.values && it !in row.notStruck } })
-        .takeIf { rows.any { it.notStruck.isNotEmpty() } }
+fun mintageLegend(rows: List<MintageYearRow>): MintageLegend? = MintageLegend(
+    notStruck = rows.any { it.notStruck.isNotEmpty() },
+    noData = rows.any { row -> CoinQuality.FINISHES.any { it !in row.values && it !in row.notStruck } },
+).orNull()
 
 /**
  * Valore di una colonna della card MINTAGES. [compact] = formato compatto a UNA cifra decimale ("14.2 B", "10.1 M",
