@@ -98,6 +98,14 @@ class MintLettersAssetTest {
         val sets2025 = letters.forCirculation("Germania", "10 cent", 2025)
         assertEquals(listOf<Long?>(9_600L, 8_100L, 8_100L, 8_100L, 8_100L), sets2025.map { it.bu })
         assertEquals(listOf<Long?>(9_900L, 7_800L, 7_400L, 7_600L, 7_500L), sets2025.map { it.proof })
+        // Set 2002-2015: Numista scrive "In Sets" su molti tagli e BU sul 10 cent dello stesso set. Il 1 cent 2015 contava solo una zecca.
+        val ten = images.first { it.taglio == "10 cent" }
+        for (taglio in listOf("1 cent", "2 cent", "5 cent", "20 cent", "50 cent", "1 euro")) {
+            val bu = images.first { it.taglio == taglio }.tirature.first { it.anno == 2015 && it.quality == CoinQuality.BU }.tiratura
+            assertEquals(taglio, ten.tirature.first { it.anno == 2015 && it.quality == CoinQuality.BU }.tiratura, bu)
+        }
+        // Dove Numista non concorda con il 10 cent non si scrive niente.
+        assertTrue(images.first { it.taglio == "20 cent" }.tirature.none { it.anno == 2012 && it.quality == CoinQuality.BU })
         // Dove le lettere di Numista danno il totale ufficiale restano.
         assertEquals(68_800L, letters.forCirculation("Germania", "1 cent", 2022).sumOf { it.proof ?: 0L })
     }

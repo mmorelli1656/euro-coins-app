@@ -4126,6 +4126,9 @@ aggiunte sicure". 570 numeri: 260 corretti, 304 aggiunti, 6 spostati. Copertura 
 - **Zecche tedesche (Pro)**: nei set 2016-2025 Numista scriveva il totale su ogni zecca. Le lettere che non danno il totale ufficiale sono
   tolte da `mint_letters.json`. Dal 2021 la statistica ufficiale dà ogni zecca e quei numeri sono nell'app (BU e proof, tutti gli otto tagli); nel 2016-2020 dà
   D, F, G e J insieme, e la tabella mostra "—" per zecca e il totale giusto (`MintLetterYearRow.yearTotal`).
+- **BU tedeschi 2002-2015** (ramo `claude/bu-tedeschi`, 50 numeri): Numista scrive solo "In Sets", ma zecca per zecca il numero è quello che segna BU sul
+  10 cent dello stesso anno: stesso set, quindi BU. Riempiti 47 vuoti e corretti tre 1 cent (2005, 2006, 2015) che contavano solo alcune zecche.
+  Fermi 10 casi dove i due numeri sono diversi (2004, 2011-2013) e il 2 cent 2012, che non c'è.
 - **Monaco 2025, centesimi**: i 7.000 pezzi stavano nella serie 2 come Standard, ora nella 3 come BU. Nessuna migrazione: gli anni del pannello non dipendono
   dalle tirature, e la serie 2 si è sempre fermata al 2024 (da quando l'anno si sceglie, 2026-10-04). La serie 3 non ha una scheda Numista sua: il
   credito arriva da `numista:5028` in `fonti_tirature`, perché `numista_id` ripetuto romperebbe "una scheda = una moneta".
