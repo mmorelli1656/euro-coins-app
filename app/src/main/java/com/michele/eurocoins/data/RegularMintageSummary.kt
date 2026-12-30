@@ -59,6 +59,30 @@ fun groupMintagesByYear(tirature: List<RegularIssueMintage>): List<Pair<Int, Map
         .toSortedMap()
         .map { (year, entries) -> year to entries.associate { it.quality to it.tiratura } }
 
+/** Una riga della tabella "by year": i numeri, e le finiture non coniate quell'anno (simbolo al posto del "—"). */
+data class MintageYearRow(val year: Int, val values: Map<CoinQuality, Long>, val notStruck: Set<CoinQuality>)
+
+/**
+ * Le righe di [groupMintagesByYear] più gli anni senza nessun numero in cui una fonte ufficiale dice che la moneta non fu
+ * coniata (Estonia 20 cent 2013). Solo per la tabella: riassunti, somme e anni della collezione non le vedono. Un numero vince sempre.
+ */
+fun mintageYearRows(image: RegularIssueImage): List<MintageYearRow> {
+    val numbers = groupMintagesByYear(image.tirature).toMap()
+    val notStruck = image.nonConiate.filter { it.zecche.isEmpty() }
+    return (numbers.keys + notStruck.map { it.anno }).sorted().map { year ->
+        val values = numbers[year].orEmpty()
+        val never = CoinQuality.FINISHES.filter { finish -> finish !in values && notStruck.any { it.covers(year, finish) } }
+        MintageYearRow(year, values, never.toSet())
+    }
+}
+
+/** La legenda sotto la tabella: nulla senza simboli; [withNoData] = c'è anche un "—" da spiegare. */
+data class MintageLegend(val withNoData: Boolean)
+
+fun mintageLegend(rows: List<MintageYearRow>): MintageLegend? =
+    MintageLegend(rows.any { row -> CoinQuality.FINISHES.any { it !in row.values && it !in row.notStruck } })
+        .takeIf { rows.any { it.notStruck.isNotEmpty() } }
+
 /**
  * Valore di una colonna della card MINTAGES. [compact] = formato compatto a UNA cifra decimale ("14.2 B", "10.1 M",
  * "19.0 k", come le tabelle per zecca), altrimenti il numero esatto con le virgole ("12,345,678").

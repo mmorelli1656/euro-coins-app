@@ -554,7 +554,8 @@
     <string name="mintages_by_year">Mintages by year</string>
     <string name="go_pro_mints">Go Pro to split by mint (%1$s)</string>
     <string name="probable_note">\? Probable: from Wikipedia or inferred from official data, not confirmed.</string>
-    <string name="none_struck_note">— means none were struck for circulation.</string>
+    <string name="not_struck">Not struck</string>
+    <string name="no_data">No data</string>
     <string name="less">Less</string>
     <string name="credit_text_label">Text</string>
     <string name="credit_image_label">Image</string>

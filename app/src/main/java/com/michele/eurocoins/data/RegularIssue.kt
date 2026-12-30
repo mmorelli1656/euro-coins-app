@@ -107,6 +107,8 @@ data class RegularIssueImage(
      * dove [numistaId] manca ma il numero viene da lì: il credito a Numista non può mancare. Vuota = tutto da Numista.
      */
     val fontiTirature: List<String> = emptyList(),
+    /** Gli anni in cui NON fu coniata, solo dove lo dice una fonte ufficiale. Servono alla tabella per anno ([mintageYearRows]), non ai riassunti. */
+    val nonConiate: List<RegularIssueNotStruck> = emptyList(),
 )
 
 /**
@@ -152,6 +154,19 @@ data class RegularIssueMintage(
     val quality: CoinQuality,
     val tiratura: Long,
 )
+
+/**
+ * Una moneta non coniata in [anno]: in nessuna finitura, o solo in [quality] (le fonti che contano la sola circolazione).
+ * [zecche] non vuota = solo quelle lettere (Germania 10 cent 2004: A e J), mentre le altre coniarono.
+ */
+@Serializable
+data class RegularIssueNotStruck(
+    val anno: Int,
+    val quality: CoinQuality? = null,
+    val zecche: List<String> = emptyList(),
+) {
+    fun covers(year: Int, finish: CoinQuality): Boolean = anno == year && (quality == null || quality == finish)
+}
 
 /** Serializza [RegularIssueSeries.anniCitati] e [RegularIssueSeries.immagini] a stringa JSON per Room. */
 class RegularIssueConverters {

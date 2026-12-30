@@ -80,6 +80,7 @@ fun denominationsOf(allForCountry: List<RegularIssueSeries>, selected: RegularIs
                 annoFine = to,
                 tirature = image.tirature.filter { inWindow(it.anno) },
                 zecchePerAnno = image.zecchePerAnno.filter { inWindow(it.anno) },
+                nonConiate = image.nonConiate.filter { inWindow(it.anno) },
             ),
             inherited = inherited,
             viewed = selected,

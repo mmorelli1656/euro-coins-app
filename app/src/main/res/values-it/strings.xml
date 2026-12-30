@@ -555,7 +555,8 @@
     <string name="mintages_by_year">Tirature per anno</string>
     <string name="go_pro_mints">Con Pro vedi ogni zecca (%1$s)</string>
     <string name="probable_note">\? Probabile: da Wikipedia o ricavata da dati ufficiali, non confermata.</string>
-    <string name="none_struck_note">— vuol dire che non ne sono state coniate per la circolazione.</string>
+    <string name="not_struck">Non coniata</string>
+    <string name="no_data">Dato assente</string>
     <string name="less">Meno</string>
     <string name="credit_text_label">Testo</string>
     <string name="credit_image_label">Immagine</string>

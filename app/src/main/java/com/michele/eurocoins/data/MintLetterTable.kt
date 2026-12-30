@@ -13,6 +13,8 @@ data class MintLetterYearRow(
     val values: List<Long?>,
     /** Il totale dell'anno, dove si conosce solo quello: i set tedeschi 2016-2020, che la fonte ufficiale non divide per zecca. */
     val yearTotal: Long? = null,
+    /** Le lettere che quell'anno non coniarono (fonte ufficiale): simbolo invece di "—". */
+    val notStruck: Set<String> = emptySet(),
 ) {
     /** Somma delle lettere che hanno il dato, altrimenti [yearTotal]; `null` se manca tutto (mai 0: "non c'è il dato" non è "zero pezzi"). */
     val total: Long? get() = values.filterNotNull().takeIf { it.isNotEmpty() }?.sum() ?: yearTotal
@@ -22,7 +24,17 @@ data class MintLetterYearRow(
 data class MintLetterTable(
     val letters: List<String>,
     val rows: List<MintLetterYearRow>,
-)
+) {
+    /** Nessuna zecca coniò quell'anno: il simbolo sta anche nel totale. */
+    fun noneStruck(row: MintLetterYearRow): Boolean = row.total == null && row.notStruck.containsAll(letters)
+
+    val legend: MintageLegend?
+        get() = MintageLegend(
+            rows.any { row ->
+                (row.total == null && !noneStruck(row)) || letters.indices.any { row.values[it] == null && letters[it] !in row.notStruck }
+            },
+        ).takeIf { rows.any { it.notStruck.isNotEmpty() } }
+}
 
 /**
  * La tabella "zecche affiancate" di un taglio circolante, sugli [years] dati (quelli della tabella "by year",
@@ -30,7 +42,8 @@ data class MintLetterTable(
  * non li ha, o ha un solo totale) restano nella tabella con tutti i valori `null`: spariti, la tabella avrebbe
  * buchi tra gli anni che la tabella dei totali ha. `null` se in nessun anno ci sono lettere (tutti i paesi tranne
  * la Germania): allora non c'è nulla da affiancare e vale la tabella dei totali. [totals]: il totale per anno della
- * [quality], usato solo negli anni in cui nessuna lettera ha il dato.
+ * [quality], usato solo negli anni in cui nessuna lettera ha il dato. [notStruck]: gli anni, o le singole lettere, non
+ * coniati; un numero vince sempre.
  */
 fun mintLetterTable(
     source: MintLetters,
@@ -39,13 +52,19 @@ fun mintLetterTable(
     years: List<Int>,
     quality: CoinQuality,
     totals: Map<Int, Long> = emptyMap(),
+    notStruck: List<RegularIssueNotStruck> = emptyList(),
 ): MintLetterTable? {
     val perYear = years.associateWith { source.forCirculation(paese, taglio, it) }
     val letters = perYear.values.flatten().map { it.lettera }.distinct().sorted()
     if (letters.isEmpty()) return null
     val rows = years.map { year ->
         val byLetter = perYear.getValue(year).associateBy { it.lettera }
-        MintLetterYearRow(year, letters.map { byLetter[it]?.mintageFor(quality) }, totals[year])
+        val values = letters.map { byLetter[it]?.mintageFor(quality) }
+        val never = notStruck.filter { it.covers(year, quality) }
+        val missing = letters.filterIndexed { i, letter ->
+            values[i] == null && never.any { if (it.zecche.isEmpty()) year !in totals else letter in it.zecche }
+        }
+        MintLetterYearRow(year, values, totals[year], missing.toSet())
     }
     return MintLetterTable(letters, rows)
 }
