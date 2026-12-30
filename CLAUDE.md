@@ -58,7 +58,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 598 test JVM (2026-12-30). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
+- 605 test JVM (2026-12-30). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
 
@@ -87,6 +87,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   incompleto vince quella, una riga per numero con il suo documento (`official_mintages/registro-*.csv` della pipeline). Nel dubbio non si tocca. Foto e
   commemorative restano della BCE. Mai sostituire Numista paese per paese. Giro: registro → `build_mintage_corrections.py` → i due export dell'app →
   `compare_mintage_assets.py` (pipeline). Gli enti stanno in `fonti_tirature` e nei crediti ("Mintages: Gazzetta Ufficiale").
+- **Moneta barrata = non coniata, "—" = dato assente** (`non_coniate`, `NotStruckSign`): il simbolo solo con una fonte ufficiale, solo nelle tabelle per
+  anno, mai nei conteggi; se c'è un numero vince il numero. Germania e Austria solo sotto Standard. Dato: `not_minted.py` della pipeline.
 - **Tirature 2026**: una moneta con la sola fonte nazionale ha "—", mai il numero annunciato. La nota "More coins…" resta finché l'anno non è completo.
 - **Una scheda Numista = una moneta** (lo controlla `RegularIssuesAssetTest`): gli abbinamenti sbagliati si fissano in `MANUAL_TYPE_OVERRIDES` della pipeline.
 - **Foto**: BCE; dall'emittente nazionale solo Vaticano (CFN) e Lussemburgo 2026 (BCL: otto monete in una foto, `cutCoins`). Se la BCE pubblica la
@@ -196,7 +198,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 Solo ciò che è **aperto**.
 
 - **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti
+  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti, moneta barrata per le non coniate (da guardare sul telefono)
   (STORIA.md; provate sul telefono in inglese, non in italiano né con caratteri grandi). Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
@@ -210,8 +212,8 @@ Solo ciò che è **aperto**.
   Vaticano x2, San Marino x2, Finlandia Pietilä, Portogallo Gulbenkian), 8 senza foto; quando la BCE aggiorna: NOTES.md della pipeline § "Commemorative
   2026", poi lo script dell'app e una chiave congelata per ognuna.
 - **Tirature ancora aperte**: Malta 2020-2026 (56 numeri pronti, la Banca centrale rifiuta l'accesso: serve una persona che apra le pagine); set tedeschi 2026
-  (solo il massimo: aspettare la statistica); Finlandia 20 cent BU 2022 e Vaticano 50 cent BU 2018 e 2020 da ricontrollare; "Non coniata" (189 casi con
-  la fonte) da mostrare solo dopo un mockup. `-ExcludeNumista` si ferma su Monaco 2 euro. Documento per il proprietario: `reports/tirature-euro.xlsx` della
+  (solo il massimo: aspettare la statistica); Finlandia 20 cent BU 2022 e Vaticano 50 cent BU 2018 e 2020 da ricontrollare; Malta 2009-2010 e Italia 1 e 2 cent 2018-2023
+  forse non coniate, senza una riga ufficiale nel registro. `-ExcludeNumista` si ferma su Monaco 2 euro. Documento per il proprietario: `reports/tirature-euro.xlsx` della
   pipeline, si rifà con `scripts/export_mintages_workbook.py`.
 - **Pipeline**: tutto sul ramo locale `commemorative-2026`, non unito né pushato (serve il sì): gli script dell'app vanno lanciati con quel ramo.
 - **Rimandata, non bocciata**: vista a foto degli elenchi. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono paese né anno.

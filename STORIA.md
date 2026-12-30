@@ -2387,7 +2387,7 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
     anni con meno di 5 lettere hanno ordini solo per quelle (1 euro 2003: solo A e J). Dove i due elenchi si
     sovrappongono (607 combinazioni anno/lettera/taglio) 483 sono IDENTICI, 74 entro il 5%, 50 differiscono di più
     (2019 e 2020 soprattutto, NON indagati). Il PDF NON è stato importato: non aggiunge nessun anno a Numista. Sotto
-    Standard la tabella dice "— means none were struck for circulation". Il BU "—" è altro: Numista conta i BU dei
+    Standard quegli anni hanno ora la moneta barrata (§ Moneta barrata per le non coniate). Il BU "—" è altro: Numista conta i BU dei
     set come "In Sets" (bucket `altro`, non mostrato), per questo la maggioranza manca. Lo script di estrazione
     non è nel repo (era uno strumento di verifica); rifarlo se serve: i filetti spessi a tutta larghezza (x≈77,
     w≈637) separano gli anni, le lettere A D F G J a x≈207 raggruppano gli ordini, i tagli sono otto colonne a
@@ -4132,4 +4132,21 @@ aggiunte sicure". 570 numeri: 260 corretti, 304 aggiunti, 6 spostati. Copertura 
 - **Monaco 2025, centesimi**: i 7.000 pezzi stavano nella serie 2 come Standard, ora nella 3 come BU. Nessuna migrazione: gli anni del pannello non dipendono
   dalle tirature, e la serie 2 si è sempre fermata al 2024 (da quando l'anno si sceglie, 2026-10-04). La serie 3 non ha una scheda Numista sua: il
   credito arriva da `numista:5028` in `fonti_tirature`, perché `numista_id` ripetuto romperebbe "una scheda = una moneta".
-- **Non applicati**: set tedeschi 2026 (massimi annunciati) e "non coniata", che l'app non mostra.
+- **Non applicati**: set tedeschi 2026 (massimi annunciati). "Non coniata" ha poi avuto il suo simbolo, vedi sotto.
+
+## Moneta barrata per le non coniate (2026-12-30, ramo `claude/non-coniata-255839`)
+
+"—" voleva dire sia "non coniata" sia "non sappiamo", e il proprietario li ha confusi guardando la Germania. "Non coniata" per intero non sta nelle
+colonne: tra moneta barrata, croce, cerchio vuoto e zero ha scelto la moneta barrata, grigia, con la legenda sotto la tabella.
+
+- **Il dato**: `non_coniate` in `regular_issues.json` (anno, finitura facoltativa, zecche facoltative), 245 righe: Monaco 86, Estonia 71, Germania 77,
+  Finlandia 6, Austria 5. Dentro il JSON di Room con un valore di base vuoto: nessuna migrazione. Scartata una tiratura 0: entrava in somme e conteggi.
+- **Una finitura sola dove la fonte parla solo di quella**: la Bundesbank e la zecca austriaca contano la circolazione, non i set, quindi il simbolo sta solo
+  sotto Standard. Estonia (la tabella conta anche i 20.000 pezzi dei set 2016), Finlandia e Monaco contano tutto: vale per le tre finiture.
+- **Germania**: riletto il documento della Bundesbank dell'11-12-2026, otto pagine, taglio per taglio e zecca per zecca. Nessun ordine nei 62 anni che erano
+  vuoti e nei sei delle 2 euro che non avevano nemmeno la riga. Nove anni sono parziali (10 cent 2004: D, F e G sì, A e J no) e lì il simbolo sta
+  sulla singola zecca. Coincide con Numista in tutte le caselle dal 2002 al 2025. Il 2026 non è chiuso: resta "—". Nota: i totali in fondo al
+  documento non danno la somma delle righe per 2 euro (31 milioni in meno) e 1 cent (30 in più); non cambia quali anni sono vuoti.
+- **Fuori**: Malta 2009-2010 (15 righe del registro), che viene da Wikipedia.
+- **La riga dell'anno compare anche senza numeri** (`mintageYearRows`), ma riassunti, "N of M years" e anni della collezione leggono solo `tirature`. Un anno
+  non coniato si può sempre aggiungere. L'etichetta "Mint · …" non si ripete dopo un anno non coniato.
