@@ -16,8 +16,14 @@ Billing 9.1. Nessun framework di DI: singleton in `EuroCoinsApplication` e `view
 - **Lingua**: chat, commenti/KDoc, documenti e commit in **italiano**. Il proprietario non è un programmatore: frasi corte, parole semplici.
 - **Veloci**: risposte corte, comandi raggruppati, niente giri ripetuti. Per una misura, un colore o uno spazio si sceglie PRIMA dal
   mockup con più valori a confronto, poi UNA sola build da mostrare.
-- **Test quando servono**: durante il lavoro solo quelli toccati dalla modifica; la suite intera una volta, prima di chiedere l'unione. Solo
-  documenti = nessun test. Dati utente, database, backup e acquisti si provano sempre a fondo. Sul telefono si prova solo ciò che è cambiato. Dire sempre cosa non è stato provato.
+- **Test quando servono**, in base a cosa cambia; dire sempre cosa non è stato provato:
+  - **Documenti, note**: niente.
+  - **Testo, colore, spazio, una schermata**: i test di quella parte (15 secondi), poi UNA copia sul telefono e UN'occhiata al punto cambiato, in una lingua
+    sola. Niente altre schermate, temi, caratteri grandi o TalkBack, salvo che la modifica li tocchi.
+  - **Dati utente, database, backup, acquisti**: sempre a fondo, senza sconti.
+  - **Suite intera**: una volta, prima di chiedere l'unione (30 secondi). Dopo un'unione senza conflitti non si rifà.
+  - **Release con R8**: una volta per versione, con il .aab, o se cambiano regole R8 o dipendenze.
+- **Più difetti insieme = una build sola.** Non si aspetta il telefono per proseguire, e un controllo già riuscito non si ripete.
 - **Grafica**: prima un parere esplicito e motivato (da consulente UI/UX), poi un **mockup inline in chat** (`show_widget`), poi il codice. Se il
   proprietario chiede un comportamento preciso, la propria alternativa si dice ma non si applica senza il suo sì.
 - **Rami**: **mai merge o push su `main` senza una richiesta esplicita del proprietario in QUELLA chat.** Ogni chat lavora sul suo ramo
@@ -58,7 +64,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 605 test JVM (2026-12-30). Se cambia solo un asset: `:app:cleanTestDebugUnitTest`. Nessun test di UI né di Drive/Billing veri.
+- 605 test JVM (2026-12-30), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
+- Una build alla volta (il PC ha poca memoria). Se un giro passa il minuto senza un motivo (worktree nuovo, dipendenze), cercare perché: STORIA.md § Build e test più veloci.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
 
@@ -70,8 +77,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Mai disinstallare l'app vera** (cancella la collezione) senza un backup Drive appena fatto e il sì del proprietario.
 - L'app vera viene da Play: una build locale non si installa sopra e `run-as` non funziona. Si prova con la copia **"Euro Coins TEST"**
   (`com.michele.eurocoins.prova`, Pro acceso, niente accesso Google), che si aggiorna da sola con `adb install -r`: non chiedere di toccare
-  "Installa". Non toglierla senza il suo sì. Si rifà nel worktree `.claude/worktrees/prova-telefono` (HEAD staccato, commit "SOLO PROVA" da
-  non unire mai) unendo lì il ramo, con `assembleRelease` firmata con la chiave di debug: serve anche per giudicare le animazioni.
+  "Installa". Non toglierla senza il suo sì. **Un comando solo**: `.\scripts\prova-telefono.ps1` (ramo in checkout, o `-Ramo main`): unisce il ramo nel
+  worktree `.claude/worktrees/prova-telefono` (HEAD staccato, commit "SOLO PROVA" da non unire mai), compila senza R8 e installa. Va bene anche per le animazioni.
 - **Timeout dello schermo**: a inizio sessione 30 minuti (`settings put system screen_off_timeout 1800000`); si rimette a `30000` SOLO quando il
   proprietario dice che ha finito. Uno schermo bloccato lo sblocca lui.
 - Screenshot: `screencap -p /sdcard/s.png` + `adb pull` (non `exec-out`), poi cancellarlo. Font: `font_scale 1.3`, poi rimettere `1.0`.
