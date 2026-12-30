@@ -15,8 +15,9 @@
         tirature_per_anno[].per_zecca (la pipeline lo scrive solo con >= 2 lettere distinte nell'anno e
         ha già controllato che la somma per lettera coincida col totale dell'anno). Dove il proprietario
         ha corretto il totale (regular_mintage_corrections.jsonl) e le lettere non lo danno più, le
-        lettere di quella finitura si tolgono: Numista scriveva il totale su ogni zecca. L'app mostra
-        "—" per zecca e il totale giusto;
+        lettere di quella finitura si tolgono: Numista scriveva il totale su ogni zecca. Se la fonte
+        ufficiale divide il numero per zecca (campo zecche, dal 2021) si scrivono quelle; altrimenti
+        l'app mostra "—" per zecca e il totale giusto;
       - commemorative: data/raw/numista/issues_<id>.json, perché coins_with_mintages.jsonl somma le
         lettere in un solo numero. I numista_id sono quelli di app/src/main/assets/coins.json (il file
         che l'app usa davvero, con le correzioni a mano), non quelli della pipeline.
@@ -116,11 +117,20 @@ foreach ($rec in (Get-Content (Join-Path $processed 'numista_divisional.jsonl') 
     }
 }
 $dropped = New-Object System.Collections.Generic.List[string]
+$official = 0
 foreach ($c in (Get-Content (Join-Path $processed 'regular_mintage_corrections.jsonl') -Encoding UTF8 |
         Where-Object { $_.Trim() } | ForEach-Object { $_ | ConvertFrom-Json })) {
     $e = $byKey["$($c.paese)|$($c.taglio)|$($c.anno)"]
     if (-not $e) { continue }
     $kind = $c.qualita.ToLowerInvariant()
+    if ($c.zecche) {
+        foreach ($z in $c.zecche.PSObject.Properties) {
+            if (-not $e.letters.ContainsKey($z.Name)) { throw "Lettera $($z.Name) assente in $($c.taglio) $($c.anno)" }
+            $e.letters[$z.Name][$kind] = [long]$z.Value
+        }
+        $official++
+        continue
+    }
     $known = @($e.letters.Values | Where-Object { $null -ne $_[$kind] })
     $sum = [long]0
     foreach ($v in $known) { $sum += [long]$v[$kind] }
@@ -202,6 +212,7 @@ if ($withoutId.Count) { "  senza numista_id (nessun dato per lettera): $($withou
 if ($noLetters.Count) { "  anni con totale ma SENZA le lettere (una sola lettera nel dato): $($noLetters -join '; ')" }
 if ($noData.Count) { "  anni senza dati Numista: $($noData -join '; ')" }
 if ($emptyYears.Count) { "  anni con le lettere ma senza nessun numero (non esportati): $($emptyYears -join '; ')" }
+"  lettere dalla fonte ufficiale: $official finiture"
 if ($dropped.Count) { "  lettere tolte perché non danno il totale corretto: $($dropped.Count) ($($dropped -join '; '))" }
 if ($unknownComments.Count) { "  commenti non classificati (finiti in 'altro'): $($unknownComments.Keys -join ' | ')" }
 if ($mismatches.Count) { "  DISACCORDI con coins.json:"; $mismatches | ForEach-Object { "    $_" } } else { "  somme per lettera = totali di coins.json: tutte coincidono" }

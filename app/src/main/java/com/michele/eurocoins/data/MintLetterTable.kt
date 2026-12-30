@@ -11,7 +11,7 @@ data class MintLetterYearRow(
     val anno: Int,
     /** Nello stesso ordine di [MintLetterTable.letters]; `null` = Numista non ha il dato per quella lettera e qualità. */
     val values: List<Long?>,
-    /** Il totale dell'anno, dove si conosce solo quello: i set tedeschi 2016-2025, che Numista divideva male tra le zecche. */
+    /** Il totale dell'anno, dove si conosce solo quello: i set tedeschi 2016-2020, che la fonte ufficiale non divide per zecca. */
     val yearTotal: Long? = null,
 ) {
     /** Somma delle lettere che hanno il dato, altrimenti [yearTotal]; `null` se manca tutto (mai 0: "non c'è il dato" non è "zero pezzi"). */

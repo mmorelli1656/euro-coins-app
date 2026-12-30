@@ -4123,9 +4123,9 @@ aggiunte sicure". 570 numeri: 260 corretti, 304 aggiunti, 6 spostati. Copertura 
   nel JSONL di Numista. Uno scarico nuovo le avrebbe cancellate, e il numero originale non si sarebbe più letto.
 - **`fonti_tirature`** (campo nuovo, vuoto di base): gli enti dei numeri applicati. Nei crediti una voce per ente, "Mintages: Gazzetta Ufficiale", con il link al
   sito dell'ente: ogni anno ha un documento suo, e un link per anno avrebbe riempito la pagina.
-- **Zecche tedesche (Pro)**: nei set 2016-2025 Numista scriveva il totale su ogni zecca. Le 87 finiture in cui le lettere non danno il totale ufficiale sono
-  tolte da `mint_letters.json`: la tabella mostra "—" per zecca e il totale giusto (`MintLetterYearRow.yearTotal`). Dal 2021 la statistica ufficiale ha
-  anche i numeri per zecca: si possono aggiungere, serve il sì del proprietario.
+- **Zecche tedesche (Pro)**: nei set 2016-2025 Numista scriveva il totale su ogni zecca. Le lettere che non danno il totale ufficiale sono
+  tolte da `mint_letters.json`. Dal 2021 la statistica ufficiale dà ogni zecca e quei numeri sono nell'app (BU e proof, tutti gli otto tagli); nel 2016-2020 dà
+  D, F, G e J insieme, e la tabella mostra "—" per zecca e il totale giusto (`MintLetterYearRow.yearTotal`).
 - **Monaco 2025, centesimi**: i 7.000 pezzi stavano nella serie 2 come Standard, ora nella 3 come BU. Nessuna migrazione: gli anni del pannello non dipendono
   dalle tirature, e la serie 2 si è sempre fermata al 2024 (da quando l'anno si sceglie, 2026-10-04). La serie 3 non ha una scheda Numista sua: il
   credito arriva da `numista:5028` in `fonti_tirature`, perché `numista_id` ripetuto romperebbe "una scheda = una moneta".
