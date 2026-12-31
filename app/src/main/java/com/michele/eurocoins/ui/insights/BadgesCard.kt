@@ -91,6 +91,7 @@ import com.michele.eurocoins.ui.components.LocalProAccess
 import com.michele.eurocoins.ui.components.LocalQuickAdd
 import com.michele.eurocoins.ui.components.PageWave
 import com.michele.eurocoins.ui.components.SIMPLE_MODE_DETAILS_NOTE
+import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.components.WaveBar
 import com.michele.eurocoins.ui.components.rememberBarTab
 import com.michele.eurocoins.ui.detail.DetailCard
@@ -279,15 +280,17 @@ private fun BadgeCell(badge: Badge, locked: Boolean, selected: Boolean, reserveP
         // ("countrie" / "s"). Qui il testo cresce al massimo del 115%, come la pillola "Joint" in Browse; il resto della pagina segue il font.
         val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE)) }
         CompositionLocalProvider(LocalDensity provides capped) {
-        Text(
-            text = copy.name,
-            style = MaterialTheme.typography.bodySmall,
+        val nameStyle = MaterialTheme.typography.bodySmall.copy(
             color = if (earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            maxLines = 2,
-            // Larghezza massima: "Big spender" e "Triple threat" riempivano la cella e si toccavano; così vanno a capo con un po' d'aria.
-            modifier = Modifier.padding(top = 6.dp).widthIn(max = 68.dp),
         )
+        if (' ' in copy.name) {
+            // Larghezza massima: "Big spender" e "Triple threat" riempivano la cella e si toccavano; così vanno a capo con un po' d'aria.
+            Text(copy.name, style = nameStyle, maxLines = 2, modifier = Modifier.padding(top = 6.dp).widthIn(max = 68.dp))
+        } else {
+            // Una parola sola non ha dove andare a capo: "Spendaccione" si spezzava in "Spendaccio" / "ne".
+            ShrinkingText(copy.name, nameStyle, Modifier.padding(top = 6.dp))
+        }
         // La riga del progresso c'è anche per le conquistate, ma solo se nella riga c'è almeno una medaglia da fare: una riga
         // tutta conquistata non lascia uno spazio vuoto sotto le etichette.
         if (!locked && (!badge.earned || reserveProgress)) {

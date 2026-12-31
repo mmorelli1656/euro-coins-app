@@ -43,7 +43,7 @@
         <item quantity="one">%1$s moneta al valore facciale o meno.</item>
         <item quantity="other">%1$s monete al valore facciale o meno.</item>
     </plurals>
-    <string name="badge_add_cheap_price">Apri una moneta che hai e scrivi quanto l\'hai pagata.</string>
+    <string name="badge_add_cheap_price">Apri una moneta e scrivi quanto l\'hai pagata.</string>
     <string name="badge_efs_all">Tutte le %1$s monete greche 2002 con la lettera nella stella.</string>
     <string name="badge_efs_missing">Da trovare: %1$s.</string>
     <string name="badge_show_greek">Vedi le monete greche</string>
@@ -644,7 +644,7 @@
     <string name="badge_triple">Tre su tre</string>
     <string name="badge_triple_text">La stessa moneta in Standard, FDC e FS. Perché scegliere?</string>
     <string name="badge_pocket">Spiccioli</string>
-    <string name="badge_pocket_text">Una moneta pagata quanto vale, come un 2 euro a 2 €.</string>
+    <string name="badge_pocket_text">Una moneta pagata quanto vale: 2 euro a 2\u00a0€.</string>
     <string name="badge_hunter">A caccia di ΕΥΡΩ</string>
     <string name="badge_hunter_text">Trova le otto monete greche del 2002 con la lettera nella stella (E, F o S): tutta la serie EFS.</string>
     <string name="badges_earned">%1$s su %2$s ottenute</string>
