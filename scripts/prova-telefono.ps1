@@ -34,4 +34,6 @@ $adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
 if (-not ((& $adb devices) -match "^$Telefono\s+device")) { Write-Warning "Telefono non collegato. APK pronto: $apk"; exit 2 }
 & $adb -s $Telefono install -r $apk
 if ($LASTEXITCODE -ne 0) { throw "Installazione non riuscita" }
+# Play compila l'app all'installazione (baseline-prof.txt), adb no: senza, le prime aperture vanno a scatti solo nella copia TEST.
+& $adb -s $Telefono shell cmd package compile -m speed -f $pacchetto | Out-Null
 "Copia TEST aggiornata con $Ramo in $([math]::Round(((Get-Date) - $inizio).TotalSeconds)) secondi"

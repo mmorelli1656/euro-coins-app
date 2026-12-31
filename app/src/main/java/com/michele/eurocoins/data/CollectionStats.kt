@@ -101,7 +101,7 @@ sealed interface SpentTarget {
     data class Denomination(val paese: String, val ordine: Int, val taglio: String) : SpentTarget
 }
 
-/** Tutti i numeri della pagina Statistics, calcolati in un colpo solo da catalogo e collezione. */
+/** Tutti i numeri delle pagine Statistics e Medaglie, calcolati in un colpo solo da catalogo e collezione. */
 data class CollectionStats(
     val commemorative: Progress,
     val regular: Progress,
@@ -138,6 +138,9 @@ fun collectionStats(
     items: List<CollectionItem>,
     series: List<RegularIssueSeries>,
     regularItems: List<RegularCollectionItem>,
+    /** Le note servono solo a una medaglia ([BadgeId.DIARY]). */
+    notes: Map<String, String> = emptyMap(),
+    regularNotes: List<RegularCollectionNote> = emptyList(),
 ): CollectionStats {
     val owned = items.map { it.coinKey }.toSet()
     val visibleKeys = coins.map { it.stableKey }.toSet()
@@ -222,7 +225,7 @@ fun collectionStats(
         completed = seriesMissing.filter { it.missing == 0 }.map { seriesLabel(it.series, it.number) },
         closest = closestSeries?.let { Progress(it.rows - it.missing, it.rows) },
     )
-    return base.copy(badges = badgesOf(base, coins, items, regularItems, series, seriesInfo))
+    return base.copy(badges = badgesOf(base, coins, items, regularItems, series, seriesInfo, notes, regularNotes))
 }
 
 /** Una serie con quante delle sue righe (tagli) sono ancora vuote e quante ne ha in tutto. */

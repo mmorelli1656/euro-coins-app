@@ -38,6 +38,8 @@ class PhotoDownloader(
     private val photos: CoinPhotos,
     private val coins: Flow<List<Coin>>,
     private val series: Flow<List<RegularIssueSeries>>,
+    /** Foto che non sono di una moneta del catalogo (le mappe di Insights): solo la grande, senza miniatura. */
+    private val extraPhotos: List<String>,
     /** I due cataloghi interi: [coins] e [series] non hanno i microstati quando l'utente li nasconde. */
     private val wholeCatalog: suspend () -> Pair<List<Coin>, List<RegularIssueSeries>>,
 ) {
@@ -60,10 +62,11 @@ class PhotoDownloader(
         if (allCoins.isEmpty() || allSeries.isEmpty()) return
         val all = catalogThumbnails(allCoins, allSeries, thumbnailPx)
         photos.thumbnails.tidy(all)
-        photos.large.tidy(all.map { it.url })
+        photos.large.tidy(all.map { it.url } + extraPhotos)
     }
 
     private suspend fun prepareAll(all: List<CoinThumbnail>, mayDownload: Boolean) {
+        prepareExtras(mayDownload)
         val target = fingerprint(all)
         if (photos.prepared == target) return
         downloadEach(
@@ -89,6 +92,22 @@ class PhotoDownloader(
         if (complete) photos.prepared = target
     }
 
+    /** Prima del catalogo: sono poche e piccole (130 KB in tutto), e in fondo a 900 monete arriverebbero dopo minuti. */
+    private suspend fun prepareExtras(mayDownload: Boolean) {
+        downloadEach(
+            items = extraPhotos.filter { mayDownload || photos.hasOriginal(it) },
+            isReady = { photos.large.find(it) != null },
+            mayGoOn = {
+                photos.awaitIdle()
+                context.cacheDir.usableSpace >= MIN_FREE_BYTES
+            },
+            download = { url ->
+                val original = ImageRequest.Builder(context).data(url).size(LARGE_PHOTO_PX).takeIf { !photos.hasOriginal(url) }
+                download(original, url, network = mayDownload)
+            },
+        )
+    }
+
     private fun isReady(thumbnail: CoinThumbnail): Boolean =
         photos.thumbnails.has(thumbnail) && photos.large.find(thumbnail.url) != null
 
@@ -99,6 +118,11 @@ class PhotoDownloader(
             photos.large.find(thumbnail.url) != null || photos.hasOriginal(thumbnail.url) -> null
             else -> ImageRequest.Builder(context).data(thumbnail.url).size(thumbnail.sizePx)
         }
+        return download(request, thumbnail.url, network)
+    }
+
+    /** Esegue [request] (`null` = l'originale c'è già) e ne fa la foto grande di [url]. */
+    private suspend fun download(request: ImageRequest.Builder?, url: String, network: Boolean): PhotoOutcome {
         if (request != null) {
             val result = photos.imageLoader.execute(
                 request.memoryCachePolicy(CachePolicy.DISABLED)
@@ -108,7 +132,7 @@ class PhotoDownloader(
             val error = (result as? ErrorResult)?.throwable
             if (error != null) return outcomeOfHttpError((error as? HttpException)?.response?.code)
         }
-        return if (photos.keepLarge(thumbnail.url)) PhotoOutcome.READY else PhotoOutcome.FAILED
+        return if (photos.keepLarge(url)) PhotoOutcome.READY else PhotoOutcome.FAILED
     }
 }
 

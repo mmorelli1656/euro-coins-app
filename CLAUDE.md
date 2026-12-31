@@ -66,7 +66,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 617 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
+- 633 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
 - Una build alla volta (il PC ha poca memoria). Se un giro passa il minuto senza un motivo (worktree nuovo, dipendenze), cercare perché: STORIA.md § Build e test più veloci.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
@@ -139,7 +139,8 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Pro** (`euro_coins_pro`, 2,99 €, una tantum): Statistics, zecche tedesche A D F G J, doppioni e note, CSV. **Niente pubblicità, e i doppioni (numero
   compreso) restano a pagamento.** Si compra solo da `ProSheet`. Perdere il Pro non nasconde né cancella mai dati. Nelle build di sviluppo: Developer → "Pro source".
 - **Doppioni**: ogni moneta uguale ha prezzo, data e nota suoi (`CoinPages.kt`); nel dettaglio UNA riga, mai l'elenco. I totali contano monete diverse, mai copie.
-- **Statistics**: pagina sua dalla Home; da Free è sfocata e non si deve leggere nulla. Ogni card ha qualcosa di cliccabile (tranne Duplicates vuota).
+- **Statistics**: pagina sua, dal menu della Home; da Free è vera la prima card, poi l'invito e le altre sfocate (illeggibili). Ogni card ha qualcosa di cliccabile (tranne Duplicates vuota).
+- **Medaglie** (gratis): 16 per tutti e 4 del Pro in fondo, non contate senza. Avviso (`BadgeCenter`) solo dopo un salvataggio a mano. I nomi di `BadgeId` non si cambiano.
 - **Insights** (History, Coins, Finishes): libere, parlano dell'euro e non della collezione. In Finishes solo fatti letti nelle fonti citate.
 - **Primo avvio** (`WelcomeSheet`): una scheda e una domanda, niente Google. Simple mode accesa SOLO chiudendo il benvenuto: il valore di base di
   `quick_add` resta spento. La chiave resta `setup_tour`.
@@ -174,14 +175,14 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Schermate che scorrono**: fino al bordo in basso, con lo spazio della barra dei gesti DENTRO lo scorrimento.
 - **Tipografia**: serif (Fraunces) solo per titoli delle barre in alto, delle schede della Home e anni/tagli grandi; il resto sans. Un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi sempre alte uguali e con monete della stessa misura (`HomeStack`), che si stringono se i testi crescono (`HomeBand.kt`), quattro monete al giorno, "94 of 616" e anello; mai
-  100% se manca una moneta. In alto tre cerchi UGUALI: Insights, Statistics, Impostazioni. Una scheda senza monete dice cosa sono.
+  100% se manca una moneta. In alto, per tutti: pillola Medaglie ("4 / 16"), cerchio Menu (`HomeMenuPanel` sotto il tasto, mai dal basso né in una finestra: Statistics, Insights, Impostazioni). Una scheda senza monete dice cosa sono.
 
 ## Da non riproporre (il perché in STORIA.md)
 
 - **Home**: mosaico 2×2 o schede basse, scheda di Statistics, "superficie unica", vetrina + due righe, due colonne, carosello, barra "liquido" piena, un colore diverso per
-  Regular Issues, bordo semitrasparente, riga di totali in fondo, anello a sinistra, cerchio con la freccia.
+  Regular Issues, bordo semitrasparente, riga di totali o di Medaglie in fondo, anello a sinistra, cerchio con la freccia, quattro cerchi in alto, barra in basso.
 - **Insights e Statistics**: scheda "Guida" sui casi particolari, lettere di zecca dentro Finishes, card "Come tenerle", evidenziare le monete della
-  stessa famiglia in Coins, "Added over time", mappa a tessere, valore di mercato, rarità dalle tirature, medaglia "Shopping spree", invito al Pro bianco con velo.
+  stessa famiglia in Coins, "Added over time", mappa a tessere, valore di mercato, rarità dalle tirature, medaglia "Shopping spree", invito al Pro bianco o fermo, Medaglie e Statistics insieme.
 - **Pagina della moneta**: ritaglio a cerchio della foto, Engraver accanto a Designer, riga "Total (ECB)", pulsante sulla foto o fisso in basso, tirature a
   righe con FDC e FS per intero, elenco delle singole monete nella card, nota sulla divisione per zecca (Grecia 2002).
 - **Collezione**: filtro per zecca e tocco sui cerchi A D F G J, Undo flottante, doppia collezione semplice e dettagliata, contatori delle copie sempre
@@ -198,6 +199,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - `versionCode` **6** nel test interno di Play dal 2026-12-28: il prossimo .aab ha **7 o più**. I .aab stanno in `C:\Users\mik16\EuroCoins-release\`.
 - Chiave di upload in `C:\Users\mik16\EuroCoinsKeys\` (fuori dal repo, mai leggerla):
   `./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`.
+- `baseline-prof.txt` fa compilare l'app all'installazione: non toglierlo (transizioni a scatti).
 - R8 attivo: dopo un cambio di regole o dipendenze provare una release sul telefono. `allowBackup="false"`: si ripristina solo da Drive.
 - **Caricamento** (Claude dal browser dell'app, accesso Google del proprietario): Test interno → bozza → verifica → pubblica. Note solo in en-US.
 - **Play Console**: dichiarati niente annunci né ID pubblicità, sicurezza dei dati, stato di commerciante (lo sceglie il proprietario). Se
@@ -208,13 +210,11 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 Solo ciò che è **aperto**.
 
-- **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md): tastiera, pallino sui filtri e "Reset", paragrafi nelle serie, zecche corrette, quattro commemorative corrette, tirature della Grecia 2002, descrizioni di Lussemburgo 2026
-  (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature con la fonte nei crediti, moneta barrata, legenda "— No data",
-  finiture delle zecche tedesche che si scorrono di lato, ricerca nelle descrizioni, foto più grandi negli elenchi, Home in una pagina fino al 150%, onde in Statistics. Il proprietario cerca altri difetti: si
-  raccolgono qui, poi una versione sola.
-- **Mai provato sul telefono per la 7**: TalkBack e tabella tedesca senza Pro con la moneta barrata; foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di
-  backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e
-  con caratteri grandi il resto, tranne elenchi, ricerca e Home.
+- **Per la versione 7** (in `main`, non pushato): tastiera, pallino sui filtri e "Reset", paragrafi delle serie, zecche e quattro monete
+  corrette, due descrizioni nuove, 620 tirature con la fonte, moneta barrata, finiture tedesche da scorrere, ricerca nelle descrizioni, foto più grandi,
+  Home in una pagina, onde, medaglie gratis e menu in Home.
+- **Mai provato sul telefono per la 7**: Medaglie con zero monete; TalkBack e tabella tedesca senza Pro con la moneta barrata;
+  foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e con caratteri grandi il resto, tranne elenchi, ricerca e Home.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la

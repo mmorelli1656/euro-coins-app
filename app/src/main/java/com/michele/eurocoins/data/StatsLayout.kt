@@ -9,7 +9,6 @@ enum class StatsCard(val key: String) {
     DUPLICATES("duplicates"),
     PROGRESS("progress"),
     MILESTONES("milestones"),
-    BADGES("badges"),
     SHINE("shine"),
     EXPENSES("expenses"),
 }

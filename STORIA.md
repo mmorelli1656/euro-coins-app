@@ -512,6 +512,7 @@ nessun segno in Home che esistesse. Ora ha un cerchio suo nella barra della Home
 `statistics`; `statistics/duplicates` per i doppioni). Insights resta con History e Coins e lo swipe tra le due. La divisione
 segue l'argomento: **History e Coins parlano dell'euro, Statistics della propria collezione**.
 
+- **Dal 2026-12-31 la barra è un'altra** (pillola Medaglie, Statistics, Menu): vedi § Medaglie gratis e menu in Home, in fondo.
 - **Cerchi**: Insights (libro, `MenuBook`), Statistics (barre, `BarChart`, la stessa icona del pannello Pro), Impostazioni. La
   vecchia icona di Insights era un grafico: accanto a quella di Statistics si sarebbero confuse. Nel mockup approvato il
   cerchio di Statistics era menta; nel codice è uguale agli altri, perché nell'app la menta vuol dire "scelto" e da Free un
@@ -1070,7 +1071,8 @@ Scartata la B (riga "View owned" sotto ogni catalogo: +2 righe e un invito che l
 telefono (tema scuro)**: Commemorative apre "93 coins found" tutte con la matita, Regular la scheda All con tutte le righe
 possedute, e il FILTER ha il pallino; indietro riporta a Statistics. Non provati: tema chiaro, font ingrandito, vista Free.
 
-**Badges (2026-11-01, mockup cliccabile approvato, `data/Badges.kt` + `ui/insights/BadgesCard.kt`)**: card dopo Milestones.
+**Badges (2026-11-01, mockup cliccabile approvato, `data/Badges.kt` + `ui/insights/BadgesCard.kt`)**: card dopo Milestones (dal
+2026-12-31 una pagina sua, gratis e con venti medaglie: § Medaglie gratis e menu in Home).
 **Sedici medaglie DERIVATE dalla collezione ogni volta, mai salvate** (niente backup, niente migrazioni, non si perdono
 ripristinando; `badgesOf`, `BadgesTest`). Dodici "badge" tonde con progresso (First coin, 100/250/500 coins, First BU, First
 Proof, Common issue, First country, 5 countries, First series, 10 series, Five mints) e quattro "Just for fun" a QUADRATO MORBIDO
@@ -4207,3 +4209,52 @@ Chiesti dal proprietario: "nave" e "ship" davano quasi gli stessi risultati, e d
 - Risultati: "nave" in italiano 21 commemorative e 4 Regular, "ship" in inglese 23 e 4.
 - **Zecche tedesche**: Standard, BU e Proof si cambiano anche scorrendo di lato (`MintLetterMatrix`, `TabPagerState`). Lo scorrimento in verticale è uno solo, fuori dal pager:
   l'anno in vista resta lo stesso. Scartate tre liste da tenere allineate.
+
+## Medaglie gratis e menu in Home (2026-12-31, per la versione 7, ramo `claude/medaglie-40bf70`)
+
+Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere la collezione, quindi valgono per tutti: ora sono gratis e con una pagina loro
+(`BadgesScreen`, rotta `badges`). Sette giri di mockup con il proprietario, quasi tutti su dove metterle.
+
+- **Barra della Home**, uguale per Free e Pro (`HomeActions`): pillola con la medaglia e il conto ("4 / 16") e cerchio Menu. Il menu è un riquadro
+  sotto il pulsante (`HomeMenu`): Statistics, Scopri, Impostazioni. Icona a tre linee, non
+  tre punti: è un menu di pagine, non di azioni. Il promemoria di backup e "Ripristina" del benvenuto portano ancora dritti alle Impostazioni.
+- **Statistics nel menu** (ultimo cambio, scelto dal proprietario): aveva un cerchio suo per non chiedere due tocchi, ma accanto alla pillola larga la barra era troppo piena,
+  e da Free in Home c'era un tasto verso una pagina quasi tutta chiusa. Con il menu sotto il dito il secondo tocco è vicino, e la voce ha il nome; "Pro" accanto solo a chi non ce l'ha.
+  Scartati tre cerchi uguali (sparisce il conto delle medaglie) e di nuovo la pagina unica.
+- **Il menu sta DENTRO la Home** (`HomeMenuPanel`, sopra lo `Scaffold`), mai in una finestra sua. Tre tentativi: `DropdownMenu` chiuso insieme alla pagina nuova (a scatti); pagina
+  nuova dopo la chiusura (150 ms di attesa e due movimenti); `Popup` che sfuma con lo stesso orologio della Home: regolare nei numeri, ma nei fotogrammi sotto il riquadro mezzo
+  trasparente ricompariva la Home ("si va per un istante alla Home", il proprietario). Una transizione si giudica dai fotogrammi, non solo dai tempi. "Indietro" lo chiude con un
+  `BackHandler`: `InterceptBack` nella Home, la prima pagina, non funziona.
+- **Il resto degli scatti era il codice non compilato** (misurato con una copia che apriva le pagine da sola, contando i fotogrammi persi e la registrazione dello schermo): costruire
+  una pagina bloccava 50-83 ms, e la dissolvenza della Home (120 ms) spariva quasi in un fotogramma. Compilata, 33 ms o meno e la dissolvenza è regolare. Perciò `baseline-prof.txt` con tutte
+  le classi dell'app (nella release R8 lo espande in 8.957 righe; le librerie avevano già il loro) e `cmd package compile` in `prova-telefono.ps1`: `adb` non compila, e la copia TEST
+  scattava più dell'app vera. Scartato ritardare la dissolvenza: 60 ms di attesa in più a ogni pagina. Non misurato: l'effetto su un'installazione vera da Play.
+- **Menu dal basso, tolto lo stesso giorno**: si toccava in alto e si apriva in basso, lo stesso difetto della scelta della serie (parole del proprietario). Regola: un pulsante della
+  barra in alto apre lì accanto o una pagina, mai un pannello dal basso. Scartati un riquadro largo con una riga di spiegazione (copre metà scheda) e un pannello da destra.
+- **Scartate**: Medaglie e Statistics in una pagina con due schede, o in una pagina sola ("un mischione"); Insights spostata nelle Impostazioni (nascosta);
+  Statistics solo per chi ha il Pro (la Home cambierebbe con l'acquisto); quattro cerchi; una riga Medaglie in fondo alla Home (toglie 35 dp alle schede); una barra in basso con quattro voci (schede più basse, e per Free una su
+  quattro chiusa).
+- **Statistics da Free** (`StatisticsLocked`): la prima card è vera e si tocca, perché dice numeri che la Home dà già; poi l'invito "Sblocca tutte le statistiche"
+  nella pagina e le altre card sfocate con il titolo nitido. Prima era sfocato tutto, con l'invito fermo al centro: un'icona in Home che portava a una pagina chiusa.
+- **Venti medaglie**. Solo "Cinque zecche" non era raggiungibile senza Pro. Al suo posto, tra quelle per tutti, una
+  sugli anni: prima "20 annate" (un numero a caso, e arrivava da sola), poi "Primo decennio", una commemorativa per ogni anno dal 2004 al 2013.
+- **Traguardi che non si spostano** (richiesta del proprietario): "Primo paese" e "5 paesi" chiedevano TUTTE le commemorative, e una moneta nuova spegneva una medaglia già ottenuta. Ora
+  "Paese preferito" (10 dello stesso paese, solo tra i paesi che ne hanno almeno 10) e "Giro d'Europa" (15 paesi diversi). Stima pesata sulle tirature: circa 25-30 e 50 monete.
+  Scartato salvare "ottenuta per sempre": le medaglie si derivano e non vanno nel backup. I paesi completi restano in Statistics.
+- **Nomi italiani**: "A caccia di ΕΥΡΩ" (scartati "Caccia a ΕΥΡΩ" e "Stella greca") e "Mani bucate" (erano "Spesa grande", poi "Spendaccione": una parola sola, troppo larga per la cella).
+- **"Monetine" al posto di "Spiccioli"**: la moneta da 1 cent di 10 paesi (`SMALL_CHANGE`). "Spiccioli" chiedeva di registrare un prezzo pari o sotto al valore della moneta: riscritto tre
+  volte, non si capiva mai cosa fare. Il difetto era l'idea, non la frase. La nuova non chiede prezzi, va anche in Simple mode e il tasto apre gli 1 cent che mancano.
+- **Mappe del 2007 in Scopri**: arrivavano un attimo dopo aver aperto il confronto, perché erano fuori dal catalogo e si scaricavano solo lì. Ora `PhotoDownloader` le prepara per prime
+  (`INSIGHTS_PHOTOS`, 130 KB, solo Wi-Fi) e la scheda le mette in memoria quando si apre. `LARGE_PHOTOS_VERSION` non cambia: nessuno riscarica le altre.
+- **Quinta riga, solo con Pro**: 10 doppioni, Diario (una nota su 10 monete), Stessa zecca (10 tedesche), Cinque zecche. Una riga come le altre, con un piccolo lucchetto
+  sul disco di chi non ha il Pro, nei colori della pillola "Pro" (prima dorato: l'oro vuol dire "dato incerto"): fuori dal conto e senza dire a che punto si è; il tocco spiega e porta al Pro. D'oro solo quando sono ottenute. Provati sul telefono e
+  tolti il filetto con il titolo "Solo con Pro" e il tratteggio dorato (sembrava un reparto chiuso); scartato mescolarle per tema alle altre: il proprietario le vuole in fondo. Scartata "obiettivo raggiunto": sparirebbe rimuovendo l'obiettivo.
+- **Collezione vuota**: "Prima moneta" è già aperta, con il suo tasto. In Simple mode le medaglie che chiedono dettagli (`needsDetails`) dicono di spegnerla.
+- **L'avviso** (`BadgeCenter`, `BadgeNotice`): 4 secondi sotto la barra in alto, non blocca niente, il tocco apre Medaglie; due medaglie insieme, un avviso solo. Si salva solo
+  l'elenco di quelle già viste, che può solo crescere, in un file di preferenze suo (`badges`): niente database né backup. Si annuncia solo ciò che arriva entro 5 secondi da
+  `saveCollection` (le schermate); ripristino, aggiornamento, microstati e acquisto del Pro riempiono l'elenco in silenzio. "Azzera" lo svuota, e i conti ancora in
+  viaggio della collezione di prima si ignorano finché non arriva quella vuota. Scartato confrontare la collezione prima e dopo: un ripristino con una moneta
+  in più sembrerebbe un'aggiunta.
+- **Provato sul telefono** (copia TEST, 2026-12-31): barra della Home, menu, Medaglie e Statistics con e senza Pro, tema chiaro, 130%, italiano e inglese; avviso completando una serie
+  e un paese, il suo tocco, e nessun avviso rimettendo la stessa moneta. Non provati: zero monete, ripristino vero, TalkBack, schermo stretto.
+- **I conti sono uno solo per tutta l'app** (`EuroCoinsApplication.collectionStats`): prima li rifaceva ogni `StatisticsViewModel`, la prima volta sul thread principale.

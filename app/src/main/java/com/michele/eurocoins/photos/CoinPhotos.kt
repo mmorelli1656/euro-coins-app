@@ -47,7 +47,7 @@ val BackgroundPhoto = Extras.Key(default = false)
 
 fun ImageRequest.Builder.inBackground(background: Boolean): ImageRequest.Builder = apply { extras[BackgroundPhoto] = background }
 
-/** Tetto della cache di Coil quando tutte le foto sono già salvate: ci passano solo foto fuori catalogo (mappe, finiture, stella greca). */
+/** Tetto della cache di Coil quando tutte le foto sono già salvate: ci passano solo le foto fuori catalogo. */
 private const val SMALL_CACHE_BYTES = 10L * 1024 * 1024
 
 /** La cartella predefinita di Coil: va tenuta la stessa, dentro ci sono gli originali di chi aveva già l'app. */

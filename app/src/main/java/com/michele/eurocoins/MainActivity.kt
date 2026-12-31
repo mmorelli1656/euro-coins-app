@@ -35,6 +35,8 @@ import com.michele.eurocoins.ui.theme.BackgroundDark
 import com.michele.eurocoins.ui.theme.BackgroundLight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import com.michele.eurocoins.ui.home.preloadHomeShowcase
@@ -117,6 +119,14 @@ class MainActivity : ComponentActivity() {
             app.languagePreference.choice.map { Texts.language.value }.distinctUntilChanged().drop(1).collect { recreate() }
         }
 
+        // Le medaglie nuove: i conti si guardano da qualunque schermata, perché una moneta si aggiunge ovunque (vedi BadgeCenter).
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(app.collectionStats.filterNotNull(), billing.state.map { it.isPro }.distinctUntilChanged(), ::Pair)
+                    .collect { (stats, isPro) -> app.badgeCenter.onBadges(stats.badges, isPro) }
+            }
+        }
+
         val thumbnailPx = with(Density(this)) { ListThumbnailSize.roundToPx() }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { app.photoDownloader.run(thumbnailPx) }
@@ -188,6 +198,8 @@ class MainActivity : ComponentActivity() {
                             userSettings = app.userSettings,
                             goalStore = app.goalStore,
                             billing = app.proBilling,
+                            collectionStats = app.collectionStats,
+                            badgeCenter = app.badgeCenter,
                             widgetRequest = widgetRequest,
                             onWidgetRequestHandled = { widgetRequest = null },
                         )

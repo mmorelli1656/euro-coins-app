@@ -28,9 +28,9 @@ import com.michele.eurocoins.ui.components.AppTopBar
 import com.michele.eurocoins.ui.components.LocalProAccess
 
 /**
- * Statistics (Pro): la propria collezione in numeri, a un tocco dalla Home. Fino al 2026-12-26 era la terza scheda di
- * Insights, che si apre su History: due passaggi per la funzione principale del Pro. Da Free è la pagina vera sfocata, con
- * l'invito fermo al centro ([StatisticsLocked]). "Customize" sta in fondo alla pagina, a portata di pollice, non nella barra.
+ * Statistics: la propria collezione in numeri, a un tocco dalla Home. Fino al 2026-12-26 era la terza scheda di
+ * Insights, che si apre su History: due passaggi per la funzione principale del Pro. Da Free è vera la prima card, il resto è
+ * sfocato sotto l'invito ([StatisticsLocked]). "Customize" sta in fondo alla pagina, a portata di pollice, non nella barra.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +56,7 @@ fun StatisticsScreen(
     onRegularOwnedClick: () -> Unit,
     /** Apre la pagina con le voci che hanno più copie. */
     onDuplicatesClick: () -> Unit,
-    /** Il tasto di una medaglia non ancora conquistata: la destinazione la risolve la navigazione. */
+    /** Un traguardo di Milestones: la destinazione la risolve la navigazione, come per i tasti delle medaglie. */
     onBadgeClick: (BadgeTarget) -> Unit,
     onBack: () -> Unit,
 ) {
@@ -74,14 +74,14 @@ fun StatisticsScreen(
             AppTopBar(str(R.string.pro_statistics), onBack = onBack)
         },
     ) { padding ->
-        if (pro.isPro) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(top = padding.calculateTopPadding())
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(top = padding.calculateTopPadding())
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            if (pro.isPro) {
                 StatisticsContent(
                     stats = stats,
                     onCommemorativeCountry = onCommemorativeCountryClick,
@@ -99,11 +99,10 @@ fun StatisticsScreen(
                     onCustomize = { customizing = true },
                     goals = goalsUi,
                 )
-                Spacer(Modifier.height(padding.calculateBottomPadding()))
+            } else {
+                stats?.let { StatisticsLocked(it, onCommemorativeOwnedClick, onRegularOwnedClick, onGoPro = pro.onGoPro) }
             }
-        } else {
-            // Da Free: la pagina vera, sfocata, che scorre sotto la card dell'invito ferma al centro (ha il suo scorrimento).
-            stats?.let { StatisticsLocked(it, onGoPro = pro.onGoPro, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()), bottom = padding.calculateBottomPadding()) }
+            Spacer(Modifier.height(padding.calculateBottomPadding()))
         }
     }
     if (customizing && pro.isPro) {
