@@ -31,7 +31,7 @@ import com.michele.eurocoins.ui.components.ListCard
 import com.michele.eurocoins.data.Excerpt
 
 /**
- * Una card per taglio, altezza fissa 80 dp: stessa struttura di `CoinRow` in `CoinListScreen.kt`.
+ * Una card per taglio, altezza fissa (`ListRowHeight`): stessa struttura di `CoinRow` in `CoinListScreen.kt`.
  * Il tocco sulla riga apre il dettaglio del taglio ([onClick]); la casella a destra resta un bersaglio
  * separato per la collezione ([onEditCollection]). Usata dalla schermata del paese (stato = "Not owned" /
  * "N years owned", titolo = il taglio) e dall'elenco di un taglio (stato = "Series 2 · 2008 – 2013",
@@ -59,7 +59,7 @@ internal fun RegularCoinRow(
             DuplicateBadge(duplicates, Modifier.align(Alignment.BottomEnd))
         }
         Column(
-            modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 2.dp, bottom = 2.dp).weight(1f),
+            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp).weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(

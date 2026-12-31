@@ -12,9 +12,9 @@ import kotlin.math.roundToInt
 const val THUMBNAIL_SHARPEN_AMOUNT = 0.9f
 
 /**
- * Nitidezza locale (unsharp mask) delle miniature negli elenchi: a 64 dp le scritte e i rilievi di una
+ * Nitidezza locale (unsharp mask) delle miniature negli elenchi: a 84 dp le scritte e i rilievi di una
  * moneta sono a pochi pixel, e il contrasto globale ([ThumbnailColorFilter]) sposta solo i toni,
- * non aiuta i bordi. Prima riduce la foto alla misura richiesta (168 px sul telefono dell'utente)
+ * non aiuta i bordi. Prima riduce la foto alla misura richiesta (circa 270 px sul telefono dell'utente)
  * e solo dopo rende nitido: fatto a misura finale l'effetto è quello visto nei confronti, a 270 o
  * 540 px verrebbe sfocato dal ridimensionamento successivo di Compose. Non ingrandisce mai. Scelto
  * dopo un confronto su 14 monete (originale / contrasto 1.2 / solo nitidezza / nitidezza + 1.2),

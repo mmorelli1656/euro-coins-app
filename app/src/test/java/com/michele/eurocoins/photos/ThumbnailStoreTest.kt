@@ -46,9 +46,9 @@ class ThumbnailStoreTest {
     @Test
     fun `il riordino toglie le versioni vecchie e i file a metà`() {
         val root = folder.root
-        val old = File(root, "v0/x.webp").apply { parentFile!!.mkdirs(); writeText("x") }
-        val good = File(root, "v1/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("foto") }
-        val half = File(root, "v1/y.webp.1.tmp").apply { writeText("y") }
+        val old = File(root, "v${THUMBNAILS_VERSION - 1}/x.webp").apply { parentFile!!.mkdirs(); writeText("x") }
+        val good = File(root, "v$THUMBNAILS_VERSION/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("foto") }
+        val half = File(root, "v$THUMBNAILS_VERSION/y.webp.1.tmp").apply { writeText("y") }
         val store = ThumbnailStore(root)
         store.tidy(listOf(coin))
         assertFalse(old.exists())
@@ -68,9 +68,9 @@ class ThumbnailStoreTest {
 
     @Test
     fun `il tetto vale per le foto della Home, mai per le miniature del catalogo`() {
-        val list = File(folder.root, "v1/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("catalogo"); setLastModified(1_000) }
+        val list = File(folder.root, "v$THUMBNAILS_VERSION/${coin.fileName}").apply { parentFile!!.mkdirs(); writeText("catalogo"); setLastModified(1_000) }
         val home = (1..3).map { day ->
-            File(folder.root, "v1/${coin.copy(url = "https://x/$day", sizePx = 540, style = ThumbnailStyle.HOME).fileName}").apply { writeText("0123456789"); setLastModified(day * 10_000L) }
+            File(folder.root, "v$THUMBNAILS_VERSION/${coin.copy(url = "https://x/$day", sizePx = 540, style = ThumbnailStyle.HOME).fileName}").apply { writeText("0123456789"); setLastModified(day * 10_000L) }
         }
         ThumbnailStore(folder.root).tidy(listOf(coin), maxOtherBytes = 20)
         assertTrue("la più vecchia di tutte, ma è del catalogo", list.exists())
@@ -79,7 +79,7 @@ class ThumbnailStoreTest {
 
     @Test
     fun `una scrittura fallita non lascia niente e non fa errore`() {
-        val target = File(folder.root, "v1/z.webp")
+        val target = File(folder.root, "v$THUMBNAILS_VERSION/z.webp")
         writeAtomically(target) { throw IOException("disco pieno") }
         writeAtomically(target) { false }
         assertFalse(target.exists())
