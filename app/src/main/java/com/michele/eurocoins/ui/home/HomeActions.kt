@@ -89,6 +89,8 @@ private fun BadgesPill(badges: Progress?, onClick: () -> Unit) {
     val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(MAX_PILL_FONT_SCALE)) }
     Row(
         modifier = Modifier
+            // I cerchi hanno 4 dp vuoti per lato nella loro area di tocco, la pillola no: senza, il titolo la tocca e a destra è più vicina.
+            .padding(start = 8.dp, end = 4.dp)
             .minimumInteractiveComponentSize()
             .clip(CircleShape)
             .background(colors.surface)
