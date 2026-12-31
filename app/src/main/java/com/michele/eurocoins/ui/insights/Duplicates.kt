@@ -172,7 +172,7 @@ private fun DuplicateRow(item: DuplicateItem, isRegular: Boolean, onOpen: (Spent
                 text = item.title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             val spent = item.totalCents?.let { " · ${euro(it)}" }.orEmpty()
