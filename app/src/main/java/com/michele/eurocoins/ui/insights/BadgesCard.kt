@@ -68,6 +68,9 @@ import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.BarMemory
+import com.michele.eurocoins.ui.components.WaveBar
+import com.michele.eurocoins.ui.components.rememberBarTab
 
 /** Quante medaglie per riga della griglia. */
 private const val BADGES_PER_ROW = 4
@@ -117,7 +120,7 @@ private fun BadgeId.copy(): BadgeCopy = when (this) {
  * Derivata dalla collezione, mai salvata. Da Free si sfoca con le altre card ([StatCard]).
  */
 @Composable
-internal fun BadgesCard(badges: List<Badge>, onGo: (BadgeTarget) -> Unit) {
+internal fun BadgesCard(badges: List<Badge>, barMemory: BarMemory, onGo: (BadgeTarget) -> Unit) {
     if (badges.isEmpty()) return
     // L'ultima medaglia toccata resta in memoria anche a dettaglio chiuso: serve a farlo richiudere con la sua animazione.
     var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
@@ -130,6 +133,7 @@ internal fun BadgesCard(badges: List<Badge>, onGo: (BadgeTarget) -> Unit) {
             badges = badges,
             selected = selected,
             open = open,
+            barMemory = barMemory,
             onGo = onGo,
             modifier = Modifier.padding(top = 14.dp),
         ) { tapped ->
@@ -152,6 +156,7 @@ private fun BadgeGrid(
     badges: List<Badge>,
     selected: Badge?,
     open: Boolean,
+    barMemory: BarMemory,
     onGo: (BadgeTarget) -> Unit,
     modifier: Modifier = Modifier,
     onTap: (Badge) -> Unit,
@@ -170,7 +175,7 @@ private fun BadgeGrid(
                     repeat(BADGES_PER_ROW - row.size) { Box(modifier = Modifier.weight(1f)) }
                 }
                 if (selected != null) {
-                    Reveal(visible = open && row.any { it.id == selected.id }) { BadgeDetail(selected, onGo) }
+                    Reveal(visible = open && row.any { it.id == selected.id }) { BadgeDetail(selected, barMemory, onGo) }
                 }
             }
         }
@@ -267,7 +272,7 @@ private fun Medal(badge: Badge, copy: BadgeCopy, shape: Shape) {
 
 /** Il perché di una medaglia: conquistata con la sua riga, altrimenti barra, progresso e il tasto verso ciò che manca. */
 @Composable
-private fun BadgeDetail(badge: Badge, onGo: (BadgeTarget) -> Unit) {
+private fun BadgeDetail(badge: Badge, barMemory: BarMemory, onGo: (BadgeTarget) -> Unit) {
     val copy = badge.id.copy()
     Column(modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 4.dp)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
@@ -284,7 +289,9 @@ private fun BadgeDetail(badge: Badge, onGo: (BadgeTarget) -> Unit) {
                 }
             }
         } else {
-            StatBar(Progress(badge.progress, badge.target).fraction, Modifier.padding(top = 10.dp))
+            // Sale la prima volta che si apre quella medaglia, poi è già ferma.
+            val bars = rememberBarTab(barMemory, "badge-${badge.id.name}", active = true, loaded = true)
+            WaveBar(Progress(badge.progress, badge.target).fraction, bars, key = "bar", Modifier.padding(top = 8.dp))
             val line = listOfNotNull(
                 if (badge.id == BadgeId.BIG_SPENDER) null else cellProgress(badge),
                 badge.note,
