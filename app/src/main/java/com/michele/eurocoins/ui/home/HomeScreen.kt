@@ -7,6 +7,7 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -94,8 +95,6 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     /** Le medaglie ottenute su quelle possibili; `null` finché la collezione non è letta. */
     badges: Progress?,
-    /** 1 = in primo piano, poi scende a 0 mentre la Home lascia il posto a un'altra pagina. */
-    pageAlpha: () -> Float,
     onBadgesClick: () -> Unit,
     onCommemorativeClick: () -> Unit,
     onRegularIssuesClick: () -> Unit,
@@ -164,7 +163,10 @@ fun HomeScreen(
         tomorrow.forEach { loader.enqueue(it.newBuilder(context).inBackground(true).build()) }
     }
 
+    val menu = remember { HomeMenuState() }
     Scaffold(
+        // Con il menu aperto TalkBack deve leggere solo quello, come in una finestra.
+        modifier = if (menu.open) Modifier.clearAndSetSemantics {} else Modifier,
         topBar = {
             AppTopBar(
                 title = stringResource(R.string.app_name),
@@ -172,11 +174,8 @@ fun HomeScreen(
                 actions = {
                     HomeActions(
                         badges = badges,
-                        pageAlpha = pageAlpha,
                         onBadgesClick = onBadgesClick,
-                        onStatisticsClick = onStatisticsClick,
-                        onInsightsClick = onInsightsClick,
-                        onSettingsClick = onSettingsClick,
+                        menu = menu,
                     )
                 },
             )
@@ -222,6 +221,7 @@ fun HomeScreen(
             }
         }
     }
+    HomeMenuPanel(menu, onStatisticsClick, onInsightsClick, onSettingsClick)
 }
 
 /**

@@ -4221,8 +4221,10 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
 - **Statistics nel menu** (ultimo cambio, scelto dal proprietario): aveva un cerchio suo per non chiedere due tocchi, ma accanto alla pillola larga la barra era troppo piena,
   e da Free in Home c'era un tasto verso una pagina quasi tutta chiusa. Con il menu sotto il dito il secondo tocco è vicino, e la voce ha il nome; "Pro" accanto solo a chi non ce l'ha.
   Scartati tre cerchi uguali (sparisce il conto delle medaglie) e di nuovo la pagina unica.
-- **Il menu sfuma con la Home** (`HomeMenu`, un `Popup` e non un `DropdownMenu`): insieme alla pagina nuova la chiusura di Material andava a scatti; aspettarne la fine costava
-  circa 150 ms e si vedevano due movimenti ("saltello", parole del proprietario). Ora la pagina parte al tocco e il riquadro usa la dissolvenza della Home, stesso orologio (`pageAlpha`).
+- **Il menu sta DENTRO la Home** (`HomeMenuPanel`, sopra lo `Scaffold`), mai in una finestra sua. Tre tentativi: `DropdownMenu` chiuso insieme alla pagina nuova (a scatti); pagina
+  nuova dopo la chiusura (150 ms di attesa e due movimenti); `Popup` che sfuma con lo stesso orologio della Home: regolare nei numeri, ma nei fotogrammi sotto il riquadro mezzo
+  trasparente ricompariva la Home ("si va per un istante alla Home", il proprietario). Una transizione si giudica dai fotogrammi, non solo dai tempi. "Indietro" lo chiude con un
+  `BackHandler`: `InterceptBack` nella Home, la prima pagina, non funziona.
 - **Il resto degli scatti era il codice non compilato** (misurato con una copia che apriva le pagine da sola, contando i fotogrammi persi e la registrazione dello schermo): costruire
   una pagina bloccava 50-83 ms, e la dissolvenza della Home (120 ms) spariva quasi in un fotogramma. Compilata, 33 ms o meno e la dissolvenza è regolare. Perciò `baseline-prof.txt` con tutte
   le classi dell'app (nella release R8 lo espande in 8.957 righe; le librerie avevano già il loro) e `cmd package compile` in `prova-telefono.ps1`: `adb` non compila, e la copia TEST

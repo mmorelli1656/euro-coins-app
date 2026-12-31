@@ -44,15 +44,11 @@ private const val MAX_PILL_FONT_SCALE = 1.3f
 internal fun HomeActions(
     /** `null` finché la collezione non è letta: la pillola c'è già, senza il numero. */
     badges: Progress?,
-    /** Quanto si vede ancora la Home mentre lascia il posto a un'altra pagina: il menu sfuma con lei. */
-    pageAlpha: () -> Float,
     onBadgesClick: () -> Unit,
-    onStatisticsClick: () -> Unit,
-    onInsightsClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    menu: HomeMenuState,
 ) {
     BadgesPill(badges, onBadgesClick)
-    HomeMenu(pageAlpha, onStatisticsClick, onInsightsClick, onSettingsClick)
+    HomeMenuButton(menu)
 }
 
 @Composable
