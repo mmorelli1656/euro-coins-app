@@ -88,7 +88,6 @@
     <!-- Goals -->
     <string name="goal_complete">Completa %1$s</string>
     <string name="goal_reach">Arriva a %1$s monete</string>
-    <string name="badge_commemorative">%1$s commemorative</string>
     <string name="goal_coins">%1$s monete</string>
 
     <!-- ImageLicenseNames -->
@@ -612,14 +611,14 @@
     <!-- BadgesCard -->
     <string name="badge_first_coin">Prima moneta</string>
     <string name="badge_first_coin_text">Aggiungi la prima moneta alla collezione.</string>
-    <string name="badge_own_text">Arriva a %1$s monete commemorative.</string>
+    <string name="badge_own_text">Colleziona %1$s monete commemorative.</string>
     <string name="badge_first_bu">Prima FDC</string>
     <string name="badge_first_bu_text">Una moneta in finitura FDC.</string>
     <string name="badge_first_proof">Prima FS</string>
     <string name="badge_first_proof_text">Una moneta in finitura FS.</string>
     <string name="badge_joint_text">Completa una delle cinque emissioni comuni, con la moneta di ogni paese.</string>
     <string name="badge_favorite_country">Paese preferito</string>
-    <string name="badge_favorite_country_text">Arriva a 10 commemorative dello stesso paese.</string>
+    <string name="badge_favorite_country_text">Colleziona 10 commemorative dello stesso paese.</string>
     <string name="badge_europe_tour">Giro d\'Europa</string>
     <string name="badge_europe_tour_text">Commemorative di 15 paesi diversi.</string>
     <string name="badge_first_series">Prima serie</string>
@@ -629,7 +628,7 @@
     <string name="badge_first_decade">Primo decennio</string>
     <string name="badge_first_decade_text">Una commemorativa per ogni anno dal 2004 al 2013.</string>
     <string name="badge_ten_spares">10 doppioni</string>
-    <string name="badge_ten_spares_text">Arriva a 10 doppioni.</string>
+    <string name="badge_ten_spares_text">Aggiungi 10 doppioni.</string>
     <string name="badge_diary">Diario</string>
     <string name="badge_diary_text">Scrivi una nota su 10 monete.</string>
     <string name="badge_same_mint">Stessa zecca</string>

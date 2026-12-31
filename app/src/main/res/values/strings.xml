@@ -88,7 +88,6 @@
     <!-- Goals -->
     <string name="goal_complete">Complete %1$s</string>
     <string name="goal_reach">Reach %1$s coins</string>
-    <string name="badge_commemorative">%1$s commemoratives</string>
     <string name="goal_coins">%1$s coins</string>
 
     <!-- ImageLicenseNames -->

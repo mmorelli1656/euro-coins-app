@@ -4271,4 +4271,5 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
   un'associazione. Le lettere barrate si cercano come le normali ("Ħal", "Wojtyła").
 - **Titoli italiani**: 33 erano sopra i 100 caratteri e uscivano con "…"; accorciati nella pipeline (`titoli_corti`), senza toccare `tema`. Corretto Vaticano 2021 (700º di
   Dante, non 750º). In italiano "2 €", non "€2": anche gli inizi in `SeriesParagraphs.kt`. I titoli inglesi tagliati (23) restano: sono il testo della BCE.
-- **Testi**: le medaglie 100, 250 e 500 dicono "commemorative", perché contano solo quelle; "16 su 19 anni" è "noti 16 anni su 19".
+- **Testi**: le medaglie 100, 250 e 500 si chiamano "100 monete" (scelta del proprietario; provato "100 commemorative") e la descrizione dice
+  "Colleziona 100 monete commemorative", perché contano solo quelle; "16 su 19 anni" è "noti 16 anni su 19".
