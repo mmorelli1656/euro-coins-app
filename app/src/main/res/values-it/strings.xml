@@ -87,7 +87,7 @@
 
     <!-- Goals -->
     <string name="goal_complete">Completa %1$s</string>
-    <string name="goal_reach">Arriva a %1$s monete</string>
+    <string name="goal_reach">Colleziona %1$s monete</string>
     <string name="goal_coins">%1$s monete</string>
 
     <!-- ImageLicenseNames -->
