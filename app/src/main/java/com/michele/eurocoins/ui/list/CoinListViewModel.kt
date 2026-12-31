@@ -1,6 +1,8 @@
 package com.michele.eurocoins.ui.list
 
 import com.michele.eurocoins.data.DescriptionIndexes
+import com.michele.eurocoins.data.SearchSuggestion
+import com.michele.eurocoins.data.SearchVocabularies
 import com.michele.eurocoins.data.findCoins
 import com.michele.eurocoins.data.Found
 import com.michele.eurocoins.data.Excerpt
@@ -54,7 +56,7 @@ class CoinListViewModel(
      * ([searchOf]) ha filtro e ordine, gli stessi oggetti. Se si cercasse nella scheda, svuotando il testo non sarebbe più
      * dov'era.
      */
-    searchOf: CoinListViewModel? = null,
+    private val searchOf: CoinListViewModel? = null,
     searchQuery: StateFlow<String>? = null,
 ) : ViewModel() {
 
@@ -145,6 +147,11 @@ class CoinListViewModel(
             excerpts = found.excerpts(),
             collection = byKey,
             loading = false,
+            // La ricerca del catalogo ha il suo, che guarda anche l'altro catalogo (`BrowseViewModel.extras`).
+            suggestion = if (searchOf != null || wanted.isEmpty || found.all.isNotEmpty()) null
+            else SearchVocabularies.of(coins).suggest(q, wanted.words) { text ->
+                findCoins(scoped, searchQuery(text, withSeries = false)) { DescriptionIndexes.ofCoins(coins) }.all.isNotEmpty()
+            },
         )
     }
 
@@ -232,4 +239,6 @@ data class CoinListUiState(
     /** Voci di collezione per chiave stabile della moneta (vedi Coin.stableKey): chiave presente = posseduta. */
     val collection: Map<String, List<CollectionItem>> = emptyMap(),
     val loading: Boolean = true,
+    /** Se la ricerca non trova niente in questo elenco, una parola vicina che qui trova qualcosa. */
+    val suggestion: SearchSuggestion? = null,
 )

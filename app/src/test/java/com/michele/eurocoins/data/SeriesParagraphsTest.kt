@@ -71,7 +71,7 @@ class SeriesParagraphsTest : WithTexts() {
         Texts.install(XmlTexts(Texts.ITALIAN))
         CoinTexts.install(mapOf(Texts.ITALIAN to CoinTexts.parse(File("src/main/assets/texts_it.json").readText())))
         fun starts(paese: String) = series.first { it.paese == paese }.displayParagraphs().split("\n").map { it.substringBefore(" cent").take(22) }
-        assertEquals(listOf("L’Austria ha scelto di", "La moneta da €2 reca i", "La moneta da 50", "Sulla moneta da 5"), starts("Austria"))
+        assertEquals(listOf("L’Austria ha scelto di", "La moneta da 2\u00A0€ reca ", "La moneta da 50", "Sulla moneta da 5"), starts("Austria"))
         assertEquals(4, starts("Grecia").size)
         assertEquals(3, starts("Slovenia").size)
     }

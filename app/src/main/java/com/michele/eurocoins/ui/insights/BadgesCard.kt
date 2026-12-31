@@ -104,6 +104,9 @@ private const val BADGES_PER_ROW = 4
 
 private val MedalSize = 52.dp
 
+/** Le lettere di una parola che sta di sicuro in una cella. */
+private const val LONGEST_WORD = 11
+
 /** Quanto può crescere il testo delle etichette sotto le medaglie (la cella ha una larghezza fissa): oltre, le parole si spezzano. */
 private const val MAX_LABEL_FONT_SCALE = 1.15f
 
@@ -113,9 +116,9 @@ private class BadgeCopy(val name: String, val how: String, val icon: ImageVector
 private fun BadgeId.copy(): BadgeCopy = when (this) {
     // Le monete si impilano: una moneta, una colonna, due, tre (2026-11-01, "poca differenza tra 250 e 500"). Niente numeri nei simboli.
     BadgeId.FIRST_COIN -> BadgeCopy(str(R.string.badge_first_coin), str(R.string.badge_first_coin_text), art = BadgeArt.COIN)
-    BadgeId.COINS_100 -> BadgeCopy(str(R.string.goal_coins, 100), str(R.string.badge_own_text, 100), art = BadgeArt.STACK_100)
-    BadgeId.COINS_250 -> BadgeCopy(str(R.string.goal_coins, 250), str(R.string.badge_own_text, 250), art = BadgeArt.STACK_250)
-    BadgeId.COINS_500 -> BadgeCopy(str(R.string.goal_coins, 500), str(R.string.badge_own_text, 500), art = BadgeArt.STACK_500)
+    BadgeId.COINS_100 -> BadgeCopy(str(R.string.badge_commemorative, 100), str(R.string.badge_own_text, 100), art = BadgeArt.STACK_100)
+    BadgeId.COINS_250 -> BadgeCopy(str(R.string.badge_commemorative, 250), str(R.string.badge_own_text, 250), art = BadgeArt.STACK_250)
+    BadgeId.COINS_500 -> BadgeCopy(str(R.string.badge_commemorative, 500), str(R.string.badge_own_text, 500), art = BadgeArt.STACK_500)
     BadgeId.FIRST_BU -> BadgeCopy(str(R.string.badge_first_bu), str(R.string.badge_first_bu_text), Icons.Outlined.Diamond)
     BadgeId.FIRST_PROOF -> BadgeCopy(str(R.string.badge_first_proof), str(R.string.badge_first_proof_text), Icons.Outlined.AutoAwesome)
     BadgeId.JOINT_ISSUE -> BadgeCopy(str(R.string.joint_issue), str(R.string.badge_joint_text), art = BadgeArt.EU_STARS)
@@ -280,7 +283,12 @@ private fun BadgeCell(badge: Badge, locked: Boolean, selected: Boolean, reserveP
             color = if (earned) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (' ' in copy.name) {
+        if (copy.name.split(' ').any { it.length > LONGEST_WORD }) {
+            // "100 commemorative": la parola è più larga della cella e si spezzerebbe. Una riga per parola, che si stringe.
+            Column(Modifier.padding(top = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                for (word in copy.name.split(' ')) ShrinkingText(word, nameStyle)
+            }
+        } else if (' ' in copy.name) {
             // Larghezza massima: "Big spender" e "Triple threat" riempivano la cella e si toccavano; così vanno a capo con un po' d'aria.
             Text(copy.name, style = nameStyle, maxLines = 2, modifier = Modifier.padding(top = 6.dp).widthIn(max = 68.dp))
         } else {

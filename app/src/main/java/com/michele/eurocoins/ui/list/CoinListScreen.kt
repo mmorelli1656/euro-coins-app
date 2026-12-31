@@ -81,6 +81,8 @@ import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
 import com.michele.eurocoins.ui.components.ListCard
 import com.michele.eurocoins.data.Excerpt
+import com.michele.eurocoins.data.SearchSuggestion
+import com.michele.eurocoins.ui.components.rememberSearchField
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
@@ -105,6 +107,7 @@ fun CoinListScreen(
         },
     ) { padding ->
         val barState = rememberFloatingBarState()
+        val search = rememberSearchField(viewModel.currentQuery, viewModel::onQueryChange)
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -116,9 +119,12 @@ fun CoinListScreen(
                 onCoinClick = onCoinClick,
                 hazeState = hazeState,
                 headerNote = if (filter is CoinFilter.Year && !filter.commonOnly && filter.year == IN_PROGRESS_YEAR) IN_PROGRESS_NOTE else null,
+                suggestion = state.suggestion,
+                onSuggestion = search::write,
             )
             CoinListSearchBar(
                 viewModel = viewModel,
+                search = search,
                 placeholder = when (filter) {
                     CoinFilter.All -> str(R.string.find_a_coin)
                     is CoinFilter.Year -> str(R.string.search_theme_country)
@@ -144,6 +150,9 @@ fun CoinListContent(
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     headerNote: String? = null,
+    /** Il testo da proporre se la ricerca non trova niente, e cosa fare al tocco. */
+    suggestion: SearchSuggestion? = null,
+    onSuggestion: (String) -> Unit = {},
     /** Cambia = la lista riparte dall'inizio (una lettera in più nella ricerca del catalogo). */
     scrollResetKey: Any = Unit,
     /** Tra il conteggio e le monete: le pagine nominate dalla ricerca. */
@@ -236,6 +245,8 @@ fun CoinListContent(
                     title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
                     onClearFilters = if (state.options.activeFilter == null) null else removeFilter,
                     hint = str(R.string.coins_hint),
+                    suggestion = suggestion?.takeIf { it.typed == state.query },
+                    onSuggestion = onSuggestion,
                 )
             }
         }

@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.SearchShortcut
+import com.michele.eurocoins.data.SearchSuggestion
 import com.michele.eurocoins.data.countryNameOrNull
 import com.michele.eurocoins.data.flagEmojiForCountry
 import com.michele.eurocoins.text.plural
@@ -35,6 +36,8 @@ import com.michele.eurocoins.ui.navigation.InterceptBack
 data class SearchExtras(
     val shortcuts: List<SearchShortcut> = emptyList(),
     val otherCount: Int = 0,
+    /** Solo se la ricerca non trova niente in nessuno dei due cataloghi. */
+    val suggestion: SearchSuggestion? = null,
 )
 
 /**

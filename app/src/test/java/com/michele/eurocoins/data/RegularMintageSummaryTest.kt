@@ -86,7 +86,7 @@ class RegularMintageSummaryTest : WithTexts() {
             RegularIssueMintage(anno = 2004, quality = CoinQuality.STANDARD, tiratura = 3_000),
             RegularIssueMintage(anno = 2004, quality = CoinQuality.BU, tiratura = 30),
         )
-        assertEquals(MintageSummary(4_000, "2 of 3 years"), summarizeMintages(tirature, CoinQuality.STANDARD))
+        assertEquals(MintageSummary(4_000, "2/3 years known"), summarizeMintages(tirature, CoinQuality.STANDARD))
         assertEquals(MintageSummary(60, "all years"), summarizeMintages(tirature, CoinQuality.BU))
     }
 

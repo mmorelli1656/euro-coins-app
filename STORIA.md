@@ -4259,3 +4259,16 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
 - **Provato sul telefono** (copia TEST, 2026-12-31): barra della Home, menu, Medaglie e Statistics con e senza Pro, tema chiaro, 130%, italiano e inglese; avviso completando una serie
   e un paese, il suo tocco, e nessun avviso rimettendo la stessa moneta. Non provati: zero monete, ripristino vero, TalkBack, schermo stretto.
 - **I conti sono uno solo per tutta l'app** (`EuroCoinsApplication.collectionStats`): prima li rifaceva ogni `StatisticsViewModel`, la prima volta sul thread principale.
+
+## "Forse cercavi", nomi d'uso e titoli corti (2026-12-31, per la versione 7, ramo `claude/ricerca-titoli-testi-ea7497`)
+
+- **"Forse cercavi"** (`SpellingSuggestion.kt`): una proposta sola, solo se non c'è nessun risultato, descrizioni e altro catalogo compresi, e solo se porta a qualcosa. Il
+  tocco la scrive al posto della ricerca. Si corregge solo una parola che non sta in nessun testo, da 5 lettere in su (due errori da 9), con la stessa iniziale e della
+  lingua dell'app; tra due correzioni buone, niente. Con un filtro acceso il consiglio resta toglierlo. Dentro un elenco guarda solo lì. Prova su 1.500 errori
+  inventati: proposta nel 98% dei casi, sempre giusta. Limite noto: una parola vera che manca può somigliare a un'altra ("pizza" propone "pezza").
+  Scelta la pillola al posto del consiglio grigio; scartati la parola verde nella frase e la ricerca che si corregge da sola.
+- **Nomi d'uso** (`CommonNames.kt`): "Grace Kelly", "El Greco", "Pompieri" trovano la moneta come se fossero nel titolo. Solo un altro nome della stessa cosa, mai
+  un'associazione. Le lettere barrate si cercano come le normali ("Ħal", "Wojtyła").
+- **Titoli italiani**: 33 erano sopra i 100 caratteri e uscivano con "…"; accorciati nella pipeline (`titoli_corti`), senza toccare `tema`. Corretto Vaticano 2021 (700º di
+  Dante, non 750º). In italiano "2 €", non "€2": anche gli inizi in `SeriesParagraphs.kt`. I titoli inglesi tagliati (23) restano: sono il testo della BCE.
+- **Testi**: le medaglie 100, 250 e 500 dicono "commemorative", perché contano solo quelle; "16 su 19 anni" è "noti 16 anni su 19".

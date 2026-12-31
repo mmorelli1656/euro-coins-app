@@ -21,8 +21,8 @@ data class MintageSummary(val total: Long?, val caption: String?)
  * qualunque qualità): Numista spesso non ha lo standard di un anno (o la qualità non è mai stata
  * coniata quell'anno: BU/Proof esistono solo in alcuni), e una somma su 12 anni su 25 spacciata
  * per "all years" sarebbe un totale sbagliato scritto come esatto. Con buchi la didascalia
- * diventa "12 of 25 years" — il numero resta quello che si può sommare, ma dichiara su quanti
- * anni poggia.
+ * diventa "12/25 years known" ("noti 12 anni su 25") — il numero resta quello che si può sommare, ma dichiara su quanti
+ * anni poggia. "12 of 25 years" (fino al 2026-12-31) si leggeva come gli anni in cui la moneta fu coniata.
  *
  * [singleYearCoin] = la moneta esiste in un anno solo ([isSingleYear]): l'anno è già nel titolo della pagina e la
  * didascalia non si scrive. Resta quando la moneta va avanti e il dato è di un anno solo (Monaco 2025 - oggi): senza,

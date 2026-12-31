@@ -3,6 +3,9 @@ package com.michele.eurocoins.ui.regular
 import com.michele.eurocoins.data.findRows
 import com.michele.eurocoins.data.Excerpt
 import com.michele.eurocoins.data.DescriptionIndexes
+import com.michele.eurocoins.data.SearchSuggestion
+import com.michele.eurocoins.data.SearchVocabularies
+import com.michele.eurocoins.data.SearchQuery
 import androidx.annotation.StringRes
 import com.michele.eurocoins.data.matchesAllQuery
 import com.michele.eurocoins.data.searchQuery
@@ -71,6 +74,8 @@ data class RegularDenominationListUiState(
     val excerpts: Map<DenominationRow, Excerpt> = emptyMap(),
     /** Tutte le righe del taglio, prima di ricerca e filtro. */
     val total: Int = 0,
+    /** Se la ricerca non trova niente in questo elenco, una parola vicina che qui trova qualcosa. */
+    val suggestion: SearchSuggestion? = null,
 ) {
     val filterActive: Boolean get() = ownership.activeLabel != null
 }
@@ -117,7 +122,8 @@ class RegularDenominationListViewModel(
     ): RegularDenominationListUiState {
         val all = denominationRows(series, collection)[taglio].orEmpty()
         val wanted = searchQuery(q)
-        val found = findRows(all.filter { f.matches(it) }, wanted, inTaglioList = true) { DescriptionIndexes.ofRegular(series) }
+        fun search(query: SearchQuery) = findRows(all.filter { f.matches(it) }, query, inTaglioList = true) { DescriptionIndexes.ofRegular(series) }
+        val found = search(wanted)
         return RegularDenominationListUiState(
             loading = false,
             query = q,
@@ -127,6 +133,8 @@ class RegularDenominationListViewModel(
             rows = found.all,
             described = found.described.size,
             excerpts = found.excerpts(),
+            suggestion = if (q.isBlank() || found.all.isNotEmpty() || f != DenominationListFilter()) null
+            else SearchVocabularies.of(emptyList(), series).suggest(q, wanted.words) { search(searchQuery(it)).all.isNotEmpty() },
         )
     }
 
