@@ -6,7 +6,7 @@ serie divisionali 1 cent - 2 euro per paese ("Regular Issues", 41 serie, 328 rig
 
 **Questo file si legge in ogni chat: deve restare corto (sotto i 25 KB).** Una decisione nuova va qui in UNA riga, senza racconto; il perché, se serve, in
 **[STORIA.md](STORIA.md)**, che non si legge tutto: si cerca (`grep -n "^##" STORIA.md`, o il nome della classe). Se i due non
-coincidono vale questo. Un lavoro finito si toglie dallo Stato. La versione lunga di prima: `git show 23a41a6:CLAUDE.md`.
+coincidono vale questo. Un lavoro finito si toglie dallo Stato.
 
 **Stack**: Compose Material 3, Room, Coil 3, kotlinx.serialization, Navigation Compose, Haze, Credential Manager + Drive REST, Play
 Billing 9.1. Nessun framework di DI: singleton in `EuroCoinsApplication` e `viewModelFactory`. minSdk 26, target 37. Pacchetti: STORIA.md § Struttura.
@@ -35,13 +35,13 @@ Billing 9.1. Nessun framework di DI: singleton in `EuroCoinsApplication` e `view
 
 - **Una chat coordina, le altre lavorano.** La master decide con il proprietario, apre le chat, controlla che il risultato sia committato e annotato,
   tiene aggiornato lo Stato e fa i passi d'insieme (.aab, Play Console).
-- **Fine di un lavoro**: la chat che l'ha fatto unisce in `main` (solo con il sì) e **riferisce sempre alla master**: commit, test, cosa non ha provato, cosa blocca
-  altre chat. La master controlla da sé, chiede al proprietario se archiviarla o se c'è altro da cambiare, e **sblocca da sola le chat che aspettavano**.
+- **Fine di un lavoro**: la chat che l'ha fatto unisce in `main` (solo con il sì) e **lo scrive subito alla master con `SendMessage`** (la nota
+  automatica non parte se il sì glielo dà il proprietario lì): commit, test, cosa non ha provato, cosa blocca altre chat. La master controlla da sé, chiede al proprietario se archiviarla o se c'è altro da cambiare, e **sblocca da sola le chat che aspettavano**.
 - **Le chat di lavoro le apre da sola**, senza chiedere, per ciò che il proprietario chiede; le idee proprie invece si propongono. Restano da
   chiedere ogni volta: merge, push, pubblicazioni, Play Console, scelte grafiche, archiviazione di una chat.
 - **Quando aprirne una**: ricerca, dati, mockup, o più di un paio di modifiche. Nella master solo decisioni e correzioni di pochi minuti.
   Un ritocco torna nella chat che ha fatto il lavoro.
-- **Brief completo**: obiettivo, file, cosa vuol dire "finito", autorizzazioni, resoconto alla master. Una sola chat alla volta modifica questa cartella; in parallelo solo con worktree separati.
+- **Brief completo**: obiettivo, file, cosa vuol dire "finito", autorizzazioni, id della master e resoconto con `SendMessage`. Una sola chat alla volta modifica questa cartella; in parallelo solo con worktree separati.
 - **Modello e impegno li sceglie la master** e li dice: Sonnet low/medium per testi e ritocchi già decisi; Sonnet medium per prove e .aab; Opus
   medium per mockup e grafica; Opus high per database, backup, acquisti e bug difficili. Mai sopra l'impegno della master.
 - **Avvisare da sola quando la master va ricreata**: dopo il secondo riassunto automatico, quando
@@ -66,7 +66,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 610 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
+- 617 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
 - Una build alla volta (il PC ha poca memoria). Se un giro passa il minuto senza un motivo (worktree nuovo, dipendenze), cercare perché: STORIA.md § Build e test più veloci.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
@@ -169,10 +169,11 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Simboli delle note**: "i" verde solo se si tocca; esclamativo oro = dato incerto; triangolo rosso = si perde qualcosa; il resto testo grigio.
 - **Impostazioni** (`SettingsRows.kt`): una card per gruppo, icona grigia, al massimo un sottotitolo; Reset in fondo, da solo. Un pannello solo da leggere non ha "Chiudi".
 - **Movimento**: durate e curve solo da `Motion.kt`. Le onde si muovono solo quando si apre la pagina o cambia un valore, poi si fermano.
+- **Onda = quanto manca a un completamento** (`WaveBar`, anelli, Milestones); una quota o un conteggio ha la barra dritta (Shine, spesa per anno).
 - **Caratteri grandi**: mai altezze fisse attorno a un testo (`heightIn(min = …)`), né ricavate da `lineHeight.toDp()`: misurare il testo.
 - **Schermate che scorrono**: fino al bordo in basso, con lo spazio della barra dei gesti DENTRO lo scorrimento.
 - **Tipografia**: serif (Fraunces) solo per titoli delle barre in alto, delle schede della Home e anni/tagli grandi; il resto sans. Un altro font richiede il sì del proprietario.
-- **Home**: due schede verdi sempre alte uguali e con monete della stessa misura (`HomeStack`), quattro monete al giorno, "94 of 616" e anello; mai
+- **Home**: due schede verdi sempre alte uguali e con monete della stessa misura (`HomeStack`), che si stringono se i testi crescono (`HomeBand.kt`), quattro monete al giorno, "94 of 616" e anello; mai
   100% se manca una moneta. In alto tre cerchi UGUALI: Insights, Statistics, Impostazioni. Una scheda senza monete dice cosa sono.
 
 ## Da non riproporre (il perché in STORIA.md)
@@ -207,13 +208,13 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 Solo ciò che è **aperto**.
 
-- **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui
-  filtri e "Reset", paragrafi nelle serie, zecche corrette, quattro commemorative corrette, tirature della Grecia 2002, descrizioni di Lussemburgo 2026
+- **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md): tastiera, pallino sui filtri e "Reset", paragrafi nelle serie, zecche corrette, quattro commemorative corrette, tirature della Grecia 2002, descrizioni di Lussemburgo 2026
   (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature con la fonte nei crediti, moneta barrata, legenda "— No data",
-  finiture delle zecche tedesche che si scorrono di lato, ricerca nelle descrizioni, foto più grandi negli elenchi. Il proprietario cerca altri difetti: si
+  finiture delle zecche tedesche che si scorrono di lato, ricerca nelle descrizioni, foto più grandi negli elenchi, Home in una pagina fino al 150%, onde in Statistics. Il proprietario cerca altri difetti: si
   raccolgono qui, poi una versione sola.
-- **Mai provato sul telefono per la 7**: TalkBack e tabella tedesca senza Pro con la moneta barrata; foto grandi con il tema chiaro e oltre il 130%; in italiano e
-  con caratteri grandi tutto il resto, tranne gli elenchi e la ricerca.
+- **Mai provato sul telefono per la 7**: TalkBack e tabella tedesca senza Pro con la moneta barrata; foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di
+  backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e
+  con caratteri grandi il resto, tranne elenchi, ricerca e Home.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la
