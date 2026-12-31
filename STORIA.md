@@ -4215,14 +4215,16 @@ Chiesti dal proprietario: "nave" e "ship" davano quasi gli stessi risultati, e d
 Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere la collezione, quindi valgono per tutti: ora sono gratis e con una pagina loro
 (`BadgesScreen`, rotta `badges`). Sette giri di mockup con il proprietario, quasi tutti su dove metterle.
 
-- **Barra della Home**, uguale per Free e Pro (`HomeActions`): pillola con la medaglia e il conto ("4 / 16"), cerchio Statistics, cerchio Menu. Il menu è un riquadro
-  sotto il pulsante (`AppMenu`) con due nomi, Scopri e Impostazioni, che si aprono di rado: due tocchi vanno bene lì, non per Statistics (parole del proprietario). Icona a tre linee, non
+- **Barra della Home**, uguale per Free e Pro (`HomeActions`): pillola con la medaglia e il conto ("4 / 16") e cerchio Menu. Il menu è un riquadro
+  sotto il pulsante (`AppMenu`): Statistics, Scopri, Impostazioni. Icona a tre linee, non
   tre punti: è un menu di pagine, non di azioni. Il promemoria di backup e "Ripristina" del benvenuto portano ancora dritti alle Impostazioni.
+- **Statistics nel menu** (ultimo cambio, scelto dal proprietario): aveva un cerchio suo per non chiedere due tocchi, ma accanto alla pillola larga la barra era troppo piena,
+  e da Free in Home c'era un tasto verso una pagina quasi tutta chiusa. Con il menu sotto il dito il secondo tocco è vicino, e la voce ha il nome; "Pro" accanto solo a chi non ce l'ha.
+  Scartati tre cerchi uguali (sparisce il conto delle medaglie) e di nuovo la pagina unica.
 - **Menu dal basso, tolto lo stesso giorno**: si toccava in alto e si apriva in basso, lo stesso difetto della scelta della serie (parole del proprietario). Regola: un pulsante della
   barra in alto apre lì accanto o una pagina, mai un pannello dal basso. Scartati un riquadro largo con una riga di spiegazione (copre metà scheda) e un pannello da destra.
 - **Scartate**: Medaglie e Statistics in una pagina con due schede, o in una pagina sola ("un mischione"); Insights spostata nelle Impostazioni (nascosta);
-  Statistics solo per chi ha il Pro (la Home cambierebbe con l'acquisto); quattro cerchi; due soli cerchi con Statistics nel menu (due tocchi per la funzione
-  principale del Pro); una riga Medaglie in fondo alla Home (toglie 35 dp alle schede); una barra in basso con quattro voci (schede più basse, e per Free una su
+  Statistics solo per chi ha il Pro (la Home cambierebbe con l'acquisto); quattro cerchi; una riga Medaglie in fondo alla Home (toglie 35 dp alle schede); una barra in basso con quattro voci (schede più basse, e per Free una su
   quattro chiusa).
 - **Statistics da Free** (`StatisticsLocked`): la prima card è vera e si tocca, perché dice numeri che la Home dà già; poi l'invito "Sblocca tutte le statistiche"
   nella pagina e le altre card sfocate con il titolo nitido. Prima era sfocato tutto, con l'invito fermo al centro: un'icona in Home che portava a una pagina chiusa.

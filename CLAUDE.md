@@ -139,7 +139,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Pro** (`euro_coins_pro`, 2,99 €, una tantum): Statistics, zecche tedesche A D F G J, doppioni e note, CSV. **Niente pubblicità, e i doppioni (numero
   compreso) restano a pagamento.** Si compra solo da `ProSheet`. Perdere il Pro non nasconde né cancella mai dati. Nelle build di sviluppo: Developer → "Pro source".
 - **Doppioni**: ogni moneta uguale ha prezzo, data e nota suoi (`CoinPages.kt`); nel dettaglio UNA riga, mai l'elenco. I totali contano monete diverse, mai copie.
-- **Statistics**: pagina sua dalla Home; da Free è vera la prima card, poi l'invito e le altre sfocate (illeggibili). Ogni card ha qualcosa di cliccabile (tranne Duplicates vuota).
+- **Statistics**: pagina sua, dal menu della Home; da Free è vera la prima card, poi l'invito e le altre sfocate (illeggibili). Ogni card ha qualcosa di cliccabile (tranne Duplicates vuota).
 - **Medaglie** (gratis): 16 per tutti e 4 del Pro in fondo, non contate senza. Avviso (`BadgeCenter`) solo dopo un salvataggio a mano. I nomi di `BadgeId` non si cambiano.
 - **Insights** (History, Coins, Finishes): libere, parlano dell'euro e non della collezione. In Finishes solo fatti letti nelle fonti citate.
 - **Primo avvio** (`WelcomeSheet`): una scheda e una domanda, niente Google. Simple mode accesa SOLO chiudendo il benvenuto: il valore di base di
@@ -175,7 +175,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Schermate che scorrono**: fino al bordo in basso, con lo spazio della barra dei gesti DENTRO lo scorrimento.
 - **Tipografia**: serif (Fraunces) solo per titoli delle barre in alto, delle schede della Home e anni/tagli grandi; il resto sans. Un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi sempre alte uguali e con monete della stessa misura (`HomeStack`), che si stringono se i testi crescono (`HomeBand.kt`), quattro monete al giorno, "94 of 616" e anello; mai
-  100% se manca una moneta. In alto, per tutti: pillola Medaglie ("4 / 16"), cerchio Statistics, cerchio Menu (`AppMenu` sotto il tasto, mai dal basso). Una scheda senza monete dice cosa sono.
+  100% se manca una moneta. In alto, per tutti: pillola Medaglie ("4 / 16"), cerchio Menu (`AppMenu` sotto il tasto, mai dal basso: Statistics, Insights, Impostazioni). Una scheda senza monete dice cosa sono.
 
 ## Da non riproporre (il perché in STORIA.md)
 

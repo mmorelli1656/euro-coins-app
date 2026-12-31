@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,13 +49,15 @@ import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.AppMenu
+import com.michele.eurocoins.ui.components.LocalProAccess
+import com.michele.eurocoins.ui.components.ProPill
 
 /** Quanto può crescere "20 / 20" nella pillola: di più, su un telefono stretto non resterebbe posto per il titolo. */
 private const val MAX_PILL_FONT_SCALE = 1.3f
 
 /**
- * La destra della barra della Home (2026-12-31, mockup approvato): le medaglie con il conto, Statistics e il menu. Prima erano tre
- * cerchi, Insights, Statistics e Impostazioni; con le medaglie in più sarebbero stati quattro. Nel menu sta ciò che si apre di rado.
+ * La destra della barra della Home (2026-12-31, mockup approvato): le medaglie con il conto e il menu, con tutte le altre pagine.
+ * Statistics aveva un cerchio suo: accanto alla pillola la barra era troppo piena, e da Free portava a una pagina quasi tutta chiusa.
  */
 @Composable
 internal fun HomeActions(
@@ -67,17 +68,8 @@ internal fun HomeActions(
     onInsightsClick: () -> Unit,
     onSettingsClick: () -> Unit,
 ) {
-    // Icone in cerchi tonali (restyling A, 2026-12-19): libere sulla barra sembravano decorazioni.
-    // Tutti uguali, anche Statistics (2026-12-26): la menta vuol dire "scelto".
-    val tonal = IconButtonDefaults.filledTonalIconButtonColors(
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    )
     BadgesPill(badges, onBadgesClick)
-    FilledTonalIconButton(onClick = onStatisticsClick, colors = tonal) {
-        Icon(Icons.Outlined.BarChart, contentDescription = str(R.string.pro_statistics))
-    }
-    HomeMenu(tonal, onInsightsClick, onSettingsClick)
+    HomeMenu(onStatisticsClick, onInsightsClick, onSettingsClick)
 }
 
 @Composable
@@ -117,16 +109,20 @@ private fun BadgesPill(badges: Progress?, onClick: () -> Unit) {
 }
 
 /**
- * Il menu: due nomi in un riquadro sotto il suo pulsante, che intanto è menta. Prima era un pannello dal basso (2026-12-31): si toccava in
+ * Il menu: i nomi delle pagine in un riquadro sotto il suo pulsante, che intanto è menta. Prima era un pannello dal basso (2026-12-31): si toccava in
  * alto e la risposta arrivava dall'altra parte dello schermo, lo stesso difetto già tolto dalla scelta della serie.
  */
 @Composable
-private fun HomeMenu(closed: IconButtonColors, onInsightsClick: () -> Unit, onSettingsClick: () -> Unit) {
+private fun HomeMenu(onStatisticsClick: () -> Unit, onInsightsClick: () -> Unit, onSettingsClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var open by rememberSaveable { mutableStateOf(false) }
-    val chosen = IconButtonDefaults.filledTonalIconButtonColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
+    // In un cerchio tonale (restyling A, 2026-12-19): libera sulla barra l'icona sembrava una decorazione. La menta vuol dire "scelto".
+    val colors = IconButtonDefaults.filledTonalIconButtonColors(
+        containerColor = if (open) scheme.secondaryContainer else scheme.surface,
+        contentColor = if (open) scheme.onSecondaryContainer else scheme.onSurface,
+    )
     Box(modifier = Modifier.padding(end = 8.dp)) {
-        FilledTonalIconButton(onClick = { open = true }, colors = if (open) chosen else closed) {
+        FilledTonalIconButton(onClick = { open = true }, colors = colors) {
             Icon(Icons.Filled.Menu, contentDescription = str(R.string.menu))
         }
         AppMenu(
@@ -137,15 +133,18 @@ private fun HomeMenu(closed: IconButtonColors, onInsightsClick: () -> Unit, onSe
             shape = RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 18.dp),
         ) {
             @Composable
-            fun Entry(icon: ImageVector, title: String, onClick: () -> Unit) = DropdownMenuItem(
+            fun Entry(icon: ImageVector, title: String, onClick: () -> Unit, trailing: @Composable (() -> Unit)? = null) = DropdownMenuItem(
                 text = { Text(title, style = MaterialTheme.typography.bodyLarge) },
                 leadingIcon = { Icon(icon, contentDescription = null) },
+                trailingIcon = trailing,
                 onClick = {
                     open = false
                     onClick()
                 },
                 contentPadding = PaddingValues(horizontal = 16.dp),
             )
+            val locked = !LocalProAccess.current.isPro
+            Entry(Icons.Outlined.BarChart, str(R.string.pro_statistics), onStatisticsClick, trailing = if (locked) ({ ProPill() }) else null)
             Entry(Icons.AutoMirrored.Outlined.MenuBook, str(R.string.insights), onInsightsClick)
             Entry(Icons.Outlined.Settings, str(R.string.settings), onSettingsClick)
         }
