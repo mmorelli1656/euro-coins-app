@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -116,6 +117,7 @@ private fun BadgesPill(badges: Progress?, onClick: () -> Unit) {
 private fun HomeMenu(onStatisticsClick: () -> Unit, onInsightsClick: () -> Unit, onSettingsClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     var open by rememberSaveable { mutableStateOf(false) }
+    var chosen by remember { mutableStateOf<(() -> Unit)?>(null) }
     // In un cerchio tonale (restyling A, 2026-12-19): libera sulla barra l'icona sembrava una decorazione. La menta vuol dire "scelto".
     val colors = IconButtonDefaults.filledTonalIconButtonColors(
         containerColor = if (open) scheme.secondaryContainer else scheme.surface,
@@ -131,6 +133,10 @@ private fun HomeMenu(onStatisticsClick: () -> Unit, onInsightsClick: () -> Unit,
             modifier = Modifier.widthIn(min = 184.dp),
             // L'angolo sotto il pulsante è quasi vivo: dice da dove è uscito.
             shape = RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 18.dp),
+            onClosed = {
+                chosen?.invoke()
+                chosen = null
+            },
         ) {
             @Composable
             fun Entry(icon: ImageVector, title: String, onClick: () -> Unit, trailing: @Composable (() -> Unit)? = null) = DropdownMenuItem(
@@ -138,8 +144,9 @@ private fun HomeMenu(onStatisticsClick: () -> Unit, onInsightsClick: () -> Unit,
                 leadingIcon = { Icon(icon, contentDescription = null) },
                 trailingIcon = trailing,
                 onClick = {
+                    // Un secondo tocco mentre si chiude non cambia pagina.
+                    if (open) chosen = onClick
                     open = false
-                    onClick()
                 },
                 contentPadding = PaddingValues(horizontal = 16.dp),
             )
