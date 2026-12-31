@@ -15,7 +15,9 @@ import com.michele.eurocoins.ui.settings.LicensesScreen
 import com.michele.eurocoins.ui.insights.DuplicatesScreen
 import android.net.Uri
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -231,7 +233,8 @@ fun EuroCoinsNavHost(
     // una frenata morbida alla fine (è la parte che dà la sensazione "burrosa"). Nella pausa si vede il
     // fondo dell'app, che in MainActivity è `background` (non `surface`, bianco nel tema chiaro).
     val enterFade = fadeIn(tween(durationMillis = 420, delayMillis = 90, easing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)))
-    val exitFade = fadeOut(tween(durationMillis = 120, easing = LinearEasing))
+    val exitTween = tween<Float>(durationMillis = 120, easing = LinearEasing)
+    val exitFade = fadeOut(exitTween)
 
     // Il default di Navigation Compose è una dissolvenza da 700 ms: la nuova schermata
     // resta quasi trasparente per un istante e sembra un ritardo dopo il tocco.
@@ -253,9 +256,12 @@ fun EuroCoinsNavHost(
             )
             val welcome by userSettings.welcome.collectAsState()
             val stats by collectionStats.collectAsState()
+            // Il menu della Home è una finestra a parte e la dissolvenza della pagina non lo tocca: gliela si dice, con lo stesso orologio.
+            val pageAlpha = transition.animateFloat({ exitTween }, label = "Home") { if (it == EnterExitState.Visible) 1f else 0f }
             HomeScreen(
                 viewModel = viewModel,
                 badges = stats?.badges?.badgeProgress(LocalProAccess.current.isPro),
+                pageAlpha = { pageAlpha.value },
                 onBadgesClick = { navController.navigate(ROUTE_BADGES) },
                 onCommemorativeClick = { navController.navigate(ROUTE_BROWSE) },
                 onRegularIssuesClick = { navController.navigate(ROUTE_REGULAR_ISSUES) },

@@ -94,6 +94,8 @@ fun HomeScreen(
     viewModel: HomeViewModel,
     /** Le medaglie ottenute su quelle possibili; `null` finché la collezione non è letta. */
     badges: Progress?,
+    /** 1 = in primo piano, poi scende a 0 mentre la Home lascia il posto a un'altra pagina. */
+    pageAlpha: () -> Float,
     onBadgesClick: () -> Unit,
     onCommemorativeClick: () -> Unit,
     onRegularIssuesClick: () -> Unit,
@@ -170,6 +172,7 @@ fun HomeScreen(
                 actions = {
                     HomeActions(
                         badges = badges,
+                        pageAlpha = pageAlpha,
                         onBadgesClick = onBadgesClick,
                         onStatisticsClick = onStatisticsClick,
                         onInsightsClick = onInsightsClick,

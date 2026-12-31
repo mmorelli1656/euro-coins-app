@@ -4216,13 +4216,13 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
 (`BadgesScreen`, rotta `badges`). Sette giri di mockup con il proprietario, quasi tutti su dove metterle.
 
 - **Barra della Home**, uguale per Free e Pro (`HomeActions`): pillola con la medaglia e il conto ("4 / 16") e cerchio Menu. Il menu è un riquadro
-  sotto il pulsante (`AppMenu`): Statistics, Scopri, Impostazioni. Icona a tre linee, non
+  sotto il pulsante (`HomeMenu`): Statistics, Scopri, Impostazioni. Icona a tre linee, non
   tre punti: è un menu di pagine, non di azioni. Il promemoria di backup e "Ripristina" del benvenuto portano ancora dritti alle Impostazioni.
 - **Statistics nel menu** (ultimo cambio, scelto dal proprietario): aveva un cerchio suo per non chiedere due tocchi, ma accanto alla pillola larga la barra era troppo piena,
   e da Free in Home c'era un tasto verso una pagina quasi tutta chiusa. Con il menu sotto il dito il secondo tocco è vicino, e la voce ha il nome; "Pro" accanto solo a chi non ce l'ha.
   Scartati tre cerchi uguali (sparisce il conto delle medaglie) e di nuovo la pagina unica.
-- **La pagina si apre a menu chiuso** (`AppMenu.onClosed`): partendo insieme, la chiusura del riquadro e la costruzione della pagina andavano a scatti (visto dal proprietario).
-  La fine si riconosce quando il contenuto del riquadro sparisce, senza una durata scritta a mano.
+- **Il menu sfuma con la Home** (`HomeMenu`, un `Popup` e non un `DropdownMenu`): insieme alla pagina nuova la chiusura di Material andava a scatti; aspettarne la fine costava
+  circa 150 ms e si vedevano due movimenti ("saltello", parole del proprietario). Ora la pagina parte al tocco e il riquadro usa la dissolvenza della Home, stesso orologio (`pageAlpha`).
 - **Menu dal basso, tolto lo stesso giorno**: si toccava in alto e si apriva in basso, lo stesso difetto della scelta della serie (parole del proprietario). Regola: un pulsante della
   barra in alto apre lì accanto o una pagina, mai un pannello dal basso. Scartati un riquadro largo con una riga di spiegazione (copre metà scheda) e un pannello da destra.
 - **Scartate**: Medaglie e Statistics in una pagina con due schede, o in una pagina sola ("un mischione"); Insights spostata nelle Impostazioni (nascosta);
