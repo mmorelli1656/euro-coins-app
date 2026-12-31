@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.data.findRows
+import com.michele.eurocoins.data.Excerpt
 import com.michele.eurocoins.data.DescriptionIndexes
 import androidx.annotation.StringRes
 import com.michele.eurocoins.data.matchesAllQuery
@@ -66,6 +67,8 @@ data class RegularDenominationListUiState(
     val rows: List<DenominationRow> = emptyList(),
     /** Quante delle ultime [rows] sono state trovate solo nella descrizione del taglio. */
     val described: Int = 0,
+    /** Per quelle, la frase della descrizione con la parola cercata. */
+    val excerpts: Map<DenominationRow, Excerpt> = emptyMap(),
     /** Tutte le righe del taglio, prima di ricerca e filtro. */
     val total: Int = 0,
 ) {
@@ -123,6 +126,7 @@ class RegularDenominationListViewModel(
             total = all.size,
             rows = found.all,
             described = found.described.size,
+            excerpts = found.excerpts(),
         )
     }
 

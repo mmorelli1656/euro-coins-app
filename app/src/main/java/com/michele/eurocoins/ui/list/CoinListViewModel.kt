@@ -3,6 +3,8 @@ package com.michele.eurocoins.ui.list
 import com.michele.eurocoins.data.DescriptionIndexes
 import com.michele.eurocoins.data.findCoins
 import com.michele.eurocoins.data.Found
+import com.michele.eurocoins.data.Excerpt
+import com.michele.eurocoins.data.dedicatedFirst
 import androidx.lifecycle.ViewModel
 import com.michele.eurocoins.data.searchQuery
 import androidx.lifecycle.viewModelScope
@@ -105,7 +107,7 @@ class CoinListViewModel(
         }
         val byKey = items.groupBy { it.coinKey }
         val wanted = searchQuery(q, withSeries = false)
-        val found = if (wanted.isEmpty) Found(scoped, emptyList()) else findCoins(scoped, wanted) { DescriptionIndexes.ofCoins(coins) }
+        val found = if (wanted.isEmpty) Found(scoped) else findCoins(scoped, wanted) { DescriptionIndexes.ofCoins(coins) }
         fun shown(part: List<Coin>) = part
             .filter { coin ->
                 val mine = byKey[coin.stableKey].orEmpty()
@@ -129,7 +131,7 @@ class CoinListViewModel(
                 }
             }
         val named = shown(found.named)
-        val described = shown(found.described)
+        val described = shown(found.described).dedicatedFirst()
         return CoinListUiState(
             title = when (filter) {
                 CoinFilter.All -> str(R.string.all_coins)
@@ -140,6 +142,7 @@ class CoinListViewModel(
             options = opts,
             coins = named + described,
             described = described.size,
+            excerpts = found.excerpts(),
             collection = byKey,
             loading = false,
         )
@@ -224,6 +227,8 @@ data class CoinListUiState(
     val coins: List<Coin> = emptyList(),
     /** Quante delle ultime [coins] sono state trovate solo nella descrizione: stanno sotto un titoletto loro. */
     val described: Int = 0,
+    /** Per quelle, la frase della descrizione con la parola cercata. */
+    val excerpts: Map<Coin, Excerpt> = emptyMap(),
     /** Voci di collezione per chiave stabile della moneta (vedi Coin.stableKey): chiave presente = posseduta. */
     val collection: Map<String, List<CollectionItem>> = emptyMap(),
     val loading: Boolean = true,

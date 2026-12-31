@@ -64,7 +64,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 605 test JVM (2026-12-30), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
+- 610 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
 - Una build alla volta (il PC ha poca memoria). Se un giro passa il minuto senza un motivo (worktree nuovo, dipendenze), cercare perché: STORIA.md § Build e test più veloci.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
@@ -143,7 +143,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   `quick_add` resta spento. La chiave resta `setup_tour`.
 - **Promemoria di backup**: da 20 monete se mai salvata su Drive (`everSaved`); la X lo chiude per sempre.
 - **Pagina della moneta**: la collezione sta subito sotto la foto (`CollectionBlock`), mai "Posseduta" sulla foto.
-- **Ricerca** (`Search.kt`, `DescriptionSearch.kt`): trova sempre le monete, da ogni scheda; dentro un elenco cerca solo lì; le descrizioni in un gruppo a parte. "Indietro" la svuota con `InterceptBack`, mai `BackHandler`.
+- **Ricerca** (`Search.kt`, `DescriptionSearch.kt`): trova sempre le monete, da ogni scheda; dentro un elenco cerca solo lì; le descrizioni in un gruppo a parte, solo nella lingua dell'app, per parole intere, con la frase sotto e le comuni in fondo. "Indietro" la svuota con `InterceptBack`, mai `BackHandler`.
 - **Ordina e Filtri**: due pannelli uguali; il pallino sta **solo sui filtri**. "Reset" in tutti i pannelli, solo se c'è qualcosa da rimettere.
 - **Lista delle mancanti**: gratis, testo semplice, mai tagliato.
 - **Scelta della serie** (`SeriesShowcase`): vetrina verde con il 2 euro di ogni serie in un anello a **16 onde** (Home e widget 12). Una sola serie = dritti alle monete.
@@ -205,7 +205,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 Solo ciò che è **aperto**.
 
 - **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti, moneta barrata per le non coniate (vista sul telefono; mai con TalkBack, caratteri grandi in italiano e tabella tedesca senza Pro), legenda "— No data" sotto le tabelle per anno (vista in inglese)
+  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti, moneta barrata per le non coniate (vista sul telefono; mai con TalkBack, caratteri grandi in italiano e tabella tedesca senza Pro), legenda "— No data" sotto le tabelle per anno (vista in inglese), finiture delle zecche tedesche che si scorrono di lato e ricerca nelle descrizioni (viste in inglese)
   (STORIA.md; provate sul telefono in inglese, non in italiano né con caratteri grandi). Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.

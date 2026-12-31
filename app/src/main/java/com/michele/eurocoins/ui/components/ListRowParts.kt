@@ -35,6 +35,18 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
+import com.michele.eurocoins.data.Excerpt
+import com.michele.eurocoins.data.startingNear
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 
 /*
  * Parti comuni alle righe degli elenchi: `CoinRow` (commemorative) e `RegularCoinRow` (Regular Issues) hanno
@@ -80,6 +92,53 @@ fun ListEuroPlaceholder() {
             modifier = Modifier.size(26.dp),
         )
     }
+}
+
+/**
+ * La card di una riga degli elenchi, alta [ListRowHeight]: il tocco apre il dettaglio. Con [excerpt] (moneta trovata solo nella
+ * descrizione) sotto, a tutta larghezza, c'è la frase con la parola cercata (variante B del mockup, 2026-12-31).
+ */
+@Composable
+fun ListCard(highlighted: Boolean, onClick: () -> Unit, excerpt: Excerpt? = null, content: @Composable RowScope.() -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 3.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(MaterialTheme.colorScheme.surface)
+            .returnHighlight(highlighted)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            // Altezza FISSA: le card non cambiano misura con la lunghezza del titolo.
+            modifier = Modifier.height(ListRowHeight).padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+        if (excerpt != null) {
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant, modifier = Modifier.padding(horizontal = 12.dp))
+            ExcerptText(excerpt, Modifier.padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp))
+        }
+    }
+}
+
+/** Al massimo due righe, tagliate in modo che la parola in evidenza ci stia sempre: con i caratteri grandi si parte più vicino. */
+@Composable
+private fun ExcerptText(excerpt: Excerpt, modifier: Modifier) {
+    val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val shown = remember(excerpt, scale) { excerpt.startingNear(before = (40 / scale).toInt(), atEnd = (75 / scale).toInt()) }
+    val mark = SpanStyle(color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+    Text(
+        text = buildAnnotatedString {
+            append(shown.text)
+            for (at in shown.marks) addStyle(mark, at.first, at.last + 1)
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier,
+    )
 }
 
 /** "12 coins" in cima a un elenco, o "3 coins found" con una ricerca o un filtro. */

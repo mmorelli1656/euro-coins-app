@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.DenominationRow
+import com.michele.eurocoins.data.Excerpt
 import com.michele.eurocoins.data.RegularAllGroup
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.ui.browse.BrowseCard
@@ -153,6 +154,7 @@ fun RegularIssuesScreen(
                 RegularRowList(
                     rows = found.rows,
                     described = found.described,
+                    excerpts = found.excerpts,
                     viewModel = viewModel,
                     prefs = state.prefs,
                     query = found.query.trim(),
@@ -386,6 +388,8 @@ private fun RegularRowList(
     rows: List<DenominationRow>,
     /** Le ultime righe trovate solo nella descrizione. */
     described: Int = 0,
+    /** Per quelle, la frase da mostrare sotto la riga. */
+    excerpts: Map<DenominationRow, Excerpt> = emptyMap(),
     viewModel: RegularIssuesViewModel,
     prefs: RegularGridPrefs,
     query: String,
@@ -453,6 +457,7 @@ private fun RegularRowList(
                     duplicates = duplicateCount(row.items.map { it.copies }),
                     onClick = { onRowClick(row, rows) },
                     highlighted = highlight.key == row.pageKey,
+                    excerpt = excerpts[row],
                     onEditCollection = { onEdit(row) },
                 )
             }

@@ -19,8 +19,6 @@ import com.michele.eurocoins.data.QuickTap
 import com.michele.eurocoins.data.quickTapFor
 import com.michele.eurocoins.ui.components.CollectionControl
 import com.michele.eurocoins.ui.components.LocalQuickAdd
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +26,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,7 +34,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.key
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Public
 
@@ -83,7 +79,8 @@ import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.ui.components.rememberThumbnailPx
 import com.michele.eurocoins.ui.components.ScrollToRequestedItem
 import com.michele.eurocoins.ui.components.rememberReturnHighlight
-import com.michele.eurocoins.ui.components.returnHighlight
+import com.michele.eurocoins.ui.components.ListCard
+import com.michele.eurocoins.data.Excerpt
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import com.michele.eurocoins.ui.components.floatingBarClearance
 import com.michele.eurocoins.ui.components.rememberFloatingBarState
@@ -248,6 +245,7 @@ fun CoinListContent(
                 owned = coin.stableKey in state.collection,
                 duplicates = duplicateCount(state.collection[coin.stableKey].orEmpty().map { it.copies }),
                 highlighted = highlight.key == coin.id,
+                excerpt = state.excerpts[coin],
                 onClick = { onCoinClick(coin.id) },
                 onEditCollection = {
                     val items = state.collection[coin.stableKey].orEmpty()
@@ -308,26 +306,12 @@ private fun CoinRow(
     duplicates: Int,
     // Vero per un attimo se la lista è scorsa da sola fino a questa riga (ritorno dal dettaglio a pagine).
     highlighted: Boolean = false,
+    /** Trovata solo nella descrizione: la frase da mostrare sotto. */
+    excerpt: Excerpt? = null,
     onClick: () -> Unit,
     onEditCollection: () -> Unit,
 ) {
-    // Una card per moneta (bianca, bordo da 1 dp, angoli 14 dp, 8 dp tra una e l'altra): senza
-    // card le righe stavano direttamente sul fondo e l'elenco risultava piatto, a differenza
-    // delle card di Years/Countries. Il tocco sulla card apre il dettaglio.
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 3.dp)
-            // Altezza FISSA: le card non cambiano misura con la lunghezza del titolo (max 2 righe).
-            .height(ListRowHeight)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .returnHighlight(highlighted)
-            .clickable(onClick = onClick)
-            .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    ListCard(highlighted = highlighted, onClick = onClick, excerpt = excerpt) {
         // La miniatura non ha un tocco proprio: segue la riga e apre il dettaglio.
         Box(modifier = Modifier.size(ListThumbnailSize), contentAlignment = Alignment.Center) {
             CoinThumbnail(coin)
