@@ -104,6 +104,9 @@ import com.michele.eurocoins.data.formatCompactMintage
 import com.michele.eurocoins.data.mintLetterCity
 import com.michele.eurocoins.data.mintLetterTable
 import com.michele.eurocoins.ui.components.LocalMintLetters
+import androidx.compose.foundation.pager.HorizontalPager
+import com.michele.eurocoins.ui.components.rememberTabPagerState
+import com.michele.eurocoins.ui.components.TabPagerState
 import com.michele.eurocoins.ui.components.keepScrollInside
 import com.michele.eurocoins.ui.components.protectFromSheetDrag
 import com.michele.eurocoins.ui.components.LocalProAccess
@@ -498,16 +501,17 @@ private fun RegularMintageHistorySheet(
     // totali di sempre; senza Pro la tabella dei totali resta e sopra c'è la riga che invita al Pro.
     val access = LocalProAccess.current
     val mintLetters = LocalMintLetters.current
-    var letterQuality by remember { mutableStateOf(CoinQuality.STANDARD) }
     var showProPrompt by remember { mutableStateOf(false) }
     // "German mints" spento: nessuna tabella a zecche affiancate e nemmeno la riga che invita al Pro.
     val showMints = LocalShowMints.current
-    val letterTable = remember(mintLetters, denomination, rows, letterQuality, showMints) {
-        if (!showMints) return@remember null
-        val totals = rows.mapNotNull { row -> row.values[letterQuality]?.let { row.year to it } }.toMap()
-        mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.year }, letterQuality, totals, denomination.nonConiate)
+    // Una tabella per finitura, nell'ordine del selettore: scorrendo di lato si vedono due insieme. Lettere e anni sono gli stessi.
+    val letterTables = remember(mintLetters, denomination, rows, showMints) {
+        if (!showMints) return@remember emptyList()
+        CoinQuality.FINISHES.mapNotNull { quality ->
+            val totals = rows.mapNotNull { row -> row.values[quality]?.let { row.year to it } }.toMap()
+            mintLetterTable(mintLetters, paese, denomination.taglio, rows.map { it.year }, quality, totals, denomination.nonConiate)
+        }
     }
-    val matrix = if (access.isPro) letterTable else null
     if (showProPrompt) {
         MintLettersProPrompt(onDismiss = { showProPrompt = false }, onGoPro = access.onGoPro)
     }
@@ -539,14 +543,14 @@ private fun RegularMintageHistorySheet(
             // Dal titolo in giù il pannello non si trascina: la zona da cui si chiude trascinando e' solo la
             // maniglia con titolo e sottotitolo (prima partiva dalla riga "Year", dove il dito arrivava facilmente).
             Column(modifier = Modifier.protectFromSheetDrag()) {
-                if (letterTable != null && !access.isPro) {
+                if (letterTables.isNotEmpty() && !access.isPro) {
                     ProLockedRow(
-                        text = str(R.string.go_pro_mints, letterTable.letters.joinToString(", ")),
+                        text = str(R.string.go_pro_mints, letterTables.first().letters.joinToString(", ")),
                         onClick = { showProPrompt = true },
                         modifier = Modifier.padding(bottom = 12.dp),
                     )
                 }
-                if (matrix == null) {
+                if (letterTables.isEmpty() || !access.isPro) {
                     Row(modifier = Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
                         MintageHeaderCell(str(R.string.year), modifier = Modifier.weight(YEAR_COLUMN_WEIGHT), center = false)
                         CoinQuality.FINISHES.forEach { MintageHeaderCell(it.label, modifier = Modifier.weight(it.columnWeight()), center = true) }
@@ -593,7 +597,7 @@ private fun RegularMintageHistorySheet(
                         )
                     }
                 } else {
-                    MintLetterMatrix(table = matrix, paese = paese, quality = letterQuality, onQuality = { letterQuality = it })
+                    MintLetterMatrix(tables = letterTables, paese = paese)
                 }
             }
         }
@@ -608,22 +612,27 @@ private fun RegularMintageHistorySheet(
  * Nessuna evidenziazione della più bassa: provata in bronzo nel mockup e scartata (colore nuovo che nell'app non
  * esiste per i dati). Nessun segmento "Sets" (i pezzi venduti solo in set, bucket `altro`): proposto e scartato dal
  * proprietario il 2026-10-11, la tabella resta Standard / BU / Proof come il resto dell'app.
+ *
+ * Dal 2026-12-31 la finitura si cambia anche scorrendo di lato, con lo stesso [TabPagerState] delle schede. Lo scorrimento in
+ * verticale è UNO, fuori dal pager: gli anni sono gli stessi nelle tre [tables] (una per finitura, nell'ordine di
+ * `CoinQuality.FINISHES`), quindi l'anno in vista non cambia, nemmeno a metà gesto. Scartate tre liste da tenere allineate. Le righe
+ * sono una ventina: non serve che siano pigre.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MintLetterMatrix(
-    table: MintLetterTable,
+    tables: List<MintLetterTable>,
     paese: String,
-    quality: CoinQuality,
-    onQuality: (CoinQuality) -> Unit,
 ) {
     val qualities = CoinQuality.FINISHES
+    val tabs = rememberTabPagerState(count = tables.size, initialPage = 0)
+    val table = tables[tabs.shown]
     PillSegmented(
         options = qualities,
-        selected = quality,
+        selected = qualities[tabs.shown],
         label = { it.label },
-        onSelect = onQuality,
+        onSelect = { tabs.select(qualities.indexOf(it)) },
         modifier = Modifier.padding(bottom = 10.dp),
+        position = tabs.position,
     )
     // La griglia resta a font NORMALE (2026-11-02): ha colonne a larghezza fissa e con il font al 130% "2002" andava a capo ("200" / "2") e
     // i numeri si tagliavano ("367.9 N"). Il selettore sopra e la legenda sotto continuano a seguire il font.
@@ -637,8 +646,27 @@ private fun MintLetterMatrix(
         total = { MintageHeaderCell(str(R.string.total), modifier = Modifier, center = true) },
     )
     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
-    LazyColumn(modifier = Modifier.keepScrollInside().heightIn(max = 360.dp)) {
-        items(table.rows, key = { it.anno }) { row ->
+    Box(modifier = Modifier.keepScrollInside().heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+        HorizontalPager(state = tabs.pager, verticalAlignment = Alignment.Top, pageSpacing = 16.dp) { page -> MintLetterRows(tables[page]) }
+    }
+    }
+    // Legenda: la lettera è sulla moneta, la città no. Spazi che non vanno a capo: "J" non resta mai separata da "Amburgo".
+    Text(
+        text = table.letters.joinToString(" · ") { letter -> mintLetterCity(paese, letter)?.let { "$letter $it".replace(' ', '\u00A0') } ?: letter },
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp),
+    )
+    // Sotto Standard gli anni vuoti hanno il simbolo: la Bundesbank non ha nessun ordine di conio per quei tagli e
+    // anni (la Germania aveva scorte; in quegli anni solo set da collezione).
+    table.legend?.let { MintageLegendLine(it) }
+}
+
+/** Le righe di una finitura, una per anno. */
+@Composable
+private fun MintLetterRows(table: MintLetterTable) {
+    Column {
+        table.rows.forEach { row ->
             MatrixLine(
                 verticalPadding = 8.dp,
                 year = {
@@ -657,17 +685,6 @@ private fun MintLetterMatrix(
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
         }
     }
-    }
-    // Legenda: la lettera è sulla moneta, la città no. Spazi che non vanno a capo: "J" non resta mai separata da "Amburgo".
-    Text(
-        text = table.letters.joinToString(" · ") { letter -> mintLetterCity(paese, letter)?.let { "$letter $it".replace(' ', '\u00A0') } ?: letter },
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(top = 8.dp),
-    )
-    // Sotto Standard gli anni vuoti hanno il simbolo: la Bundesbank non ha nessun ordine di conio per quei tagli e
-    // anni (la Germania aveva scorte; in quegli anni solo set da collezione).
-    table.legend?.let { MintageLegendLine(it) }
 }
 
 /** "⊘ Not struck · — No data" sotto la tabella: ogni parte solo se nella tabella c'è quel segno (sotto BU tedesco resta "— No data"). */
