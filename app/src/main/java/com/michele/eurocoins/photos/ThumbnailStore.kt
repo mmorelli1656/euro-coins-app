@@ -9,8 +9,9 @@ import java.io.IOException
 /**
  * Alza questo numero se cambia il modo di preparare le miniature senza che cambi la `cacheKey` di una trasformazione: le
  * vecchie si cancellano da sole al primo avvio e si rifanno dalle foto grandi ([LargePhotoStore]), senza riscaricare niente.
+ * 2 (2026-12-31): da 64 a 84 dp. La misura è già nella chiave, ma senza alzarlo quelle vecchie restavano fino a [MAX_OTHER_BYTES].
  */
-private const val THUMBNAILS_VERSION = 1
+internal const val THUMBNAILS_VERSION = 2
 
 /**
  * Quanto spazio lasciare a ciò che non è una miniatura degli elenchi: le monete della Home (8 nuove al giorno, una settimana

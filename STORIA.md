@@ -3293,6 +3293,16 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   un riquadro calcolato sui pixel non bianchi (provato su telefono). Non
   riprovarlo senza un dato migliore dalla pipeline (es. centro/raggio della
   moneta).
+- **Foto più grande negli elenchi: 84 dp** (2026-12-31, scelta del proprietario dopo il mockup con foto vere a 64, 76, 84 e 96 dp).
+  Nelle commemorative elaborate il disegno si vedeva poco e bisognava aprire la moneta. Foto da 64 a **84 dp** (+72% di superficie),
+  card da 80 a **96 dp**, **titolo fino a tre righe da 14 sp**, altrimenti quattro da 12 (prima due e tre), 4 dp invece di 12 tra testo
+  e pulsante. Stima con un font simile, su 616 titoli per lingua: rimpiccioliti da 132 a 54 in italiano e da 152 a 57 in inglese,
+  tagliati da 31 a 18 e da 36 a 16. Con la sola foto più grande sarebbero peggiorati (38 e 46). Il prezzo: circa una moneta in meno
+  per schermata. Scartati: 76 (cambia poco), 96 (titoli stretti, e circa 130 foto BCE da 270 px o meno verrebbero ingrandite), foto
+  fino al bordo della card (una moneta tonda sembra tagliata), griglia di foto, misura diversa per le Regular. Altezza con i
+  caratteri grandi: `80 dp × scala + 10` (con 76, al 130%, la quarta riga non entrava: visto sul telefono). La frase della ricerca sta sotto la riga, fuori dai 96 dp: la regola del titolo è una sola.
+  Le miniature si rifanno dalle foto grandi già salvate, senza rete; `THUMBNAILS_VERSION` a 2 toglie subito quelle da 64 dp, che
+  altrimenti restavano fino a 4 MB. Le misure qui sotto sono quelle di prima.
 - **Visibilità delle miniature negli elenchi** (commemorative e Regular Issues, 2026-10-04).
   Misurato prima di intervenire: foto BCE 270×270, la moneta ne occupa il 97-98% (niente margine
   da ritagliare); la miniatura ne usa ~140-190 px fisici, quindi il limite non è la risoluzione ma

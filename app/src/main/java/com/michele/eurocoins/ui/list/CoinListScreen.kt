@@ -277,8 +277,8 @@ private val IN_PROGRESS_NOTE: String get() = str(R.string.in_progress_note)
 private fun Coin.hasImage() = !immaginePlaceholder && urlImmagineFonte != null
 
 /**
- * Il titolo di una moneta: due righe da 14 sp o, se non bastano, tre più piccole (12 sp). In italiano un titolo su cinque
- * finiva con i puntini, spesso proprio dove due monete diverse si distinguono. La card resta alta uguale.
+ * Il titolo di una moneta: tre righe da 14 sp o, se non bastano, quattro più piccole (12 sp). In italiano un titolo su cinque
+ * finiva con i puntini (allora erano due righe), spesso proprio dove due monete diverse si distinguono. La card resta alta uguale.
  * I puntini restano solo per i pochissimi che non stanno nemmeno così.
  */
 @Composable
@@ -287,8 +287,8 @@ private fun CoinTitle(text: String) {
     val overflows = remember { booleanArrayOf(false) }
     Layout(
         content = {
-            Text(text, style = style, maxLines = 2, overflow = TextOverflow.Ellipsis, onTextLayout = { overflows[0] = it.isLineEllipsized(it.lineCount - 1) })
-            Text(text, style = style.copy(fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.1.sp), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(text, style = style, maxLines = 3, overflow = TextOverflow.Ellipsis, onTextLayout = { overflows[0] = it.isLineEllipsized(it.lineCount - 1) })
+            Text(text, style = style.copy(fontSize = 12.sp, lineHeight = 15.sp, letterSpacing = 0.1.sp), maxLines = 4, overflow = TextOverflow.Ellipsis)
         },
     ) { (normal, small), constraints ->
         // La misura piccola si calcola solo se serve; il testo non scelto non si disegna e TalkBack non lo legge.
@@ -317,10 +317,10 @@ private fun CoinRow(
             CoinThumbnail(coin)
             DuplicateBadge(duplicates, Modifier.align(Alignment.BottomEnd))
         }
-        // Altezza della card fissa ([ListRowHeight]): il testo (sottotitolo + titolo a 2 righe) è centrato e
-        // sta con 2 dp di margine sopra e sotto.
+        // Altezza della card fissa ([ListRowHeight]): il testo (sottotitolo + titolo a 3 righe) è centrato e
+        // sta con 2 dp di margine sopra e sotto. A destra bastano 4 dp: il pulsante ha già 6 dp vuoti attorno al cerchio.
         Column(
-            modifier = Modifier.padding(start = 8.dp, end = 12.dp, top = 2.dp, bottom = 2.dp).weight(1f),
+            modifier = Modifier.padding(start = 8.dp, end = 4.dp, top = 2.dp, bottom = 2.dp).weight(1f),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {

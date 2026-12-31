@@ -55,19 +55,20 @@ import androidx.compose.ui.text.style.TextOverflow
  */
 
 /**
- * Altezza FISSA della card di una riga: miniatura ([ListThumbnailSize]) + 2 dp di margine sopra e sotto + 6 dp di respiro. Con i
- * caratteri grandi cresce quanto basta a una riga piccola (16 sp) e due di titolo (20 sp): a 80 dp il titolo scendeva a una
- * riga, e due "175º anniversario dell…" non si distinguevano. Si moltiplica la scala, senza convertire i 56 sp tutti insieme:
- * Android ingrandisce meno le misure grandi, e la riga restava a 80.
+ * Altezza FISSA della card di una riga: miniatura ([ListThumbnailSize]) + 6 dp sopra e sotto, come a sinistra. Con i caratteri
+ * grandi cresce quanto basta a una riga piccola e tre di titolo da 20 sp (o quattro da 15), più 10 dp di margini. Sulla carta sono
+ * 76 sp, sul telefono 79: con 76 la quarta riga non entrava e tornavano i puntini.
+ * Si moltiplica la scala, senza convertire gli 80 sp tutti insieme: Android ingrandisce meno le misure grandi, e la riga
+ * resterebbe troppo bassa.
  */
 val ListRowHeight: Dp
-    @Composable get() = maxOf(80.dp, 56.dp * LocalDensity.current.fontScale + 14.dp)
+    @Composable get() = maxOf(96.dp, 80.dp * LocalDensity.current.fontScale + 10.dp)
 
 /**
- * Cerchio lilla un po' più piccolo della foto (62 dp contro 64): a pari riquadro il lilla pieno sembrava più
+ * Cerchio lilla un po' più piccolo della foto (82 dp contro 84): a pari riquadro il lilla pieno sembrava più
  * grande della moneta, che nella foto BCE occupa il 97-98% del quadrato.
  */
-private val ListPlaceholderSize = 62.dp
+private val ListPlaceholderSize = 82.dp
 
 /** Il cerchio menta del segnaposto; vuoto mentre la foto arriva. */
 @Composable
@@ -89,7 +90,7 @@ fun ListEuroPlaceholder() {
             imageVector = Icons.Filled.EuroSymbol,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(26.dp),
+            modifier = Modifier.size(34.dp),
         )
     }
 }

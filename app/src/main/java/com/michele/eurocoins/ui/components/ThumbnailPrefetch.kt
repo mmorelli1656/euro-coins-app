@@ -15,7 +15,7 @@ import com.michele.eurocoins.photos.CoinThumbnail
 import com.michele.eurocoins.photos.ThumbnailStyle
 
 /** Lato della miniatura negli elenchi (monete commemorative e tagli Regular Issues). */
-val ListThumbnailSize = 64.dp
+val ListThumbnailSize = 84.dp
 
 /** Lato della miniatura in pixel, per [CoinThumbnail]. */
 @Composable
