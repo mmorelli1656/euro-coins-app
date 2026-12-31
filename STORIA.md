@@ -339,6 +339,14 @@ approvata dal proprietario; mockup in due versioni, chiaro e scuro.
   "616 monete · 24 paesi · 2004–2026" va a capo, l'altra no): `HomeStack` chiede l'altezza minima a tutte e due e dà la più alta, e le monete
   restano della stessa misura (`CoinRoom`): nella scheda col testo più corto l'avanzo è aria.
 
+- **Una regola sola per la fascia delle monete (2026-12-31, `HomeBand.kt`)**: con i caratteri al 130% e al 150% la Home usciva di 50-80 dp.
+  Ora la fascia prende ciò che i testi lasciano, senza scalini da 153 a 110 dp (monete da 113 a 80 dp); sotto, la Home scorre. Vale
+  anche per il promemoria, che aveva una fascia minima sua di 126 dp, e per gli schermi bassi. La fila scende (`bandDrop`) appena la fascia
+  si stringe, non più solo col promemoria: sopra le monete restano sempre almeno 14 dp. Sul telefono sta in una pagina fino al 150%, in
+  italiano e in inglese; al 100% è identica al pixel. Scartato: lasciar scorrere (nascondeva "3 of 328") e stringere i testi.
+- **Riga dei dati a capo tra un dato e l'altro** (`wrapAtDots`): "616 coins · 24 countries" e sotto "2004–2026". Il puntino a fine riga sparisce;
+  con i soli spazi fissi restava appeso, sopra o sotto.
+
 ### Pillola "Joint" e luce nella Home (2026-12-25)
 
 La pillola "Common issue" sulla card dell'anno era a 9 sp, illeggibile, e scritta più grande copriva l'anno: ora è
@@ -3265,6 +3273,11 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     sembra un caricamento, porta l'occhio via dalle monete e consuma. Ora scorre quando si arriva sulla Home e quando il
     valore cambia, per 2,8 s rallentando fino a zero; tornando dallo sfondo non riparte (la scelta più semplice). Widget e
     vetrina invariati. La regola vale per tutta l'app: l'onda si muove solo quando succede qualcosa, poi si ferma.
+  - **Onda anche in Statistics (2026-12-31)**: regola del proprietario, l'onda dice quanto manca a un completamento, una quota o un
+    conteggio resta dritto. Onda in "Your collection", Progress e nel dettaglio di una medaglia da conquistare; dritte Shine (quante monete in una
+    finitura) e la spesa per anno. `WaveBar` è la barra di `CollectionProgressBar` senza "x / y collected": un disegno solo. In Progress ogni
+    vista (catalogo + asse) è come una scheda di Anni e Paesi: sale la prima volta che si guarda, poi è già ferma, anche tornando da
+    un elenco; "Show all" trova le barre piene. TalkBack non legge la barra, perché il numero è già nel testo accanto.
 - **Catalogo per anno/paese** = griglie di card con selettore Years / Countries /
   All, non una lista con etichette di sezione (bocciata: "restava sempre una
   lista").
