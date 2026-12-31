@@ -94,17 +94,47 @@ class BadgesTest : WithTexts() {
     }
 
     @Test
-    fun theClosestCountryDrivesTheFirstCountryBadgeBeforeAnyIsComplete() {
-        val country = coins.groupBy { it.paese }.minByOrNull { it.value.size }!!
-        val b = badges(country.value.dropLast(1).map { item(it) }).getValue(BadgeId.FIRST_COUNTRY)
-        assertFalse(b.earned)
-        assertEquals(country.value.size - 1, b.progress)
-        assertEquals(country.value.size, b.target)
-        assertEquals(BadgeTarget.Milestone(MilestoneTarget.CommemorativeCountry(country.key)), b.go)
-        val done = badges(country.value.map { item(it) })
-        assertTrue(done.getValue(BadgeId.FIRST_COUNTRY).earned)
-        assertNull(done.getValue(BadgeId.FIRST_COUNTRY).go)
-        assertEquals(1, done.getValue(BadgeId.FIVE_COUNTRIES).progress)
+    fun favoriteCountryNeedsTenCoinsOfOneCountryThatHasThem() {
+        val byCountry = coins.groupBy { it.paese }
+        // Un paese con meno di dieci monete, anche completo, non ci può arrivare: la barra non lo segue.
+        val small = byCountry.getValue("Croazia")
+        assertTrue(small.size < 10)
+        assertEquals(0, badges(small.map { item(it) }).getValue(BadgeId.FAVORITE_COUNTRY).progress)
+        val italy = byCountry.getValue("Italia")
+        // Le monete di paesi diversi non si sommano.
+        val nine = badges((italy.take(9) + byCountry.getValue("Spagna").take(5)).map { item(it) }).getValue(BadgeId.FAVORITE_COUNTRY)
+        assertFalse(nine.earned)
+        assertEquals(9, nine.progress)
+        assertEquals(10, nine.target)
+        assertEquals(BadgeTarget.Milestone(MilestoneTarget.CommemorativeCountry("Italia")), nine.go)
+        val done = badges(italy.take(10).map { item(it) }).getValue(BadgeId.FAVORITE_COUNTRY)
+        assertTrue(done.earned)
+        assertNull(done.go)
+        assertEquals(BadgeTarget.AllMissing, badges().getValue(BadgeId.FAVORITE_COUNTRY).go)
+    }
+
+    @Test
+    fun europeTourNeedsFifteenCountries() {
+        val byCountry = coins.groupBy { it.paese }.values.toList()
+        val fourteen = byCountry.take(14).flatten().map { item(it) }
+        val almost = badges(fourteen).getValue(BadgeId.EUROPE_TOUR)
+        assertFalse(almost.earned)
+        assertEquals(14, almost.progress)
+        val target = (almost.go as BadgeTarget.Milestone).target as MilestoneTarget.CommemorativeCountry
+        assertTrue(fourteen.none { it.paese == target.paese })
+        val done = badges(fourteen + item(byCountry[14].first())).getValue(BadgeId.EUROPE_TOUR)
+        assertTrue(done.earned)
+        assertNull(done.go)
+    }
+
+    @Test
+    fun aNewCoinNeverTakesAwayTheCountryAndYearBadges() {
+        val owned = coins.filter { it.paese == "Italia" }.take(10) + coins.groupBy { it.paese }.values.map { it.first() } +
+            (2004..2013).map { year -> coins.first { it.anno == year } }
+        val new = coins.filter { it.anno == 2026 }.map { it.copy(id = it.id + 100_000, anno = 2027, tema = it.tema + " (nuova)") }
+        val ids = listOf(BadgeId.FAVORITE_COUNTRY, BadgeId.EUROPE_TOUR, BadgeId.FIRST_DECADE)
+        val after = collectionStats(coins + new, owned.distinct().map { item(it) }, series, emptyList()).badges.associateBy { it.id }
+        ids.forEach { assertTrue(it.name, after.getValue(it).earned) }
     }
 
     @Test
@@ -219,26 +249,23 @@ class BadgesTest : WithTexts() {
     }
 
     @Test
-    fun twentyYearsCountsTheDifferentYearsOfTheCommemoratives() {
-        val byYear = coins.groupBy { it.anno }.toSortedMap()
-        // Tutte le monete di un anno contano per un anno solo.
-        val oneYear = badges(byYear.getValue(2010).map { item(it) }).getValue(BadgeId.TWENTY_YEARS)
-        assertEquals(1, oneYear.progress)
-        assertEquals(20, oneYear.target)
-        val nineteen = byYear.values.take(19).map { item(it.first()) }
-        val almost = badges(nineteen).getValue(BadgeId.TWENTY_YEARS)
+    fun firstDecadeNeedsEveryYearFrom2004To2013() {
+        val byYear = coins.groupBy { it.anno }
+        // Gli anni dopo non contano.
+        assertEquals(0, badges(coins.filter { it.anno > 2013 }.map { item(it) }).getValue(BadgeId.FIRST_DECADE).progress)
+        val nine = (2004..2013).filter { it != 2008 }.map { item(byYear.getValue(it).first()) }
+        val almost = badges(nine).getValue(BadgeId.FIRST_DECADE)
         assertFalse(almost.earned)
-        assertEquals(19, almost.progress)
-        // Il tasto porta a un anno ancora vuoto.
-        val target = (almost.go as BadgeTarget.Milestone).target as MilestoneTarget.Year
-        assertTrue(target.anno !in byYear.keys.take(19))
-        assertFalse(target.joint)
-        val done = badges(nineteen + item(byYear.values.elementAt(19).first())).getValue(BadgeId.TWENTY_YEARS)
+        assertEquals(9, almost.progress)
+        assertEquals(10, almost.target)
+        assertTrue(almost.note!!.contains("2008"))
+        assertEquals(BadgeTarget.Milestone(MilestoneTarget.Year(2008, joint = false)), almost.go)
+        val done = badges(nine + item(byYear.getValue(2008).first())).getValue(BadgeId.FIRST_DECADE)
         assertTrue(done.earned)
         assertNull(done.go)
-        // Le Regular hanno un anno, ma un altro catalogo.
+        // Le Regular hanno un altro catalogo.
         val germany = series.first { it.paese == "Germania" }
-        assertEquals(0, badges(regular = listOf(regularItem(germany, "2 euro", 2005))).getValue(BadgeId.TWENTY_YEARS).progress)
+        assertEquals(0, badges(regular = listOf(regularItem(germany, "2 euro", 2005))).getValue(BadgeId.FIRST_DECADE).progress)
     }
 
     @Test
@@ -292,7 +319,7 @@ class BadgesTest : WithTexts() {
         assertEquals(
             listOf(
                 listOf(BadgeId.FIRST_COIN, BadgeId.COINS_100, BadgeId.COINS_250, BadgeId.COINS_500),
-                listOf(BadgeId.FIRST_COUNTRY, BadgeId.FIVE_COUNTRIES, BadgeId.JOINT_ISSUE, BadgeId.TWENTY_YEARS),
+                listOf(BadgeId.FAVORITE_COUNTRY, BadgeId.EUROPE_TOUR, BadgeId.JOINT_ISSUE, BadgeId.FIRST_DECADE),
                 listOf(BadgeId.FIRST_SERIES, BadgeId.TEN_SERIES, BadgeId.LETTER_HUNTER, BadgeId.POCKET_CHANGE),
                 listOf(BadgeId.FIRST_BU, BadgeId.FIRST_PROOF, BadgeId.TRIPLE_THREAT, BadgeId.BIG_SPENDER),
                 listOf(BadgeId.TEN_SPARES, BadgeId.DIARY, BadgeId.SAME_MINT, BadgeId.FIVE_MINTS),

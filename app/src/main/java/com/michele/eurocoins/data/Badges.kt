@@ -22,7 +22,7 @@ enum class BadgeId(
 ) {
     // L'ordine della griglia, quattro per riga: monete commemorative, set commemorativi, Regular, finiture e soldi, Pro.
     FIRST_COIN, COINS_100, COINS_250, COINS_500,
-    FIRST_COUNTRY, FIVE_COUNTRIES, JOINT_ISSUE, TWENTY_YEARS,
+    FAVORITE_COUNTRY, EUROPE_TOUR, JOINT_ISSUE, FIRST_DECADE,
     FIRST_SERIES, TEN_SERIES, LETTER_HUNTER(isFun = true, needsDetails = true), POCKET_CHANGE(isFun = true, needsDetails = true),
     FIRST_BU(needsDetails = true), FIRST_PROOF(needsDetails = true),
     TRIPLE_THREAT(isFun = true, needsDetails = true), BIG_SPENDER(isFun = true, needsDetails = true),
@@ -59,8 +59,13 @@ fun List<Badge>.badgeProgress(isPro: Boolean): Progress = filter { isPro || !it.
 
 private const val BIG_SPENDER_CENTS = 10_000
 
-/** Gli anni con almeno una commemorativa. Soglia fissa: gli anni dal 2004 crescono, e "tutti" si allontanerebbe ogni anno. */
-private const val YEARS_GOAL = 20
+/**
+ * Le commemorative escono ogni anno: "tutte quelle di un paese" si allontanava da sola, e una medaglia già ottenuta si spegneva.
+ * Paesi e anni hanno quindi traguardi che un'uscita nuova non sposta (2026-12-31).
+ */
+private const val FAVORITE_COUNTRY_GOAL = 10
+private const val EUROPE_TOUR_GOAL = 15
+private val FIRST_DECADE = 2004..2013
 
 /** Monete in più, note e monete della stessa zecca: le tre medaglie Pro con lo stesso passo. */
 private const val PRO_GOAL = 10
@@ -141,27 +146,14 @@ internal fun badgesOf(
         )
     }
 
-    val completedCountries = stats.commemorativeCountries.filter { it.progress.total > 0 && it.progress.owned == it.progress.total }.map { it.name }
-    val closestCountry = stats.commemorativeCountries.filter { it.progress.owned < it.progress.total }
-        .minWithOrNull(compareBy({ it.progress.total - it.progress.owned }, { it.name }))?.progress
     val completedJoint = stats.yearRows.filter { it.joint && it.progress.total > 0 && it.progress.owned == it.progress.total }.map { it.anno.toString() }
     val closestJoint = stats.yearRows.filter { it.joint && it.progress.owned < it.progress.total }
         .minWithOrNull(compareBy({ it.progress.total - it.progress.owned }, { -it.anno }))?.progress
 
     firstOf(BadgeId.JOINT_ISSUE, completedJoint, closestJoint, m.nextJoint)
-    firstOf(BadgeId.FIRST_COUNTRY, completedCountries, closestCountry, m.nextCountry)
-
-    run {
-        val earned = completedCountries.size >= 5
-        out += Badge(
-            BadgeId.FIVE_COUNTRIES, earned, completedCountries.size.coerceAtMost(5), 5,
-            note = if (earned) str(R.string.badge_completed, nameList(completedCountries)) else str(R.string.badge_completed_of, completedCountries.size, 5),
-            go = if (earned) null else m.nextCountry?.let { BadgeTarget.Milestone(it.target) },
-            goLabel = if (earned) null else m.nextCountry?.let { str(R.string.badge_show_missing, it.label) },
-        )
-    }
-
-    out += twentyYears(stats)
+    out += favoriteCountry(stats)
+    out += europeTour(stats)
+    out += firstDecade(stats)
 
     firstOf(BadgeId.FIRST_SERIES, seriesInfo.completed, seriesInfo.closest, m.nextSeries)
 
@@ -211,7 +203,7 @@ internal fun badgesOf(
             regularItems.count { it.atMost(faceValueCents(it.taglio)) }
     out += Badge(
         BadgeId.POCKET_CHANGE, lucky > 0, if (lucky > 0) 1 else 0, 1,
-        note = if (lucky > 0) plural(R.plurals.badge_face_value, lucky) else str(R.string.badge_add_cheap_price, formatEuro(200L)),
+        note = if (lucky > 0) plural(R.plurals.badge_face_value, lucky) else str(R.string.badge_add_cheap_price),
     )
     // La serie EFS intera: gli otto tagli della Grecia 2002 con la lettera nella stella (E, F, S), non una moneta sola.
     val efsCoins = greekEfsLetterGroups().sumOf { it.taglios.size }
@@ -232,21 +224,60 @@ internal fun badgesOf(
 private fun finishNote(count: Int, label: String) =
     if (count >= 1) plural(R.plurals.badge_own_finish, count, count, label) else null
 
+private fun missingFrom(country: CountryStat) =
+    BadgeTarget.Milestone(MilestoneTarget.CommemorativeCountry(country.paese)) to str(R.string.badge_show_missing, country.name)
+
 /**
- * Una commemorativa di venti anni diversi. Il tasto apre l'anno ancora vuoto con più monete: è quello in cui trovarne una è
- * più facile, mentre "il più vicino" non vuol dire niente (ne basta una qualsiasi).
+ * Dieci commemorative dello stesso paese. Conta solo chi ne ha emesse almeno dieci: con le sette della Croazia la barra
+ * resterebbe ferma a un passo dalla fine.
  */
-private fun twentyYears(stats: CollectionStats): Badge {
-    val have = stats.years.count { it.progress.owned > 0 }
-    val earned = have >= YEARS_GOAL
-    val next = if (earned) null else stats.years.filter { it.progress.owned == 0 }.maxWithOrNull(compareBy({ it.progress.total }, { it.anno }))
-    // Le monete dei singoli paesi, se l'anno ne ha: l'emissione comune ha una lista sua.
-    val jointOnly = next != null && stats.yearRows.none { it.anno == next.anno && !it.joint }
+private fun favoriteCountry(stats: CollectionStats): Badge {
+    val best = stats.commemorativeCountries.filter { it.progress.total >= FAVORITE_COUNTRY_GOAL && it.progress.owned > 0 }
+        .minWithOrNull(compareBy({ -it.progress.owned }, { it.name }))
+    val have = best?.progress?.owned ?: 0
+    val earned = have >= FAVORITE_COUNTRY_GOAL
+    val (go, goLabel) = when {
+        earned -> null to null
+        best != null -> missingFrom(best)
+        else -> BadgeTarget.AllMissing to str(R.string.badge_browse_missing)
+    }
     return Badge(
-        BadgeId.TWENTY_YEARS, earned, have.coerceAtMost(YEARS_GOAL), YEARS_GOAL,
-        note = if (earned) plural(R.plurals.badge_own_years, have) else plural(R.plurals.badge_years_to_go, YEARS_GOAL - have),
-        go = next?.let { BadgeTarget.Milestone(MilestoneTarget.Year(it.anno, jointOnly)) },
-        goLabel = next?.let { str(R.string.badge_show_missing, it.anno.toString()) },
+        BadgeId.FAVORITE_COUNTRY, earned, have.coerceAtMost(FAVORITE_COUNTRY_GOAL), FAVORITE_COUNTRY_GOAL,
+        note = when {
+            best == null -> null
+            earned -> plural(R.plurals.badge_country_have, have, have, best.name)
+            else -> plural(R.plurals.badge_closest, FAVORITE_COUNTRY_GOAL - have, FAVORITE_COUNTRY_GOAL - have, best.name)
+        },
+        go = go, goLabel = goLabel,
+    )
+}
+
+/** Almeno una commemorativa di quindici paesi. Il tasto apre il paese ancora vuoto con più monete, dove trovarne una è più facile. */
+private fun europeTour(stats: CollectionStats): Badge {
+    val have = stats.commemorativeCountries.count { it.progress.owned > 0 }
+    val earned = have >= EUROPE_TOUR_GOAL
+    val next = if (earned) null else stats.commemorativeCountries.filter { it.progress.owned == 0 }
+        .minWithOrNull(compareBy({ -it.progress.total }, { it.name }))
+    val target = next?.let(::missingFrom)
+    return Badge(
+        BadgeId.EUROPE_TOUR, earned, have.coerceAtMost(EUROPE_TOUR_GOAL), EUROPE_TOUR_GOAL,
+        note = if (earned) plural(R.plurals.badge_own_countries, have) else plural(R.plurals.badge_countries_to_go, EUROPE_TOUR_GOAL - have),
+        go = target?.first, goLabel = target?.second,
+    )
+}
+
+/** Una commemorativa per ogni anno dal 2004 al 2013. Il tasto apre il primo anno ancora vuoto. */
+private fun firstDecade(stats: CollectionStats): Badge {
+    val owned = stats.years.filter { it.progress.owned > 0 }.map { it.anno }.toSet()
+    val missing = FIRST_DECADE.filter { it !in owned }
+    val next = missing.firstOrNull()
+    // Le monete dei singoli paesi, se l'anno ne ha: l'emissione comune ha una lista sua.
+    val jointOnly = next != null && stats.yearRows.none { it.anno == next && !it.joint }
+    return Badge(
+        BadgeId.FIRST_DECADE, missing.isEmpty(), FIRST_DECADE.count() - missing.size, FIRST_DECADE.count(),
+        note = if (missing.isEmpty()) str(R.string.badge_decade_all) else str(R.string.badge_efs_missing, missing.joinToString(", ")),
+        go = next?.let { BadgeTarget.Milestone(MilestoneTarget.Year(it, jointOnly)) },
+        goLabel = next?.let { str(R.string.badge_show_missing, it.toString()) },
     )
 }
 

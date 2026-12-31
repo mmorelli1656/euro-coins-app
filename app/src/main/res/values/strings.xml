@@ -43,7 +43,7 @@
         <item quantity="one">%1$s coin at or under face value.</item>
         <item quantity="other">%1$s coins at or under face value.</item>
     </plurals>
-    <string name="badge_add_cheap_price">Add a price of %1$s or less to a coin.</string>
+    <string name="badge_add_cheap_price">Open a coin you own and enter what you paid.</string>
     <string name="badge_efs_all">All %1$s Greek 2002 coins with a letter in the star.</string>
     <string name="badge_efs_missing">Still to find: %1$s.</string>
     <string name="badge_show_greek">Show the Greek coins</string>
@@ -67,14 +67,19 @@
         <item quantity="one">%1$s coin with a note.</item>
         <item quantity="other">%1$s coins with a note.</item>
     </plurals>
-    <plurals name="badge_own_years">
-        <item quantity="one">You own coins from %1$s year.</item>
-        <item quantity="other">You own coins from %1$s different years.</item>
+    <plurals name="badge_country_have">
+        <item quantity="one">%2$s: %1$s coin.</item>
+        <item quantity="other">%2$s: %1$s coins.</item>
     </plurals>
-    <plurals name="badge_years_to_go">
-        <item quantity="one">%1$s year to go.</item>
-        <item quantity="other">%1$s years to go.</item>
+    <plurals name="badge_own_countries">
+        <item quantity="one">You own coins from %1$s country.</item>
+        <item quantity="other">You own coins from %1$s countries.</item>
     </plurals>
+    <plurals name="badge_countries_to_go">
+        <item quantity="one">%1$s country to go.</item>
+        <item quantity="other">%1$s countries to go.</item>
+    </plurals>
+    <string name="badge_decade_all">Every year from 2004 to 2013.</string>
 
     <!-- CoinQuality -->
     <string name="quality_no_finish">No finish</string>
@@ -615,16 +620,16 @@
     <string name="badge_first_proof">First Proof</string>
     <string name="badge_first_proof_text">Own a coin in Proof finish.</string>
     <string name="badge_joint_text">Complete one of the five joint issues, with the coin of every country.</string>
-    <string name="badge_first_country">First country</string>
-    <string name="badge_first_country_text">Complete every commemorative of one country.</string>
-    <string name="badge_five_countries">5 countries</string>
-    <string name="badge_five_countries_text">Complete five countries in Commemorative.</string>
+    <string name="badge_favorite_country">Favorite country</string>
+    <string name="badge_favorite_country_text">Own 10 commemorative coins from the same country.</string>
+    <string name="badge_europe_tour">Tour of Europe</string>
+    <string name="badge_europe_tour_text">Own commemorative coins from 15 different countries.</string>
     <string name="badge_first_series">First series</string>
     <string name="badge_first_series_text">Complete all eight values of one Regular series.</string>
     <string name="badge_ten_series">10 series</string>
     <string name="badge_ten_series_text">Complete ten Regular series.</string>
-    <string name="badge_twenty_years">20 years</string>
-    <string name="badge_twenty_years_text">Own commemorative coins from 20 different years.</string>
+    <string name="badge_first_decade">First decade</string>
+    <string name="badge_first_decade_text">Own a commemorative coin for every year from 2004 to 2013.</string>
     <string name="badge_ten_spares">10 duplicates</string>
     <string name="badge_ten_spares_text">Own 10 spare coins.</string>
     <string name="badge_diary">Diary</string>
@@ -638,7 +643,7 @@
     <string name="badge_triple">Triple threat</string>
     <string name="badge_triple_text">Own the same coin in Standard, BU and Proof. Why choose?</string>
     <string name="badge_pocket">Pocket change</string>
-    <string name="badge_pocket_text">Add a coin you got for its face value or less, like a 2 euro from your change. Price it at €2.00 or less.</string>
+    <string name="badge_pocket_text">Own a coin you got for its face value, like a 2 euro for €2.</string>
     <string name="badge_hunter">ΕΥΡΩ hunter</string>
     <string name="badge_hunter_text">Find all eight Greek 2002 coins with a letter in the star (E, F or S): the whole EFS series.</string>
     <string name="badges_earned">%1$s of %2$s earned</string>

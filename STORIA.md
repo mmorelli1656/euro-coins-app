@@ -4224,8 +4224,12 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
   quattro chiusa).
 - **Statistics da Free** (`StatisticsLocked`): la prima card è vera e si tocca, perché dice numeri che la Home dà già; poi l'invito "Sblocca tutte le statistiche"
   nella pagina e le altre card sfocate con il titolo nitido. Prima era sfocato tutto, con l'invito fermo al centro: un'icona in Home che portava a una pagina chiusa.
-- **Venti medaglie**. Solo "Cinque zecche" non era raggiungibile senza Pro. Il suo posto è di "20 annate" (commemorative di 20 anni diversi, soglia fissa perché gli
-  anni crescono): da una simulazione pesata sulle tirature, 10 monete coprono 8 anni, 20 ne coprono 14, 40 ne coprono 20. È una stima. Il tasto apre l'anno vuoto con più monete.
+- **Venti medaglie**. Solo "Cinque zecche" non era raggiungibile senza Pro. Al suo posto, tra quelle per tutti, una
+  sugli anni: prima "20 annate" (un numero a caso, e arrivava da sola), poi "Primo decennio", una commemorativa per ogni anno dal 2004 al 2013.
+- **Traguardi che non si spostano** (richiesta del proprietario): "Primo paese" e "5 paesi" chiedevano TUTTE le commemorative, e una moneta nuova spegneva una medaglia già ottenuta. Ora
+  "Paese preferito" (10 dello stesso paese, solo tra i paesi che ne hanno almeno 10) e "Giro d'Europa" (15 paesi diversi). Stima pesata sulle tirature: circa 25-30 e 50 monete.
+  Scartato salvare "ottenuta per sempre": le medaglie si derivano e non vanno nel backup. I paesi completi restano in Statistics.
+- **Nomi italiani scelti dal proprietario**: "Spendaccione" (era "Spesa grande"), "A caccia di ΕΥΡΩ" (scartati "Caccia a ΕΥΡΩ" e "Stella greca"). "Spiccioli" ora dice cosa fare.
 - **Quinta riga, solo con Pro**: 10 doppioni, Diario (una nota su 10 monete), Stessa zecca (10 tedesche), Cinque zecche. Una riga come le altre, con un piccolo lucchetto
   sul disco di chi non ha il Pro, nei colori della pillola "Pro" (prima dorato: l'oro vuol dire "dato incerto"): fuori dal conto e senza dire a che punto si è; il tocco spiega e porta al Pro. D'oro solo quando sono ottenute. Provati sul telefono e
   tolti il filetto con il titolo "Solo con Pro" e il tratteggio dorato (sembrava un reparto chiuso); scartato mescolarle per tema alle altre: il proprietario le vuole in fondo. Scartata "obiettivo raggiunto": sparirebbe rimuovendo l'obiettivo.
