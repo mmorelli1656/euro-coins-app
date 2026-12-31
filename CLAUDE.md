@@ -199,6 +199,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - `versionCode` **6** nel test interno di Play dal 2026-12-28: il prossimo .aab ha **7 o più**. I .aab stanno in `C:\Users\mik16\EuroCoins-release\`.
 - Chiave di upload in `C:\Users\mik16\EuroCoinsKeys\` (fuori dal repo, mai leggerla):
   `./gradlew.bat :app:bundleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`.
+- `baseline-prof.txt` fa compilare l'app all'installazione: non toglierlo (transizioni a scatti).
 - R8 attivo: dopo un cambio di regole o dipendenze provare una release sul telefono. `allowBackup="false"`: si ripristina solo da Drive.
 - **Caricamento** (Claude dal browser dell'app, accesso Google del proprietario): Test interno → bozza → verifica → pubblica. Note solo in en-US.
 - **Play Console**: dichiarati niente annunci né ID pubblicità, sicurezza dei dati, stato di commerciante (lo sceglie il proprietario). Se

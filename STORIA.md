@@ -4223,6 +4223,10 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
   Scartati tre cerchi uguali (sparisce il conto delle medaglie) e di nuovo la pagina unica.
 - **Il menu sfuma con la Home** (`HomeMenu`, un `Popup` e non un `DropdownMenu`): insieme alla pagina nuova la chiusura di Material andava a scatti; aspettarne la fine costava
   circa 150 ms e si vedevano due movimenti ("saltello", parole del proprietario). Ora la pagina parte al tocco e il riquadro usa la dissolvenza della Home, stesso orologio (`pageAlpha`).
+- **Il resto degli scatti era il codice non compilato** (misurato con una copia che apriva le pagine da sola, contando i fotogrammi persi e la registrazione dello schermo): costruire
+  una pagina bloccava 50-83 ms, e la dissolvenza della Home (120 ms) spariva quasi in un fotogramma. Compilata, 33 ms o meno e la dissolvenza è regolare. Perciò `baseline-prof.txt` con tutte
+  le classi dell'app (nella release R8 lo espande in 8.957 righe; le librerie avevano già il loro) e `cmd package compile` in `prova-telefono.ps1`: `adb` non compila, e la copia TEST
+  scattava più dell'app vera. Scartato ritardare la dissolvenza: 60 ms di attesa in più a ogni pagina. Non misurato: l'effetto su un'installazione vera da Play.
 - **Menu dal basso, tolto lo stesso giorno**: si toccava in alto e si apriva in basso, lo stesso difetto della scelta della serie (parole del proprietario). Regola: un pulsante della
   barra in alto apre lì accanto o una pagina, mai un pannello dal basso. Scartati un riquadro largo con una riga di spiegazione (copre metà scheda) e un pannello da destra.
 - **Scartate**: Medaglie e Statistics in una pagina con due schede, o in una pagina sola ("un mischione"); Insights spostata nelle Impostazioni (nascosta);

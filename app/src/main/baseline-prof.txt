@@ -1,0 +1,2 @@
+# Tutte le classi dell'app, da compilare gia' all'installazione: senza, le prime aperture di ogni pagina vanno a scatti. Le librerie hanno gia' il loro elenco.
+HSPLcom/michele/eurocoins/**->**(**)**
