@@ -66,7 +66,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 ```
 
 - Sempre `--offline` (Material 3 fermo alla 1.3.2). Script del repo in PowerShell; Python solo con `uv`: `uv run --no-project --python 3.12 …`.
-- 633 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
+- 643 test JVM (2026-12-31), si rilanciano da soli anche se cambia un asset. Solo alcuni: `--tests '*NotStruckTest'`. Nessun test di UI né di Drive/Billing veri.
 - Una build alla volta (il PC ha poca memoria). Se un giro passa il minuto senza un motivo (worktree nuovo, dipendenze), cercare perché: STORIA.md § Build e test più veloci.
 - **Il lint non gira offline**: `lintVital*` si salta con `-x`. Non dire di averlo fatto.
 - Worktree nuovo: copiare `local.properties` dalla cartella principale. Mai committarlo, né `keystore.properties`.
@@ -111,7 +111,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Immagini**: mai nell'APK. Di ogni foto si tengono due copie WebP (pacchetto `photos/`): miniatura e foto grande. Cambiate le miniature si alza
   `THUMBNAILS_VERSION`; **`LARGE_PHOTOS_VERSION` solo se indispensabile: ogni telefono riscarica 159 MB**. Download in anticipo **mai con i dati
   mobili**. Stato del segnaposto: `painter.state.collectAsState()`, MAI `.value`.
-- **Testi italiani**: `assets/texts_it.json`, solo da mostrare (`tema` resta inglese: è nella chiave). Dopo un aggiornamento:
+- **Testi italiani**: `assets/texts_it.json`, solo da mostrare (`tema` resta inglese: è nella chiave). Titoli fino a 100 caratteri (`titoli_corti` in `manual_it.json`); "2 €", mai "€2". Dopo un aggiornamento:
   `scripts/build_translations.py` nella pipeline, poi `scripts\export-texts.ps1`.
 - **Descrizioni delle serie**: paragrafi scelti a mano in `SERIES_PARAGRAPH_STARTS`, fonti tutte in fondo con il link vero (`textSourceUrl`, mai indovinato).
 - **Licenze**: foto BCE e dati Numista nel repo PUBBLICO: rischio noto e accettato. Restano sempre "Data: Numista N#…" e il link; sotto la stella
@@ -134,19 +134,19 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 ## Funzioni: regole in vigore
 
-- **Collezione**: pannello con Standard / BU / Proof; nessuna finitura preselezionata, "Save" spento senza spunta. Uscire con dati non salvati chiede
+- **Collezione**: pannello con Standard / BU / Proof; **niente già scelto**, né finitura né anno (`openingYear`: solo quello indicato o già posseduto), e "Save" spento finché mancano. Uscire con dati non salvati chiede
   conferma. **Simple mode** (`quick_add`): il tocco aggiunge o toglie "No finish"; togliere una moneta con dettagli chiede conferma.
 - **Pro** (`euro_coins_pro`, 2,99 €, una tantum): Statistics, zecche tedesche A D F G J, doppioni e note, CSV. **Niente pubblicità, e i doppioni (numero
   compreso) restano a pagamento.** Si compra solo da `ProSheet`. Perdere il Pro non nasconde né cancella mai dati. Nelle build di sviluppo: Developer → "Pro source".
 - **Doppioni**: ogni moneta uguale ha prezzo, data e nota suoi (`CoinPages.kt`); nel dettaglio UNA riga, mai l'elenco. I totali contano monete diverse, mai copie.
 - **Statistics**: pagina sua, dal menu della Home; da Free è vera la prima card, poi l'invito e le altre sfocate (illeggibili). Ogni card ha qualcosa di cliccabile (tranne Duplicates vuota).
-- **Medaglie** (gratis): 16 per tutti e 4 del Pro in fondo, non contate senza. Avviso (`BadgeCenter`) solo dopo un salvataggio a mano. I nomi di `BadgeId` non si cambiano.
+- **Medaglie** (gratis): 16 per tutti e 4 del Pro in fondo, non contate senza. Avviso (`BadgeCenter`) solo dopo un salvataggio a mano. I nomi di `BadgeId` non si cambiano. "100 monete" sono commemorative: lo dice la descrizione ("Colleziona…").
 - **Insights** (History, Coins, Finishes): libere, parlano dell'euro e non della collezione. In Finishes solo fatti letti nelle fonti citate.
 - **Primo avvio** (`WelcomeSheet`): una scheda e una domanda, niente Google. Simple mode accesa SOLO chiudendo il benvenuto: il valore di base di
   `quick_add` resta spento. La chiave resta `setup_tour`.
 - **Promemoria di backup**: da 20 monete se mai salvata su Drive (`everSaved`); la X lo chiude per sempre.
 - **Pagina della moneta**: la collezione sta subito sotto la foto (`CollectionBlock`), mai "Posseduta" sulla foto.
-- **Ricerca** (`Search.kt`, `DescriptionSearch.kt`): trova sempre le monete, da ogni scheda; dentro un elenco cerca solo lì; le descrizioni in un gruppo a parte, solo nella lingua dell'app, per parole intere, con la frase sotto e le comuni in fondo. "Indietro" la svuota con `InterceptBack`, mai `BackHandler`.
+- **Ricerca** (`Search.kt`, `DescriptionSearch.kt`): trova sempre le monete, da ogni scheda; dentro un elenco cerca solo lì; le descrizioni in un gruppo a parte, nella lingua dell'app, per parole intere, le comuni in fondo. "Indietro" la svuota con `InterceptBack`, mai `BackHandler`. "Forse cercavi" (`SpellingSuggestion.kt`): una proposta, solo con zero risultati e se ne porta. `CommonNames.kt`: solo altri nomi della stessa cosa, mai associazioni.
 - **Ordina e Filtri**: due pannelli uguali; il pallino sta **solo sui filtri**. "Reset" in tutti i pannelli, solo se c'è qualcosa da rimettere.
 - **Lista delle mancanti**: gratis, testo semplice, mai tagliato.
 - **Scelta della serie** (`SeriesShowcase`): vetrina verde con il 2 euro di ogni serie in un anello a **16 onde** (Home e widget 12). Una sola serie = dritti alle monete.
@@ -210,24 +210,22 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 Solo ciò che è **aperto**.
 
-- **Per la versione 7** (in `main`, non pushato): tastiera, "Reset", testi, zecche e tirature corretti, moneta barrata, finiture
-  tedesche da scorrere, ricerca nelle descrizioni, foto più grandi, Home in una pagina, onde, medaglie gratis, menu in Home, profilo di avvio.
-- **Mai provato sul telefono per la 7**: release con R8; Medaglie con zero monete, mappe di Insights con i soli dati mobili; TalkBack; tabella tedesca senza Pro con la moneta barrata;
+- **Per la versione 7** (in `main`, non pushato): vedi `git log origin/main..main`. Poi: check finale con R8 e .aab.
+- **Mai provato sul telefono per la 7**: release con R8; tutto ciò che si vede senza Pro; fluidità e contrasto; "Forse cercavi" nelle Regular; Medaglie con zero monete, mappe di Insights con i soli dati mobili; TalkBack; tabella tedesca senza Pro con la moneta barrata;
   foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e con caratteri grandi tutto, tranne elenchi, ricerca e Home.
-- **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni. Al 2026-12-28: estetica 9, **funzioni 7,5**.
+- **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni. Al 2026-12-31: estetica 8,5, **funzioni 7,5**, prima di ricerca tollerante e anno da scegliere.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la
   collezione vera), commercialista per il Pro, permesso di Numista.
 - **Da provare con l'app di Play**: ripristino vero con la 6, widget, invio della lista delle mancanti, acquisto nuovo del Pro, backup automatico e blocco tra due
   telefoni, voce di TalkBack, tastiera su Android 8-10, installazione da zero, soli dati mobili, microstati nascosti, card Duplicates con doppioni
   veri, "+" di Milestones, tasto di modifica dei widget in HyperOS (se non compare, togliere il link `miuiEditUri`).
-- **Difetti piccoli**: filo bianco attorno ad alcune monete negli elenchi (Belgio 2024, Croazia 2025), da ritagliare solo se dà fastidio; il bordo della barra di ricerca è toccabile ma senza nome per TalkBack; con una tastiera collegata, Tab può passare alla moneta vicina.
+- **Difetti piccoli**: filo bianco attorno ad alcune monete negli elenchi (Belgio 2024, Croazia 2025), da ritagliare solo se dà fastidio; bordo della barra di ricerca senza nome per TalkBack; con una tastiera collegata, Tab può passare alla moneta vicina.
 - **Dati**: sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano. Commemorative 2026: 10 senza tiratura (Croazia x2, Irlanda x2,
   Vaticano x2, San Marino x2, Finlandia Pietilä, Portogallo Gulbenkian), 8 senza foto; quando la BCE aggiorna: NOTES.md della pipeline § "Commemorative
   2026", poi lo script dell'app e una chiave congelata per ognuna.
 - **Tirature ancora aperte**: Malta 2020-2026 (56 numeri pronti, la Banca centrale rifiuta l'accesso: serve una persona che apra le pagine); set tedeschi 2026
   (solo il massimo: aspettare la statistica); Finlandia 20 cent BU 2022 e Vaticano 50 cent BU 2018 e 2020 da ricontrollare; Malta 2009-2010 e Italia 1 e 2 cent 2018-2023
-  forse non coniate, senza una riga ufficiale nel registro. `-ExcludeNumista` si ferma su Monaco 2 euro. Documento per il proprietario: `reports/tirature-euro.xlsx` della
-  pipeline, si rifà con `scripts/export_mintages_workbook.py`.
+  forse non coniate, senza una riga ufficiale nel registro. `-ExcludeNumista` si ferma su Monaco 2 euro. Documento per il proprietario: `export_mintages_workbook.py` (pipeline).
 - **Pipeline**: tutto sul ramo locale `commemorative-2026`, non unito né pushato (serve il sì): gli script dell'app vanno lanciati con quel ramo.
-- **Rimandata, non bocciata**: vista a foto degli elenchi. Solo se serve trovare una moneta senza saperne paese né anno.
+- **Rimandata, non bocciata**: vista a foto degli elenchi.
 - **Noto, non toccato**: Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga (286 e 290).
