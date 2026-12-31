@@ -395,9 +395,7 @@
 
     <!-- HomeScreen -->
     <string name="insights">Scopri</string>
-    <string name="insights_text">Storia, monete e finiture dell’euro</string>
     <string name="settings">Impostazioni</string>
-    <string name="settings_text">Backup, aspetto, cataloghi</string>
     <string name="menu">Menu</string>
     <string name="home_stats">**%1$s** monete · **%2$s** paesi · **%3$s**</string>
     <string name="home_regular_stats">**%1$s** monete · **%2$s** paesi · **%3$s** serie</string>

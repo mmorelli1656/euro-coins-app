@@ -175,7 +175,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 - **Schermate che scorrono**: fino al bordo in basso, con lo spazio della barra dei gesti DENTRO lo scorrimento.
 - **Tipografia**: serif (Fraunces) solo per titoli delle barre in alto, delle schede della Home e anni/tagli grandi; il resto sans. Un altro font richiede il sì del proprietario.
 - **Home**: due schede verdi sempre alte uguali e con monete della stessa misura (`HomeStack`), che si stringono se i testi crescono (`HomeBand.kt`), quattro monete al giorno, "94 of 616" e anello; mai
-  100% se manca una moneta. In alto, per tutti: pillola Medaglie ("4 / 16"), cerchio Statistics, cerchio Menu (Insights, Impostazioni). Una scheda senza monete dice cosa sono.
+  100% se manca una moneta. In alto, per tutti: pillola Medaglie ("4 / 16"), cerchio Statistics, cerchio Menu (`AppMenu` sotto il tasto, mai dal basso). Una scheda senza monete dice cosa sono.
 
 ## Da non riproporre (il perché in STORIA.md)
 

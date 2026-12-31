@@ -395,9 +395,7 @@
 
     <!-- HomeScreen -->
     <string name="insights">Insights</string>
-    <string name="insights_text">History, coins and finishes of the euro</string>
     <string name="settings">Settings</string>
-    <string name="settings_text">Backup, appearance, catalogs</string>
     <string name="menu">Menu</string>
     <string name="home_stats">**%1$s** coins · **%2$s** countries · **%3$s**</string>
     <string name="home_regular_stats">**%1$s** coins · **%2$s** countries · **%3$s** series</string>

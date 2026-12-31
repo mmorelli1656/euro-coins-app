@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.StickyNote2
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -130,17 +127,9 @@ fun CopiesCircle(copies: Int, finish: String, onClick: () -> Unit) {
 fun CopiesButton(copies: Int, onChange: (Int) -> Unit, finish: String, onLockedTap: (() -> Unit)? = null) {
     val colors = MaterialTheme.colorScheme
     var open by remember { mutableStateOf(false) }
-    val dark = colors.surface.luminance() < 0.5f
     Box {
         CopiesCircle(copies, finish, onClick = onLockedTap ?: { open = true })
-        DropdownMenu(
-            expanded = open,
-            onDismissRequest = { open = false },
-            shape = RoundedCornerShape(16.dp),
-            // Nello scuro `surface` è lo stesso fondo delle card su cui il riquadro si apre: più chiaro, e con un filo di bordo.
-            containerColor = if (dark) colors.surfaceContainerHighest else colors.surface,
-            border = BorderStroke(1.dp, if (dark) colors.outline else colors.outlineVariant),
-        ) {
+        AppMenu(expanded = open, onDismiss = { open = false }) {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.width(208.dp).padding(horizontal = 12.dp, vertical = 4.dp),

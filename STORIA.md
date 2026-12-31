@@ -4215,9 +4215,11 @@ Chiesti dal proprietario: "nave" e "ship" davano quasi gli stessi risultati, e d
 Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere la collezione, quindi valgono per tutti: ora sono gratis e con una pagina loro
 (`BadgesScreen`, rotta `badges`). Sette giri di mockup con il proprietario, quasi tutti su dove metterle.
 
-- **Barra della Home**, uguale per Free e Pro (`HomeActions`): pillola con la medaglia e il conto ("4 / 16"), cerchio Statistics, cerchio Menu. Il menu è un `AppSheet`
-  con due righe, Scopri e Impostazioni, che si aprono di rado: due tocchi vanno bene lì, non per Statistics (parole del proprietario). Icona a tre linee, non
+- **Barra della Home**, uguale per Free e Pro (`HomeActions`): pillola con la medaglia e il conto ("4 / 16"), cerchio Statistics, cerchio Menu. Il menu è un riquadro
+  sotto il pulsante (`AppMenu`) con due nomi, Scopri e Impostazioni, che si aprono di rado: due tocchi vanno bene lì, non per Statistics (parole del proprietario). Icona a tre linee, non
   tre punti: è un menu di pagine, non di azioni. Il promemoria di backup e "Ripristina" del benvenuto portano ancora dritti alle Impostazioni.
+- **Menu dal basso, tolto lo stesso giorno**: si toccava in alto e si apriva in basso, lo stesso difetto della scelta della serie (parole del proprietario). Regola: un pulsante della
+  barra in alto apre lì accanto o una pagina, mai un pannello dal basso. Scartati un riquadro largo con una riga di spiegazione (copre metà scheda) e un pannello da destra.
 - **Scartate**: Medaglie e Statistics in una pagina con due schede, o in una pagina sola ("un mischione"); Insights spostata nelle Impostazioni (nascosta);
   Statistics solo per chi ha il Pro (la Home cambierebbe con l'acquisto); quattro cerchi; due soli cerchi con Statistics nel menu (due tocchi per la funzione
   principale del Pro); una riga Medaglie in fondo alla Home (toglie 35 dp alle schede); una barra in basso con quattro voci (schede più basse, e per Free una su

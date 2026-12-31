@@ -3,20 +3,25 @@ package com.michele.eurocoins.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonColors
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -43,10 +49,7 @@ import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.text.str
-import com.michele.eurocoins.ui.components.AppSheet
-import com.michele.eurocoins.ui.components.OpensArrow
-import com.michele.eurocoins.ui.components.rememberAppSheet
-import com.michele.eurocoins.ui.settings.ActionRow
+import com.michele.eurocoins.ui.components.AppMenu
 
 /** Quanto può crescere "20 / 20" nella pillola: di più, su un telefono stretto non resterebbe posto per il titolo. */
 private const val MAX_PILL_FONT_SCALE = 1.3f
@@ -70,15 +73,11 @@ internal fun HomeActions(
         containerColor = MaterialTheme.colorScheme.surface,
         contentColor = MaterialTheme.colorScheme.onSurface,
     )
-    var menuOpen by rememberSaveable { mutableStateOf(false) }
     BadgesPill(badges, onBadgesClick)
     FilledTonalIconButton(onClick = onStatisticsClick, colors = tonal) {
         Icon(Icons.Outlined.BarChart, contentDescription = str(R.string.pro_statistics))
     }
-    FilledTonalIconButton(onClick = { menuOpen = true }, colors = tonal, modifier = Modifier.padding(end = 8.dp)) {
-        Icon(Icons.Filled.Menu, contentDescription = str(R.string.menu))
-    }
-    if (menuOpen) HomeMenu(onDismiss = { menuOpen = false }, onInsightsClick, onSettingsClick)
+    HomeMenu(tonal, onInsightsClick, onSettingsClick)
 }
 
 @Composable
@@ -117,30 +116,38 @@ private fun BadgesPill(badges: Progress?, onClick: () -> Unit) {
     }
 }
 
-/** Il menu: due righe con il nome, dal basso. Il pannello scende e poi si apre la pagina. */
+/**
+ * Il menu: due nomi in un riquadro sotto il suo pulsante, che intanto è menta. Prima era un pannello dal basso (2026-12-31): si toccava in
+ * alto e la risposta arrivava dall'altra parte dello schermo, lo stesso difetto già tolto dalla scelta della serie.
+ */
 @Composable
-private fun HomeMenu(onDismiss: () -> Unit, onInsightsClick: () -> Unit, onSettingsClick: () -> Unit) {
-    val sheet = rememberAppSheet(onDismiss)
-    fun open(page: () -> Unit) = sheet.close {
-        onDismiss()
-        page()
-    }
-    AppSheet(onDismiss, sheet) {
-        Column(modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp)) {
-            ActionRow(
-                icon = Icons.AutoMirrored.Outlined.MenuBook,
-                title = str(R.string.insights),
-                subtitle = str(R.string.insights_text),
-                onClick = { open(onInsightsClick) },
-                trailing = { OpensArrow() },
+private fun HomeMenu(closed: IconButtonColors, onInsightsClick: () -> Unit, onSettingsClick: () -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    var open by rememberSaveable { mutableStateOf(false) }
+    val chosen = IconButtonDefaults.filledTonalIconButtonColors(scheme.secondaryContainer, scheme.onSecondaryContainer)
+    Box(modifier = Modifier.padding(end = 8.dp)) {
+        FilledTonalIconButton(onClick = { open = true }, colors = if (open) chosen else closed) {
+            Icon(Icons.Filled.Menu, contentDescription = str(R.string.menu))
+        }
+        AppMenu(
+            expanded = open,
+            onDismiss = { open = false },
+            modifier = Modifier.widthIn(min = 184.dp),
+            // L'angolo sotto il pulsante è quasi vivo: dice da dove è uscito.
+            shape = RoundedCornerShape(topStart = 18.dp, topEnd = 6.dp, bottomEnd = 18.dp, bottomStart = 18.dp),
+        ) {
+            @Composable
+            fun Entry(icon: ImageVector, title: String, onClick: () -> Unit) = DropdownMenuItem(
+                text = { Text(title, style = MaterialTheme.typography.bodyLarge) },
+                leadingIcon = { Icon(icon, contentDescription = null) },
+                onClick = {
+                    open = false
+                    onClick()
+                },
+                contentPadding = PaddingValues(horizontal = 16.dp),
             )
-            ActionRow(
-                icon = Icons.Outlined.Settings,
-                title = str(R.string.settings),
-                subtitle = str(R.string.settings_text),
-                onClick = { open(onSettingsClick) },
-                trailing = { OpensArrow() },
-            )
+            Entry(Icons.AutoMirrored.Outlined.MenuBook, str(R.string.insights), onInsightsClick)
+            Entry(Icons.Outlined.Settings, str(R.string.settings), onSettingsClick)
         }
     }
 }
