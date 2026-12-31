@@ -13,8 +13,17 @@ internal const val BAR_STROKE_DP = 4f
 /** Altezza della barra: tratto più onda, con un filo d'aria. */
 internal const val BAR_HEIGHT_DP = 12f
 
-private const val BAR_AMPLITUDE_DP = 1.7f
-private const val BAR_WAVELENGTH_DP = 14f
+/** Altezza e lunghezza dell'onda. */
+class BarWave internal constructor(internal val amplitudeDp: Float, internal val lengthDp: Float)
+
+/** Card di Anni, Paesi e Tagli: strette, una decina di onde a barra piena. */
+val CardWave = BarWave(amplitudeDp = 1.7f, lengthDp = 14f)
+
+/**
+ * Statistics, dove le barre sono larghe fino al doppio: con 14 dp ce ne stavano 22 e sembrava una molla (2026-12-31). Una misura sola
+ * per tutta la pagina; con 26 dp nelle barre corte restava una gobba sola.
+ */
+val PageWave = BarWave(amplitudeDp = 1.9f, lengthDp = 20f)
 
 /** Tratto in cui l'onda si spegne a ciascuna delle due estremità. */
 private const val BAR_TAPER_DP = 7f
@@ -75,7 +84,7 @@ internal class WaveBarShape(
  * [completing] non è nullo quando la card è completa e la barra ci sta salendo: va da 0 a 1 lungo la salita, partita da
  * [from]. Nella seconda parte l'onda si distende e lo spazio si chiude a poco a poco, senza scatti.
  */
-internal fun waveBarShape(fraction: Float, width: Float, unit: Float, completing: Float? = null, from: Float = 0f): WaveBarShape {
+internal fun waveBarShape(fraction: Float, width: Float, unit: Float, completing: Float? = null, from: Float = 0f, wave: BarWave = CardWave): WaveBarShape {
     val start = BAR_STROKE_DP * unit / 2f
     val end = max(start, width - start)
     if (fraction <= 0.0005f) return WaveBarShape(RingKind.EMPTY, start, start, start, end)
@@ -97,9 +106,9 @@ internal fun waveBarShape(fraction: Float, width: Float, unit: Float, completing
         end = filledEnd,
         trackStart = trackStart,
         trackEnd = max(end, trackStart + BAR_MIN_SEGMENT_PX),
-        amplitude = BAR_AMPLITUDE_DP * unit * valueFade,
+        amplitude = wave.amplitudeDp * unit * valueFade,
         taper = BAR_TAPER_DP * unit,
-        wavelength = BAR_WAVELENGTH_DP * unit,
+        wavelength = wave.lengthDp * unit,
         step = BAR_STEP_DP * unit,
     )
 }

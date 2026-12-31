@@ -62,4 +62,11 @@ class RingGeometryTest {
         // La moneta è l'80% dell'anello (SeriesShowcase).
         assertTrue(shape.radius - shape.amplitude - halfStroke > 53f * 0.8f)
     }
+
+    @Test
+    fun `l'anellino di Milestones ha 8 onde e non esce dal suo quadrato`() {
+        val shape = ringShape(0.6f, 48f, 1f, wave = GoalWave)
+        assertEquals(8, shape.waves)
+        assertTrue(shape.radius + shape.amplitude + RING_STROKE_DP / 2f <= 24.001f)
+    }
 }

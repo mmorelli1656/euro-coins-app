@@ -89,4 +89,17 @@ class WaveBarGeometryTest {
         assertEquals(end, shape.end, 0.001f)
         assertEquals(0f, shape.amplitude, 0f)
     }
+
+    /** Big spender al 79% su 311 dp: 12 onde invece di 17, e l'onda più alta resta dentro la barra. */
+    @Test
+    fun `in Statistics le onde sono meno fitte e non escono dalla barra`() {
+        fun crests(wave: BarWave): Int {
+            val points = mutableListOf<Float>()
+            waveBarShape(0.79f, 311f, unit = 1f, wave = wave).forEachWavePoint(centerY = 0f, wavePhase = 0f) { _, y, _ -> points += y }
+            assertTrue(points.all { abs(it) + BAR_STROKE_DP / 2f <= BAR_HEIGHT_DP / 2f })
+            return points.zipWithNext().count { (a, b) -> a < 0f && b >= 0f }
+        }
+        assertTrue(crests(CardWave) in 16..18)
+        assertTrue(crests(PageWave) in 11..13)
+    }
 }

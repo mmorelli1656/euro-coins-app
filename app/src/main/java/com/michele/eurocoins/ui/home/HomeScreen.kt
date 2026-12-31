@@ -71,6 +71,7 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
@@ -195,9 +196,9 @@ fun HomeScreen(
         // la colonna scorre invece di comprimerle.
         BoxWithConstraints(modifier = Modifier.fillMaxSize().padding(padding)) {
             val coinRoom = remember { CoinRoom() }
+            val textWidth = maxWidth - HomePadding * 2 - CardTextPadding * 2
             HomeStack(
                 available = maxHeight - HomePadding * 2,
-                minBand = if (showBackupReminder) CompactBandHeight else BandHeight,
                 coinRoom = coinRoom,
                 modifier = Modifier
                     .fillMaxSize()
@@ -213,6 +214,7 @@ fun HomeScreen(
                     onSlotLoaded = { slot, url -> shown[slot] = url },
                     compact = showBackupReminder,
                     coinRoom = coinRoom,
+                    textWidth = textWidth,
                     modifier = Modifier.fillMaxWidth(),
                 )
                 RegularIssuesCard(
@@ -222,6 +224,7 @@ fun HomeScreen(
                     onSlotLoaded = { slot, url -> regularShown[slot] = url },
                     compact = showBackupReminder,
                     coinRoom = coinRoom,
+                    textWidth = textWidth,
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -236,7 +239,7 @@ fun HomeScreen(
  * attorno alle sue monete, che restano della misura di quelle dell'altra ([coinRoom]).
  */
 @Composable
-private fun HomeStack(available: Dp, minBand: Dp, coinRoom: CoinRoom, modifier: Modifier, content: @Composable () -> Unit) {
+private fun HomeStack(available: Dp, coinRoom: CoinRoom, modifier: Modifier, content: @Composable () -> Unit) {
     Layout(modifier = modifier, content = content) { measurables, constraints ->
         val gap = CardGap.roundToPx()
         val loose = constraints.copy(minHeight = 0)
@@ -246,7 +249,7 @@ private fun HomeStack(available: Dp, minBand: Dp, coinRoom: CoinRoom, modifier: 
         val shared = ((left - gap) / 2).coerceIn(0, CardMaxHeight.roundToPx())
         val needed = cards.maxOf { it.minIntrinsicHeight(constraints.maxWidth) }
         val cardHeight = maxOf(shared, needed)
-        coinRoom.height = (cardHeight - needed).toDp() + minBand
+        coinRoom.height = (cardHeight - needed).toDp() + MinBandHeight
         val all = above + cards.map { it.measure(loose.copy(minHeight = cardHeight)) }
         // Mai meno dell'altezza dello schermo: un contenuto più basso di così Compose lo centrerebbe.
         val height = maxOf(constraints.minHeight, all.sumOf { it.height } + gap * (all.size - 1))
@@ -266,6 +269,9 @@ private class CoinRoom {
 }
 
 private val HomePadding = 16.dp
+
+/** Margine dei testi dentro una scheda. */
+private val CardTextPadding = 16.dp
 private val CardGap = 14.dp
 
 /** Tetto all'altezza di una scheda sugli schermi alti. */
@@ -273,14 +279,6 @@ private val CardMaxHeight = 320.dp
 
 /** Ingrandimento delle foto dentro il cerchio: taglia l'anello bianco dello sfondo del JPEG BCE. */
 private const val PHOTO_ZOOM = 1.05f
-
-/** Altezza fissa della fascia e aria sopra/sotto le monete; l'avanzo della scheda si distribuisce tra i testi. */
-private val BandHeight = 153.dp
-private val BandPadding = 20.dp
-
-/** Come [BandHeight] e [BandPadding], ma il minimo quando sopra c'è il promemoria di backup. */
-private val CompactBandHeight = 126.dp
-private val CompactBandPadding = 15.dp
 
 /**
  * Sovrapposizione tra monete vicine nella fascia. 30 dp dalla variante B2 (2026-12-20; era 14): le monete sono limitate
@@ -296,12 +294,6 @@ private val BandRatios = listOf(0.85f, 1f, 1f, 0.85f)
 private val BandLift = 6.dp
 
 /**
- * Sotto il promemoria di backup tutta la fila scende di tanto (2026-12-28): la fascia è più bassa e le due monete centrali
- * restavano a 9 dp dal bordo della scheda, che sembrava schiacciata. Così sono 15, e sotto resta più aria che sopra.
- */
-private val CompactBandDrop = 6.dp
-
-/**
  * Fascia di monete a bordo scheda, direttamente sul verde (restyling A del 2026-12-19: prima stava su un velo più
  * chiaro che tagliava la scheda in due). Prende tutta l'altezza che avanza
  * (la scheda ha altezza fissa, testi a parte): le monete crescono con la fascia, ma senza
@@ -311,15 +303,13 @@ private val CompactBandDrop = 6.dp
  * vedi STORIA.md.
  */
 @Composable
-private fun CoinBand(compact: Boolean, room: CoinRoom, modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
+private fun CoinBand(room: CoinRoom, modifier: Modifier = Modifier, coin: @Composable (index: Int, size: Dp) -> Unit) {
     BoxWithConstraints(modifier = modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         val fitWidth = (maxWidth - 12.dp + BandOverlap * (BandRatios.size - 1)) / BandRatios.sum()
-        // Misura delle monete legata all'altezza FISSA della fascia (BandHeight), non a quella che ha ora: la fascia
-        // prende l'avanzo della scheda e le monete non devono crescere con lei, solo stare al centro.
-        // Solo sotto il promemoria di backup la fascia può essere più bassa, e lì si stringono anche loro.
-        val base = minOf(BandHeight - BandPadding * 2, room.height - CompactBandPadding * 2, fitWidth)
+        // Misura legata al posto che c'è nella scheda col testo più alto, non alla fascia di questa: vedi HomeBand.kt.
+        val base = bandCoin(room.height, fitWidth)
         Row(
-            modifier = Modifier.offset(y = if (compact) CompactBandDrop else 0.dp),
+            modifier = Modifier.offset(y = bandDrop(room.height)),
             horizontalArrangement = Arrangement.spacedBy(-BandOverlap),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -332,34 +322,20 @@ private fun CoinBand(compact: Boolean, room: CoinRoom, modifier: Modifier = Modi
 }
 
 /**
- * Riga unica di dati sotto il titolo: "584 coins · 24 countries · 2004–2025", numeri in grassetto e
- * etichette normali. Una riga sola: niente colonne da centrare e più altezza per la fascia di monete.
+ * Riga di dati sotto il titolo, numeri in grassetto: "616 coins · 24 countries · 2004–2026" per le commemorative, "328 coins ·
+ * 25 countries · 41 series" per le altre (un anno d'inizio affidabile lì non c'è: STORIA.md § dataset). Se non ci sta ([width] =
+ * quanto è largo il posto) va a capo tra un dato e l'altro, vedi [wrapAtDots].
  */
 @Composable
-private fun StatsLine(color: Color, coins: String, countries: String, years: String) {
+private fun StatsLine(color: Color, line: String, width: Dp) {
+    // 15 sp: a 16 sp la riga (~290 dp) supera la larghezza utile della scheda sui telefoni stretti.
+    val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp)
+    val measurer = rememberTextMeasurer()
+    val widthPx = with(LocalDensity.current) { width.toPx() }
     Text(
-        text = markedText(str(R.string.home_stats, coins, countries, years)),
-        // 15 sp: a 16 sp la riga (~290 dp) supera la larghezza utile della scheda sui telefoni stretti.
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+        text = markedText(wrapAtDots(line) { measurer.measure(markedText(it), style, softWrap = false, maxLines = 1).size.width <= widthPx }),
+        style = style,
         color = color,
-        maxLines = 2,
-    )
-}
-
-/**
- * Riga statistiche di Regular Issues: "N coins · M countries · P series", stesso stile di
- * [StatsLine] ma con etichette diverse sul terzo valore (lì è un intervallo di anni, che qui non
- * esiste in modo affidabile — vedi STORIA.md § dataset, `anni_citati` non è utilizzabile come
- * "anno di inizio"). "Coins" qui conta i disegni di taglio noti (`RegularIssueImage`), non le
- * monete della fascia: coerente con "584 coins" di Commemorative, che è il totale del catalogo.
- */
-@Composable
-private fun RegularIssuesStatsLine(color: Color, coins: String, countries: String, series: String) {
-    Text(
-        text = markedText(str(R.string.home_regular_stats, coins, countries, series)),
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
-        color = color,
-        maxLines = 2,
     )
 }
 
@@ -420,12 +396,12 @@ private fun CardContent(
     titleColor: Color,
     stats: @Composable () -> Unit,
     footer: @Composable () -> Unit,
-    /** Sopra le schede c'è il promemoria di backup: fascia e testi si stringono, o la seconda scheda uscirebbe dallo schermo. */
+    /** Sopra le schede c'è il promemoria di backup: gli spazi tra i testi si stringono, o la seconda scheda uscirebbe dallo schermo. */
     compact: Boolean,
     /** Opacità al centro della luce dietro le monete (vedi [coinGlow]). */
     glow: Float,
 ) {
-    // Altezza almeno quella chiesta da [HomeStack]: prima si misurano i testi, poi la fascia prende l'avanzo, ma mai meno di [BandHeight]. Con un
+    // Altezza almeno quella chiesta da [HomeStack]: prima si misurano i testi, poi la fascia prende l'avanzo, ma mai meno di [MinBandHeight]. Con un
     // `weight` in una colonna la fascia si schiacciava quando i testi erano alti (schermo stretto e caratteri grandi) e le
     // monete uscivano tagliate in alto: ora è la scheda ad allungarsi, e la Home scorre. Dal restyling A (2026-12-19) l'avanzo va alla FASCIA, con le monete centrate dentro e della stessa misura
     // di prima (vedi [CoinBand]): senza il velo chiaro, l'avanzo tra i testi lasciava ~80 dp vuoti sotto le monete,
@@ -435,7 +411,7 @@ private fun CardContent(
     Layout(modifier = Modifier.fillMaxWidth().coinGlow(glow) { bandHeight }, content = {
         Box(Modifier.onSizeChanged { bandHeight = it.height }) { band(Modifier.fillMaxSize()) }
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = if (compact) 14.dp else 18.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = CardTextPadding, end = CardTextPadding, top = 4.dp, bottom = if (compact) 14.dp else 18.dp),
             verticalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -452,18 +428,18 @@ private fun CardContent(
                 contentAlignment = Alignment.CenterStart,
             ) { footer() }
         }
-    }, measurePolicy = remember(compact) { CardMeasurePolicy(if (compact) CompactBandHeight else BandHeight) })
+    }, measurePolicy = CardMeasurePolicy)
 }
 
 /**
  * Fascia sopra e testi sotto, vedi [CardContent]. L'altezza minima è dichiarata a parte perché [HomeStack] la chiede prima di
  * misurare: la fascia non si può interrogare (`BoxWithConstraints` va in errore), e non serve, ha il suo minimo fisso.
  */
-private class CardMeasurePolicy(private val minBand: Dp) : MeasurePolicy {
+private object CardMeasurePolicy : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val (bandPart, textPart) = measurables
         val texts = textPart.measure(constraints.copy(minHeight = 0))
-        val bandPx = maxOf(minBand.roundToPx(), constraints.minHeight - texts.height)
+        val bandPx = maxOf(MinBandHeight.roundToPx(), constraints.minHeight - texts.height)
         val coins = bandPart.measure(Constraints.fixed(constraints.maxWidth, bandPx))
         return layout(constraints.maxWidth, bandPx + texts.height) {
             coins.place(0, 0)
@@ -472,7 +448,7 @@ private class CardMeasurePolicy(private val minBand: Dp) : MeasurePolicy {
     }
 
     override fun IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<IntrinsicMeasurable>, width: Int): Int =
-        minBand.roundToPx() + measurables[1].minIntrinsicHeight(width)
+        MinBandHeight.roundToPx() + measurables[1].minIntrinsicHeight(width)
 }
 
 @Composable
@@ -483,6 +459,7 @@ private fun CommemorativeCard(
     onSlotLoaded: (Int, String) -> Unit,
     compact: Boolean,
     coinRoom: CoinRoom,
+    textWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
@@ -496,7 +473,7 @@ private fun CommemorativeCard(
     ) {
         CardContent(
             band = { bandModifier ->
-                CoinBand(compact, coinRoom, modifier = bandModifier) { i, size ->
+                CoinBand(coinRoom, modifier = bandModifier) { i, size ->
                     // Catena per moneta: foto di oggi, poi quella dell'ultimo set mostrato, poi moneta disegnata.
                     ShowcaseCoin(
                         urls = listOfNotNull(state.showcase.getOrNull(i)?.urlImmagineFonte, state.lastShowcaseUrls.getOrNull(i)).distinct(),
@@ -515,7 +492,7 @@ private fun CommemorativeCard(
                     ExplanationLine(onFill, str(R.string.commemorative_explained))
                 } else {
                     val range = if (state.firstYear != null && state.lastYear != null) "${state.firstYear}–${state.lastYear}" else "—"
-                    StatsLine(onFill, "${state.progress.total}", "${state.countries}", range)
+                    StatsLine(onFill, str(R.string.home_stats, "${state.progress.total}", "${state.countries}", range), textWidth)
                 }
             },
             footer = {
@@ -586,6 +563,7 @@ private fun RegularIssuesCard(
     onSlotLoaded: (Int, String) -> Unit,
     compact: Boolean,
     coinRoom: CoinRoom,
+    textWidth: Dp,
     modifier: Modifier = Modifier,
 ) {
     val regularProgress = Progress(owned = state.regularIssueOwnedCount, total = state.regularIssueCoinsCount)
@@ -607,7 +585,7 @@ private fun RegularIssuesCard(
             // da file a file) attorno alla moneta prima del crop del contenitore — vedi quella
             // classe per il perché.
             band = { bandModifier ->
-                CoinBand(compact, coinRoom, modifier = bandModifier) { i, size ->
+                CoinBand(coinRoom, modifier = bandModifier) { i, size ->
                     // Stessa catena di ripiego di Commemorative: foto di oggi, poi quella dell'ultimo
                     // set mostrato per intero, poi moneta disegnata — vedi ShowcaseCoin.
                     ShowcaseCoin(
@@ -627,7 +605,11 @@ private fun RegularIssuesCard(
                 if (regularProgress.isEmptyCollection) {
                     ExplanationLine(onFill, str(R.string.regular_issues_explained))
                 } else {
-                    RegularIssuesStatsLine(onFill, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}")
+                    StatsLine(
+                        onFill,
+                        str(R.string.home_regular_stats, "${state.regularIssueCoinsCount}", "${state.regularIssueCountries}", "${state.regularIssueSeriesCount}"),
+                        textWidth,
+                    )
                 }
             },
             footer = {

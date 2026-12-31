@@ -207,24 +207,50 @@ fun rememberBarTab(memory: BarMemory, tab: String, active: Boolean, loaded: Bool
     return barTab
 }
 
-/**
- * Barra a onda "x / y collected" delle card di Anni, Paesi e Tagli: sale (o si sposta della sola differenza) quando si
- * apre la scheda, con l'onda che scorre, e poi **sta ferma**. Le barre sono centinaia: sempre in movimento
- * distrarrebbero e consumerebbero batteria. Durante il movimento si ridisegna soltanto (orologio letto nel blocco di
- * disegno, [Path] riusato), da ferma non consuma niente. [key] identifica la card nella [BarMemory] della schermata.
- */
+/** Barra a onda ([WaveBar]) delle card di Anni, Paesi e Tagli, con sotto "x / y collected". */
 @Composable
 fun CollectionProgressBar(
     progress: Progress,
     bars: BarTab,
     key: String,
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.primary,
-    trackColor: Color = MaterialTheme.colorScheme.outline,
     labelColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     labelStyle: TextStyle = MaterialTheme.typography.labelSmall,
 ) {
-    val target = progress.fraction
+    Column(modifier = modifier) {
+        WaveBar(
+            progress.fraction,
+            bars,
+            key,
+            Modifier.semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo(progress.fraction, 0f..1f) },
+        )
+        Text(
+            text = str(R.string.progress_collected, progress.owned, progress.total),
+            style = labelStyle,
+            color = labelColor,
+            modifier = Modifier.padding(top = 1.dp),
+        )
+    }
+}
+
+/**
+ * La barra a onda, da sola: dice quanto manca a un completamento (una quota o un conteggio usa una barra dritta). Sale (o si sposta della sola differenza) quando si
+ * apre la scheda, con l'onda che scorre, e poi **sta ferma**. Le barre sono centinaia: sempre in movimento
+ * distrarrebbero e consumerebbero batteria. Durante il movimento si ridisegna soltanto (orologio letto nel blocco di
+ * disegno, [Path] riusato), da ferma non consuma niente. [key] identifica la barra nella [BarMemory] della schermata.
+ * TalkBack non la legge: il numero lo dà il testo accanto, o chi la usa.
+ */
+@Composable
+fun WaveBar(
+    fraction: Float,
+    bars: BarTab,
+    key: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    trackColor: Color = MaterialTheme.colorScheme.outline,
+    wave: BarWave = CardWave,
+) {
+    val target = fraction
     val memoryKey = "${bars.tab}/$key"
     val from = remember(bars, memoryKey, target) {
         bars.memory.shown[memoryKey] ?: if (bars.firstOpening) 0f else target
@@ -233,28 +259,15 @@ fun CollectionProgressBar(
     SideEffect { if (started) bars.memory.shown[memoryKey] = target }
     val path = remember { Path() }
 
-    Column(modifier = modifier) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(BAR_HEIGHT_DP.dp)
-                .semantics(mergeDescendants = true) { progressBarRangeInfo = ProgressBarRangeInfo(target, 0f..1f) },
-        ) {
-            // Una barra che non cambia non legge l'orologio: non si ridisegna e la sua onda non scorre.
-            val done = if (from == target) 1f else bars.clock.value
-            val shape = waveBarShape(from + (target - from) * done, size.width, density, completing = done.takeIf { target >= 1f }, from = from)
-            val phase = 2f * PI.toFloat() * BAR_WAVE_TURNS * done
-            val mirrored = layoutDirection == LayoutDirection.Rtl
-            scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {
-                drawWaveBar(shape, phase, path, color, trackColor)
-            }
+    Canvas(modifier = modifier.fillMaxWidth().height(BAR_HEIGHT_DP.dp)) {
+        // Una barra che non cambia non legge l'orologio: non si ridisegna e la sua onda non scorre.
+        val done = if (from == target) 1f else bars.clock.value
+        val shape = waveBarShape(from + (target - from) * done, size.width, density, completing = done.takeIf { target >= 1f }, from = from, wave = wave)
+        val phase = 2f * PI.toFloat() * BAR_WAVE_TURNS * done
+        val mirrored = layoutDirection == LayoutDirection.Rtl
+        scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {
+            drawWaveBar(shape, phase, path, color, trackColor)
         }
-        Text(
-            text = str(R.string.progress_collected, progress.owned, progress.total),
-            style = labelStyle,
-            color = labelColor,
-            modifier = Modifier.padding(top = 1.dp),
-        )
     }
 }
 

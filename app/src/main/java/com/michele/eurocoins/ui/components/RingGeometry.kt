@@ -30,6 +30,9 @@ internal val HomeWave = RingWave(restDp = 1.3f, maxDp = 1.9f, count = 12)
  */
 internal val CoinWave = RingWave(restDp = 2.4f, maxDp = 3.2f, count = 16)
 
+/** Anellini di Milestones (48 dp): più piccoli di quello della Home, quindi meno onde, lunghe uguale. Fermi: massimo e riposo coincidono. */
+internal val GoalWave = RingWave(restDp = 1.3f, maxDp = 1.3f, count = 8)
+
 /** Spazio tra la fine del tratto fatto e l'inizio della traccia (oltre ai cappucci tondi). */
 private const val RING_GAP_DP = 4f
 

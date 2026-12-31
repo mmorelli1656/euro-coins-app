@@ -11,7 +11,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import com.michele.eurocoins.text.formatWholeEuro
 import com.michele.eurocoins.ui.browse.CommonIssueBadge
+import com.michele.eurocoins.ui.components.BarMemory
+import com.michele.eurocoins.ui.components.BarTab
+import com.michele.eurocoins.ui.components.PageWave
 import com.michele.eurocoins.ui.components.ShrinkingText
+import com.michele.eurocoins.ui.components.WaveBar
+import com.michele.eurocoins.ui.components.rememberBarMemory
+import com.michele.eurocoins.ui.components.rememberBarTab
 import androidx.compose.ui.semantics.Role
 import com.michele.eurocoins.ui.components.TapSignSize
 import com.michele.eurocoins.ui.components.ExpandArrow
@@ -155,17 +161,19 @@ private fun StatisticsCards(
     onCustomize: () -> Unit,
     goals: GoalsUi,
 ) {
+    // Ciò che le barre a onda hanno già mostrato: tornando da un elenco non ripartono da zero.
+    val barMemory = rememberBarMemory()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         // Tutte spente (si può): la pagina lo dice e offre il pannello, invece di restare bianca.
         if (layout.visible.isEmpty()) NoCardsShown(onCustomize)
         // Nell'ordine scelto dall'utente (Pro), senza le card nascoste; Expenses esce comunque se non c'è nessun prezzo.
         layout.visible.forEach { card ->
             when (card) {
-                StatsCard.COLLECTION -> YourCollectionCard(stats, onCommemorativeOwned, onRegularOwned)
+                StatsCard.COLLECTION -> YourCollectionCard(stats, barMemory, onCommemorativeOwned, onRegularOwned)
                 StatsCard.DUPLICATES -> DuplicatesCard(stats.duplicates, onDuplicates)
-                StatsCard.PROGRESS -> ProgressCard(stats, onCommemorativeCountry, onRegularCountry, onYear, onValue)
+                StatsCard.PROGRESS -> ProgressCard(stats, barMemory, onCommemorativeCountry, onRegularCountry, onYear, onValue)
                 StatsCard.MILESTONES -> MilestonesCard(stats, goals, onBadgeGo)
-                StatsCard.BADGES -> BadgesCard(stats.badges, onBadgeGo)
+                StatsCard.BADGES -> BadgesCard(stats.badges, barMemory, onBadgeGo)
                 StatsCard.SHINE -> FinishCard(stats.finishes, stats.commemorative.owned, onFinish)
                 StatsCard.EXPENSES -> stats.spending?.let { SpendingCard(it, onSpentItem) }
             }
@@ -324,9 +332,9 @@ private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** La barra sottile di avanzamento di una riga, la stessa tinta ovunque. */
+/** Barra dritta: una quota (le finiture di Shine). Ciò che va verso un completamento usa l'onda, [WaveBar]. */
 @Composable
-internal fun StatBar(fraction: Float, modifier: Modifier = Modifier) {
+private fun StatBar(fraction: Float, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -363,7 +371,8 @@ internal fun Hint(text: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun YourCollectionCard(stats: CollectionStats, onCommemorativeOwned: () -> Unit, onRegularOwned: () -> Unit) {
+private fun YourCollectionCard(stats: CollectionStats, barMemory: BarMemory, onCommemorativeOwned: () -> Unit, onRegularOwned: () -> Unit) {
+    val bars = rememberBarTab(barMemory, "collection", active = true, loaded = true)
     StatCard(StatsCard.COLLECTION.title, StatsCard.COLLECTION.icon) {
         // Con i caratteri grandi le due parti non stanno in una riga: la seconda va sotto intera, invece di spezzarsi a metà.
         FlowRow(
@@ -382,9 +391,9 @@ private fun YourCollectionCard(stats: CollectionStats, onCommemorativeOwned: () 
                 modifier = Modifier.padding(bottom = 5.dp),
             )
         }
-        StatBar(stats.total.fraction, Modifier.padding(top = 6.dp))
-        CatalogRow(str(R.string.commemorative), stats.commemorative, onCommemorativeOwned)
-        CatalogRow(str(R.string.regular_issues_short), stats.regular, onRegularOwned)
+        WaveBar(stats.total.fraction, bars, key = "total", Modifier.padding(top = 4.dp), wave = PageWave)
+        CatalogRow(str(R.string.commemorative), stats.commemorative, bars, key = "commemorative", onCommemorativeOwned)
+        CatalogRow(str(R.string.regular_issues_short), stats.regular, bars, key = "regular", onRegularOwned)
     }
 }
 
@@ -394,7 +403,7 @@ private fun YourCollectionCard(stats: CollectionStats, onCommemorativeOwned: () 
  * manca, ma il suo spazio resta, così i numeri non si spostano.
  */
 @Composable
-private fun CatalogRow(name: String, progress: Progress, onOpen: () -> Unit) {
+private fun CatalogRow(name: String, progress: Progress, bars: BarTab, key: String, onOpen: () -> Unit) {
     val enabled = progress.owned > 0
     Column(
         modifier = Modifier
@@ -418,7 +427,7 @@ private fun CatalogRow(name: String, progress: Progress, onOpen: () -> Unit) {
                 if (enabled) OpensArrow()
             }
         }
-        StatBar(progress.fraction, Modifier.padding(top = 4.dp))
+        WaveBar(progress.fraction, bars, key, Modifier.padding(top = 2.dp), wave = PageWave)
     }
 }
 
@@ -457,6 +466,7 @@ private val closestFirst = compareBy<ProgressItem>(
 @Composable
 private fun ProgressCard(
     stats: CollectionStats,
+    barMemory: BarMemory,
     onCommemorativeCountry: (String) -> Unit,
     onRegularCountry: (String) -> Unit,
     onYear: (Int, Boolean) -> Unit,
@@ -485,6 +495,9 @@ private fun ProgressCard(
     val isValues = regular && byOther
     val shown = if (isValues) sorted else sorted.take(PROGRESS_SHOWN)
 
+    // Come le schede di Anni e Paesi: ogni vista sale la prima volta che si guarda, poi è già ferma. "Show all" trova le barre piene.
+    val bars = rememberBarTab(barMemory, "progress-$regular-$byOther", active = true, loaded = true)
+
     StatCard(StatsCard.PROGRESS.title, StatsCard.PROGRESS.icon) {
         Hint(str(R.string.progress_hint), Modifier.padding(top = 4.dp))
         // Due selettori IDENTICI (2026-11-01, il proprietario non voleva chip da una parte e segmenti dall'altra): stesso componente,
@@ -504,11 +517,11 @@ private fun ProgressCard(
             modifier = Modifier.padding(top = 10.dp),
         )
         Column(modifier = Modifier.animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard)).padding(top = 6.dp)) {
-            shown.forEach { ProgressRow(it) }
+            shown.forEach { ProgressRow(it, bars) }
         }
         // Cambiando elenco si richiude senza movimento: le righe che sparirebbero sono già quelle dell'altro.
         key(regular, byOther) {
-            Reveal(showAll && !isValues) { sorted.drop(PROGRESS_SHOWN).forEach { ProgressRow(it) } }
+            Reveal(showAll && !isValues) { sorted.drop(PROGRESS_SHOWN).forEach { ProgressRow(it, bars) } }
         }
         if (!isValues && sorted.size > PROGRESS_SHOWN) {
             // Si allarga qui sotto: la freccia in giù, a differenza di "See all" della spesa che apre un pannello.
@@ -534,7 +547,7 @@ private fun ProgressCard(
 }
 
 @Composable
-private fun ProgressRow(item: ProgressItem) {
+private fun ProgressRow(item: ProgressItem, bars: BarTab) {
     val p = item.progress
     Row(
         modifier = Modifier
@@ -559,7 +572,8 @@ private fun ProgressRow(item: ProgressItem) {
                 }
                 Hint(if (item.complete) str(R.string.progress_complete, p.owned, p.total) else str(R.string.progress_missing, p.owned, p.total, p.total - p.owned))
             }
-            StatBar(p.fraction, Modifier.padding(top = 4.dp))
+            // Un anno può avere due righe, la sua e quella dell'emissione comune.
+            WaveBar(p.fraction, bars, key = "${item.title}-${item.joint}", Modifier.padding(top = 2.dp), wave = PageWave)
         }
         OpensArrow()
     }
