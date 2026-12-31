@@ -210,13 +210,11 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
 
 Solo ciò che è **aperto**.
 
-- **Per la versione 7** (in `main`, non pushato): tastiera, pallino sui filtri e "Reset", paragrafi delle serie, zecche e quattro monete
-  corrette, due descrizioni nuove, 620 tirature con la fonte, moneta barrata, finiture tedesche da scorrere, ricerca nelle descrizioni, foto più grandi,
-  Home in una pagina, onde, medaglie gratis e menu in Home.
-- **Mai provato sul telefono per la 7**: Medaglie con zero monete; TalkBack e tabella tedesca senza Pro con la moneta barrata;
-  foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e con caratteri grandi il resto, tranne elenchi, ricerca e Home.
-- **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
-  estetica 9, **funzioni 7,5**.
+- **Per la versione 7** (in `main`, non pushato): tastiera, "Reset", testi, zecche e tirature corretti, moneta barrata, finiture
+  tedesche da scorrere, ricerca nelle descrizioni, foto più grandi, Home in una pagina, onde, medaglie gratis, menu in Home, profilo di avvio.
+- **Mai provato sul telefono per la 7**: release con R8; Medaglie con zero monete, mappe di Insights con i soli dati mobili; TalkBack; tabella tedesca senza Pro con la moneta barrata;
+  foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e con caratteri grandi tutto, tranne elenchi, ricerca e Home.
+- **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni. Al 2026-12-28: estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la
   collezione vera), commercialista per il Pro, permesso di Numista.
 - **Da provare con l'app di Play**: ripristino vero con la 6, widget, invio della lista delle mancanti, acquisto nuovo del Pro, backup automatico e blocco tra due
@@ -231,5 +229,5 @@ Solo ciò che è **aperto**.
   forse non coniate, senza una riga ufficiale nel registro. `-ExcludeNumista` si ferma su Monaco 2 euro. Documento per il proprietario: `reports/tirature-euro.xlsx` della
   pipeline, si rifà con `scripts/export_mintages_workbook.py`.
 - **Pipeline**: tutto sul ramo locale `commemorative-2026`, non unito né pushato (serve il sì): gli script dell'app vanno lanciati con quel ramo.
-- **Rimandata, non bocciata**: vista a foto degli elenchi. Se ne riparla solo se manca un modo per trovare una moneta di cui non si riconoscono paese né anno.
-- **Noto, non toccato**: Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga (286 e 290): non manca niente.
+- **Rimandata, non bocciata**: vista a foto degli elenchi. Solo se serve trovare una moneta senza saperne paese né anno.
+- **Noto, non toccato**: Reset, backup e ripristino contano le Regular per serie e taglio, la Home per riga (286 e 290).
