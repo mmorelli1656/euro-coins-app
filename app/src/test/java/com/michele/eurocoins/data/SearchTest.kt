@@ -2,6 +2,7 @@ package com.michele.eurocoins.data
 
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.WithTexts
+import com.michele.eurocoins.text.XmlTexts
 import java.io.File
 import kotlinx.serialization.json.Json
 import org.junit.After
@@ -124,8 +125,8 @@ class SearchTest : WithTexts(Texts.ITALIAN) {
         assertEquals(listOf("Slovacchia" to 2023), horses.named.map { it.paese to it.anno })
         assertEquals(6, horses.described.size)
         assertTrue(horses.described.any { it.paese == "Croazia" && it.anno == 2025 })
-        // Anche con le parole dell'altra lingua, e insieme al paese e all'anno.
-        assertTrue(foundCoins("horse").described.any { it.paese == "Croazia" && it.anno == 2025 })
+        // Solo nella lingua dell'app, che è quella della frase mostrata: "horse" vale con l'app in inglese. Insieme al paese e all'anno.
+        assertEquals(emptyList<Coin>(), foundCoins("horse").described)
         assertEquals(listOf("Italia"), foundCoins("cavallo italia 2024").all.map { it.paese })
         // Dentro un elenco si cerca solo lì.
         assertEquals(1, foundCoins("cavallo", coins.filter { it.paese == "Italia" }).all.size)
@@ -159,5 +160,82 @@ class SearchTest : WithTexts(Texts.ITALIAN) {
         assertEquals(8, foundRows("arpa").all.size)
         assertEquals(2, foundRows("aquila germania").all.size)
         assertEquals(listOf("1 euro"), foundRows("aquila germania 1 euro").all.map { it.denomination.image.taglio })
+    }
+
+    private fun inEnglish() = Texts.install(XmlTexts.of(Texts.ENGLISH))
+
+    private fun List<Coin>.countries() = map { it.paese to it.anno }
+
+    @Test
+    fun shipsInItalian() {
+        val ships = foundCoins("nave")
+        assertEquals(emptyList<Coin>(), ships.named)
+        // Le monete con una nave davvero, poi le diciotto dell'emissione comune del 2012. Non il Portogallo 2019 ("navegação").
+        assertEquals(setOf("Grecia" to 2025, "Italia" to 2025, "Germania" to 2026), ships.described.take(3).countries().toSet())
+        assertTrue(ships.described.drop(3).all { it.emissioneComune && it.anno == 2012 })
+        assertEquals(21, ships.described.size)
+        assertEquals(ships.described, foundCoins("navi").described)
+        assertEquals(
+            setOf("Cipro 10 cent", "Cipro 20 cent", "Cipro 50 cent", "Grecia 1 cent"),
+            foundRows("nave").all.map { "${it.paese} ${it.denomination.image.taglio}" }.toSet(),
+        )
+        assertEquals(0, foundCoins("ship").all.size)
+    }
+
+    @Test
+    fun shipsInEnglish() {
+        foundCoins("nave")
+        // L'indice si rifà da solo al cambio di lingua.
+        inEnglish()
+        val ships = foundCoins("ship")
+        assertEquals(23, ships.described.size)
+        assertEquals(5, ships.described.count { !it.emissioneComune })
+        assertTrue(ships.described.take(5).none { it.emissioneComune })
+        assertEquals(ships.described, foundCoins("ships").described)
+        // Il 5 cent greco ha solo "shipping"; l'1 cent, in inglese, non nomina una nave.
+        assertEquals(setOf("2 cent"), foundRows("ship").all.filter { it.paese == "Grecia" }.map { it.denomination.image.taglio }.toSet())
+        assertEquals(emptyList<Coin>(), foundCoins("cavallo").described)
+        // I titoli restano nelle due lingue.
+        assertEquals(1, foundCoins("cavallo").named.size)
+    }
+
+    @Test
+    fun aWordStillBeingWrittenIsLookedForFromItsStart() {
+        for (query in listOf("cava", "caval", "cavall")) {
+            assertTrue(query, foundCoins(query).described.containsAll(foundCoins("cavallo").described))
+        }
+    }
+
+    @Test
+    fun singularAndPluralAreTheSameWord() {
+        val same = listOf(
+            "nave" to "navi", "cavallo" to "cavalli", "barca" to "barche", "lago" to "laghi", "edificio" to "edifici",
+            "spiaggia" to "spiagge", "stemma" to "stemmi", "ship" to "ships", "church" to "churches", "city" to "cities", "horse" to "horses",
+        )
+        for ((one, many) in same) assertTrue("$one $many", sameWord(one, many) && sameWord(many, one))
+        val different = listOf("nave" to "navegacao", "nave" to "navata", "ship" to "shipping", "colomba" to "colombo", "porta" to "porto", "arco" to "arcobaleno")
+        for ((one, other) in different) assertTrue("$one $other", !sameWord(one, other) && !sameWord(other, one))
+    }
+
+    @Test
+    fun theSentenceShownIsWhereTheWordIs() {
+        for (query in listOf("nave", "cavallo", "colomba", "leone", "ponte", "stemma", "navegação", "cava")) {
+            val found = foundCoins(query)
+            assertEquals(query, found.described.toSet(), found.excerpts().keys)
+            for ((coin, excerpt) in found.excerpts()) {
+                assertTrue(coin.displayNotes()!!.replace(Regex("""\s+"""), " ").contains(excerpt.text))
+                for (shown in listOf(excerpt, excerpt.startingNear(25, 40))) {
+                    assertTrue(shown.marks.isNotEmpty())
+                    for (mark in shown.marks) assertTrue(shown.text, shown.text.substring(mark).forSearch().startsWith(query.forSearch().dropLast(1)))
+                    if (shown !== excerpt) assertTrue(shown.text, shown.marks.first().first <= 41)
+                }
+            }
+            val rows = foundRows(query)
+            assertEquals(query, rows.described.toSet(), rows.excerpts().keys)
+        }
+        val greece = foundCoins("nave").excerpts().entries.first { it.key.paese == "Grecia" && it.key.anno == 2025 }.value
+        assertEquals("…e il sartiame stilizzati di una nave.", greece.startingNear(25, 40).text)
+        // La parola del paese non è il motivo: in evidenza c'è solo il cavallo.
+        assertEquals(listOf("cavallo"), foundCoins("cavallo italia").excerpts().values.single().let { e -> e.marks.map { e.text.substring(it) } })
     }
 }

@@ -3,6 +3,7 @@ package com.michele.eurocoins.ui.regular
 import kotlinx.coroutines.flow.first
 import com.michele.eurocoins.data.findCoins
 import com.michele.eurocoins.data.findRows
+import com.michele.eurocoins.data.Excerpt
 import com.michele.eurocoins.data.DescriptionIndexes
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.searchShortcuts
@@ -101,6 +102,8 @@ data class RegularFoundState(
     val rows: List<DenominationRow> = emptyList(),
     /** Quante delle ultime [rows] sono state trovate solo nella descrizione del taglio. */
     val described: Int = 0,
+    /** Per quelle, la frase della descrizione con la parola cercata. */
+    val excerpts: Map<DenominationRow, Excerpt> = emptyMap(),
     val extras: SearchExtras = SearchExtras(),
 )
 
@@ -164,6 +167,7 @@ class RegularIssuesViewModel(
             query = text,
             rows = found.all,
             described = found.described.size,
+            excerpts = found.excerpts(),
             extras = SearchExtras(
                 shortcuts = searchShortcuts(wanted, countries = state.countryKeys, tagli = REGULAR_DENOMINATIONS),
                 otherCount = findCoins(coins, elsewhere) { DescriptionIndexes.ofCoins(coins) }.all.size,

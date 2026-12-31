@@ -34,7 +34,7 @@ data class TranslatedTexts(
  * della collezione ([Coin.stableKey]): qui c'è solo ciò che si MOSTRA. Per questo non passano da Room: niente migrazione, niente
  * ripopolamento, e un testo che manca si vede in inglese.
  *
- * Si leggono in sottofondo all'avvio, qualunque sia la lingua: la ricerca trova una moneta anche con le parole dell'altra lingua.
+ * Si leggono in sottofondo all'avvio, qualunque sia la lingua: la ricerca trova una moneta anche con il titolo dell'altra lingua.
  * Solo chi vede l'app tradotta aspetta che siano pronti ([ready]), così un titolo inglese non lampeggia prima di quello italiano.
  */
 object CoinTexts {
@@ -75,16 +75,6 @@ object CoinTexts {
         val key = coin.naturalKey
         return loaded.value.orEmpty().values.mapNotNull { it.coins[key]?.title }
     }
-
-    /** Le storie di [coin] in tutte le lingue lette, per la ricerca nelle descrizioni. */
-    fun notesOf(coin: Coin): List<String> {
-        val key = coin.naturalKey
-        return loaded.value.orEmpty().values.mapNotNull { it.coins[key]?.notes }
-    }
-
-    /** Lo stesso per un taglio di una serie. */
-    fun descriptionsOf(series: RegularIssueSeries, taglio: String): List<String> =
-        loaded.value.orEmpty().values.mapNotNull { it.regularCoins["${series.textKey}|$taglio"]?.text }
 
     /** Cambia quando i testi arrivano: chi ne ha ricavato qualcosa lo rifà. */
     internal val loadedTexts: Any? get() = loaded.value
