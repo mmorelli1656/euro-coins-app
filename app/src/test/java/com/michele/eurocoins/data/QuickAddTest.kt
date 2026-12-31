@@ -144,7 +144,7 @@ class QuickAddTest : WithTexts() {
         assertEquals(YearOption(NO_YEAR), with.first())
         assertEquals("No year", with.first().label)
         // Se la riga ha la voce senza anno, il pannello si apre su di essa.
-        assertEquals(YearOption(NO_YEAR), defaultYearOption(with, listOf(YearOption(NO_YEAR))))
+        assertEquals(YearOption(NO_YEAR), openingYear(with, null, listOf(YearOption(NO_YEAR))))
     }
 
     // ---- Simple mode e la voce "No finish" (2026-12-19) ----------------------------------------------

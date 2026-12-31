@@ -280,6 +280,7 @@
 
     <!-- RegularCollectionSheet -->
     <string name="year">Anno</string>
+    <string name="choose_year">Scegli l’anno</string>
 
     <!-- ProAccess -->
     <string name="pro_mintage_title">Tiratura per zecca</string>

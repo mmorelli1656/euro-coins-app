@@ -280,6 +280,7 @@
 
     <!-- RegularCollectionSheet -->
     <string name="year">Year</string>
+    <string name="choose_year">Choose the year</string>
 
     <!-- ProAccess -->
     <string name="pro_mintage_title">Mintage by mint</string>
