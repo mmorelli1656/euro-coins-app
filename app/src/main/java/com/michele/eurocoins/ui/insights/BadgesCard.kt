@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -36,7 +37,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -61,6 +61,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
@@ -150,7 +151,8 @@ internal val BadgeId.title: String get() = copy().name
  * (il cerchio dice "soglia", il quadrato "battuta"). Le conquistate sono piene, le altre spente con il progresso sotto; il
  * tocco apre sotto la riga il perché e, se non conquistata, la barra e un tasto verso ciò che manca.
  *
- * La riga del Pro è in fondo, sotto un filetto: in oro, e senza Pro non si contano né dicono a che punto si è.
+ * Le quattro del Pro sono in fondo, una riga come le altre (niente titolo né filetto: sembrava un reparto chiuso). Senza Pro hanno
+ * un piccolo lucchetto, non si contano e non dicono a che punto si è; ottenute sono d'oro.
  */
 @Composable
 internal fun BadgesCard(badges: List<Badge>, isPro: Boolean, barMemory: BarMemory, onGo: (BadgeTarget) -> Unit) {
@@ -207,7 +209,6 @@ private fun BadgeGrid(
         badges.chunked(BADGES_PER_ROW).forEach { row ->
             // Riga e dettaglio sono UN elemento: con lo spazio tra gli elementi un dettaglio chiuso (altezza zero) lascerebbe 10 dp in più.
             Column {
-                if (row.any { it.id.isPro }) ProRowTitle(isPro)
                 Row(modifier = Modifier.fillMaxWidth()) {
                     row.forEach { badge ->
                         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
@@ -230,25 +231,6 @@ private fun BadgeGrid(
 }
 
 private fun Badge.isLocked(isPro: Boolean) = id.isPro && !isPro
-
-/** Il filetto e "Solo con Pro" sopra l'ultima riga. */
-@Composable
-private fun ProRowTitle(isPro: Boolean) {
-    HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), modifier = Modifier.padding(top = 4.dp))
-    Row(
-        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Icon(
-            if (isPro) Icons.Outlined.MilitaryTech else Icons.Filled.Lock,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.secondary,
-            modifier = Modifier.size(18.dp),
-        )
-        Text(str(R.string.badges_only_pro), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-    }
-}
 
 /**
  * Finita l'apertura, scorre la pagina quanto basta perché [content] si veda tutto, con un po' d'aria sotto. Non se è
@@ -289,7 +271,10 @@ private fun BadgeCell(badge: Badge, locked: Boolean, selected: Boolean, reserveP
             }
             .padding(horizontal = 2.dp, vertical = 4.dp),
     ) {
-        Medal(badge.id, earned = badge.earned && !locked)
+        Box {
+            Medal(badge.id, earned = earned)
+            if (locked) LockMark(selected, Modifier.align(Alignment.BottomEnd).offset(x = 4.dp, y = 3.dp))
+        }
         // La cella ha una larghezza fissa (un quarto della card): con il font al 130% "countries" non ci stava e si spezzava a metà parola
         // ("countrie" / "s"). Qui il testo cresce al massimo del 115%, come la pillola "Joint" in Browse; il resto della pagina segue il font.
         val capped = LocalDensity.current.let { Density(it.density, fontScale = it.fontScale.coerceAtMost(MAX_LABEL_FONT_SCALE)) }
@@ -316,6 +301,19 @@ private fun BadgeCell(badge: Badge, locked: Boolean, selected: Boolean, reserveP
     }
 }
 
+/** Il lucchetto di una medaglia del Pro, sul bordo del disco: l'anello del colore della card lo stacca dal tratteggio. */
+@Composable
+private fun LockMark(selected: Boolean, modifier: Modifier = Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val behind = if (selected) colors.onSurface.copy(alpha = 0.08f).compositeOver(colors.surface) else colors.surface
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier.size(22.dp).background(behind, CircleShape).padding(2.dp).background(colors.secondary, CircleShape),
+    ) {
+        Icon(Icons.Filled.Lock, contentDescription = null, tint = colors.onSecondary, modifier = Modifier.size(12.dp))
+    }
+}
+
 /** "37 / 40"; per i soldi la percentuale (64% di €100), perché "€64.00 / €100.00" non sta sotto una medaglia. */
 private fun cellProgress(b: Badge): String =
     if (b.id == BadgeId.BIG_SPENDER) "${b.progress * 100 / b.target}%" else "${b.progress} / ${b.target}"
@@ -328,7 +326,7 @@ internal fun Medal(id: BadgeId, earned: Boolean, size: Dp = MedalSize) {
     val scale = size / MedalSize
     val shape: Shape = if (id.isFun) RoundedCornerShape(14.dp * scale) else CircleShape
     val fill = if (id.isPro) colors.secondary else colors.primary
-    val dash = if (id.isPro) colors.secondary.copy(alpha = 0.6f) else colors.onSurfaceVariant.copy(alpha = 0.55f)
+    val dash = colors.onSurfaceVariant.copy(alpha = 0.55f)
     val radius = if (id.isFun) 14.dp * scale else size / 2
     Box(
         contentAlignment = Alignment.Center,
@@ -380,7 +378,7 @@ private fun BadgeDetail(badge: Badge, locked: Boolean, barMemory: BarMemory, onG
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
         Row(modifier = Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(copy.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
-            Hint(if (locked) "Pro" else if (badge.earned) str(R.string.badge_earned) else str(R.string.badge_not_yet))
+            Hint(if (locked) str(R.string.badges_only_pro) else if (badge.earned) str(R.string.badge_earned) else str(R.string.badge_not_yet))
         }
         Hint(copy.how, Modifier.padding(top = 4.dp))
         if (locked) {
