@@ -141,6 +141,7 @@ fun RegularDenominationListScreen(
                         owned = row.owned,
                         duplicates = duplicateCount(row.items.map { it.copies }),
                         onClick = { onRowClick(row.viewedSeries) },
+                        excerpt = state.excerpts[row],
                         highlighted = highlight.key == RegularPageKey(row.paese, row.viewedSeries.ordineCronologico, taglio),
                         onEditCollection = {
                             when {

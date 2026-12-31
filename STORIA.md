@@ -3513,7 +3513,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     Regola: nelle descrizioni contano le parole da 4 lettere in su; i numeri e i nomi dei paesi si cercano solo in titolo, paese e anno
     ("italia 2014" resta di 2 monete); le parole comuni ("stelle" sta in 545 monete su 616) non si pretendono e non trovano niente. Comune = in
     più di un testo su 10, contando una volta il testo uguale delle emissioni comuni; nelle ordinarie su 5, perché un soggetto vale spesso per otto
-    tagli. Nelle ordinarie solo il testo del singolo taglio, mai quello della serie: li farebbe uscire tutti e otto. Inglese e italiano insieme.
+    tagli. Nelle ordinarie solo il testo del singolo taglio, mai quello della serie: li farebbe uscire tutti e otto. Dal 2026-12-31 le regole sono cambiate: § Ricerca nelle descrizioni.
     `DescriptionIndexes` prepara le parole in sottofondo quando si apre un catalogo. Con il titoletto in mezzo la posizione di una riga la dà
     `listIndexOf`; l'elenco del dettaglio a pagine invece è uno solo.
 - **Lista delle mancanti** (2026-12-28, dopo mockup, **gratis** per scelta del proprietario; `data/MissingList.kt`): con il filtro Mancanti, "Condividi"
@@ -4163,3 +4163,20 @@ colonne: tra moneta barrata, croce, cerchio vuoto e zero ha scelto la moneta bar
   non coniato si può sempre aggiungere. L'etichetta "Mint · …" non si ripete dopo un anno non coniato.
 - **Legenda anche per il solo "—"** (2026-12-30, segnalato dal proprietario sull'1 euro tedesco): compariva solo con una moneta barrata, quindi sotto BU e Proof
   il trattino restava muto. Ora "— No data" c'è in ogni tabella per anno con un "—" (297 monete su 311). Scartato: solo per la Germania, una regola in più.
+
+## Ricerca nelle descrizioni e finiture da scorrere (2026-12-31, per la versione 7, ramo `claude/ricerca-e-scorrimento-ac465b`)
+
+Chiesti dal proprietario: "nave" e "ship" davano quasi gli stessi risultati, e di alcuni non si capiva il motivo.
+
+- **Solo nella lingua dell'app** (`displayNotes()`, `displayCoinDescription()`): prima contavano le parole delle due lingue. Titoli e paesi restano nelle due. Scartato
+  tenere le due lingue: la frase mostrata sarebbe in un'altra. Prezzo accettato: con l'app in inglese "nave" trova solo il Portogallo 2019 ("NAVEGAÇÃO").
+- **Parole intere** (`sameWord`, `formsOf`): se la parola scritta esiste nelle descrizioni vale solo quella, al singolare e al plurale ("nave" e "navi", non "navegação"; "ship"
+  e "ships", non "shipping"). Se non esiste la si sta ancora scrivendo e vale l'inizio ("cava" trova "cavallo"). È la scelta tra le due richieste in contrasto: una parola
+  intera non trova più quelle che cominciano uguale. Nessun dizionario: i plurali irregolari ("uomo", "uomini") restano fuori; "colomba" non è Colombo.
+- **La frase sotto la riga** (`excerptOf`, `ListCard`), con la parola in verde: variante B del mockup, a tutta larghezza, scelta dal proprietario. Il parere era A (sotto il titolo,
+  card più bassa); scartata anche C (card alta come prima, titoli tagliati). Comincia poco prima della parola, così sta sempre nelle due righe.
+- **Le emissioni comuni in fondo** (`dedicatedFirst`), dopo l'ordine scelto: per "nave" 18 risultati su 21 erano i dieci anni dell'euro del 2012.
+- Una parola è comune se sta in più di un testo su 9 (era 10): "stemma" con "stemmi" sta in 54 testi su 534 e non si sarebbe più cercato.
+- Risultati: "nave" in italiano 21 commemorative e 4 Regular, "ship" in inglese 23 e 4.
+- **Zecche tedesche**: Standard, BU e Proof si cambiano anche scorrendo di lato (`MintLetterMatrix`, `TabPagerState`). Lo scorrimento in verticale è uno solo, fuori dal pager:
+  l'anno in vista resta lo stesso. Scartate tre liste da tenere allineate.

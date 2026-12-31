@@ -1,19 +1,13 @@
 package com.michele.eurocoins.ui.regular
 
 import com.michele.eurocoins.ui.components.DuplicateBadge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -26,15 +20,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.ui.components.CollectionControl
-import com.michele.eurocoins.ui.components.returnHighlight
 import com.michele.eurocoins.ui.components.CoinThumbnailPhoto
 import com.michele.eurocoins.photos.CoinThumbnail
 import com.michele.eurocoins.photos.ThumbnailStyle
 import com.michele.eurocoins.ui.components.ListThumbnailSize
-import com.michele.eurocoins.ui.components.ListRowHeight
 import com.michele.eurocoins.ui.components.ListPlaceholderCircle
 import com.michele.eurocoins.ui.components.ListEuroPlaceholder
 import com.michele.eurocoins.ui.components.rememberThumbnailPx
+import com.michele.eurocoins.ui.components.ListCard
+import com.michele.eurocoins.data.Excerpt
 
 /**
  * Una card per taglio, altezza fissa 80 dp: stessa struttura di `CoinRow` in `CoinListScreen.kt`.
@@ -56,20 +50,10 @@ internal fun RegularCoinRow(
     duplicates: Int,
     // Vero per un attimo se la lista è scorsa da sola fino a questa riga (ritorno dal dettaglio a pagine).
     highlighted: Boolean = false,
+    /** Trovata solo nella descrizione: la frase da mostrare sotto. */
+    excerpt: Excerpt? = null,
 ) {
-    val shape = RoundedCornerShape(14.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 3.dp)
-            .height(ListRowHeight)
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surface)
-            .returnHighlight(highlighted)
-            .clickable(onClick = onClick)
-            .padding(start = 6.dp, end = 8.dp, top = 2.dp, bottom = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    ListCard(highlighted = highlighted, onClick = onClick, excerpt = excerpt) {
         Box(modifier = Modifier.size(ListThumbnailSize), contentAlignment = Alignment.Center) {
             DenominationThumbnail(image)
             DuplicateBadge(duplicates, Modifier.align(Alignment.BottomEnd))
