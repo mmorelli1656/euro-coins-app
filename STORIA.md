@@ -3278,6 +3278,10 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
     finitura) e la spesa per anno. `WaveBar` è la barra di `CollectionProgressBar` senza "x / y collected": un disegno solo. In Progress ogni
     vista (catalogo + asse) è come una scheda di Anni e Paesi: sale la prima volta che si guarda, poi è già ferma, anche tornando da
     un elenco; "Show all" trova le barre piene. TalkBack non legge la barra, perché il numero è già nel testo accanto.
+    **Onda più lunga in Statistics** (`PageWave`, 20 dp per 1,9; nelle card resta 14 per 1,7): le barre sono larghe il doppio e Big spender
+    al 79% mostrava 17 onde, troppo fitte per il proprietario. Una misura sola per la pagina; scartati i 26 dp, con cui Croazia (1 su 7) aveva
+    una gobba sola. **Anellini di Milestones a onda** (sì del proprietario su mockup): sono un completamento anche loro. 8 onde
+    (`GoalWave`) perché sono da 48 dp e le 12 della Home sarebbero fitte; fermi, come prima; raggiunto l'obiettivo, lisci con la spunta.
 - **Catalogo per anno/paese** = griglie di card con selettore Years / Countries /
   All, non una lista con etichette di sezione (bocciata: "restava sempre una
   lista").

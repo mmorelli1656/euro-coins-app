@@ -69,6 +69,7 @@ import com.michele.eurocoins.data.Progress
 import com.michele.eurocoins.data.StatsCard
 import com.michele.eurocoins.text.str
 import com.michele.eurocoins.ui.components.BarMemory
+import com.michele.eurocoins.ui.components.PageWave
 import com.michele.eurocoins.ui.components.WaveBar
 import com.michele.eurocoins.ui.components.rememberBarTab
 
@@ -291,7 +292,7 @@ private fun BadgeDetail(badge: Badge, barMemory: BarMemory, onGo: (BadgeTarget) 
         } else {
             // Sale la prima volta che si apre quella medaglia, poi è già ferma.
             val bars = rememberBarTab(barMemory, "badge-${badge.id.name}", active = true, loaded = true)
-            WaveBar(Progress(badge.progress, badge.target).fraction, bars, key = "bar", Modifier.padding(top = 8.dp))
+            WaveBar(Progress(badge.progress, badge.target).fraction, bars, key = "bar", Modifier.padding(top = 8.dp), wave = PageWave)
             val line = listOfNotNull(
                 if (badge.id == BadgeId.BIG_SPENDER) null else cellProgress(badge),
                 badge.note,

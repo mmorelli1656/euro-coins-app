@@ -13,6 +13,7 @@ import com.michele.eurocoins.text.formatWholeEuro
 import com.michele.eurocoins.ui.browse.CommonIssueBadge
 import com.michele.eurocoins.ui.components.BarMemory
 import com.michele.eurocoins.ui.components.BarTab
+import com.michele.eurocoins.ui.components.PageWave
 import com.michele.eurocoins.ui.components.ShrinkingText
 import com.michele.eurocoins.ui.components.WaveBar
 import com.michele.eurocoins.ui.components.rememberBarMemory
@@ -390,7 +391,7 @@ private fun YourCollectionCard(stats: CollectionStats, barMemory: BarMemory, onC
                 modifier = Modifier.padding(bottom = 5.dp),
             )
         }
-        WaveBar(stats.total.fraction, bars, key = "total", Modifier.padding(top = 4.dp))
+        WaveBar(stats.total.fraction, bars, key = "total", Modifier.padding(top = 4.dp), wave = PageWave)
         CatalogRow(str(R.string.commemorative), stats.commemorative, bars, key = "commemorative", onCommemorativeOwned)
         CatalogRow(str(R.string.regular_issues_short), stats.regular, bars, key = "regular", onRegularOwned)
     }
@@ -426,7 +427,7 @@ private fun CatalogRow(name: String, progress: Progress, bars: BarTab, key: Stri
                 if (enabled) OpensArrow()
             }
         }
-        WaveBar(progress.fraction, bars, key, Modifier.padding(top = 2.dp))
+        WaveBar(progress.fraction, bars, key, Modifier.padding(top = 2.dp), wave = PageWave)
     }
 }
 
@@ -572,7 +573,7 @@ private fun ProgressRow(item: ProgressItem, bars: BarTab) {
                 Hint(if (item.complete) str(R.string.progress_complete, p.owned, p.total) else str(R.string.progress_missing, p.owned, p.total, p.total - p.owned))
             }
             // Un anno può avere due righe, la sua e quella dell'emissione comune.
-            WaveBar(p.fraction, bars, key = "${item.title}-${item.joint}", Modifier.padding(top = 2.dp))
+            WaveBar(p.fraction, bars, key = "${item.title}-${item.joint}", Modifier.padding(top = 2.dp), wave = PageWave)
         }
         OpensArrow()
     }

@@ -248,6 +248,7 @@ fun WaveBar(
     modifier: Modifier = Modifier,
     color: Color = MaterialTheme.colorScheme.primary,
     trackColor: Color = MaterialTheme.colorScheme.outline,
+    wave: BarWave = CardWave,
 ) {
     val target = fraction
     val memoryKey = "${bars.tab}/$key"
@@ -261,7 +262,7 @@ fun WaveBar(
     Canvas(modifier = modifier.fillMaxWidth().height(BAR_HEIGHT_DP.dp)) {
         // Una barra che non cambia non legge l'orologio: non si ridisegna e la sua onda non scorre.
         val done = if (from == target) 1f else bars.clock.value
-        val shape = waveBarShape(from + (target - from) * done, size.width, density, completing = done.takeIf { target >= 1f }, from = from)
+        val shape = waveBarShape(from + (target - from) * done, size.width, density, completing = done.takeIf { target >= 1f }, from = from, wave = wave)
         val phase = 2f * PI.toFloat() * BAR_WAVE_TURNS * done
         val mirrored = layoutDirection == LayoutDirection.Rtl
         scale(scaleX = if (mirrored) -1f else 1f, scaleY = 1f) {

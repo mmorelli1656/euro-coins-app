@@ -40,10 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +50,9 @@ import androidx.compose.ui.unit.dp
 import com.michele.eurocoins.R
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.ui.components.GoalWave
 import com.michele.eurocoins.ui.components.PillSegmentedRow
+import com.michele.eurocoins.ui.components.StillProgressRing
 import com.michele.eurocoins.data.BadgeTarget
 import com.michele.eurocoins.data.CollectionStats
 import com.michele.eurocoins.data.Goal
@@ -171,22 +169,18 @@ private fun GoalRowView(row: GoalRow, onGo: (BadgeTarget) -> Unit, onRemove: () 
     }
 }
 
-/** L'anello di avanzamento: traccia tenue, arco pieno dall'alto e al centro il numero posseduto (una spunta se raggiunto). */
+/** L'anello di avanzamento, a onda come le barre di Progress ma fermo; al centro il numero posseduto (una spunta se raggiunto). */
 @Composable
 internal fun ProgressRing(progress: Progress, done: Boolean = false) {
-    val track = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
     val fill = MaterialTheme.colorScheme.primary
     Box(contentAlignment = Alignment.Center, modifier = Modifier.size(48.dp)) {
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            val stroke = Stroke(width = 5.dp.toPx(), cap = StrokeCap.Round)
-            val inset = stroke.width / 2
-            val arc = Size(size.width - stroke.width, size.height - stroke.width)
-            drawArc(track, 0f, 360f, useCenter = false, topLeft = Offset(inset, inset), size = arc, style = stroke)
-            val sweep = if (done) 1f else progress.fraction.coerceIn(0f, 1f)
-            if (sweep > 0f) {
-                drawArc(fill, -90f, 360f * sweep, useCenter = false, topLeft = Offset(inset, inset), size = arc, style = stroke)
-            }
-        }
+        StillProgressRing(
+            fraction = if (done) 1f else progress.fraction,
+            color = fill,
+            trackColor = MaterialTheme.colorScheme.outline,
+            wave = GoalWave,
+            modifier = Modifier.fillMaxSize(),
+        )
         if (done) {
             Icon(Icons.Filled.Check, contentDescription = null, tint = fill, modifier = Modifier.size(22.dp))
         } else {

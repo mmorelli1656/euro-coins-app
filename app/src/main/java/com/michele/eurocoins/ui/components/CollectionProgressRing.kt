@@ -194,6 +194,15 @@ internal fun CoinProgressRing(progress: Progress, color: Color, trackColor: Colo
     }
 }
 
+/** L'anello ondulato fermo, senza scritte: gli obiettivi di Milestones. */
+@Composable
+internal fun StillProgressRing(fraction: Float, color: Color, trackColor: Color, wave: RingWave, modifier: Modifier = Modifier) {
+    val path = remember { Path() }
+    Canvas(modifier = modifier) {
+        drawRing(ringShape(fraction, min(size.width, size.height), density, wave = wave), density, wavePhase = 0f, path, color, trackColor)
+    }
+}
+
 /** Riempimento all'apertura della pagina e per una differenza; parte quando la dissolvenza tra le pagine è quasi finita. */
 private const val COIN_RING_OPEN_MS = Motion.STORY_OPEN
 private const val COIN_RING_UPDATE_MS = Motion.STORY_UPDATE
