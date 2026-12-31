@@ -4235,4 +4235,6 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
   `saveCollection` (le schermate); ripristino, aggiornamento, microstati e acquisto del Pro riempiono l'elenco in silenzio. "Azzera" lo svuota, e i conti ancora in
   viaggio della collezione di prima si ignorano finché non arriva quella vuota. Scartato confrontare la collezione prima e dopo: un ripristino con una moneta
   in più sembrerebbe un'aggiunta.
+- **Provato sul telefono** (copia TEST, 2026-12-31): barra della Home, menu, Medaglie e Statistics con e senza Pro, tema chiaro, 130%, italiano e inglese; avviso completando una serie
+  e un paese, il suo tocco, e nessun avviso rimettendo la stessa moneta. Non provati: zero monete, ripristino vero, TalkBack, schermo stretto.
 - **I conti sono uno solo per tutta l'app** (`EuroCoinsApplication.collectionStats`): prima li rifaceva ogni `StatisticsViewModel`, la prima volta sul thread principale.

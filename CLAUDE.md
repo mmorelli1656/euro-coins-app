@@ -140,7 +140,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   compreso) restano a pagamento.** Si compra solo da `ProSheet`. Perdere il Pro non nasconde né cancella mai dati. Nelle build di sviluppo: Developer → "Pro source".
 - **Doppioni**: ogni moneta uguale ha prezzo, data e nota suoi (`CoinPages.kt`); nel dettaglio UNA riga, mai l'elenco. I totali contano monete diverse, mai copie.
 - **Statistics**: pagina sua dalla Home; da Free è vera la prima card, poi l'invito e le altre sfocate (illeggibili). Ogni card ha qualcosa di cliccabile (tranne Duplicates vuota).
-- **Medaglie** (gratis): 16 per tutti e 4 del Pro, in oro, non contate senza. Avviso (`BadgeCenter`) solo dopo un salvataggio a mano. I nomi di `BadgeId` non si cambiano.
+- **Medaglie** (gratis): 16 per tutti e 4 del Pro in fondo, non contate senza. Avviso (`BadgeCenter`) solo dopo un salvataggio a mano. I nomi di `BadgeId` non si cambiano.
 - **Insights** (History, Coins, Finishes): libere, parlano dell'euro e non della collezione. In Finishes solo fatti letti nelle fonti citate.
 - **Primo avvio** (`WelcomeSheet`): una scheda e una domanda, niente Google. Simple mode accesa SOLO chiudendo il benvenuto: il valore di base di
   `quick_add` resta spento. La chiave resta `setup_tour`.
@@ -212,7 +212,7 @@ Solo ciò che è **aperto**.
 - **Per la versione 7** (in `main`, non pushato): tastiera, pallino sui filtri e "Reset", paragrafi delle serie, zecche e quattro monete
   corrette, due descrizioni nuove, 620 tirature con la fonte, moneta barrata, finiture tedesche da scorrere, ricerca nelle descrizioni, foto più grandi,
   Home in una pagina, onde, medaglie gratis e menu in Home.
-- **Mai provato sul telefono per la 7**: medaglie, avviso, menu e Statistics da Free; TalkBack e tabella tedesca senza Pro con la moneta barrata;
+- **Mai provato sul telefono per la 7**: Medaglie con zero monete; TalkBack e tabella tedesca senza Pro con la moneta barrata;
   foto grandi con il tema chiaro e oltre il 130%; Home con il promemoria di backup e onde con il tema chiaro, al 100% o senza Pro; in italiano e con caratteri grandi il resto, tranne elenchi, ricerca e Home.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
