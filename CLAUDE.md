@@ -34,16 +34,18 @@ Billing 9.1. Nessun framework di DI: singleton in `EuroCoinsApplication` e `view
 ## Chat di coordinamento ("master")
 
 - **Una chat coordina, le altre lavorano.** La master decide con il proprietario, apre le chat, controlla che il risultato sia committato e annotato,
-  tiene aggiornato lo Stato e fa i passi d'insieme (unione in `main`, .aab, Play Console).
+  tiene aggiornato lo Stato e fa i passi d'insieme (.aab, Play Console).
+- **Fine di un lavoro**: la chat che l'ha fatto unisce in `main` (solo con il sì) e **riferisce sempre alla master**: commit, test, cosa non ha provato, cosa blocca
+  altre chat. La master controlla da sé, chiede al proprietario se archiviarla o se c'è altro da cambiare, e **sblocca da sola le chat che aspettavano**.
 - **Le chat di lavoro le apre da sola**, senza chiedere, per ciò che il proprietario chiede; le idee proprie invece si propongono. Restano da
   chiedere ogni volta: merge, push, pubblicazioni, Play Console, scelte grafiche, archiviazione di una chat.
-- **Quando aprirne una**: ricerca, dati, mockup, o più di un paio di modifiche. Nella master solo decisioni, unioni e correzioni di pochi minuti.
+- **Quando aprirne una**: ricerca, dati, mockup, o più di un paio di modifiche. Nella master solo decisioni e correzioni di pochi minuti.
   Un ritocco torna nella chat che ha fatto il lavoro.
-- **Brief completo**: obiettivo, file, cosa vuol dire "finito", autorizzazioni. Una sola chat alla volta modifica questa cartella; in parallelo solo con worktree separati.
+- **Brief completo**: obiettivo, file, cosa vuol dire "finito", autorizzazioni, resoconto alla master. Una sola chat alla volta modifica questa cartella; in parallelo solo con worktree separati.
 - **Modello e impegno li sceglie la master** e li dice: Sonnet low/medium per testi e ritocchi già decisi; Sonnet medium per prove e .aab; Opus
   medium per mockup e grafica; Opus high per database, backup, acquisti e bug difficili. Mai sopra l'impegno della master.
-- **Avvisare quando la master va ricreata**, senza aspettare che lo chieda il proprietario: dopo il secondo riassunto automatico della conversazione, quando
-  dimentica o ripete cose già decise, o a fine di una versione. Prima si scrive qui tutto ciò che è aperto, poi si propone la chat nuova con il suo brief; la vecchia si archivia solo con il suo sì.
+- **Avvisare da sola quando la master va ricreata**: dopo il secondo riassunto automatico, quando
+  dimentica o ripete cose già decise, o a fine versione. Prima si scrive qui ciò che è aperto, poi si propone la chat nuova con il suo brief.
 - **La memoria è nei file, non nelle chat**: una decisione che conta va in CLAUDE.md, STORIA.md o in un commit prima di chiudere.
 
 ## Testi
