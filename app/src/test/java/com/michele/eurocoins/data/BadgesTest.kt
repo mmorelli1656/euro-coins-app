@@ -11,7 +11,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Le medaglie di Insights → Statistics, sul catalogo vero: derivate dalla collezione, mai salvate. */
+/** Le medaglie, sul catalogo vero: derivate dalla collezione, mai salvate. */
 class BadgesTest : WithTexts() {
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -21,8 +21,12 @@ class BadgesTest : WithTexts() {
         .decodeFromString<List<RegularIssueSeriesJson>>(File("src/main/assets/regular_issues.json").readText())
         .map { it.toEntity() }
 
-    private fun badges(items: List<CollectionItem> = emptyList(), regular: List<RegularCollectionItem> = emptyList()) =
-        collectionStats(coins, items, series, regular).badges.associateBy { it.id }
+    private fun badges(
+        items: List<CollectionItem> = emptyList(),
+        regular: List<RegularCollectionItem> = emptyList(),
+        notes: Map<String, String> = emptyMap(),
+        regularNotes: List<RegularCollectionNote> = emptyList(),
+    ) = collectionStats(coins, items, series, regular, notes, regularNotes).badges.associateBy { it.id }
 
     private fun item(coin: Coin, quality: CoinQuality = CoinQuality.STANDARD, priceCents: Int? = null, mint: String = NO_MINT) =
         CollectionItem(
@@ -38,12 +42,15 @@ class BadgesTest : WithTexts() {
     )
 
     @Test
-    fun anEmptyCollectionShowsAllSixteenBadgesLocked() {
+    fun anEmptyCollectionShowsAllTwentyBadgesLocked() {
         val b = badges()
-        // Sempre tutte e sedici, anche senza prezzi né lettere di zecca (nascoste, ne mancava una e si perdeva la scoperta).
+        // Sempre tutte e venti, anche senza prezzi né lettere di zecca (nascoste, ne mancava una e si perdeva la scoperta).
         assertEquals(BadgeId.entries.toSet(), b.keys)
-        assertEquals(16, b.size)
+        assertEquals(20, b.size)
         assertTrue(b.values.none { it.earned })
+        // Senza Pro il conto è su sedici.
+        assertEquals(Progress(0, 16), b.values.toList().badgeProgress(isPro = false))
+        assertEquals(Progress(0, 20), b.values.toList().badgeProgress(isPro = true))
     }
 
     @Test
@@ -212,17 +219,87 @@ class BadgesTest : WithTexts() {
     }
 
     @Test
-    fun theBadgesComeInFourThemedRowsOfFour() {
+    fun twentyYearsCountsTheDifferentYearsOfTheCommemoratives() {
+        val byYear = coins.groupBy { it.anno }.toSortedMap()
+        // Tutte le monete di un anno contano per un anno solo.
+        val oneYear = badges(byYear.getValue(2010).map { item(it) }).getValue(BadgeId.TWENTY_YEARS)
+        assertEquals(1, oneYear.progress)
+        assertEquals(20, oneYear.target)
+        val nineteen = byYear.values.take(19).map { item(it.first()) }
+        val almost = badges(nineteen).getValue(BadgeId.TWENTY_YEARS)
+        assertFalse(almost.earned)
+        assertEquals(19, almost.progress)
+        // Il tasto porta a un anno ancora vuoto.
+        val target = (almost.go as BadgeTarget.Milestone).target as MilestoneTarget.Year
+        assertTrue(target.anno !in byYear.keys.take(19))
+        assertFalse(target.joint)
+        val done = badges(nineteen + item(byYear.values.elementAt(19).first())).getValue(BadgeId.TWENTY_YEARS)
+        assertTrue(done.earned)
+        assertNull(done.go)
+        // Le Regular hanno un anno, ma un altro catalogo.
+        val germany = series.first { it.paese == "Germania" }
+        assertEquals(0, badges(regular = listOf(regularItem(germany, "2 euro", 2005))).getValue(BadgeId.TWENTY_YEARS).progress)
+    }
+
+    @Test
+    fun tenSparesCountsTheCoinsBeyondTheFirst() {
+        val germany = series.first { it.paese == "Germania" }
+        val nine = badges(listOf(item(coins[0]).copy(copies = 8)), listOf(regularItem(germany, "2 euro", 2005).copy(copies = 3)))
+        assertEquals(9, nine.getValue(BadgeId.TEN_SPARES).progress)
+        assertFalse(nine.getValue(BadgeId.TEN_SPARES).earned)
+        assertTrue(badges(listOf(item(coins[0]).copy(copies = 11))).getValue(BadgeId.TEN_SPARES).earned)
+        // Dieci monete diverse non sono doppioni.
+        assertEquals(0, badges(coins.take(10).map { item(it) }).getValue(BadgeId.TEN_SPARES).progress)
+    }
+
+    @Test
+    fun theDiaryCountsCoinsWithANoteOnce() {
+        val germany = series.first { it.paese == "Germania" }
+        val items = coins.take(9).map { item(it) }
+        val notes = coins.take(7).associate { it.stableKey to "Da Vienna" }
+        // La stessa moneta con la nota generale e quella di una copia vale uno; l'ottava ha solo la nota della copia.
+        val withOwn = items.mapIndexed { i, it -> if (i == 0 || i == 7) it.copy(coinNote = "Dal nonno") else it }
+        val eight = badges(withOwn, notes = notes).getValue(BadgeId.DIARY)
+        assertEquals(8, eight.progress)
+        // La nona ha la nota sulla seconda copia, la decima è una Regular.
+        val copies = withOwn.mapIndexed { i, it -> if (i == 8) it.copy(copies = 2, others = listOf(CoinCopy(note = "Al mercatino"))) else it }
+        val regular = regularItem(germany, "2 euro", 2005)
+        val regularNote = RegularCollectionNote(germany.stableKey, "2 euro", 2005, "", "Dal resto")
+        assertEquals(9, badges(copies, notes = notes).getValue(BadgeId.DIARY).progress)
+        assertTrue(badges(copies, listOf(regular.copy(coinNote = "Mia")), notes, listOf(regularNote)).getValue(BadgeId.DIARY).earned)
+    }
+
+    @Test
+    fun sameMintNeedsTenDifferentCoinsFromOneMint() {
+        val german = coins.filter { it.paese == "Germania" }
+        // Nove di D e dieci sparse: conta la zecca che ne ha di più, senza sommarle.
+        val nine = german.take(9).map { item(it, mint = "D") } + german.take(8).map { item(it, mint = "F") }
+        val b = badges(nine).getValue(BadgeId.SAME_MINT)
+        assertEquals(9, b.progress)
+        assertTrue(b.note!!.contains("D"))
+        assertNotNull(b.go)
+        // La stessa moneta in un'altra finitura non è una moneta in più.
+        assertEquals(9, badges(nine + item(german[0], CoinQuality.BU, mint = "D")).getValue(BadgeId.SAME_MINT).progress)
+        // Una Regular della stessa zecca sì.
+        val germany = series.first { it.paese == "Germania" }
+        assertTrue(badges(nine, listOf(regularItem(germany, "2 euro", 2005, mint = "D"))).getValue(BadgeId.SAME_MINT).earned)
+    }
+
+    @Test
+    fun theBadgesComeInFiveThemedRowsOfFour() {
         val order = badges().keys.toList()
-        assertEquals(16, order.size)
+        assertEquals(20, order.size)
         assertEquals(
             listOf(
                 listOf(BadgeId.FIRST_COIN, BadgeId.COINS_100, BadgeId.COINS_250, BadgeId.COINS_500),
-                listOf(BadgeId.FIRST_COUNTRY, BadgeId.FIVE_COUNTRIES, BadgeId.JOINT_ISSUE, BadgeId.FIVE_MINTS),
+                listOf(BadgeId.FIRST_COUNTRY, BadgeId.FIVE_COUNTRIES, BadgeId.JOINT_ISSUE, BadgeId.TWENTY_YEARS),
                 listOf(BadgeId.FIRST_SERIES, BadgeId.TEN_SERIES, BadgeId.LETTER_HUNTER, BadgeId.POCKET_CHANGE),
                 listOf(BadgeId.FIRST_BU, BadgeId.FIRST_PROOF, BadgeId.TRIPLE_THREAT, BadgeId.BIG_SPENDER),
+                listOf(BadgeId.TEN_SPARES, BadgeId.DIARY, BadgeId.SAME_MINT, BadgeId.FIVE_MINTS),
             ),
             order.chunked(4),
         )
+        // La riga del Pro è una riga intera: né una di meno, né una in mezzo alle altre.
+        assertEquals(order.takeLast(4), order.filter { it.isPro })
     }
 }

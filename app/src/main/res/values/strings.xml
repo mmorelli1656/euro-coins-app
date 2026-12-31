@@ -59,6 +59,22 @@
     <string name="badge_mints_some">Best so far: %1$s of 5 mints.</string>
     <string name="badge_show_that">Show that coin</string>
     <string name="badge_show_german">Show the German coins</string>
+    <plurals name="badge_same_mint_have">
+        <item quantity="one">You own %1$s coin from mint %2$s.</item>
+        <item quantity="other">You own %1$s coins from mint %2$s.</item>
+    </plurals>
+    <plurals name="badge_noted_coins">
+        <item quantity="one">%1$s coin with a note.</item>
+        <item quantity="other">%1$s coins with a note.</item>
+    </plurals>
+    <plurals name="badge_own_years">
+        <item quantity="one">You own coins from %1$s year.</item>
+        <item quantity="other">You own coins from %1$s different years.</item>
+    </plurals>
+    <plurals name="badge_years_to_go">
+        <item quantity="one">%1$s year to go.</item>
+        <item quantity="other">%1$s years to go.</item>
+    </plurals>
 
     <!-- CoinQuality -->
     <string name="quality_no_finish">No finish</string>
@@ -379,7 +395,10 @@
 
     <!-- HomeScreen -->
     <string name="insights">Insights</string>
+    <string name="insights_text">History, coins and finishes of the euro</string>
     <string name="settings">Settings</string>
+    <string name="settings_text">Backup, appearance, catalogs</string>
+    <string name="menu">Menu</string>
     <string name="home_stats">**%1$s** coins · **%2$s** countries · **%3$s**</string>
     <string name="home_regular_stats">**%1$s** coins · **%2$s** countries · **%3$s** series</string>
     <string name="commemorative">Commemorative</string>
@@ -604,6 +623,14 @@
     <string name="badge_first_series_text">Complete all eight values of one Regular series.</string>
     <string name="badge_ten_series">10 series</string>
     <string name="badge_ten_series_text">Complete ten Regular series.</string>
+    <string name="badge_twenty_years">20 years</string>
+    <string name="badge_twenty_years_text">Own commemorative coins from 20 different years.</string>
+    <string name="badge_ten_spares">10 duplicates</string>
+    <string name="badge_ten_spares_text">Own 10 spare coins.</string>
+    <string name="badge_diary">Diary</string>
+    <string name="badge_diary_text">Write a note on 10 coins.</string>
+    <string name="badge_same_mint">Same mint</string>
+    <string name="badge_same_mint_text">Own 10 German coins from the same mint.</string>
     <string name="badge_five_mints">Five mints</string>
     <string name="badge_five_mints_text">Own one coin from all five German mints: A, D, F, G and J.</string>
     <string name="badge_big_spender">Big spender</string>
@@ -620,6 +647,14 @@
     <string name="badge_cell_not_yet">not yet, %1$s</string>
     <string name="badge_earned">Earned</string>
     <string name="badge_not_yet">Not yet</string>
+    <string name="badges_only_pro">Only with Pro</string>
+
+    <!-- BadgeNotice -->
+    <string name="badge_new">Badge earned</string>
+    <plurals name="badges_new">
+        <item quantity="one">%1$s badge earned</item>
+        <item quantity="other">%1$s badges earned</item>
+    </plurals>
 
     <!-- CustomizeSheet -->
     <string name="card_collection">Your collection</string>
@@ -677,8 +712,8 @@
     <!-- StatisticsScreen -->
     <string name="no_cards">No cards to show</string>
     <string name="no_cards_text">Turn some back on whenever you like.</string>
-    <string name="stats_pro">Statistics is part of Pro</string>
-    <string name="stats_pro_text">Your collection in numbers.</string>
+    <string name="stats_pro">Unlock all statistics</string>
+    <string name="stats_pro_text">Progress, milestones, finishes, duplicates and expenses.</string>
     <string name="stats_of_coins">of %1$s coins · %2$s</string>
     <string name="progress_hint">Closest to complete first.</string>
     <string name="show_all_years">Show all %1$s years</string>

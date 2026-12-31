@@ -6,7 +6,10 @@ import android.content.Context
 import coil3.ImageLoader
 import coil3.SingletonImageLoader
 import com.michele.eurocoins.data.CoinDatabase
+import com.michele.eurocoins.data.BadgeCenter
 import com.michele.eurocoins.data.CoinRepository
+import com.michele.eurocoins.data.CollectionStats
+import com.michele.eurocoins.data.collectionStatsFlow
 import com.michele.eurocoins.data.CoinTexts
 import com.michele.eurocoins.data.GoalStore
 import com.michele.eurocoins.data.MintLetters
@@ -32,10 +35,13 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
@@ -97,12 +103,12 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
 
     val repository: CoinRepository by lazy {
         val db = CoinDatabase.getInstance(this)
-        CoinRepository(this, db.coinDao(), db.collectionDao(), userSettings.hideCommemorativeMicrostates)
+        CoinRepository(this, db.coinDao(), db.collectionDao(), userSettings.hideCommemorativeMicrostates, badgeCenter::onHandSave)
     }
 
     val regularIssueRepository: RegularIssueRepository by lazy {
         val db = CoinDatabase.getInstance(this)
-        RegularIssueRepository(this, db.regularIssueDao(), db.regularCollectionDao(), userSettings.hideRegularMicrostates)
+        RegularIssueRepository(this, db.regularIssueDao(), db.regularCollectionDao(), userSettings.hideRegularMicrostates, badgeCenter::onHandSave)
     }
 
     /** Tirature per lettera di zecca (Germania), asset opzionale: vedi [MintLetters]. */
@@ -118,6 +124,14 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
 
     /** Gli obiettivi personali di Statistics → Milestones: vedi [GoalStore]. */
     val goalStore: GoalStore by lazy { GoalStore(this) }
+
+    /** Le medaglie già annunciate e l'avviso di quelle nuove: vedi [BadgeCenter]. Lo tiene aggiornato `MainActivity`. */
+    val badgeCenter: BadgeCenter by lazy { BadgeCenter.create(this) }
+
+    /** I numeri della collezione, medaglie comprese, per tutte le schermate: vedi [collectionStatsFlow]. */
+    val collectionStats: StateFlow<CollectionStats?> by lazy {
+        collectionStatsFlow(repository, regularIssueRepository).stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
+    }
 
     /** Suggerimento "la card si scorre" nel dettaglio: vedi [SwipeHint]. */
     val swipeHint: SwipeHint by lazy { SwipeHint(this) }

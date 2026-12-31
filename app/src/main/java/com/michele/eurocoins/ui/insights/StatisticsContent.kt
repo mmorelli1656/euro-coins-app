@@ -5,10 +5,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.key
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.unit.Dp
 import com.michele.eurocoins.text.formatWholeEuro
 import com.michele.eurocoins.ui.browse.CommonIssueBadge
 import com.michele.eurocoins.ui.components.BarMemory
@@ -34,7 +32,6 @@ import com.michele.eurocoins.ui.theme.OnMintLight
 import com.michele.eurocoins.ui.theme.MintLight
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.shadow
 import androidx.compose.material3.ButtonDefaults
 import android.os.Build
 import androidx.compose.animation.animateContentSize
@@ -47,7 +44,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -56,7 +52,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.Tune
@@ -106,7 +101,7 @@ import com.michele.eurocoins.ui.regular.coinScaleFor
  * Il contenuto della pagina Statistics (Pro), dentro [StatisticsScreen]. Mockup approvato il 2026-10-25 (la mappa a tessere dei paesi è stata scartata
  * per un elenco, "Added over time" tolta perché le monete si registrano a gruppi e il grafico sarebbe a scalini):
  * Your collection, By country (con i due cataloghi), Milestones, By year, By finish e, solo se almeno una voce ha un
- * prezzo, Spending. Da Free si vede un'anteprima sfocata di "Your collection" con l'invito al Pro. Niente valore di
+ * prezzo, Spending. Chi non ha il Pro vede [StatisticsLocked]. Niente valore di
  * mercato né classifica di rarità (nessuna fonte affidabile: vedi STORIA.md § Insights).
  */
 @Composable
@@ -142,7 +137,7 @@ internal fun StatisticsContent(
     }
 }
 
-/** Le card della pagina, le stesse per il Pro e (sfocate) per chi non lo è. */
+/** Le card della pagina, le stesse per il Pro e (sfocate, tranne la prima) per chi non lo è. */
 @Composable
 private fun StatisticsCards(
     stats: CollectionStats,
@@ -173,7 +168,6 @@ private fun StatisticsCards(
                 StatsCard.DUPLICATES -> DuplicatesCard(stats.duplicates, onDuplicates)
                 StatsCard.PROGRESS -> ProgressCard(stats, barMemory, onCommemorativeCountry, onRegularCountry, onYear, onValue)
                 StatsCard.MILESTONES -> MilestonesCard(stats, goals, onBadgeGo)
-                StatsCard.BADGES -> BadgesCard(stats.badges, barMemory, onBadgeGo)
                 StatsCard.SHINE -> FinishCard(stats.finishes, stats.commemorative.owned, onFinish)
                 StatsCard.EXPENSES -> stats.spending?.let { SpendingCard(it, onSpentItem) }
             }
@@ -250,58 +244,57 @@ internal fun StatCard(
 }
 
 /**
- * Da Free (mockup del 2026-10-25): la pagina VERA del Pro, con i titoli nitidi e il corpo di ogni card sfocato, che scorre
- * sotto la card dell'invito, ferma al centro dello schermo. Tocchi spenti (callback vuote, "See all" disattivato). Prima
- * c'erano la sola prima card sfocata, poi una pila di tre card sotto l'invito: più vuota e meno onesta su cosa si sblocca.
+ * Da Free (mockup del 2026-12-31): "La tua collezione" è vera e si tocca, perché dice numeri che la Home dà già; sotto c'è l'invito,
+ * poi le altre card VERE del Pro con i titoli nitidi e il corpo sfocato, a tocchi spenti (callback vuote, "See all" disattivato).
+ * Prima era sfocato tutto, con l'invito fermo al centro dello schermo: un'icona della Home che portava a una pagina chiusa.
  */
 @Composable
-internal fun StatisticsLocked(stats: CollectionStats, onGoPro: () -> Unit, modifier: Modifier = Modifier, bottom: Dp = 0.dp) {
-    Box(modifier = modifier) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            CompositionLocalProvider(LocalLockedStats provides true) {
-                StatisticsCards(
-                    stats,
-                    onCommemorativeCountry = {},
-                    onRegularCountry = {},
-                    onRegularSeries = { _, _ -> },
-                    onYear = { _, _ -> },
-                    onValue = {},
-                    onFinish = {},
-                    onSpentItem = {},
-                    onCommemorativeOwned = {},
-                    onRegularOwned = {},
-                    onDuplicates = {},
-                    onBadgeGo = {},
-                    layout = StatsLayout(),
-                    onCustomize = {},
-                    goals = GoalsUi.Empty,
-                )
-            }
-            Spacer(Modifier.height(bottom))
+internal fun StatisticsLocked(
+    stats: CollectionStats,
+    onCommemorativeOwned: () -> Unit,
+    onRegularOwned: () -> Unit,
+    onGoPro: () -> Unit,
+) {
+    val barMemory = rememberBarMemory()
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        YourCollectionCard(stats, barMemory, onCommemorativeOwned, onRegularOwned)
+        InviteCard(onGoPro)
+        CompositionLocalProvider(LocalLockedStats provides true) {
+            StatisticsCards(
+                stats,
+                onCommemorativeCountry = {},
+                onRegularCountry = {},
+                onRegularSeries = { _, _ -> },
+                onYear = { _, _ -> },
+                onValue = {},
+                onFinish = {},
+                onSpentItem = {},
+                onCommemorativeOwned = {},
+                onRegularOwned = {},
+                onDuplicates = {},
+                onBadgeGo = {},
+                // Quella di fabbrica: le scelte di chi ha avuto il Pro non devono nascondere cosa si sblocca.
+                layout = StatsLayout(hidden = setOf(StatsCard.COLLECTION)),
+                onCustomize = {},
+                goals = GoalsUi.Empty,
+            )
         }
-        InviteCard(onGoPro, Modifier.align(Alignment.Center).padding(horizontal = 32.dp))
     }
 }
 
 /**
  * L'invito al Pro, verde pieno come le schede della Home (2026-12-25, variante B dopo mockup): con il fondo delle altre card
- * nel tema chiaro era bianco su bianco e non si staccava dalla pagina sfocata. Scartata la A, bianca con ombra e velo.
+ * nel tema chiaro era bianco su bianco e non si staccava dalla pagina sfocata. Dal 2026-12-31 sta nella pagina, tra ciò che si
+ * vede e ciò che si sblocca.
  */
 @Composable
-private fun InviteCard(onGoPro: () -> Unit, modifier: Modifier = Modifier) {
+private fun InviteCard(onGoPro: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val dark = colors.background.luminance() < 0.5f
-    val shape = RoundedCornerShape(14.dp)
-    // Compatta (la card sta ferma sopra la pagina: con il font ingrandito una più alta coprirebbe troppo).
     Column(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
-            .shadow(12.dp, shape)
+            .clip(DetailCardShape)
             .background(if (dark) TileDark else colors.primary)
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

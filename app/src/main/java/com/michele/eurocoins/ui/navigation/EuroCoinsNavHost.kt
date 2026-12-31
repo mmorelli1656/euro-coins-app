@@ -5,6 +5,9 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import com.michele.eurocoins.ui.regular.pageKey
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.michele.eurocoins.ui.browse.BrowseMode
 import com.michele.eurocoins.ui.list.startOptions
@@ -46,7 +49,10 @@ import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.backup.BackupViewModel
 import com.michele.eurocoins.ui.browse.BrowseScreen
 import com.michele.eurocoins.ui.browse.BrowseViewModel
+import com.michele.eurocoins.data.BadgeCenter
 import com.michele.eurocoins.data.BadgeTarget
+import com.michele.eurocoins.data.CollectionStats
+import com.michele.eurocoins.data.badgeProgress
 import com.michele.eurocoins.data.MilestoneTarget
 import com.michele.eurocoins.data.SpentTarget
 import com.michele.eurocoins.ui.detail.CoinDetailScreen
@@ -54,6 +60,9 @@ import com.michele.eurocoins.ui.detail.CoinDetailViewModel
 import com.michele.eurocoins.ui.detail.CoinPagerSession
 import com.michele.eurocoins.ui.home.HomeScreen
 import com.michele.eurocoins.ui.home.HomeViewModel
+import com.michele.eurocoins.ui.components.LocalProAccess
+import com.michele.eurocoins.ui.insights.BadgeNotice
+import com.michele.eurocoins.ui.insights.BadgesScreen
 import com.michele.eurocoins.ui.insights.InsightsScreen
 import com.michele.eurocoins.ui.insights.StatisticsScreen
 import com.michele.eurocoins.ui.insights.StatisticsViewModel
@@ -73,6 +82,7 @@ import com.michele.eurocoins.ui.regular.RegularIssuesViewModel
 import com.michele.eurocoins.text.LanguagePreference
 import com.michele.eurocoins.ui.theme.ThemePreference
 import com.michele.eurocoins.widget.WidgetRequest
+import kotlinx.coroutines.flow.StateFlow
 
 private const val ROUTE_HOME = "home"
 private const val ROUTE_BROWSE = "browse"
@@ -81,6 +91,7 @@ private const val ROUTE_BROWSE_PATTERN = "browse?owned={owned}&quality={quality}
 private const val ROUTE_SETTINGS = "settings"
 private const val ROUTE_INSIGHTS = "insights"
 private const val ROUTE_STATISTICS = "statistics"
+private const val ROUTE_BADGES = "badges"
 private const val ROUTE_DUPLICATES = "statistics/duplicates"
 private const val ROUTE_SETTINGS_CATALOGS = "settings/catalogs"
 private const val ROUTE_LICENSES = "licenses"
@@ -143,6 +154,8 @@ fun EuroCoinsNavHost(
     userSettings: UserSettings,
     goalStore: GoalStore,
     billing: ProBilling,
+    collectionStats: StateFlow<CollectionStats?>,
+    badgeCenter: BadgeCenter,
     /** Tocco su un widget: porta al catalogo (e alla ricerca), con la Home sotto per "indietro". */
     widgetRequest: WidgetRequest? = null,
     onWidgetRequestHandled: () -> Unit = {},
@@ -188,6 +201,30 @@ fun EuroCoinsNavHost(
         }
     }
 
+    // Un paese commemorativo: la lista già su "Missing".
+    fun openCommemorativeCountry(paese: String) = navController.navigate("coins/$KIND_COUNTRY/${Uri.encode(paese)}?$ARG_MISSING=true")
+
+    fun openRegularSeries(paese: String, number: Int) = navController.navigate("regular-issues/${Uri.encode(paese)}?$ARG_SERIES=$number")
+
+    // Un anno: la lista già su "Missing" (l'anno con emissione comune ha la sua, come in Years).
+    fun openYear(year: Int, joint: Boolean) {
+        val kind = if (joint) KIND_YEAR_COMMON else KIND_YEAR
+        navController.navigate("coins/$kind/$year?$ARG_MISSING=true")
+    }
+
+    // Il tasto di una medaglia non conquistata, e i traguardi di Milestones: portano a ciò che manca.
+    val openBadgeTarget = { target: BadgeTarget ->
+        when (target) {
+            is BadgeTarget.Spent -> openSpent(target.target)
+            BadgeTarget.AllMissing -> navController.navigate(browseRoute(missing = true))
+            is BadgeTarget.Milestone -> when (val t = target.target) {
+                is MilestoneTarget.CommemorativeCountry -> openCommemorativeCountry(t.paese)
+                is MilestoneTarget.Year -> openYear(t.anno, t.joint)
+                is MilestoneTarget.RegularCountry -> openRegularSeries(t.paese, t.seriesNumber)
+            }
+        }
+    }
+
     // Fade-through: la schermata che esce sfuma in fretta, quella nuova entra dopo una breve pausa con
     // una frenata morbida alla fine (è la parte che dà la sensazione "burrosa"). Nella pausa si vede il
     // fondo dell'app, che in MainActivity è `background` (non `surface`, bianco nel tema chiaro).
@@ -213,8 +250,11 @@ fun EuroCoinsNavHost(
                 },
             )
             val welcome by userSettings.welcome.collectAsState()
+            val stats by collectionStats.collectAsState()
             HomeScreen(
                 viewModel = viewModel,
+                badges = stats?.badges?.badgeProgress(LocalProAccess.current.isPro),
+                onBadgesClick = { navController.navigate(ROUTE_BADGES) },
                 onCommemorativeClick = { navController.navigate(ROUTE_BROWSE) },
                 onRegularIssuesClick = { navController.navigate(ROUTE_REGULAR_ISSUES) },
                 onInsightsClick = { navController.navigate(ROUTE_INSIGHTS) },
@@ -235,7 +275,7 @@ fun EuroCoinsNavHost(
                 factory = viewModelFactory { initializer { BackupViewModel(backupService, accountManager, autoBackup) } },
             )
             val settingsViewModel: SettingsViewModel = viewModel(
-                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference, backupService) } },
+                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference, backupService, badgeCenter) } },
             )
             SettingsScreen(
                 settingsViewModel = settingsViewModel,
@@ -249,28 +289,20 @@ fun EuroCoinsNavHost(
         composable(ROUTE_INSIGHTS) { backStackEntry ->
             InsightsScreen(onBack = back(backStackEntry))
         }
+        composable(ROUTE_BADGES) { backStackEntry ->
+            val stats by collectionStats.collectAsState()
+            BadgesScreen(badges = stats?.badges, onBadgeClick = openBadgeTarget, onBack = back(backStackEntry))
+        }
         composable(ROUTE_STATISTICS) { backStackEntry ->
             val viewModel: StatisticsViewModel = viewModel(
-                factory = viewModelFactory { initializer { StatisticsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
+                factory = viewModelFactory { initializer { StatisticsViewModel(collectionStats, userSettings, goalStore) } },
             )
-            // Un paese in "By country": la lista già su "Missing" (commemorative) o la schermata del paese (Regular).
-            val openCommemorativeCountry = { paese: String ->
-                navController.navigate("coins/$KIND_COUNTRY/${Uri.encode(paese)}?$ARG_MISSING=true")
-            }
-            val openRegularSeries = { paese: String, number: Int ->
-                navController.navigate("regular-issues/${Uri.encode(paese)}?$ARG_SERIES=$number")
-            }
-            // Un anno di "Progress": la lista già su "Missing" (l'anno con emissione comune ha la sua, come in Years).
-            val openYear = { year: Int, joint: Boolean ->
-                val kind = if (joint) KIND_YEAR_COMMON else KIND_YEAR
-                navController.navigate("coins/$kind/$year?$ARG_MISSING=true")
-            }
             StatisticsScreen(
                 viewModel = viewModel,
-                onCommemorativeCountryClick = openCommemorativeCountry,
+                onCommemorativeCountryClick = ::openCommemorativeCountry,
                 onRegularCountryClick = { paese -> navController.navigate("regular-issues/${Uri.encode(paese)}") },
-                onRegularSeriesClick = openRegularSeries,
-                onYearClick = openYear,
+                onRegularSeriesClick = ::openRegularSeries,
+                onYearClick = ::openYear,
                 onValueClick = { taglio -> navController.navigate("regular-denominations/${Uri.encode(taglio)}?$ARG_MISSING=true") },
                 // Una riga di "Your collection": ciò che si possiede in quel catalogo, nella sua scheda All.
                 onCommemorativeOwnedClick = { navController.navigate(browseRoute(owned = true)) },
@@ -279,31 +311,20 @@ fun EuroCoinsNavHost(
                 // Una finitura di "By finish": tutte le commemorative possedute in quella finitura.
                 onFinishClick = { quality -> navController.navigate(browseRoute(quality = quality)) },
                 onSpentItemClick = openSpent,
-                // Il tasto di una medaglia non conquistata: le stesse destinazioni di Milestones e di "Most expensive".
-                onBadgeClick = { target ->
-                    when (target) {
-                        is BadgeTarget.Spent -> openSpent(target.target)
-                        BadgeTarget.AllMissing -> navController.navigate(browseRoute(missing = true))
-                        is BadgeTarget.Milestone -> when (val t = target.target) {
-                            is MilestoneTarget.CommemorativeCountry -> openCommemorativeCountry(t.paese)
-                            is MilestoneTarget.Year -> openYear(t.anno, t.joint)
-                            is MilestoneTarget.RegularCountry -> openRegularSeries(t.paese, t.seriesNumber)
-                        }
-                    }
-                },
+                onBadgeClick = openBadgeTarget,
                 onBack = back(backStackEntry),
             )
         }
         composable(ROUTE_DUPLICATES) { backStackEntry ->
             val viewModel: StatisticsViewModel = viewModel(
-                factory = viewModelFactory { initializer { StatisticsViewModel(repository, regularIssueRepository, userSettings, goalStore) } },
+                factory = viewModelFactory { initializer { StatisticsViewModel(collectionStats, userSettings, goalStore) } },
             )
             DuplicatesScreen(viewModel = viewModel, onOpen = openSpent, onBack = back(backStackEntry))
         }
         composable(ROUTE_SETTINGS_CATALOGS) { backStackEntry ->
             val settingsViewModel: SettingsViewModel = viewModel(
                 key = "settings-catalogs",
-                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference, backupService) } },
+                factory = viewModelFactory { initializer { SettingsViewModel(repository, regularIssueRepository, userSettings, themePreference, languagePreference, backupService, badgeCenter) } },
             )
             val proState by billing.state.collectAsState()
             CatalogSettingsScreen(
@@ -543,6 +564,11 @@ fun EuroCoinsNavHost(
     }
 
     BackDragHandler(navController, drag)
+
+    // Sopra qualunque schermata: una moneta si aggiunge da un elenco, da una pagina o da un paese.
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        BadgeNotice(badgeCenter, onOpen = { navController.navigate(ROUTE_BADGES) { launchSingleTop = true } })
+    }
 
     // Dopo il NavHost, che così ha già il suo grafo. popUpTo(Home): "indietro" dal catalogo torna alla Home, da
     // qualunque schermata si arrivi, e il catalogo riparte da capo.

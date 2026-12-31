@@ -10,6 +10,7 @@ import com.michele.eurocoins.text.LanguagePreference
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
+import com.michele.eurocoins.data.BadgeCenter
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.RegularIssueRepository
 import com.michele.eurocoins.data.CsvFormat
@@ -39,6 +40,7 @@ class SettingsViewModel(
     private val themePreference: ThemePreference,
     private val languagePreference: LanguagePreference,
     private val backupService: BackupService,
+    private val badgeCenter: BadgeCenter,
 ) : ViewModel() {
 
     val hideCommemorativeMicrostates: StateFlow<Boolean> = settings.hideCommemorativeMicrostates
@@ -75,8 +77,10 @@ class SettingsViewModel(
     /**
      * Svuota entrambe le collezioni: commemorative e Regular Issues. Il backup su Drive resta com'è, e resta al sicuro: il
      * telefono dimentica di averlo fatto, così il salvataggio automatico non lo sovrascrive con le prime monete aggiunte dopo.
+     * Anche le medaglie si riguadagnano da capo, con il loro avviso.
      */
     fun resetCollection() {
+        badgeCenter.onReset()
         // A parte: aspetta un backup in corso, e l'azzeramento non deve aspettare la rete.
         viewModelScope.launch { backupService.forgetSnapshot(newCollection = true) }
         viewModelScope.launch {

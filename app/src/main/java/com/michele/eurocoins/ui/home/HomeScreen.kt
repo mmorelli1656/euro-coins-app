@@ -26,14 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -98,6 +92,9 @@ import com.michele.eurocoins.ui.settings.WelcomeSheet
 @Composable
 fun HomeScreen(
     viewModel: HomeViewModel,
+    /** Le medaglie ottenute su quelle possibili; `null` finché la collezione non è letta. */
+    badges: Progress?,
+    onBadgesClick: () -> Unit,
     onCommemorativeClick: () -> Unit,
     onRegularIssuesClick: () -> Unit,
     onInsightsClick: () -> Unit,
@@ -171,21 +168,13 @@ fun HomeScreen(
                 title = stringResource(R.string.app_name),
                 onBack = null,
                 actions = {
-                    // Icone in cerchi tonali (restyling A, 2026-12-19): libere sulla barra sembravano decorazioni.
-                    // Tutti uguali, anche Statistics (2026-12-26): la menta vuol dire "scelto".
-                    val tonal = IconButtonDefaults.filledTonalIconButtonColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    HomeActions(
+                        badges = badges,
+                        onBadgesClick = onBadgesClick,
+                        onStatisticsClick = onStatisticsClick,
+                        onInsightsClick = onInsightsClick,
+                        onSettingsClick = onSettingsClick,
                     )
-                    FilledTonalIconButton(onClick = onInsightsClick, colors = tonal) {
-                        Icon(Icons.AutoMirrored.Outlined.MenuBook, contentDescription = str(R.string.insights))
-                    }
-                    FilledTonalIconButton(onClick = onStatisticsClick, colors = tonal) {
-                        Icon(Icons.Outlined.BarChart, contentDescription = str(R.string.pro_statistics))
-                    }
-                    FilledTonalIconButton(onClick = onSettingsClick, colors = tonal, modifier = Modifier.padding(end = 8.dp)) {
-                        Icon(Icons.Filled.Settings, contentDescription = str(R.string.settings))
-                    }
                 },
             )
         },

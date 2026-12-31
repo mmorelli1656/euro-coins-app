@@ -59,6 +59,22 @@
     <string name="badge_mints_some">Zecche finora: %1$s su 5.</string>
     <string name="badge_show_that">Vedi quella moneta</string>
     <string name="badge_show_german">Vedi le monete tedesche</string>
+    <plurals name="badge_same_mint_have">
+        <item quantity="one">Hai %1$s moneta della zecca %2$s.</item>
+        <item quantity="other">Hai %1$s monete della zecca %2$s.</item>
+    </plurals>
+    <plurals name="badge_noted_coins">
+        <item quantity="one">%1$s moneta con una nota.</item>
+        <item quantity="other">%1$s monete con una nota.</item>
+    </plurals>
+    <plurals name="badge_own_years">
+        <item quantity="one">Hai monete di %1$s anno.</item>
+        <item quantity="other">Hai monete di %1$s anni diversi.</item>
+    </plurals>
+    <plurals name="badge_years_to_go">
+        <item quantity="one">Manca %1$s anno.</item>
+        <item quantity="other">Mancano %1$s anni.</item>
+    </plurals>
 
     <!-- CoinQuality -->
     <string name="quality_no_finish">Senza finitura</string>
@@ -379,7 +395,10 @@
 
     <!-- HomeScreen -->
     <string name="insights">Scopri</string>
+    <string name="insights_text">Storia, monete e finiture dell’euro</string>
     <string name="settings">Impostazioni</string>
+    <string name="settings_text">Backup, aspetto, cataloghi</string>
+    <string name="menu">Menu</string>
     <string name="home_stats">**%1$s** monete · **%2$s** paesi · **%3$s**</string>
     <string name="home_regular_stats">**%1$s** monete · **%2$s** paesi · **%3$s** serie</string>
     <string name="commemorative">Commemorative</string>
@@ -605,6 +624,14 @@
     <string name="badge_first_series_text">Completa gli otto tagli di una serie ordinaria.</string>
     <string name="badge_ten_series">10 serie</string>
     <string name="badge_ten_series_text">Completa dieci serie ordinarie.</string>
+    <string name="badge_twenty_years">20 annate</string>
+    <string name="badge_twenty_years_text">Una commemorativa di 20 anni diversi.</string>
+    <string name="badge_ten_spares">10 doppioni</string>
+    <string name="badge_ten_spares_text">Arriva a 10 doppioni.</string>
+    <string name="badge_diary">Diario</string>
+    <string name="badge_diary_text">Scrivi una nota su 10 monete.</string>
+    <string name="badge_same_mint">Stessa zecca</string>
+    <string name="badge_same_mint_text">10 monete tedesche dalla stessa zecca.</string>
     <string name="badge_five_mints">Cinque zecche</string>
     <string name="badge_five_mints_text">Una moneta da tutte e cinque le zecche tedesche: A, D, F, G e J.</string>
     <string name="badge_big_spender">Spesa grande</string>
@@ -621,6 +648,14 @@
     <string name="badge_cell_not_yet">non ancora, %1$s</string>
     <string name="badge_earned">Ottenuta</string>
     <string name="badge_not_yet">Non ancora</string>
+    <string name="badges_only_pro">Solo con Pro</string>
+
+    <!-- BadgeNotice -->
+    <string name="badge_new">Medaglia ottenuta</string>
+    <plurals name="badges_new">
+        <item quantity="one">%1$s medaglia ottenuta</item>
+        <item quantity="other">%1$s medaglie ottenute</item>
+    </plurals>
 
     <!-- CustomizeSheet -->
     <string name="card_collection">La tua collezione</string>
@@ -678,8 +713,8 @@
     <!-- StatisticsScreen -->
     <string name="no_cards">Nessuna scheda</string>
     <string name="no_cards_text">Puoi riaccenderle quando vuoi.</string>
-    <string name="stats_pro">Le statistiche fanno parte di Pro</string>
-    <string name="stats_pro_text">La tua collezione in numeri.</string>
+    <string name="stats_pro">Sblocca tutte le statistiche</string>
+    <string name="stats_pro_text">Progressi, obiettivi, finiture, doppioni e spese.</string>
     <string name="stats_of_coins">su %1$s monete · %2$s</string>
     <string name="progress_hint">Prima i più vicini al completamento.</string>
     <string name="show_all_years">Mostra tutti i %1$s anni</string>

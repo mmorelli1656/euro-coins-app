@@ -32,6 +32,8 @@ class CoinRepository(
     private val dao: CoinDao,
     private val collectionDao: CollectionDao,
     hideMicrostates: Flow<Boolean>,
+    /** Chiamato appena l'utente salva una moneta a mano, prima di scrivere: vedi [BadgeCenter.onHandSave]. */
+    private val onHandSave: () -> Unit = {},
 ) {
     // Catalogo e collezione sono "caldi" (letti da subito e con l'ultimo valore in replay): quando si apre
     // Browse o un elenco i dati ci sono già e la prima schermata si costruisce senza aspettare Room.
@@ -99,6 +101,7 @@ class CoinRepository(
         editableMints: Set<String>? = null,
         note: String? = null,
     ) {
+        onHandSave()
         val key = coin.stableKey
         collectionDao.replaceForCoin(
             key,

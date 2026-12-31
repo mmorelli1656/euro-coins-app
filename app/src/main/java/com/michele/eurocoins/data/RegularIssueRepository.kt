@@ -31,6 +31,8 @@ class RegularIssueRepository(
     private val dao: RegularIssueDao,
     private val collectionDao: RegularCollectionDao,
     hideMicrostates: Flow<Boolean>,
+    /** Come in [CoinRepository]. */
+    private val onHandSave: () -> Unit = {},
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
@@ -105,6 +107,7 @@ class RegularIssueRepository(
         editableMints: Set<String>? = null,
         notes: Map<YearOption, String> = emptyMap(),
     ) {
+        onHandSave()
         // La logica (finestra, voci senza anno, zecche modificabili) sta in [planRegularSave], pura e provata;
         // qui solo la lettura delle voci esistenti e le scritture.
         val viewedKey = window?.viewed?.stableKey ?: seriesKey

@@ -7,16 +7,27 @@ import com.michele.eurocoins.text.plural
 import com.michele.eurocoins.text.str
 
 /**
- * Le medaglie di Statistics (2026-11-01, mockup approvato): dodici "badge" con un progresso e quattro "just for
- * fun" che premiano un gesto. Si DERIVANO dalla collezione ogni volta, senza salvare niente: non vanno nel backup, non si
- * perdono ripristinando, non servono migrazioni.
+ * Le medaglie (2026-11-01, mockup approvato; gratis e con una pagina loro dal 2026-12-31): sedici per tutti e quattro solo
+ * con il Pro. Si DERIVANO dalla collezione ogni volta, senza salvare niente: non vanno nel backup, non si perdono
+ * ripristinando, non servono migrazioni. Il telefono ricorda solo quali ha già annunciato ([BadgeCenter]), con il nome di
+ * qui: un nome pubblicato non si cambia.
  */
-enum class BadgeId(val isFun: Boolean = false) {
-    // L'ordine della griglia, quattro per riga: monete commemorative, set commemorativi, Regular, finiture e soldi.
+enum class BadgeId(
+    /** Premia un gesto e non una soglia: si disegna a quadrato morbido. */
+    val isFun: Boolean = false,
+    /** Chiede finiture, prezzi, varietà, copie o note: in Simple mode non si può scrivere niente di tutto questo. */
+    val needsDetails: Boolean = false,
+    /** Si guadagna solo con funzioni del Pro (doppioni, note, zecche). */
+    val isPro: Boolean = false,
+) {
+    // L'ordine della griglia, quattro per riga: monete commemorative, set commemorativi, Regular, finiture e soldi, Pro.
     FIRST_COIN, COINS_100, COINS_250, COINS_500,
-    FIRST_COUNTRY, FIVE_COUNTRIES, JOINT_ISSUE, FIVE_MINTS,
-    FIRST_SERIES, TEN_SERIES, LETTER_HUNTER(true), POCKET_CHANGE(true),
-    FIRST_BU, FIRST_PROOF, TRIPLE_THREAT(true), BIG_SPENDER(true),
+    FIRST_COUNTRY, FIVE_COUNTRIES, JOINT_ISSUE, TWENTY_YEARS,
+    FIRST_SERIES, TEN_SERIES, LETTER_HUNTER(isFun = true, needsDetails = true), POCKET_CHANGE(isFun = true, needsDetails = true),
+    FIRST_BU(needsDetails = true), FIRST_PROOF(needsDetails = true),
+    TRIPLE_THREAT(isFun = true, needsDetails = true), BIG_SPENDER(isFun = true, needsDetails = true),
+    TEN_SPARES(needsDetails = true, isPro = true), DIARY(needsDetails = true, isPro = true),
+    SAME_MINT(needsDetails = true, isPro = true), FIVE_MINTS(needsDetails = true, isPro = true),
 }
 
 /** Dove porta il tasto di una medaglia non ancora conquistata: le stesse destinazioni di Milestones e di "Most expensive". */
@@ -43,7 +54,16 @@ data class Badge(
     val goLabel: String? = null,
 )
 
+/** "4 su 16": senza Pro le quattro del Pro non si contano, né tra le ottenute né nel totale. */
+fun List<Badge>.badgeProgress(isPro: Boolean): Progress = filter { isPro || !it.id.isPro }.let { Progress(it.count(Badge::earned), it.size) }
+
 private const val BIG_SPENDER_CENTS = 10_000
+
+/** Gli anni con almeno una commemorativa. Soglia fissa: gli anni dal 2004 crescono, e "tutti" si allontanerebbe ogni anno. */
+private const val YEARS_GOAL = 20
+
+/** Monete in più, note e monete della stessa zecca: le tre medaglie Pro con lo stesso passo. */
+private const val PRO_GOAL = 10
 
 /** Il taglio di una riga Regular in centesimi ("2 euro" → 200, "50 cent" → 50); 0 se non riconosciuto. */
 internal fun faceValueCents(taglio: String): Int {
@@ -64,7 +84,7 @@ private fun nameList(names: List<String>, shown: Int = 3): String {
 }
 
 /**
- * Le sedici medaglie, nell'ordine in cui si mostrano (prima le dodici, poi le quattro "just for fun"), SEMPRE tutte: anche quelle
+ * Le medaglie nell'ordine di [BadgeId], SEMPRE tutte, anche quelle del Pro (chi le mostra decide come) e quelle
  * che dipendono da dati facoltativi (prezzi, lettere di zecca) restano visibili, con una nota che dice come arrivarci. Prima
  * comparivano solo dopo il primo uso (2026-11-01), ma il proprietario ne contava 15 invece di 16 e nasconderle toglieva anche
  * la scoperta della funzione.
@@ -76,6 +96,9 @@ internal fun badgesOf(
     regularItems: List<RegularCollectionItem>,
     series: List<RegularIssueSeries>,
     seriesInfo: BadgeSeriesInfo,
+    /** Le note delle commemorative per chiave della moneta, e quelle delle Regular. */
+    notes: Map<String, String> = emptyMap(),
+    regularNotes: List<RegularCollectionNote> = emptyList(),
 ): List<Badge> {
     val owned = stats.total.owned
     // Le soglie contano solo le commemorative (100, 250, 500 su 616): le Regular hanno il loro catalogo e non entrano in queste.
@@ -138,6 +161,8 @@ internal fun badgesOf(
         )
     }
 
+    out += twentyYears(stats)
+
     firstOf(BadgeId.FIRST_SERIES, seriesInfo.completed, seriesInfo.closest, m.nextSeries)
 
     run {
@@ -150,6 +175,22 @@ internal fun badgesOf(
         )
     }
 
+    // Solo con il Pro. Doppioni, note e zecche contano tutta la collezione, anche i microstati nascosti: come la spesa.
+    fun proCount(id: BadgeId, have: Int, note: String, go: BadgeTarget? = null, goLabel: String? = null) {
+        val earned = have >= PRO_GOAL
+        out += Badge(id, earned, have.coerceAtMost(PRO_GOAL), PRO_GOAL, note = note, go = go.takeIf { !earned }, goLabel = goLabel.takeIf { !earned })
+    }
+    val spare = stats.duplicates.spare
+    proCount(BadgeId.TEN_SPARES, spare, note = if (spare < PRO_GOAL) plural(R.plurals.badge_more_to_go, PRO_GOAL - spare) else plural(R.plurals.spare_count, spare))
+    val noted = notedCoins(items, regularItems, notes, regularNotes)
+    proCount(BadgeId.DIARY, noted, note = if (noted < PRO_GOAL) plural(R.plurals.badge_more_to_go, PRO_GOAL - noted) else plural(R.plurals.badge_noted_coins, noted))
+    val sameMint = coinsPerMint(items, regularItems).maxWithOrNull(compareBy<Map.Entry<String, Int>> { it.value }.thenByDescending { it.key })
+    proCount(
+        BadgeId.SAME_MINT, sameMint?.value ?: 0,
+        note = if (sameMint == null) str(R.string.badge_mints_none) else plural(R.plurals.badge_same_mint_have, sameMint.value, sameMint.value, sameMint.key),
+        go = BadgeTarget.Milestone(MilestoneTarget.CommemorativeCountry("Germania")),
+        goLabel = str(R.string.badge_show_german),
+    )
     out += fiveMints(coins, items, regularItems, series)
 
     // Just for fun.
@@ -190,6 +231,46 @@ internal fun badgesOf(
 
 private fun finishNote(count: Int, label: String) =
     if (count >= 1) plural(R.plurals.badge_own_finish, count, count, label) else null
+
+/**
+ * Una commemorativa di venti anni diversi. Il tasto apre l'anno ancora vuoto con più monete: è quello in cui trovarne una è
+ * più facile, mentre "il più vicino" non vuol dire niente (ne basta una qualsiasi).
+ */
+private fun twentyYears(stats: CollectionStats): Badge {
+    val have = stats.years.count { it.progress.owned > 0 }
+    val earned = have >= YEARS_GOAL
+    val next = if (earned) null else stats.years.filter { it.progress.owned == 0 }.maxWithOrNull(compareBy({ it.progress.total }, { it.anno }))
+    // Le monete dei singoli paesi, se l'anno ne ha: l'emissione comune ha una lista sua.
+    val jointOnly = next != null && stats.yearRows.none { it.anno == next.anno && !it.joint }
+    return Badge(
+        BadgeId.TWENTY_YEARS, earned, have.coerceAtMost(YEARS_GOAL), YEARS_GOAL,
+        note = if (earned) plural(R.plurals.badge_own_years, have) else plural(R.plurals.badge_years_to_go, YEARS_GOAL - have),
+        go = next?.let { BadgeTarget.Milestone(MilestoneTarget.Year(it.anno, jointOnly)) },
+        goLabel = next?.let { str(R.string.badge_show_missing, it.anno.toString()) },
+    )
+}
+
+/** Le monete Regular diverse: anche l'anno e la varietà distinguono una moneta, come per le note. */
+private fun RegularCollectionItem.coinId() = listOf(seriesKey, taglio, anno, variety)
+
+/** Quante monete diverse hanno una nota, quella generale della moneta o quella di una sua copia. */
+private fun notedCoins(
+    items: List<CollectionItem>,
+    regularItems: List<RegularCollectionItem>,
+    notes: Map<String, String>,
+    regularNotes: List<RegularCollectionNote>,
+): Int {
+    fun OwnedCoins.hasOwnNote() = coins().any { it.note.isNotEmpty() }
+    val commemorative = notes.filterValues { it.isNotEmpty() }.keys + items.filter { it.hasOwnNote() }.map { it.coinKey }
+    val regular = regularNotes.filter { it.note.isNotEmpty() }.map { listOf(it.seriesKey, it.taglio, it.anno, it.variety) } +
+        regularItems.filter { it.hasOwnNote() }.map { it.coinId() }
+    return commemorative.toSet().size + regular.toSet().size
+}
+
+/** Per ogni lettera di zecca quante monete diverse (non le finiture né le copie della stessa). */
+private fun coinsPerMint(items: List<CollectionItem>, regularItems: List<RegularCollectionItem>): Map<String, Int> =
+    (items.map { it.mint to it.coinKey } + regularItems.map { it.mint to it.coinId() })
+        .filter { it.first != NO_MINT }.distinct().groupingBy { it.first }.eachCount()
 
 /** La stessa moneta in tutte e tre le finiture vere ("No finish" non lo è): la barra segue la moneta che ne ha di più. */
 private fun tripleThreat(coins: List<Coin>, items: List<CollectionItem>): Badge {

@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Flare
 import androidx.compose.material.icons.outlined.Inventory2
-import androidx.compose.material.icons.outlined.MilitaryTech
 import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -63,7 +62,6 @@ internal val StatsCard.title: String
         StatsCard.DUPLICATES -> str(R.string.duplicates)
         StatsCard.PROGRESS -> str(R.string.card_progress)
         StatsCard.MILESTONES -> str(R.string.card_milestones)
-        StatsCard.BADGES -> str(R.string.card_badges)
         StatsCard.SHINE -> str(R.string.card_shine)
         StatsCard.EXPENSES -> str(R.string.card_expenses)
     }
@@ -74,7 +72,6 @@ internal val StatsCard.icon: ImageVector
         StatsCard.DUPLICATES -> Icons.Outlined.ContentCopy
         StatsCard.PROGRESS -> Icons.AutoMirrored.Outlined.TrendingUp
         StatsCard.MILESTONES -> Icons.Outlined.Flag
-        StatsCard.BADGES -> Icons.Outlined.MilitaryTech
         StatsCard.SHINE -> Icons.Outlined.Flare
         StatsCard.EXPENSES -> Icons.Outlined.Receipt
     }
