@@ -39,11 +39,6 @@
     <string name="badge_spent">Hai speso %1$s. Ne valeva la pena.</string>
     <string name="badge_add_prices">Aggiungi i prezzi alle monete per iniziare.</string>
     <string name="badge_spent_so_far">Finora %1$s su %2$s.</string>
-    <plurals name="badge_face_value">
-        <item quantity="one">%1$s moneta al valore facciale o meno.</item>
-        <item quantity="other">%1$s monete al valore facciale o meno.</item>
-    </plurals>
-    <string name="badge_add_cheap_price">Apri una moneta e scrivi quanto l\'hai pagata.</string>
     <string name="badge_efs_all">Tutte le %1$s monete greche 2002 con la lettera nella stella.</string>
     <string name="badge_efs_missing">Da trovare: %1$s.</string>
     <string name="badge_show_greek">Vedi le monete greche</string>
@@ -639,12 +634,12 @@
     <string name="badge_same_mint_text">10 monete tedesche dalla stessa zecca.</string>
     <string name="badge_five_mints">Cinque zecche</string>
     <string name="badge_five_mints_text">Una moneta da tutte e cinque le zecche tedesche: A, D, F, G e J.</string>
-    <string name="badge_big_spender">Spendaccione</string>
+    <string name="badge_big_spender">Mani bucate</string>
     <string name="badge_big_spender_text">Spendi almeno 100 € per la collezione. Il portafoglio lo sa.</string>
     <string name="badge_triple">Tre su tre</string>
     <string name="badge_triple_text">La stessa moneta in Standard, FDC e FS. Perché scegliere?</string>
-    <string name="badge_pocket">Spiccioli</string>
-    <string name="badge_pocket_text">Una moneta pagata quanto vale: 2 euro a 2\u00a0€.</string>
+    <string name="badge_small_change">Monetine</string>
+    <string name="badge_small_change_text">La moneta da 1 cent di 10 paesi diversi.</string>
     <string name="badge_hunter">A caccia di ΕΥΡΩ</string>
     <string name="badge_hunter_text">Trova le otto monete greche del 2002 con la lettera nella stella (E, F o S): tutta la serie EFS.</string>
     <string name="badges_earned">%1$s su %2$s ottenute</string>

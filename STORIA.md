@@ -4229,7 +4229,11 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
 - **Traguardi che non si spostano** (richiesta del proprietario): "Primo paese" e "5 paesi" chiedevano TUTTE le commemorative, e una moneta nuova spegneva una medaglia già ottenuta. Ora
   "Paese preferito" (10 dello stesso paese, solo tra i paesi che ne hanno almeno 10) e "Giro d'Europa" (15 paesi diversi). Stima pesata sulle tirature: circa 25-30 e 50 monete.
   Scartato salvare "ottenuta per sempre": le medaglie si derivano e non vanno nel backup. I paesi completi restano in Statistics.
-- **Nomi italiani scelti dal proprietario**: "Spendaccione" (era "Spesa grande"), "A caccia di ΕΥΡΩ" (scartati "Caccia a ΕΥΡΩ" e "Stella greca"). "Spiccioli" ora dice cosa fare.
+- **Nomi italiani**: "A caccia di ΕΥΡΩ" (scartati "Caccia a ΕΥΡΩ" e "Stella greca") e "Mani bucate" (erano "Spesa grande", poi "Spendaccione": una parola sola, troppo larga per la cella).
+- **"Monetine" al posto di "Spiccioli"**: la moneta da 1 cent di 10 paesi (`SMALL_CHANGE`). "Spiccioli" chiedeva di registrare un prezzo pari o sotto al valore della moneta: riscritto tre
+  volte, non si capiva mai cosa fare. Il difetto era l'idea, non la frase. La nuova non chiede prezzi, va anche in Simple mode e il tasto apre gli 1 cent che mancano.
+- **Mappe del 2007 in Scopri**: arrivavano un attimo dopo aver aperto il confronto, perché erano fuori dal catalogo e si scaricavano solo lì. Ora `PhotoDownloader` le prepara per prime
+  (`INSIGHTS_PHOTOS`, 130 KB, solo Wi-Fi) e la scheda le mette in memoria quando si apre. `LARGE_PHOTOS_VERSION` non cambia: nessuno riscarica le altre.
 - **Quinta riga, solo con Pro**: 10 doppioni, Diario (una nota su 10 monete), Stessa zecca (10 tedesche), Cinque zecche. Una riga come le altre, con un piccolo lucchetto
   sul disco di chi non ha il Pro, nei colori della pillola "Pro" (prima dorato: l'oro vuol dire "dato incerto"): fuori dal conto e senza dire a che punto si è; il tocco spiega e porta al Pro. D'oro solo quando sono ottenute. Provati sul telefono e
   tolti il filetto con il titolo "Solo con Pro" e il tratteggio dorato (sembrava un reparto chiuso); scartato mescolarle per tema alle altre: il proprietario le vuole in fondo. Scartata "obiettivo raggiunto": sparirebbe rimuovendo l'obiettivo.

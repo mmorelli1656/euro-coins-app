@@ -39,11 +39,6 @@
     <string name="badge_spent">You have spent %1$s. Worth every cent.</string>
     <string name="badge_add_prices">Add prices to your coins to get started.</string>
     <string name="badge_spent_so_far">%1$s of %2$s so far.</string>
-    <plurals name="badge_face_value">
-        <item quantity="one">%1$s coin at or under face value.</item>
-        <item quantity="other">%1$s coins at or under face value.</item>
-    </plurals>
-    <string name="badge_add_cheap_price">Open a coin you own and enter what you paid.</string>
     <string name="badge_efs_all">All %1$s Greek 2002 coins with a letter in the star.</string>
     <string name="badge_efs_missing">Still to find: %1$s.</string>
     <string name="badge_show_greek">Show the Greek coins</string>
@@ -642,8 +637,8 @@
     <string name="badge_big_spender_text">Spend at least €100 on your collection. Your wallet noticed.</string>
     <string name="badge_triple">Triple threat</string>
     <string name="badge_triple_text">Own the same coin in Standard, BU and Proof. Why choose?</string>
-    <string name="badge_pocket">Pocket change</string>
-    <string name="badge_pocket_text">Own a coin you got for its face value, like a 2 euro for €2.</string>
+    <string name="badge_small_change">Small change</string>
+    <string name="badge_small_change_text">Own the 1 cent coin of 10 different countries.</string>
     <string name="badge_hunter">ΕΥΡΩ hunter</string>
     <string name="badge_hunter_text">Find all eight Greek 2002 coins with a letter in the star (E, F or S): the whole EFS series.</string>
     <string name="badges_earned">%1$s of %2$s earned</string>

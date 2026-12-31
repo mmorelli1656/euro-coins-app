@@ -172,24 +172,20 @@ class BadgesTest : WithTexts() {
     }
 
     @Test
-    fun pocketChangeIsAPricePaidAtOrUnderFaceValue() {
-        val coin = coins.first()
-        // Una moneta con prezzo sopra il facciale: la medaglia compare ma non è conquistata.
-        assertFalse(badges(listOf(item(coin, priceCents = 350))).getValue(BadgeId.POCKET_CHANGE).earned)
-        assertTrue(badges(listOf(item(coin, priceCents = 200))).getValue(BadgeId.POCKET_CHANGE).earned)
-        // Una Regular: il facciale è quello del taglio (50 cent).
-        val germany = series.first { it.paese == "Germania" }
-        assertTrue(badges(regular = listOf(regularItem(germany, "50 cent", 2005, priceCents = 50))).getValue(BadgeId.POCKET_CHANGE).earned)
-        assertFalse(badges(regular = listOf(regularItem(germany, "50 cent", 2005, priceCents = 51))).getValue(BadgeId.POCKET_CHANGE).earned)
-    }
-
-    @Test
-    fun faceValueOfADenomination() {
-        assertEquals(200, faceValueCents("2 euro"))
-        assertEquals(100, faceValueCents("1 euro"))
-        assertEquals(50, faceValueCents("50 cent"))
-        assertEquals(1, faceValueCents("1 cent"))
-        assertEquals(0, faceValueCents("???"))
+    fun smallChangeCountsTheCountriesOfTheOneCentCoin() {
+        val firstOfEach = series.distinctBy { it.paese }.filter { s -> s.immagini.any { it.taglio == "1 cent" } }
+        fun oneCent(countries: Int, taglio: String = "1 cent") =
+            badges(regular = firstOfEach.take(countries).map { regularItem(it, taglio, 2010) }).getValue(BadgeId.SMALL_CHANGE)
+        val nine = oneCent(9)
+        assertFalse(nine.earned)
+        assertEquals(9, nine.progress)
+        assertEquals(BadgeTarget.MissingDenomination("1 cent"), nine.go)
+        assertTrue(oneCent(10).earned)
+        assertNull(oneCent(10).go)
+        // Un altro taglio, o lo stesso paese in un altro anno, non aggiunge niente.
+        assertEquals(0, oneCent(10, "2 cent").progress)
+        val twice = listOf(regularItem(firstOfEach[0], "1 cent", 2010), regularItem(firstOfEach[0], "1 cent", 2011))
+        assertEquals(1, badges(regular = twice).getValue(BadgeId.SMALL_CHANGE).progress)
     }
 
     @Test
@@ -320,7 +316,7 @@ class BadgesTest : WithTexts() {
             listOf(
                 listOf(BadgeId.FIRST_COIN, BadgeId.COINS_100, BadgeId.COINS_250, BadgeId.COINS_500),
                 listOf(BadgeId.FAVORITE_COUNTRY, BadgeId.EUROPE_TOUR, BadgeId.JOINT_ISSUE, BadgeId.FIRST_DECADE),
-                listOf(BadgeId.FIRST_SERIES, BadgeId.TEN_SERIES, BadgeId.LETTER_HUNTER, BadgeId.POCKET_CHANGE),
+                listOf(BadgeId.FIRST_SERIES, BadgeId.TEN_SERIES, BadgeId.LETTER_HUNTER, BadgeId.SMALL_CHANGE),
                 listOf(BadgeId.FIRST_BU, BadgeId.FIRST_PROOF, BadgeId.TRIPLE_THREAT, BadgeId.BIG_SPENDER),
                 listOf(BadgeId.TEN_SPARES, BadgeId.DIARY, BadgeId.SAME_MINT, BadgeId.FIVE_MINTS),
             ),

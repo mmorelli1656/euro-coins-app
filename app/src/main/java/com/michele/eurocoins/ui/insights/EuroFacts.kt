@@ -234,6 +234,9 @@ private const val ECB_COMMON_IMAGES = "https://www.ecb.europa.eu/euro/coins/comm
 internal const val COMMON_SIDE_OLD_URL = "$ECB_COMMON_IMAGES/common_50cent_800.jpg"
 internal const val COMMON_SIDE_NEW_URL = "$ECB_COMMON_IMAGES/newcommon_50cent_800.jpg"
 
+/** Le foto di Insights da avere già sul telefono: le prepara [com.michele.eurocoins.photos.PhotoDownloader] come quelle del catalogo. */
+val INSIGHTS_PHOTOS = listOf(COMMON_SIDE_OLD_URL, COMMON_SIDE_NEW_URL)
+
 /** Le fonti della scheda History, nello stesso formato dei crediti dei dettagli (etichetta, fonte, link). */
 internal val HISTORY_SOURCES: List<Triple<String, String, String>> get() = listOf(
     Triple(str(R.string.tab_history), str(R.string.source_ecb), "https://www.ecb.europa.eu/ecb/history/emu/html/index.en.html"),

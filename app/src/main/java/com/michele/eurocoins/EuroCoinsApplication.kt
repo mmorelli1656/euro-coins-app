@@ -26,6 +26,7 @@ import com.michele.eurocoins.text.AndroidTextSource
 import com.michele.eurocoins.text.LanguagePreference
 import com.michele.eurocoins.text.Texts
 import com.michele.eurocoins.ui.detail.SwipeHint
+import com.michele.eurocoins.ui.insights.INSIGHTS_PHOTOS
 import com.michele.eurocoins.ui.settings.UserSettings
 import com.michele.eurocoins.ui.theme.ThemePreference
 import com.michele.eurocoins.widget.CollectionWidgets
@@ -96,7 +97,7 @@ class EuroCoinsApplication : Application(), SingletonImageLoader.Factory {
 
     /** Le foto scaricate in anticipo, solo con il Wi-Fi: lo tiene acceso `MainActivity` finché è in primo piano. */
     val photoDownloader: PhotoDownloader by lazy {
-        PhotoDownloader(this, photos, repository.coins, regularIssueRepository.series) {
+        PhotoDownloader(this, photos, repository.coins, regularIssueRepository.series, INSIGHTS_PHOTOS) {
             repository.exportSnapshot().first to regularIssueRepository.exportSnapshot().first
         }
     }

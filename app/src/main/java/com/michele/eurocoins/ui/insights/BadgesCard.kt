@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.outlined.AccountBalance
-import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -38,6 +37,7 @@ import androidx.compose.material.icons.outlined.Layers
 import androidx.compose.material.icons.outlined.LocationCity
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Payments
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -130,11 +130,7 @@ private fun BadgeId.copy(): BadgeCopy = when (this) {
     BadgeId.FIVE_MINTS -> BadgeCopy(str(R.string.badge_five_mints), str(R.string.badge_five_mints_text), Icons.Outlined.Factory)
     BadgeId.BIG_SPENDER -> BadgeCopy(str(R.string.badge_big_spender), str(R.string.badge_big_spender_text), Icons.Outlined.Payments)
     BadgeId.TRIPLE_THREAT -> BadgeCopy(str(R.string.badge_triple), str(R.string.badge_triple_text), Icons.Outlined.Layers)
-    BadgeId.POCKET_CHANGE -> BadgeCopy(
-        str(R.string.badge_pocket),
-        str(R.string.badge_pocket_text),
-        Icons.Outlined.AccountBalanceWallet,
-    )
+    BadgeId.SMALL_CHANGE -> BadgeCopy(str(R.string.badge_small_change), str(R.string.badge_small_change_text), Icons.Outlined.Savings)
     // ΕΥΡΩ = "euro" in greco (lettere greche maiuscole), e il tempio è la Grecia: la serie EFS è greca.
     BadgeId.LETTER_HUNTER -> BadgeCopy(
         str(R.string.badge_hunter),

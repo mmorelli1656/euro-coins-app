@@ -217,6 +217,8 @@ fun EuroCoinsNavHost(
         when (target) {
             is BadgeTarget.Spent -> openSpent(target.target)
             BadgeTarget.AllMissing -> navController.navigate(browseRoute(missing = true))
+            is BadgeTarget.MissingDenomination ->
+                navController.navigate("regular-denominations/${Uri.encode(target.taglio)}?$ARG_MISSING=true")
             is BadgeTarget.Milestone -> when (val t = target.target) {
                 is MilestoneTarget.CommemorativeCountry -> openCommemorativeCountry(t.paese)
                 is MilestoneTarget.Year -> openYear(t.anno, t.joint)

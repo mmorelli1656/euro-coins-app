@@ -1,6 +1,7 @@
 package com.michele.eurocoins.ui.insights
 
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
@@ -40,6 +41,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -58,6 +60,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import coil3.imageLoader
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
 import com.michele.eurocoins.R
 import com.michele.eurocoins.data.flagEmojiForIsoCode
 import com.michele.eurocoins.text.str
@@ -295,10 +300,18 @@ private fun CountryItem(iso: String, name: String, selected: Boolean, onClick: (
 
 /**
  * Il confronto della mappa del lato comune, dentro la voce del 2007: una riga lilla (è un controllo) che apre le due
- * foto BCE e due frasi. Chiuso di default, e le foto si scaricano solo quando si apre (niente rete se non si guarda).
+ * foto BCE e due frasi. Chiuso di default. Le foto le scarica in anticipo `PhotoDownloader`, solo con il Wi-Fi; qui si leggono
+ * dal telefono prima che si apra, o comparivano un attimo dopo il riquadro. Con i dati mobili si scaricano solo aprendo.
  */
 @Composable
 private fun CommonSideCompare() {
+    val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        INSIGHTS_PHOTOS.forEach { url ->
+            // Senza una misura si legge intera: così va bene per il riquadro, qualunque larghezza abbia.
+            context.imageLoader.enqueue(ImageRequest.Builder(context).data(url).networkCachePolicy(CachePolicy.DISABLED).build())
+        }
+    }
     var open by rememberSaveable { mutableStateOf(false) }
     Row(
         modifier = Modifier

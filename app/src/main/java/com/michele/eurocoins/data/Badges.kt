@@ -23,7 +23,7 @@ enum class BadgeId(
     // L'ordine della griglia, quattro per riga: monete commemorative, set commemorativi, Regular, finiture e soldi, Pro.
     FIRST_COIN, COINS_100, COINS_250, COINS_500,
     FAVORITE_COUNTRY, EUROPE_TOUR, JOINT_ISSUE, FIRST_DECADE,
-    FIRST_SERIES, TEN_SERIES, LETTER_HUNTER(isFun = true, needsDetails = true), POCKET_CHANGE(isFun = true, needsDetails = true),
+    FIRST_SERIES, TEN_SERIES, LETTER_HUNTER(isFun = true, needsDetails = true), SMALL_CHANGE(isFun = true),
     FIRST_BU(needsDetails = true), FIRST_PROOF(needsDetails = true),
     TRIPLE_THREAT(isFun = true, needsDetails = true), BIG_SPENDER(isFun = true, needsDetails = true),
     TEN_SPARES(needsDetails = true, isPro = true), DIARY(needsDetails = true, isPro = true),
@@ -37,12 +37,15 @@ sealed interface BadgeTarget {
 
     /** La lista di tutte le commemorative, già su "Missing". */
     data object AllMissing : BadgeTarget
+
+    /** Un taglio Regular in tutti i paesi, già su "Missing". */
+    data class MissingDenomination(val taglio: String) : BadgeTarget
 }
 
 /**
  * Una medaglia. [progress] su [target] è quanto manca alla barra (per i soldi sono centesimi); [note] è la riga dinamica sotto
  * la descrizione ("You own 288 coins.", "Italy is the closest: 3 to go."); [go]/[goLabel] il tasto, `null` dove non c'è
- * niente da aprire (BU, Proof, i due soldi).
+ * niente da aprire (BU, Proof, i soldi spesi).
  */
 data class Badge(
     val id: BadgeId,
@@ -67,18 +70,12 @@ private const val FAVORITE_COUNTRY_GOAL = 10
 private const val EUROPE_TOUR_GOAL = 15
 private val FIRST_DECADE = 2004..2013
 
+/** Lo stesso taglio, il più piccolo, da tanti paesi. */
+private const val SMALL_CHANGE_GOAL = 10
+private const val SMALL_CHANGE_TAGLIO = "1 cent"
+
 /** Monete in più, note e monete della stessa zecca: le tre medaglie Pro con lo stesso passo. */
 private const val PRO_GOAL = 10
-
-/** Il taglio di una riga Regular in centesimi ("2 euro" → 200, "50 cent" → 50); 0 se non riconosciuto. */
-internal fun faceValueCents(taglio: String): Int {
-    val match = Regex("""(\d+)\s*(euro|cent)""", RegexOption.IGNORE_CASE).find(taglio) ?: return 0
-    val n = match.groupValues[1].toInt()
-    return if (match.groupValues[2].equals("euro", ignoreCase = true)) n * 100 else n
-}
-
-/** Le commemorative sono tutte da 2 euro. */
-private const val COMMEMORATIVE_FACE_CENTS = 200
 
 /** Le serie Regular per le medaglie: i nomi di quelle complete e il progresso (righe con qualcosa su righe) della più vicina. */
 internal class BadgeSeriesInfo(val completed: List<String>, val closest: Progress?)
@@ -197,14 +194,7 @@ internal fun badgesOf(
         },
     )
     out += tripleThreat(coins, items)
-    // Basta una delle copie: si contano le monete diverse, come nei totali.
-    fun OwnedCoins.atMost(cents: Int) = coins().any { (it.priceCents ?: 0) in 1..cents }
-    val lucky = items.count { it.atMost(COMMEMORATIVE_FACE_CENTS) } +
-            regularItems.count { it.atMost(faceValueCents(it.taglio)) }
-    out += Badge(
-        BadgeId.POCKET_CHANGE, lucky > 0, if (lucky > 0) 1 else 0, 1,
-        note = if (lucky > 0) plural(R.plurals.badge_face_value, lucky) else str(R.string.badge_add_cheap_price),
-    )
+    out += smallChange(regularItems)
     // La serie EFS intera: gli otto tagli della Grecia 2002 con la lettera nella stella (E, F, S), non una moneta sola.
     val efsCoins = greekEfsLetterGroups().sumOf { it.taglios.size }
     val efsHave = regularItems.filter { it.variety == VARIETY_EFS && it.paese == "Grecia" }.map { it.taglio }.toSet()
@@ -249,6 +239,18 @@ private fun favoriteCountry(stats: CollectionStats): Badge {
             else -> plural(R.plurals.badge_closest, FAVORITE_COUNTRY_GOAL - have, FAVORITE_COUNTRY_GOAL - have, best.name)
         },
         go = go, goLabel = goLabel,
+    )
+}
+
+/** La moneta da 1 cent di dieci paesi: conta il paese, non la serie né l'anno. */
+private fun smallChange(regularItems: List<RegularCollectionItem>): Badge {
+    val have = regularItems.filter { it.taglio == SMALL_CHANGE_TAGLIO }.distinctBy { it.paese }.size
+    val earned = have >= SMALL_CHANGE_GOAL
+    return Badge(
+        BadgeId.SMALL_CHANGE, earned, have.coerceAtMost(SMALL_CHANGE_GOAL), SMALL_CHANGE_GOAL,
+        note = if (earned) plural(R.plurals.badge_own_countries, have) else plural(R.plurals.badge_countries_to_go, SMALL_CHANGE_GOAL - have),
+        go = if (earned) null else BadgeTarget.MissingDenomination(SMALL_CHANGE_TAGLIO),
+        goLabel = if (earned) null else str(R.string.badge_browse_missing),
     )
 }
 
