@@ -5,9 +5,11 @@ import com.michele.eurocoins.data.findCoins
 import com.michele.eurocoins.data.findRows
 import com.michele.eurocoins.data.Excerpt
 import com.michele.eurocoins.data.DescriptionIndexes
+import com.michele.eurocoins.data.SearchVocabularies
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.searchShortcuts
 import com.michele.eurocoins.data.searchQuery
+import com.michele.eurocoins.data.SearchQuery
 import com.michele.eurocoins.data.matchesQuery
 import com.michele.eurocoins.data.CoinRepository
 import com.michele.eurocoins.data.Coin
@@ -144,7 +146,11 @@ class RegularIssuesViewModel(
 
     init {
         // Come nelle commemorative: la prima ricerca non deve aspettare le parole delle descrizioni.
-        viewModelScope.launch(Dispatchers.Default) { DescriptionIndexes.ofRegular(repository.series.first()) }
+        viewModelScope.launch(Dispatchers.Default) {
+            val series = repository.series.first()
+            DescriptionIndexes.ofRegular(series)
+            SearchVocabularies.of(commemorative.coins.first(), series)
+        }
     }
 
     val query: StateFlow<String> = savedState.getStateFlow(KEY_SEARCH, startQuery)
@@ -161,8 +167,10 @@ class RegularIssuesViewModel(
     private fun search(state: RegularIssuesUiState, coins: List<Coin>, text: String): RegularFoundState {
         if (text.isBlank() || !state.loaded) return RegularFoundState()
         val wanted = searchQuery(text)
-        val elsewhere = searchQuery(text, withSeries = false)
-        val found = findRows(state.all, wanted) { DescriptionIndexes.ofRegular(state.series) }
+        fun inRows(query: SearchQuery) = findRows(state.all, query) { DescriptionIndexes.ofRegular(state.series) }
+        fun inCoins(query: String) = findCoins(coins, searchQuery(query, withSeries = false)) { DescriptionIndexes.ofCoins(coins) }.all.size
+        val found = inRows(wanted)
+        val otherCount = inCoins(text)
         return RegularFoundState(
             query = text,
             rows = found.all,
@@ -170,7 +178,10 @@ class RegularIssuesViewModel(
             excerpts = found.excerpts(),
             extras = SearchExtras(
                 shortcuts = searchShortcuts(wanted, countries = state.countryKeys, tagli = REGULAR_DENOMINATIONS),
-                otherCount = findCoins(coins, elsewhere) { DescriptionIndexes.ofCoins(coins) }.all.size,
+                otherCount = otherCount,
+                // Con un filtro acceso le righe sono già meno: il consiglio è toglierlo, non riscrivere la parola.
+                suggestion = if (found.all.isNotEmpty() || otherCount > 0 || state.prefs.allFilter != null) null
+                else SearchVocabularies.of(coins, state.series).suggest(text, wanted.words) { inRows(searchQuery(it)).all.isNotEmpty() || inCoins(it) > 0 },
             ),
         )
     }

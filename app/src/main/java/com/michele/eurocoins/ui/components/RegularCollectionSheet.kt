@@ -66,7 +66,7 @@ import com.michele.eurocoins.data.RegularIssueImage
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.YearOption
 import com.michele.eurocoins.data.chipLabel
-import com.michele.eurocoins.data.defaultYearOption
+import com.michele.eurocoins.data.openingYear
 import com.michele.eurocoins.data.regularYearOptions
 import com.michele.eurocoins.data.seriesTitle
 import com.michele.eurocoins.data.stableKey
@@ -87,13 +87,10 @@ internal data class DraftKey(val year: Int, val variety: String, val mint: Strin
  *
  * - **L'anno si sceglie da una lista** ([regularYearOptions]: dal primo anno della serie fino
  *   all'ultimo o a oggi), mai scritto. Il 2002 greco ha due voci (normale ed EFS): sono due monete.
- * - **Default = il primo anno della serie** (scelta dell'utente; non prima del 2002) come chip
- *   selezionato, ma **senza nessuna finitura spuntata**: una spunta preselezionata (come nelle
- *   commemorative, dove la moneta è una sola) qui è un'ipotesi sull'anno e non si distingue da una
- *   scelta dell'utente, quindi o si sposta da sola, o sparisce, o resta e va tolta a mano per chi
- *   vuole un altro anno (tre versioni provate il 2026-10-08/09). Registrare un anno costa tre tocchi
- *   (apri, spunta, Save); più anni si spuntano uno per uno senza toccare niente due volte. Se
- *   qualcosa è già in collezione si apre sulla prima voce posseduta.
+ * - **Nessun anno già scelto** ([openingYear], 2026-12-31): "Year" diventa "Choose the year" in verde e finiture e zecche si
+ *   vedono ma sono spente, così il pannello non cambia altezza. Un anno messo da noi non si distingue da una scelta. Se
+ *   qualcosa è già in collezione, o l'anno è stato scelto nella scheda della moneta, si apre su quello.
+ * - **Nessuna finitura spuntata**, per lo stesso motivo. Più anni si spuntano uno per uno senza toccare niente due volte.
  * - **Bozza per anno + Save**: cambiare anno non perde le spunte e i prezzi inseriti, "Save" scrive
  *   tutti gli anni insieme, chiudere senza salvare non cambia nulla (come [CollectionSheet]; se si perde qualcosa lo chiede). Gli
  *   anni con almeno una finitura in bozza hanno un puntino verde sul chip ([YearStrip]).
@@ -114,7 +111,7 @@ fun RegularCollectionSheet(
      */
     onSave: (List<RegularCollectionEntry>, Set<String>?, notes: Map<YearOption, String>) -> Unit,
     onDismiss: () -> Unit,
-    /** Anno su cui aprire il pannello (es. quello scelto nella card COLLECTION del dettaglio); null = il predefinito. */
+    /** Anno su cui aprire il pannello (es. quello scelto nella card COLLECTION del dettaglio); null = il primo in collezione, o nessuno. */
     initialYear: YearOption? = null,
 ) {
     val stateKey = "${series.stableKey}|${denomination.taglio}"
@@ -145,7 +142,7 @@ fun RegularCollectionSheet(
     // Gli anni da offrire e da cui aprire contano anche le voci con zecca che questo pannello non può cambiare.
     val owned = remember(stateKey) { currentItems.map { YearOption(it.anno, it.variety) }.distinct() }
     val options = remember(stateKey) { regularYearOptions(series, denomination, owned, currentYear) }
-    val initial = remember(stateKey) { initialYear?.takeIf { it in options } ?: defaultYearOption(options, owned) }
+    val initial = remember(stateKey) { openingYear(options, initialYear, owned) }
     var selected by remember(stateKey) { mutableStateOf(initial) }
     // Si apre sulla zecca che ha qualcosa nell'anno iniziale: "No mint" se c'è la voce semplice (o niente),
     // altrimenti la prima lettera. Senza Pro sempre "No mint" (le altre sono bloccate).
@@ -160,8 +157,7 @@ fun RegularCollectionSheet(
     var showVarietyInfo by remember(stateKey) { mutableStateOf(false) }
     val checked = remember(stateKey) {
         mutableStateMapOf<DraftKey, Boolean>().apply {
-            // Nessuna spunta preselezionata: l'anno di partenza è solo un'ipotesi (il primo della serie) e una spunta
-            // già messa lì non si distingue da una scelta dell'utente. Vedi la nota sul default qui sopra.
+            // Nessuna spunta preselezionata: non si distingue da una scelta dell'utente.
             items.forEach { this[DraftKey(it.anno, it.variety, it.mint, it.quality)] = true }
         }
     }
@@ -192,8 +188,8 @@ fun RegularCollectionSheet(
         hidden.map { YearOption(it.anno, it.variety) }
     // Puntino sul chip della zecca: finiture spuntate (o già registrate) dell'anno scelto.
     val mintsWithData: Set<String> = checked.filterValues { it }.keys
-        .filter { it.year == selected.year && it.variety == selected.variety }.map { it.mint }.toSet() +
-        hidden.filter { it.anno == selected.year && it.variety == selected.variety }.map { it.mint }
+        .filter { YearOption(it.year, it.variety) == selected }.map { it.mint }.toSet() +
+        hidden.filter { YearOption(it.anno, it.variety) == selected }.map { it.mint }
 
     if (showProPrompt) {
         MintRecordProPrompt(onDismiss = { showProPrompt = false }, onGoPro = access.onGoPro)
@@ -330,13 +326,13 @@ fun RegularCollectionSheet(
             // Solo con la varietà EFS scelta: la lettera da cercare su questo taglio, senza aprire niente. L'altezza
             // si anima, così passare da "2002" a "2002 EFS" non fa saltare le card sotto.
             Box(Modifier.fillMaxWidth().animateContentSize(tween(Motion.NORMAL, easing = Motion.Standard))) {
-                if (selected.variety.isNotEmpty()) {
+                if (selected?.variety?.isNotEmpty() == true) {
                     EfsHint(taglio = denomination.taglio, onClick = { showVarietyInfo = true })
                 }
             }
 
-            // La zecca (oggi la Germania) sta SOTTO l'anno e sempre visibile: l'anno è preselezionato dall'apertura,
-            // farla comparire dopo un tocco avrebbe cambiato l'altezza del pannello e nascosto la funzione.
+            // La zecca (oggi la Germania) sta SOTTO l'anno e sempre visibile, spenta finché non c'è un anno: farla comparire
+            // dopo un tocco cambierebbe l'altezza del pannello e nasconderebbe la funzione.
             if (letters.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 MintStrip(
@@ -345,6 +341,7 @@ fun RegularCollectionSheet(
                     selected = selectedMint,
                     withData = mintsWithData,
                     locked = !access.isPro,
+                    enabled = selected != null,
                     onSelect = { selectedMint = it },
                     onLockedTap = { showProPrompt = true },
                 )
@@ -354,40 +351,46 @@ fun RegularCollectionSheet(
             // Le card e la nota scorrono se con la tastiera aperta (o caratteri grandi) non ci stanno; i pulsanti restano fermi.
             Column(modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    // "No finish" (il tocco della Simple mode) compare solo se il taglio l'ha già salvata in quest'annata e zecca.
-                    val hasNoFinish = items.any {
-                        it.anno == selected.year && it.variety == selected.variety && it.mint == selectedMint &&
-                            it.quality == CoinQuality.NO_FINISH
-                    }
-                    panelFinishes(hasNoFinish).forEach { quality ->
-                        val key = DraftKey(selected.year, selected.variety, selectedMint, quality)
-                        FinishCard(
-                            quality = quality,
-                            checked = checked[key] == true,
-                            coins = coins[key] ?: OneBlankCoin,
-                            onCheckedChange = {
-                                // Come nel pannello delle commemorative: il numero di "No finish" passa alla finitura vera.
-                                if (it && quality != CoinQuality.NO_FINISH) {
-                                    val noFinish = key.copy(quality = CoinQuality.NO_FINISH)
-                                    coins[key] = coinsWhenTicked(coins[key] ?: OneBlankCoin, checked[noFinish] == true, coins[noFinish]?.size ?: 1)
-                                }
-                                checked[key] = it
-                                // Una finitura vera sostituisce "No finish", e viceversa.
-                                if (it) {
-                                    finishesExcludedBy(quality).forEach { other ->
-                                        checked[DraftKey(selected.year, selected.variety, selectedMint, other)] = false
+                    val year = selected
+                    // Senza un anno le card si vedono ma sono spente: nella bozza non entra niente.
+                    if (year == null) {
+                        CoinQuality.FINISHES.forEach { FinishCard(quality = it, checked = false, coins = OneBlankCoin, enabled = false) }
+                    } else {
+                        // "No finish" (il tocco della Simple mode) compare solo se il taglio l'ha già salvata in quest'annata e zecca.
+                        val hasNoFinish = items.any {
+                            it.anno == year.year && it.variety == year.variety && it.mint == selectedMint &&
+                                it.quality == CoinQuality.NO_FINISH
+                        }
+                        panelFinishes(hasNoFinish).forEach { quality ->
+                            val key = DraftKey(year.year, year.variety, selectedMint, quality)
+                            FinishCard(
+                                quality = quality,
+                                checked = checked[key] == true,
+                                coins = coins[key] ?: OneBlankCoin,
+                                onCheckedChange = {
+                                    // Come nel pannello delle commemorative: il numero di "No finish" passa alla finitura vera.
+                                    if (it && quality != CoinQuality.NO_FINISH) {
+                                        val noFinish = key.copy(quality = CoinQuality.NO_FINISH)
+                                        coins[key] = coinsWhenTicked(coins[key] ?: OneBlankCoin, checked[noFinish] == true, coins[noFinish]?.size ?: 1)
                                     }
-                                }
-                            },
-                            onCoinsChange = { coins[key] = it },
-                            onOpenCoins = { openCoins = key },
-                            onCopiesLockedTap = { showExtrasPrompt = true },
-                        )
+                                    checked[key] = it
+                                    // Una finitura vera sostituisce "No finish", e viceversa.
+                                    if (it) {
+                                        finishesExcludedBy(quality).forEach { other ->
+                                            checked[key.copy(quality = other)] = false
+                                        }
+                                    }
+                                },
+                                onCoinsChange = { coins[key] = it },
+                                onOpenCoins = { openCoins = key },
+                                onCopiesLockedTap = { showExtrasPrompt = true },
+                            )
+                        }
                     }
                 }
                 NoteSection(
-                    note = notes[selected].orEmpty(),
-                    onNoteChange = { notes[selected] = it },
+                    note = selected?.let { notes[it] }.orEmpty(),
+                    onNoteChange = { text -> selected?.let { notes[it] = text } },
                     enabled = selected in withData,
                     hasSavedExtras = savedNotes.isNotEmpty() || currentItems.any { it.copies > 1 || it.coinNote.isNotEmpty() },
                     onLockedTap = { showExtrasPrompt = true },
@@ -436,7 +439,8 @@ fun RegularCollectionSheet(
 @Composable
 private fun YearStrip(
     options: List<YearOption>,
-    selected: YearOption,
+    /** `null` = ancora da scegliere: il titolo lo chiede e la striscia resta all'inizio. */
+    selected: YearOption?,
     withData: Set<YearOption>,
     varietyDetail: (YearOption) -> String?,
     onSelect: (YearOption) -> Unit,
@@ -447,6 +451,7 @@ private fun YearStrip(
     val density = LocalDensity.current
     // Centra l'anno scelto quando cambia (e alla prima apertura, appena il layout ha una larghezza).
     LaunchedEffect(selected) {
+        if (selected == null) return@LaunchedEffect
         snapshotFlow { listState.layoutInfo.viewportEndOffset }.first { it > 0 }
         val info = listState.layoutInfo
         val viewport = info.viewportEndOffset - info.viewportStartOffset
@@ -454,7 +459,11 @@ private fun YearStrip(
             ?: with(density) { 72.dp.roundToPx() }
         listState.animateScrollToItem(selectedIndex, scrollOffset = -(viewport / 2 - itemWidth / 2))
     }
-    Text(text = str(R.string.year), style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+    Text(
+        text = str(if (selected == null) R.string.choose_year else R.string.year),
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (selected == null) colors.primary else colors.onSurfaceVariant,
+    )
     LazyRow(
         state = listState,
         contentPadding = PaddingValues(horizontal = StripEdge),

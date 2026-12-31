@@ -57,6 +57,8 @@ fun MintStrip(
     onSelect: (String) -> Unit,
     onLockedTap: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Spenta finché nelle Regular non c'è un anno. Con [locked] resta toccabile: l'invito al Pro non dipende dall'anno. */
+    enabled: Boolean = true,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -90,6 +92,7 @@ fun MintStrip(
             Box(modifier = Modifier.weight(if (mint == NO_MINT) 2.2f else 1f).alpha(if (locked) 0.6f else 1f)) {
                 FilterChip(
                     selected = isSelected,
+                    enabled = enabled || locked,
                     onClick = { if (locked) onLockedTap() else onSelect(mint) },
                     label = {
                         // Con i caratteri grandi "No mint" / "Nessuna" non starebbe nel chip: si rimpicciolisce, mai tagliata.

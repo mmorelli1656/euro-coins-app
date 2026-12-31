@@ -1,7 +1,7 @@
 package com.michele.eurocoins.ui.list
 
 import androidx.annotation.StringRes
-import com.michele.eurocoins.ui.components.rememberSearchField
+import com.michele.eurocoins.ui.components.SearchFieldState
 import com.michele.eurocoins.ui.components.SortSheet
 import com.michele.eurocoins.ui.components.CollectionFilterSheet
 import androidx.compose.foundation.layout.BoxScope
@@ -109,6 +109,7 @@ fun CoinFilter.defaultSort(): CoinSort = sortChoices().firstOrNull() ?: CoinSort
 @Composable
 fun BoxScope.CoinListSearchBar(
     viewModel: CoinListViewModel,
+    search: SearchFieldState,
     placeholder: String,
     hazeState: HazeState,
     barState: FloatingBarState,
@@ -118,7 +119,7 @@ fun BoxScope.CoinListSearchBar(
     var showSort by remember { mutableStateOf(false) }
 
     FloatingSearchBar(
-        search = rememberSearchField(viewModel.currentQuery, viewModel::onQueryChange),
+        search = search,
         placeholder = placeholder,
         filterActive = state.options.activeFilter != null,
         onFilterClick = { showFilters = true },

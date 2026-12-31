@@ -4,6 +4,7 @@ import com.michele.eurocoins.ui.components.listIndexOf
 import com.michele.eurocoins.ui.components.DescribedHeader
 import com.michele.eurocoins.data.missingRowsText
 import com.michele.eurocoins.ui.components.rememberSearchField
+import com.michele.eurocoins.data.SearchSuggestion
 import com.michele.eurocoins.ui.components.rememberSearchBack
 import com.michele.eurocoins.ui.components.SortSheet
 import com.michele.eurocoins.ui.components.SearchShortcuts
@@ -158,6 +159,8 @@ fun RegularIssuesScreen(
                     viewModel = viewModel,
                     prefs = state.prefs,
                     query = found.query.trim(),
+                    suggestion = found.extras.suggestion,
+                    onSuggestion = search::write,
                     hazeState = hazeState,
                     onRowClick = onRowClick,
                     onEdit = onEdit,
@@ -396,6 +399,8 @@ private fun RegularRowList(
     hazeState: HazeState,
     onRowClick: (DenominationRow, List<DenominationRow>) -> Unit,
     onEdit: (DenominationRow) -> Unit,
+    suggestion: SearchSuggestion? = null,
+    onSuggestion: (String) -> Unit = {},
     aboveRows: @Composable () -> Unit = {},
     belowRows: @Composable () -> Unit = {},
 ) {
@@ -442,6 +447,8 @@ private fun RegularRowList(
                         title = if (query.isEmpty()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, query),
                         onClearFilters = if (prefs.allFilter == null) null else removeFilter,
                         hint = str(R.string.all_hint),
+                        suggestion = suggestion,
+                        onSuggestion = onSuggestion,
                     )
                 }
             }

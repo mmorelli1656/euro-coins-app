@@ -2198,19 +2198,20 @@ e un utente può avere più annate dello stesso taglio (es. Belgio serie 2, 1 eu
     anno datato per paese `$FirstDatedYear` + `$EndOverrides` per il Vaticano 2005): **non sono
     dati Numista**, restano nell'asset pubblico. Nella lista c'è anche un anno in cui quel taglio
     non fu coniato (es. alcuni cent): il prezzo di non dipendere da Numista.
-  - **Default = il primo anno della serie** (scelta dell'utente), ma non prima del 2002: per Belgio,
-    Finlandia, Francia, Paesi Bassi, Spagna (e Monaco, 2001) l'elenco parte da 1999/2001 (monete
-    datate prima dell'ingresso in circolazione), il default no. Il chip è scelto ma NESSUNA finitura è spuntata (vedi sotto).
-    Con qualcosa già in
-    collezione il pannello si apre sulla prima voce posseduta.
+  - **Nessun anno già scelto** (2026-12-31, scelta del proprietario; `openingYear`). Si apre su un anno solo se è già
+    indicato: quello scelto nella scheda della moneta, o il primo in collezione. Altrimenti "Anno" diventa "Scegli l'anno" in verde, finiture
+    e zecche si vedono spente e "Salva" si accende con un anno e una finitura. Fino ad allora era già scelto il primo anno della serie (non
+    prima del 2002): un'ipotesi quasi sempre sbagliata, che chi non guardava la striscia salvava come sua. Vale anche per le quattro serie di
+    un anno solo: un tocco in più, ma una regola sola. Scartato: nascondere le finiture finché non c'è l'anno (il pannello si allungava sotto
+    il dito). "Senza anno" compare solo se è già salvato. La Simple mode non cambia.
     **Nessuna finitura preselezionata** (2026-10-09; prima c'era Standard già spuntata sull'anno di partenza, tolta). Storia
     in quattro tempi, tutti con lo stesso nodo: la spunta preselezionata è un'ipotesi sull'anno (il primo della serie,
     spesso sbagliato) e non si distingue da una scelta dell'utente, quindi chi voleva "2002 e 2003" e chi voleva "solo
     il 2004" facevano lo stesso gesto: (1) restava sull'anno di partenza (fino all'8 ottobre: si temeva che "Save" la
     scrivesse di nascosto); (2) la si fece SPOSTARE sull'anno scelto (per registrare Grecia 2002 e 2002 EFS serviva
     deselezionare e riselezionare); (3) la si fece SPARIRE al primo cambio di anno (per tenere il 2002 e aggiungere il 2003
-    bisognava tornare indietro); (4) lasciata ferma e vera (per registrare solo il 2004 si doveva togliere il 2002). **Ora**:
-    il pannello si apre sul primo anno ma con tutto vuoto; registrare un anno costa tre tocchi (apri, spunta, Save), più
+    bisognava tornare indietro); (4) lasciata ferma e vera (per registrare solo il 2004 si doveva togliere il 2002). **Da allora**
+    il pannello si apre con tutto vuoto (dal 2026-12-31 anche l'anno); registrare un anno costa tre tocchi (apri, spunta, Save), più
     anni si spuntano uno per uno senza toccare niente due volte, e il puntino verde sul chip mostra quali anni hanno
     qualcosa. Scelta consigliata e approvata dal proprietario. Scartata: una spunta "suggerita" con aspetto diverso
     (tratteggiata, sparisce se si spunta un altro anno senza averla toccata): risolverebbe entrambi i casi ma aggiunge
@@ -2470,7 +2471,7 @@ pubblicazione). Codice in `data/pro/`, solo librerie Google (Billing 9.1, Mobile
     **Decisioni** (mockup approvato dal proprietario): nei pannelli di collezione una riga
     "Mint" con i chip **"No mint"** (sempre presente, PRIMO e predefinito, nome parallelo a "No year"; "None" scartato:
     ambiguo in una riga di lettere) e A D F G J; puntino verde sulle lettere con qualcosa in bozza. Nelle Regular la
-    riga sta SOTTO la striscia degli anni ed è sempre visibile (l'anno è preselezionato dall'apertura: farla comparire
+    riga sta SOTTO la striscia degli anni ed è sempre visibile (spenta finché non c'è un anno, dal 2026-12-31: farla comparire
     solo dopo un tocco sull'anno cambierebbe l'altezza del pannello e nasconderebbe la funzione). **Ogni zecca è una
     moneta**: prezzo e data per (zecca, finitura). **Il tocco rapido resta "No mint"** (la voce semplice). I totali
     NON cambiano (una moneta posseduta conta una volta). **Senza Pro** le lettere già registrate restano visibili e
@@ -4258,3 +4259,17 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
 - **Provato sul telefono** (copia TEST, 2026-12-31): barra della Home, menu, Medaglie e Statistics con e senza Pro, tema chiaro, 130%, italiano e inglese; avviso completando una serie
   e un paese, il suo tocco, e nessun avviso rimettendo la stessa moneta. Non provati: zero monete, ripristino vero, TalkBack, schermo stretto.
 - **I conti sono uno solo per tutta l'app** (`EuroCoinsApplication.collectionStats`): prima li rifaceva ogni `StatisticsViewModel`, la prima volta sul thread principale.
+
+## "Forse cercavi", nomi d'uso e titoli corti (2026-12-31, per la versione 7, ramo `claude/ricerca-titoli-testi-ea7497`)
+
+- **"Forse cercavi"** (`SpellingSuggestion.kt`): una proposta sola, solo se non c'è nessun risultato, descrizioni e altro catalogo compresi, e solo se porta a qualcosa. Il
+  tocco la scrive al posto della ricerca. Si corregge solo una parola che non sta in nessun testo, da 5 lettere in su (due errori da 9), con la stessa iniziale e della
+  lingua dell'app; tra due correzioni buone, niente. Con un filtro acceso il consiglio resta toglierlo. Dentro un elenco guarda solo lì. Prova su 1.500 errori
+  inventati: proposta nel 98% dei casi, sempre giusta. Limite noto: una parola vera che manca può somigliare a un'altra ("pizza" propone "pezza").
+  Scelta la pillola al posto del consiglio grigio; scartati la parola verde nella frase e la ricerca che si corregge da sola.
+- **Nomi d'uso** (`CommonNames.kt`): "Grace Kelly", "El Greco", "Pompieri" trovano la moneta come se fossero nel titolo. Solo un altro nome della stessa cosa, mai
+  un'associazione. Le lettere barrate si cercano come le normali ("Ħal", "Wojtyła").
+- **Titoli italiani**: 33 erano sopra i 100 caratteri e uscivano con "…"; accorciati nella pipeline (`titoli_corti`), senza toccare `tema`. Corretto Vaticano 2021 (700º di
+  Dante, non 750º). In italiano "2 €", non "€2": anche gli inizi in `SeriesParagraphs.kt`. I titoli inglesi tagliati (23) restano: sono il testo della BCE.
+- **Testi**: le medaglie 100, 250 e 500 si chiamano "100 monete" (scelta del proprietario; provato "100 commemorative") e la descrizione dice
+  "Colleziona 100 monete commemorative", perché contano solo quelle; "16 su 19 anni" è "noti 16 anni su 19".

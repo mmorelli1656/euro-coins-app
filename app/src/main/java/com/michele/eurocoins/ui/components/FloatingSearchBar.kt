@@ -167,7 +167,10 @@ class SearchFieldState internal constructor(initial: String, private val onChang
         if (changed) onChange.value(value.text)
     }
 
-    fun clear() = update(TextFieldValue(""))
+    fun clear() = write("")
+
+    /** Mette [text] al posto di quello scritto, con il cursore in fondo. */
+    fun write(text: String) = update(TextFieldValue(text, TextRange(text.length)))
 }
 
 /** [initial] vale solo alla nascita (anche al ritorno da un dettaglio): poi il testo lo tiene lo stato. */

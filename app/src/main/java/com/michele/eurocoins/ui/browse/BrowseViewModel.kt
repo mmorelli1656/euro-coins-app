@@ -5,6 +5,8 @@ import kotlinx.coroutines.launch
 import com.michele.eurocoins.data.RegularIssueSeries
 import com.michele.eurocoins.data.findRows
 import com.michele.eurocoins.data.DescriptionIndexes
+import com.michele.eurocoins.data.SearchVocabularies
+import com.michele.eurocoins.data.findCoins
 import androidx.annotation.StringRes
 import com.michele.eurocoins.data.searchShortcuts
 import com.michele.eurocoins.data.searchQuery
@@ -109,7 +111,11 @@ class BrowseViewModel(
 
     init {
         // Le parole delle descrizioni si preparano prima che si scriva: la prima ricerca non deve aspettarle.
-        viewModelScope.launch(Dispatchers.Default) { DescriptionIndexes.ofCoins(repository.coins.first()) }
+        viewModelScope.launch(Dispatchers.Default) {
+            val coins = repository.coins.first()
+            DescriptionIndexes.ofCoins(coins)
+            SearchVocabularies.of(coins, regular.series.first())
+        }
     }
 
     val extras: StateFlow<SearchExtras> = combine(
@@ -121,15 +127,21 @@ class BrowseViewModel(
 
     private fun searchExtras(coins: List<Coin>, regularCatalog: Pair<List<RegularIssueSeries>, List<DenominationRow>>, text: String): SearchExtras {
         if (text.isBlank()) return SearchExtras()
-        val elsewhere = searchQuery(text)
+        val here = searchQuery(text, withSeries = false)
         val (series, rows) = regularCatalog
+        fun inCoins(query: String) = findCoins(coins, searchQuery(query, withSeries = false)) { DescriptionIndexes.ofCoins(coins) }.all.size
+        fun inRows(query: String) = findRows(rows, searchQuery(query)) { DescriptionIndexes.ofRegular(series) }.all.size
+        val otherCount = inRows(text)
         return SearchExtras(
             shortcuts = searchShortcuts(
-                searchQuery(text, withSeries = false),
+                here,
                 countries = coins.distinctBy { it.paese }.sortedBy { it.displayCountry() }.map { it.paese },
                 years = coins.mapTo(mutableSetOf()) { SearchShortcut.Year(it.anno, it.emissioneComune) },
             ),
-            otherCount = findRows(rows, elsewhere) { DescriptionIndexes.ofRegular(series) }.all.size,
+            otherCount = otherCount,
+            // Contano le monete trovate senza il filtro: con un filtro acceso il consiglio è un altro, toglierlo.
+            suggestion = if (otherCount > 0 || inCoins(text) > 0) null
+            else SearchVocabularies.of(coins, series).suggest(text, here.words) { inCoins(it) > 0 || inRows(it) > 0 },
         )
     }
 

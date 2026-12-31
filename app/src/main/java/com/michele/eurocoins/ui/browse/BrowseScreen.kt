@@ -146,6 +146,8 @@ fun BrowseScreen(
                     onCoinClick = { onCoinClick(it, foundCoinsViewModel) },
                     hazeState = hazeState,
                     scrollResetKey = found.query.trim(),
+                    suggestion = extras.suggestion,
+                    onSuggestion = search::write,
                     aboveCoins = {
                         SearchShortcuts(extras.shortcuts) { shortcut ->
                             when (shortcut) {

@@ -7,10 +7,12 @@ private val ACCENTS = Regex("""\p{Mn}+""")
 
 /**
  * Un testo come lo si cerca: senza maiuscole, accenti e apostrofi tipografici. I titoli italiani hanno "Città", "Unità" e
- * "l’Europa" con l'apostrofo curvo, che la tastiera del telefono non scrive.
+ * "l’Europa" con l'apostrofo curvo, che la tastiera del telefono non scrive. Lo stesso vale per le lettere barrate dei nomi
+ * maltesi, polacchi e croati ("Ħal Saflieni", "Wojtyła"), che non sono una lettera più un accento.
  */
 internal fun String.forSearch(): String =
     Normalizer.normalize(this, Normalizer.Form.NFD).replace(ACCENTS, "").replace('’', '\'').lowercase()
+        .replace('ħ', 'h').replace('ł', 'l').replace('đ', 'd').replace('ø', 'o').replace('ı', 'i')
 
 /** Lettere e cifre separate: "10º" è "10", "2euro" sono "2" ed "euro", "dell'Arma" sono "dell" e "arma". */
 private val SEARCH_WORD = Regex("""\d+|\p{L}+""")
@@ -68,7 +70,8 @@ internal fun Coin.matchesQuery(query: SearchQuery): Boolean =
     query.fitsCommemorative && matchesWords(query.words, searchTexts())
 
 /** I testi in cui si cerca per primi; le descrizioni a parte, in [DescriptionIndex]. */
-internal fun Coin.searchTexts(): List<String> = countrySearchNames(paese) + zeccaRaw + tema + CoinTexts.titlesOf(this) + anno.toString()
+internal fun Coin.searchTexts(): List<String> =
+    countrySearchNames(paese) + zeccaRaw + tema + CoinTexts.titlesOf(this) + commonNames?.all.orEmpty() + anno.toString()
 
 internal val SearchQuery.fitsCommemorative: Boolean get() = taglio == null || taglio == COMMEMORATIVE_TAGLIO
 

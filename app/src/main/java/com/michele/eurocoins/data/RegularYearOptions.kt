@@ -24,9 +24,6 @@ private fun varietyName(code: String): String = if (code == VARIETY_EFS) str(R.s
 /** Primo anno dell'elenco quando il dato non c'è (asset vecchio): l'ingresso nell'euro. */
 private const val FALLBACK_START_YEAR = 2002
 
-/** Prima annata di circolazione dell'euro: il default non cade sulle monete datate 1999-2001. */
-private const val FIRST_CIRCULATION_YEAR = 2002
-
 /**
  * Anni tra cui l'utente sceglie, in ordine crescente: dal primo anno del taglio nella serie fino
  * all'ultimo (o all'anno corrente se la serie è aperta), con la voce EFS subito dopo il 2002
@@ -51,15 +48,12 @@ fun regularYearOptions(
 }
 
 /**
- * Voce su cui si apre il pannello: la prima già in collezione (si apre sul tuo anno e "Edit" non
- * ti sposta altrove), altrimenti il PRIMO anno della serie (scelta dell'utente), ma non prima del
- * 2002: le monete datate 1999-2001 di Belgio/Francia/... entrano in circolazione nel 2002 ed
- * esistono nell'elenco, non come default.
+ * L'anno su cui si apre il pannello: quello già indicato ([asked], nella scheda della moneta) o il primo in collezione.
+ * `null` = nessuno, lo sceglie l'utente, anche se la serie ha un anno solo (2026-12-31): fino ad allora era già scelto il primo
+ * anno della serie, e chi non lo guardava registrava una moneta del 2002 che non aveva.
  */
-fun defaultYearOption(options: List<YearOption>, owned: Collection<YearOption>): YearOption =
-    options.firstOrNull { it in owned }
-        ?: options.firstOrNull { it.variety.isEmpty() && it.year >= FIRST_CIRCULATION_YEAR }
-        ?: options.first()
+fun openingYear(options: List<YearOption>, asked: YearOption?, owned: Collection<YearOption>): YearOption? =
+    asked?.takeIf { it in options } ?: options.firstOrNull { it in owned }
 
 /** Testo breve di un anno nei chip e nelle etichette: "2008", "2002 EFS" per la varietà, "No year" per la voce senza anno. */
 fun YearOption.chipLabel(): String = when {

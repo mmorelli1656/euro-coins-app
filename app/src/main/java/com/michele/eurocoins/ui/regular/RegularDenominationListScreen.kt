@@ -88,6 +88,7 @@ fun RegularDenominationListScreen(
                 .padding(top = padding.calculateTopPadding())
                 .nestedScroll(barState.connection),
         ) {
+            val search = rememberSearchField(viewModel.queryNow, viewModel::onQueryChange)
             val listState = rememberLazyListState()
             val thumbnailUrls = remember(state.rows) { state.rows.map { it.denomination.image.urlImmagineFonte } }
             // Indice 0 della lista è il conteggio: la riga i è l'elemento i + 1.
@@ -129,6 +130,8 @@ fun RegularDenominationListScreen(
                             title = if (state.query.isBlank()) str(R.string.no_coins_filter) else str(R.string.no_coins_match, state.query.trim()),
                             onClearFilters = if (state.filterActive) viewModel::resetFilters else null,
                             hint = str(R.string.regular_list_hint),
+                            suggestion = state.suggestion,
+                            onSuggestion = search::write,
                         )
                     }
                 }
@@ -159,7 +162,7 @@ fun RegularDenominationListScreen(
                 items(state.rows.subList(named, state.rows.size), key = rowKey) { coinRow(it) }
             }
             FloatingSearchBar(
-                search = rememberSearchField(viewModel.queryNow, viewModel::onQueryChange),
+                search = search,
                 placeholder = str(R.string.search_country_series_year),
                 filterActive = state.filterActive,
                 onFilterClick = { showFilters = true },

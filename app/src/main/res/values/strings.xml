@@ -112,7 +112,7 @@
 
     <!-- RegularMintageSummary -->
     <string name="mintage_all_years">all years</string>
-    <string name="mintage_some_years">%1$s of %2$s years</string>
+    <string name="mintage_some_years">%1$s/%2$s years known</string>
 
     <!-- MintLetterTable -->
     <string name="unit_thousand">k</string>
@@ -280,6 +280,7 @@
 
     <!-- RegularCollectionSheet -->
     <string name="year">Year</string>
+    <string name="choose_year">Choose the year</string>
 
     <!-- ProAccess -->
     <string name="pro_mintage_title">Mintage by mint</string>
@@ -556,6 +557,8 @@
     <string name="no_years_filter">No years match this filter</string>
     <string name="no_countries_filter">No countries match this filter</string>
     <string name="coins_hint">Search by theme, country or year.</string>
+    <string name="did_you_mean">Did you mean</string>
+    <string name="did_you_mean_text">Did you mean %1$s</string>
     <string name="change_filters_hint">Try changing the filters.</string>
     <string name="no_values_filter">No values match this filter</string>
     <string name="all_hint">Search by country, value like “2 euro”, series or year.</string>

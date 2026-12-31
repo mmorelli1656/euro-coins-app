@@ -13,12 +13,12 @@ package com.michele.eurocoins.data
  */
 internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
     "Andorra" to listOf(
-        "La moneta da €2 reca lo stemma",
+        "La moneta da 2\u00A0€ reca lo stemma",
     ),
     "Austria" to listOf(
         "The 10, 20, and 50-cent coins depict",
         "The 1, 2 and 5-cent coins show Alpine",
-        "La moneta da €2 reca il ritratto della pacifista",
+        "La moneta da 2\u00A0€ reca il ritratto della pacifista",
         "La moneta da 50 cent raffigura il Palazzo della Secessione",
         "Sulla moneta da 5 cent è raffigurata una rosa alpina",
     ),
@@ -32,12 +32,12 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
     "Bulgaria" to listOf(
         "1 euro - The design",
         "2, 5, 10, 20 and 50 cent - The design",
-        "La moneta da €1 raffigura Ivan",
+        "La moneta da 1\u00A0€ raffigura Ivan",
         "Le monete da 1, 2, 5, 10, 20 e 50 cent raffigurano",
     ),
     "Croazia" to listOf(
-        "Sulla moneta da €2 è raffigurata",
-        "La moneta da €1 reca l’immagine",
+        "Sulla moneta da 2\u00A0€ è raffigurata",
+        "La moneta da 1\u00A0€ reca l’immagine",
         "Sulle monete da 10, 20 e 50 cent è riprodotto",
         "Sulle monete da 1, 2 e 5 cent sono raffigurate",
     ),
@@ -56,7 +56,7 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
         "The 10, 20 and 50-cent coins depict a sower",
         "Second series As of 2022",
         "As of 2024, France issued",
-        "Il motivo scelto per le monete da €1 e €2",
+        "Il motivo scelto per le monete da 1\u00A0€ e 2\u00A0€",
         "Nel 2022 la Francia",
         "La prima serie di monete da 10, 20 e 50 cent",
         "Nel 2024 la Francia ha introdotto una nuova serie di monete da 50 cent",
@@ -73,14 +73,14 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
     "Grecia" to listOf(
         "The 10, 20 and 50-cent coins depict",
         "The 1, 2 and 5-cent coins feature",
-        "Sulla moneta da €2 figura una scena",
+        "Sulla moneta da 2\u00A0€ figura una scena",
         "La moneta da 50 cent reca",
         "Sulla moneta da 5 cent è raffigurata",
     ),
     "Italia" to listOf(
         "The 50-cent coin reproduces",
         "The 5-cent coin features",
-        "Sulla moneta da €2 figura il ritratto",
+        "Sulla moneta da 2\u00A0€ figura il ritratto",
         "La moneta da 50 cent reca",
         "La moneta da 5 cent raffigura",
     ),
@@ -113,7 +113,7 @@ internal val SERIES_PARAGRAPH_STARTS: Map<String, List<String>> = mapOf(
         "La seconda serie, introdotta nel 2014",
     ),
     "Portogallo" to listOf(
-        "Sulle monete da €1 e €2 figurano",
+        "Sulle monete da 1\u00A0€ e 2\u00A0€ figurano",
         "Le monete da 10, 20 e 50 cent recano",
         "Le monete da 1, 2 e 5 cent recano il primo sigillo",
     ),

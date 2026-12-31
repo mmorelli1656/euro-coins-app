@@ -90,6 +90,22 @@ class TranslatedTextsTest : WithTexts(Texts.ITALIAN) {
         assertTrue(series.all { countryNameOrNull(it.paese) != null })
     }
 
+    /**
+     * Oltre, un titolo finisce con "…" nelle righe degli elenchi: con i caratteri normali il più corto tagliato era di 104. Un titolo
+     * nuovo più lungo si accorcia nella pipeline (`titoli_corti` in `manual_it.json`), senza toccare `tema`.
+     */
+    @Test
+    fun everyItalianTitleFitsInTheLists() {
+        Texts.install(XmlTexts(Texts.ITALIAN))
+        assertEquals(emptyList<String>(), coins.map { it.displayTema() }.filter { it.length > 100 })
+    }
+
+    /** In italiano la cifra viene prima: "2 €", non "€2" come nella pagina della BCE. */
+    @Test
+    fun theItalianTextsWriteEurosAfterTheNumber() {
+        assertFalse(Regex("""€ ?\d""").containsMatchIn(File("src/main/assets/texts_it.json").readText()))
+    }
+
     @Test
     fun theSearchFindsACoinInBothLanguagesWhateverTheAppLanguage() {
         val rome = coins.first { it.paese == "Italia" && it.anno == 2007 }

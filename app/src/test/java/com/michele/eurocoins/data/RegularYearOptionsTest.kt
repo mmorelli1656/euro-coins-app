@@ -93,15 +93,25 @@ class RegularYearOptionsTest : WithTexts() {
     }
 
     @Test
-    fun defaultIsTheFirstYearButNotBeforeTheFirstCirculationYear() {
-        assertEquals(YearOption(2002), defaultYearOption(years("Belgio", 1, "1 cent"), emptyList()))
-        assertEquals(YearOption(2008), defaultYearOption(years("Belgio", 2, "1 cent"), emptyList()))
-        assertEquals(YearOption(2023), defaultYearOption(years("Croazia", 1, "1 cent"), emptyList()))
+    fun withNothingInTheCollectionNoYearIsChosen() {
+        for (s in series) for (image in s.immagini) {
+            assertEquals(null, openingYear(regularYearOptions(s, image, emptyList(), 2026), null, emptyList()))
+        }
     }
 
     @Test
-    fun defaultOpensOnTheFirstOwnedYearWhenThereIsOne() {
+    fun opensOnTheFirstOwnedYearWhenThereIsOne() {
         val owned = listOf(YearOption(2011), YearOption(2005))
-        assertEquals(YearOption(2005), defaultYearOption(years("Germania", 1, "1 euro", owned = owned), owned))
+        assertEquals(YearOption(2005), openingYear(years("Germania", 1, "1 euro", owned = owned), null, owned))
+    }
+
+    @Test
+    fun theYearChosenInTheCoinPageComesFirst() {
+        val owned = listOf(YearOption(2005))
+        val options = years("Germania", 1, "1 euro", owned = owned)
+        assertEquals(YearOption(2010), openingYear(options, YearOption(2010), owned))
+        // Un anno che il taglio non ha non si apre: si torna a quello in collezione.
+        assertEquals(YearOption(2005), openingYear(options, YearOption(1980), owned))
+        assertEquals(null, openingYear(options, YearOption(1980), emptyList()))
     }
 }

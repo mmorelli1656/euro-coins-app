@@ -405,13 +405,15 @@ internal fun FinishCard(
     checked: Boolean,
     /** Le monete di QUESTA finitura, almeno una. */
     coins: List<CoinDraft>,
-    onCheckedChange: (Boolean) -> Unit,
-    onCoinsChange: (List<CoinDraft>) -> Unit,
-    onOpenCoins: () -> Unit,
-    onCopiesLockedTap: () -> Unit,
+    onCheckedChange: (Boolean) -> Unit = {},
+    onCoinsChange: (List<CoinDraft>) -> Unit = {},
+    onOpenCoins: () -> Unit = {},
+    onCopiesLockedTap: () -> Unit = {},
+    /** Spenta: si legge ma non si tocca (Regular senza un anno scelto). */
+    enabled: Boolean = true,
 ) {
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        SizedFinishCard(maxWidth, quality, checked, coins, onCheckedChange, onCoinsChange, onOpenCoins, onCopiesLockedTap)
+        SizedFinishCard(maxWidth, quality, checked, coins, onCheckedChange, onCoinsChange, onOpenCoins, onCopiesLockedTap, enabled)
     }
 }
 
@@ -426,6 +428,7 @@ private fun SizedFinishCard(
     onCoinsChange: (List<CoinDraft>) -> Unit,
     onOpenCoins: () -> Unit,
     onCopiesLockedTap: () -> Unit,
+    enabled: Boolean,
 ) {
     val isPro = LocalProAccess.current.isPro
     val noFinish = quality == CoinQuality.NO_FINISH
@@ -547,8 +550,9 @@ private fun SizedFinishCard(
         .border(2.5.dp, borderColor, shape)
         .then(
             if (many) Modifier.clickable(role = Role.Button, onClickLabel = str(R.string.see_the_coins), onClick = onOpenCoins)
-            else Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = onCheckedChange),
+            else Modifier.toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onCheckedChange),
         )
+        .alpha(if (enabled) 1f else DISABLED_ALPHA)
         .padding(horizontal = if (snug) 10.dp else 12.dp, vertical = 8.dp)
     val gap = Arrangement.spacedBy(if (snug && !many) 4.dp else 8.dp)
     if (stacked) {
@@ -572,6 +576,9 @@ private fun SizedFinishCard(
         }
     }
 }
+
+/** Quanto si vede una card spenta: abbastanza da leggere cosa ci sarà. */
+private const val DISABLED_ALPHA = 0.45f
 
 /** Lato del tondo delle copie e di quello della data. */
 private val FinishControlSize = 40.dp

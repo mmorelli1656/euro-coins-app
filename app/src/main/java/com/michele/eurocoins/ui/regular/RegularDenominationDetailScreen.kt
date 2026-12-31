@@ -383,7 +383,7 @@ private fun DenominationHero(image: RegularIssueImage, photoSize: Dp) {
  * (Mint/Engraver/Designer, `DetailsSection` riusata) legge i campi Numista del taglio, "—" se mancano.
  * MINTAGES invece è dinamica su `image.tirature` (vedi il commento in
  * cima al file per il perché somma+sheet invece di un numero solo): ogni colonna mostra la somma
- * della qualità con una didascalia piccola sotto ("all years" con più annate complete, "N of M years" se mancano anni, l'anno stesso con
+ * della qualità con una didascalia piccola sotto ("all years" con più annate complete, "N/M years known" se mancano anni, l'anno stesso con
  * una sola, nulla se la moneta esiste in un anno solo o se la qualità non ha alcun dato — coerente col trattino della card). "View by
  * year" compare solo se ci sono almeno due anni distinti in totale: con un solo anno la somma
  * coincide già col dato di quell'anno, un pulsante per aprire una tabella da una riga sola
@@ -408,11 +408,10 @@ private fun RegularMintageCard(image: RegularIssueImage, onViewByYear: () -> Uni
                         shrinkToFit = true,
                     )
                     summary.caption?.let {
-                        Text(
+                        ShrinkingText(
                             text = it,
-                            style = MaterialTheme.typography.labelSmall,
                             // Mai `outline`: è il colore dei filetti, come testo non si leggeva (contrasto 2:1).
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
                         )
                     }
                 }
