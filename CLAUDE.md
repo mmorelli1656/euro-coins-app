@@ -163,6 +163,7 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   contenuto (22 dp schede della Home e foto, 14 dp le altre card).
 - **Componenti obbligati**: `PillSegmented` (mai `SegmentedButton`), `AppSheet` (mai `ModalBottomSheet` a mano; gestisce anche la tastiera; si salva
   PRIMA, poi `sheet.close()`), `AppTopBar`, `EmptyState`, `CollectionProgressBar` e `CollectionProgressRing`.
+- **Righe degli elenchi** (`ListRowParts.kt`): foto 84 dp, card 96 dp, titolo su 3 righe da 14 sp o 4 da 12; una misura sola ovunque.
 - **Segni di tocco** (`TapSigns.kt`): `OpensArrow` = apre una pagina o un pannello, `ExpandArrow` = si allarga sul posto, "apri fuori" = sito, "+" =
   aggiunge. Nessun segno su pulsanti, chip, pillole, monete nelle liste, schede dei paesi. "Tocca…" solo con `TapHint`.
 - **Simboli delle note**: "i" verde solo se si tocca; esclamativo oro = dato incerto; triangolo rosso = si perde qualcosa; il resto testo grigio.
@@ -202,13 +203,17 @@ export JAVA_HOME="C:\Program Files\Microsoft\jdk-25.0.5.103-hotspot"
   l'app manda fuori dati nuovi si aggiornano quella scheda E `docs/privacy/`, che si pubblica a ogni push di `main`. Le modifiche non sono inviate
   alla revisione. Produzione bloccata dal test chiuso (12 tester per 14 giorni): riprendere solo se lo chiede.
 
-## Stato dei lavori (al 2026-12-30)
+## Stato dei lavori (al 2026-12-31)
 
 Solo ciò che è **aperto**.
 
-- **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md § Tre difetti trovati dal proprietario): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui filtri e "Reset", paragrafi
-  nelle serie, zecche corrette, quattro commemorative con i dati giusti, tirature della Grecia 2002, descrizioni di Lussemburgo 2026 (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature corrette o aggiunte con la fonte nei crediti, moneta barrata per le non coniate (vista sul telefono; mai con TalkBack, caratteri grandi in italiano e tabella tedesca senza Pro), legenda "— No data" sotto le tabelle per anno (vista in inglese), finiture delle zecche tedesche che si scorrono di lato e ricerca nelle descrizioni (viste in inglese)
-  (STORIA.md; provate sul telefono in inglese, non in italiano né con caratteri grandi). Il proprietario cerca altri difetti: si raccolgono qui, poi una versione sola.
+- **Per la versione 7** (in `main`, non pushato; racconto in STORIA.md): tastiera che scende col pannello e si chiude a ogni cambio di pagina, pallino solo sui
+  filtri e "Reset", paragrafi nelle serie, zecche corrette, quattro commemorative corrette, tirature della Grecia 2002, descrizioni di Lussemburgo 2026
+  (dalla BCL) e Monaco 2025, niente anno sotto la tiratura di una moneta di un anno solo, 620 tirature con la fonte nei crediti, moneta barrata, legenda "— No data",
+  finiture delle zecche tedesche che si scorrono di lato, ricerca nelle descrizioni, foto più grandi negli elenchi. Il proprietario cerca altri difetti: si
+  raccolgono qui, poi una versione sola.
+- **Mai provato sul telefono per la 7**: TalkBack e tabella tedesca senza Pro con la moneta barrata; foto grandi con il tema chiaro e oltre il 130%; in italiano e
+  con caratteri grandi tutto il resto, tranne gli elenchi e la ricerca.
 - **Obiettivo prima di pubblicare**: almeno 8 per estetica e funzioni, estetica superiore alle altre app. Ultima valutazione (2026-12-28): generale 8,3,
   estetica 9, **funzioni 7,5**.
 - **Prima del lancio pubblico**, solo se lo chiede: scheda di Play in italiano, 12 tester (con App Hive; le app degli altri mai sul telefono con la
@@ -216,7 +221,7 @@ Solo ciò che è **aperto**.
 - **Da provare con l'app di Play**: ripristino vero con la 6, widget, invio della lista delle mancanti, acquisto nuovo del Pro, backup automatico e blocco tra due
   telefoni, voce di TalkBack, tastiera su Android 8-10, installazione da zero, soli dati mobili, microstati nascosti, card Duplicates con doppioni
   veri, "+" di Milestones, tasto di modifica dei widget in HyperOS (se non compare, togliere il link `miuiEditUri`).
-- **Difetti piccoli**: il bordo della barra di ricerca è toccabile ma senza nome per TalkBack; con una tastiera collegata, Tab può passare alla moneta vicina.
+- **Difetti piccoli**: filo bianco attorno ad alcune monete negli elenchi (Belgio 2024, Croazia 2025), da ritagliare solo se dà fastidio; il bordo della barra di ricerca è toccabile ma senza nome per TalkBack; con una tastiera collegata, Tab può passare alla moneta vicina.
 - **Dati**: sui cent di Andorra BCE ("aquila reale") e Numista (gipeto) non concordano. Commemorative 2026: 10 senza tiratura (Croazia x2, Irlanda x2,
   Vaticano x2, San Marino x2, Finlandia Pietilä, Portogallo Gulbenkian), 8 senza foto; quando la BCE aggiorna: NOTES.md della pipeline § "Commemorative
   2026", poi lo script dell'app e una chiave congelata per ognuna.
