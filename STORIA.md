@@ -3300,7 +3300,7 @@ Non descritta nei file di build, utile per non rifare gli stessi giri. **Richies
   tagliati da 31 a 18 e da 36 a 16. Con la sola foto più grande sarebbero peggiorati (38 e 46). Il prezzo: circa una moneta in meno
   per schermata. Scartati: 76 (cambia poco), 96 (titoli stretti, e circa 130 foto BCE da 270 px o meno verrebbero ingrandite), foto
   fino al bordo della card (una moneta tonda sembra tagliata), griglia di foto, misura diversa per le Regular. Altezza con i
-  caratteri grandi: `76 dp × scala + 10`. La frase della ricerca sta sotto la riga, fuori dai 96 dp: la regola del titolo è una sola.
+  caratteri grandi: `80 dp × scala + 10` (con 76, al 130%, la quarta riga non entrava: visto sul telefono). La frase della ricerca sta sotto la riga, fuori dai 96 dp: la regola del titolo è una sola.
   Le miniature si rifanno dalle foto grandi già salvate, senza rete; `THUMBNAILS_VERSION` a 2 toglie subito quelle da 64 dp, che
   altrimenti restavano fino a 4 MB. Le misure qui sotto sono quelle di prima.
 - **Visibilità delle miniature negli elenchi** (commemorative e Regular Issues, 2026-10-04).

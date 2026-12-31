@@ -56,12 +56,13 @@ import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Altezza FISSA della card di una riga: miniatura ([ListThumbnailSize]) + 6 dp sopra e sotto, come a sinistra. Con i caratteri
- * grandi cresce quanto basta a una riga piccola (16 sp) e tre di titolo (20 sp l'una, o quattro da 15), più 10 dp di margini.
- * Si moltiplica la scala, senza convertire i 76 sp tutti insieme: Android ingrandisce meno le misure grandi, e la riga
+ * grandi cresce quanto basta a una riga piccola e tre di titolo da 20 sp (o quattro da 15), più 10 dp di margini. Sulla carta sono
+ * 76 sp, sul telefono 79: con 76 la quarta riga non entrava e tornavano i puntini.
+ * Si moltiplica la scala, senza convertire gli 80 sp tutti insieme: Android ingrandisce meno le misure grandi, e la riga
  * resterebbe troppo bassa.
  */
 val ListRowHeight: Dp
-    @Composable get() = maxOf(96.dp, 76.dp * LocalDensity.current.fontScale + 10.dp)
+    @Composable get() = maxOf(96.dp, 80.dp * LocalDensity.current.fontScale + 10.dp)
 
 /**
  * Cerchio lilla un po' più piccolo della foto (82 dp contro 84): a pari riquadro il lilla pieno sembrava più
