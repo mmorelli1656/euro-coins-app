@@ -301,16 +301,20 @@ private fun BadgeCell(badge: Badge, locked: Boolean, selected: Boolean, reserveP
     }
 }
 
-/** Il lucchetto di una medaglia del Pro, sul bordo del disco: l'anello del colore della card lo stacca dal tratteggio. */
+/**
+ * Il lucchetto di una medaglia del Pro, sul bordo del disco: l'anello del colore della card lo stacca dal tratteggio. Ha i colori
+ * della pillola "Pro" ([com.michele.eurocoins.ui.components.ProPill]); in oro (provato il 2026-12-31) sembrava un avviso, che nell'app
+ * vuol dire "dato incerto".
+ */
 @Composable
 private fun LockMark(selected: Boolean, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     val behind = if (selected) colors.onSurface.copy(alpha = 0.08f).compositeOver(colors.surface) else colors.surface
     Box(
         contentAlignment = Alignment.Center,
-        modifier = modifier.size(22.dp).background(behind, CircleShape).padding(2.dp).background(colors.secondary, CircleShape),
+        modifier = modifier.size(22.dp).background(behind, CircleShape).padding(2.dp).background(colors.secondaryContainer, CircleShape),
     ) {
-        Icon(Icons.Filled.Lock, contentDescription = null, tint = colors.onSecondary, modifier = Modifier.size(12.dp))
+        Icon(Icons.Filled.Lock, contentDescription = null, tint = colors.onSecondaryContainer, modifier = Modifier.size(12.dp))
     }
 }
 

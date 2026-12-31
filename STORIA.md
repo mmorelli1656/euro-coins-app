@@ -4227,7 +4227,7 @@ Le medaglie stavano in Statistics, cioè dietro il Pro. Servono a far crescere l
 - **Venti medaglie**. Solo "Cinque zecche" non era raggiungibile senza Pro. Il suo posto è di "20 annate" (commemorative di 20 anni diversi, soglia fissa perché gli
   anni crescono): da una simulazione pesata sulle tirature, 10 monete coprono 8 anni, 20 ne coprono 14, 40 ne coprono 20. È una stima. Il tasto apre l'anno vuoto con più monete.
 - **Quinta riga, solo con Pro**: 10 doppioni, Diario (una nota su 10 monete), Stessa zecca (10 tedesche), Cinque zecche. Una riga come le altre, con un piccolo lucchetto
-  dorato sul disco di chi non ha il Pro: fuori dal conto e senza dire a che punto si è; il tocco spiega e porta al Pro. D'oro solo quando sono ottenute. Provati sul telefono e
+  sul disco di chi non ha il Pro, nei colori della pillola "Pro" (prima dorato: l'oro vuol dire "dato incerto"): fuori dal conto e senza dire a che punto si è; il tocco spiega e porta al Pro. D'oro solo quando sono ottenute. Provati sul telefono e
   tolti il filetto con il titolo "Solo con Pro" e il tratteggio dorato (sembrava un reparto chiuso); scartato mescolarle per tema alle altre: il proprietario le vuole in fondo. Scartata "obiettivo raggiunto": sparirebbe rimuovendo l'obiettivo.
 - **Collezione vuota**: "Prima moneta" è già aperta, con il suo tasto. In Simple mode le medaglie che chiedono dettagli (`needsDetails`) dicono di spegnerla.
 - **L'avviso** (`BadgeCenter`, `BadgeNotice`): 4 secondi sotto la barra in alto, non blocca niente, il tocco apre Medaglie; due medaglie insieme, un avviso solo. Si salva solo
